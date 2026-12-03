@@ -1,0 +1,140 @@
+{
+    "status":  "passed",
+    "runtime":  {
+                    "version":  "8.4.3",
+                    "port":  3317,
+                    "datadir":  "E:\\salon-lab-w01\\data\\",
+                    "uuid":  "9de8e5fd-ee9e-11f1-ad46-0250ee2ea75b",
+                    "db":  "salon_lab_core",
+                    "account":  "lab_w01_runtime@127.0.0.1",
+                    "engine":  "InnoDB",
+                    "sql_mode":  "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+                    "partial_revokes":  1,
+                    "bind_address":  "127.0.0.1",
+                    "active_role":  "NONE",
+                    "tmpdir":  "E:/salon-lab-w01/tmp",
+                    "log_error":  "E:\\salon-lab-w01\\logs\\mysql-error.log",
+                    "pid_file":  "E:/salon-lab-w01/run/mysqld.pid",
+                    "log_bin":  0,
+                    "local_infile":  0,
+                    "secure_file_priv":  "NULL",
+                    "named_pipe":  0,
+                    "shared_memory":  0,
+                    "grants":  [
+                                   "GRANT USAGE ON *.* TO `lab_w01_runtime`@`127.0.0.1`",
+                                   "GRANT SELECT, INSERT, UPDATE, DELETE ON `salon_lab_core`.* TO `lab_w01_runtime`@`127.0.0.1`"
+                               ]
+                },
+    "observer":  {
+                     "version":  "8.4.3",
+                     "port":  3317,
+                     "datadir":  "E:\\salon-lab-w01\\data\\",
+                     "uuid":  "9de8e5fd-ee9e-11f1-ad46-0250ee2ea75b",
+                     "db":  "salon_lab_core",
+                     "account":  "lab_w01_observer@127.0.0.1",
+                     "engine":  "InnoDB",
+                     "sql_mode":  "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+                     "partial_revokes":  1,
+                     "bind_address":  "127.0.0.1",
+                     "active_role":  "NONE",
+                     "tmpdir":  "E:/salon-lab-w01/tmp",
+                     "log_error":  "E:\\salon-lab-w01\\logs\\mysql-error.log",
+                     "pid_file":  "E:/salon-lab-w01/run/mysqld.pid",
+                     "log_bin":  0,
+                     "local_infile":  0,
+                     "secure_file_priv":  "NULL",
+                     "named_pipe":  0,
+                     "shared_memory":  0,
+                     "grants":  [
+                                    "GRANT USAGE ON *.* TO `lab_w01_observer`@`127.0.0.1`",
+                                    "GRANT SELECT ON `salon_lab_core`.* TO `lab_w01_observer`@`127.0.0.1`"
+                                ]
+                 },
+    "tables":  [
+                   {
+                       "TABLE_NAME":  "asientos_contables",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "centros_costo",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "cuentas_contables",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "cuentas_por_pagar",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "detalle_asientos",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "items",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "lotes",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "mermas",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "monedas",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "periodos_contables",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "providers",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "purchase_invoice_lines",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "purchase_invoices",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "stock_ledger_entries",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "tipos_cambio",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "users",
+                       "ENGINE":  "InnoDB"
+                   }
+               ],
+    "foreign_keys":  24,
+    "w01_w02_evidence_hashes_valid":  true,
+    "w02_full_snapshot_unchanged":  true,
+    "row_lock_status":  {
+                            "Innodb_row_lock_current_waits":  0,
+                            "Innodb_row_lock_time":  0,
+                            "Innodb_row_lock_time_avg":  0,
+                            "Innodb_row_lock_time_max":  0,
+                            "Innodb_row_lock_waits":  0
+                        },
+    "runtime_metadata_access":  true,
+    "visible_runtime_threads":  1,
+    "snapshot_sha256":  "63bc2f7cb13bb6afab01de2b9e96075b6d37ceab211420d1d007390b5de5f590",
+    "os":  {
+               "pid":  12468,
+               "launcher_pid":  12736,
+               "bind":  "127.0.0.1",
+               "port":  3317,
+               "uuid":  "9de8e5fd-ee9e-11f1-ad46-0250ee2ea75b",
+               "config_sha256":  "999140B0FA42C08BCB0BE00E941992AF964220B5CDCF114A7F2087183942D21E"
+           }
+}

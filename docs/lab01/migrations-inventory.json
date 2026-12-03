@@ -1,0 +1,4692 @@
+{
+  "contract": "LAB-01-migrations-static-v1",
+  "date": "2026-11-23",
+  "source_commit": "3e2859c542e3340a303babc3c74460fa64fab68a",
+  "total": 83,
+  "method": "Inspecci?n est?tica: cuerpo up/down separado, helpers se?alados y declaraciones fuente con l?nea. Extracci?n de referencias literales, no parser PHP/SQL completo ni esquema final certificado. prerequisites_literal_prior_orders enlaza declaraciones previas, no prueba un orden topol?gico completo; helpers, arrays y ALTER se revisan manualmente.",
+  "counts": {
+    "DDL_ESTRUCTURAL": 52,
+    "DDL_DESTRUCTIVO": 2,
+    "DDL_MAS_DATOS": 13,
+    "DDL_CON_PREFLIGHT": 16
+  },
+  "migrations": [
+    {
+      "order": 1,
+      "path": "database/migrations/0000_01_01_000000_create_roles_table.php",
+      "bytes": 592,
+      "sha256": "c149fb4c7d3eb700b881fd828eaf89e7e5653d6af356a10b6ab0e9fff91b2d3d",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "roles"
+      ],
+      "creates_up": [
+        "roles"
+      ],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": []
+    },
+    {
+      "order": 2,
+      "path": "database/migrations/0001_01_01_000000_create_users_table.php",
+      "bytes": 1645,
+      "sha256": "764580309c94cb5e11fb4ef8c56fd24999439b1554ff893a7cc708e52ea5c08b",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "users",
+        "password_reset_tokens",
+        "sessions"
+      ],
+      "creates_up": [
+        "users",
+        "password_reset_tokens",
+        "sessions"
+      ],
+      "fk_parent_tables_literal": [
+        "roles"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 17,
+          "declaration": "$table->string('email')->unique()->nullable();"
+        },
+        {
+          "line": 19,
+          "declaration": "$table->foreignId('role_id')->constrained('roles'); // Relación con roles"
+        },
+        {
+          "line": 21,
+          "declaration": "$table->decimal('base_salary', 10, 2)->default(0); // El \"salario activo\""
+        },
+        {
+          "line": 27,
+          "declaration": "$table->string('email')->primary();"
+        },
+        {
+          "line": 33,
+          "declaration": "$table->string('id')->primary();"
+        },
+        {
+          "line": 34,
+          "declaration": "$table->foreignId('user_id')->nullable()->index();"
+        },
+        {
+          "line": 38,
+          "declaration": "$table->integer('last_activity')->index();"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        1
+      ]
+    },
+    {
+      "order": 3,
+      "path": "database/migrations/0001_01_01_000001_create_cache_table.php",
+      "bytes": 873,
+      "sha256": "fbb4665e5a977e71df4e74ec75b3c06ca4f17ad0de7138fe9786639189978e77",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "cache",
+        "cache_locks"
+      ],
+      "creates_up": [
+        "cache",
+        "cache_locks"
+      ],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [
+        {
+          "line": 15,
+          "declaration": "$table->string('key')->primary();"
+        },
+        {
+          "line": 17,
+          "declaration": "$table->bigInteger('expiration')->index();"
+        },
+        {
+          "line": 21,
+          "declaration": "$table->string('key')->primary();"
+        },
+        {
+          "line": 23,
+          "declaration": "$table->bigInteger('expiration')->index();"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": []
+    },
+    {
+      "order": 4,
+      "path": "database/migrations/0001_01_01_000002_create_jobs_table.php",
+      "bytes": 1883,
+      "sha256": "df4910687180313a14a3f96a8bddd808ae145ed1b107cd772caf865c0dc2b746",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "jobs",
+        "job_batches",
+        "failed_jobs"
+      ],
+      "creates_up": [
+        "jobs",
+        "job_batches",
+        "failed_jobs"
+      ],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [
+        {
+          "line": 16,
+          "declaration": "$table->string('queue')->index();"
+        },
+        {
+          "line": 25,
+          "declaration": "$table->string('id')->primary();"
+        },
+        {
+          "line": 39,
+          "declaration": "$table->string('uuid')->unique();"
+        },
+        {
+          "line": 46,
+          "declaration": "$table->index(['connection', 'queue', 'failed_at']);"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": []
+    },
+    {
+      "order": 5,
+      "path": "database/migrations/2026_07_29_032124_create_items_table.php",
+      "bytes": 1489,
+      "sha256": "d9b703fc025c46fa00d1cef8bd4d24dc19f77a0e96c0e0df186470f0f2f2a4d7",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "items"
+      ],
+      "creates_up": [
+        "items"
+      ],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [
+        {
+          "line": 18,
+          "declaration": "$table->string('codigo')->nullable()->unique();"
+        },
+        {
+          "line": 25,
+          "declaration": "$table->enum('type', ['servicio', 'producto_venta', 'producto_interno']);"
+        },
+        {
+          "line": 28,
+          "declaration": "$table->decimal('precio_c', 10, 2)->default(0);"
+        },
+        {
+          "line": 29,
+          "declaration": "$table->decimal('precio_usd', 10, 2)->default(0);"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": []
+    },
+    {
+      "order": 6,
+      "path": "database/migrations/2026_07_29_032133_create_sales_table.php",
+      "bytes": 1115,
+      "sha256": "cfe4980ac48ddd054543fd1784553749a3a32b9a31fa8d6efdf768604e14cb6c",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "sales"
+      ],
+      "creates_up": [
+        "sales"
+      ],
+      "fk_parent_tables_literal": [
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 16,
+          "declaration": "$table->foreignId('cashier_id')->constrained('users'); // Quien cobró"
+        },
+        {
+          "line": 17,
+          "declaration": "$table->decimal('subtotal', 10, 2);"
+        },
+        {
+          "line": 18,
+          "declaration": "$table->decimal('discount', 10, 2)->default(0);"
+        },
+        {
+          "line": 19,
+          "declaration": "$table->decimal('total', 10, 2);"
+        },
+        {
+          "line": 20,
+          "declaration": "$table->enum('currency', ['cordoba', 'dolar']);"
+        },
+        {
+          "line": 21,
+          "declaration": "$table->decimal('exchange_rate', 8, 4)->default(1); // Tasa de cambio del día"
+        },
+        {
+          "line": 22,
+          "declaration": "$table->enum('payment_method', ['efectivo', 'banco']);"
+        },
+        {
+          "line": 25,
+          "declaration": "$table->enum('status', ['completada', 'anulada'])->default('completada');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2
+      ]
+    },
+    {
+      "order": 7,
+      "path": "database/migrations/2026_07_29_032141_create_sale_details_table.php",
+      "bytes": 883,
+      "sha256": "51613d1d23cf51bf416ac9c40339f26b0b622eca366bdf79ac0149638b8accf0",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "sale_details"
+      ],
+      "creates_up": [
+        "sale_details"
+      ],
+      "fk_parent_tables_literal": [
+        "sales",
+        "items",
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 16,
+          "declaration": "$table->foreignId('sale_id')->constrained('sales')->onDelete('cascade');"
+        },
+        {
+          "line": 17,
+          "declaration": "$table->foreignId('item_id')->constrained('items');"
+        },
+        {
+          "line": 18,
+          "declaration": "$table->foreignId('stylist_id')->nullable()->constrained('users'); // El que hizo el servicio"
+        },
+        {
+          "line": 20,
+          "declaration": "$table->decimal('unit_price', 10, 2); // Precio final cobrado"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        5,
+        6
+      ]
+    },
+    {
+      "order": 8,
+      "path": "database/migrations/2026_07_29_032153_create_expenses_table.php",
+      "bytes": 854,
+      "sha256": "658f5a00561fbe468195b549c36835b9b88e4deabc45d9836f69a5693b380240",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "expenses"
+      ],
+      "creates_up": [
+        "expenses"
+      ],
+      "fk_parent_tables_literal": [
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 16,
+          "declaration": "$table->foreignId('user_id')->constrained('users'); // Quien registró el egreso"
+        },
+        {
+          "line": 18,
+          "declaration": "$table->decimal('amount', 10, 2);"
+        },
+        {
+          "line": 19,
+          "declaration": "$table->enum('currency', ['cordoba', 'dolar']);"
+        },
+        {
+          "line": 20,
+          "declaration": "$table->enum('payment_method', ['efectivo', 'banco']);"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2
+      ]
+    },
+    {
+      "order": 9,
+      "path": "database/migrations/2026_07_29_032202_create_payrolls_table.php",
+      "bytes": 1486,
+      "sha256": "3c2c39a9295f638f725020f96ff09d4591aa5e57db9debd200cb7ab3191d714d",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "payrolls"
+      ],
+      "creates_up": [
+        "payrolls"
+      ],
+      "fk_parent_tables_literal": [
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 16,
+          "declaration": "$table->foreignId('user_id')->constrained('users');"
+        },
+        {
+          "line": 21,
+          "declaration": "$table->decimal('active_salary', 10, 2)->default(0); // Salario activo"
+        },
+        {
+          "line": 22,
+          "declaration": "$table->decimal('services_commission', 10, 2)->default(0); // Servicios realizados"
+        },
+        {
+          "line": 23,
+          "declaration": "$table->decimal('products_commission', 10, 2)->default(0); // Ventas de productos"
+        },
+        {
+          "line": 24,
+          "declaration": "$table->decimal('extra_bonus', 10, 2)->default(0); // Algún bono extra"
+        },
+        {
+          "line": 25,
+          "declaration": "$table->decimal('sunday_bonus', 10, 2)->default(0); // Día de domingo extra"
+        },
+        {
+          "line": 28,
+          "declaration": "$table->decimal('salary_advances', 10, 2)->default(0); // Adelantos de salario"
+        },
+        {
+          "line": 29,
+          "declaration": "$table->decimal('loan_payments', 10, 2)->default(0); // Crédito y dan abono"
+        },
+        {
+          "line": 31,
+          "declaration": "$table->decimal('total_to_pay', 10, 2); // Total a pagar"
+        },
+        {
+          "line": 32,
+          "declaration": "$table->enum('status', ['borrador', 'pagado'])->default('borrador');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2
+      ]
+    },
+    {
+      "order": 10,
+      "path": "database/migrations/2026_07_30_040518_create_clients_table.php",
+      "bytes": 667,
+      "sha256": "df88d6b78ee6ec7da555afc0a5ddf53c7aae4b9cf2baeff2757d1894f0706bc7",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "clients"
+      ],
+      "creates_up": [
+        "clients"
+      ],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": []
+    },
+    {
+      "order": 11,
+      "path": "database/migrations/2026_07_30_040530_create_appointments_table.php",
+      "bytes": 1191,
+      "sha256": "b265d4ab55547ee9fb53af9a2d5995eb00acd3398647f436a0490c655a746fa7",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "appointments"
+      ],
+      "creates_up": [
+        "appointments"
+      ],
+      "fk_parent_tables_literal": [
+        "clients",
+        "users",
+        "items"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 16,
+          "declaration": "$table->foreignId('client_id')->constrained('clients');"
+        },
+        {
+          "line": 17,
+          "declaration": "$table->foreignId('stylist_id')->constrained('users'); // El empleado que atenderá"
+        },
+        {
+          "line": 18,
+          "declaration": "$table->foreignId('service_id')->constrained('items'); // El servicio principal (Corte, Tinte, etc.)"
+        },
+        {
+          "line": 23,
+          "declaration": "$table->enum('status', ['pendiente', 'completada', 'cancelada', 'no_asistio'])->default('pendiente');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        5,
+        10
+      ]
+    },
+    {
+      "order": 12,
+      "path": "database/migrations/2026_07_30_044546_create_personal_access_tokens_table.php",
+      "bytes": 863,
+      "sha256": "c81ecde85ea5072188c468dcaf79776728b6eb8f684d63fc0d88a4908484ca75",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "personal_access_tokens"
+      ],
+      "creates_up": [
+        "personal_access_tokens"
+      ],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [
+        {
+          "line": 21,
+          "declaration": "$table->timestamp('expires_at')->nullable()->index();"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": []
+    },
+    {
+      "order": 13,
+      "path": "database/migrations/2026_07_30_213534_add_employee_fields_to_users_table.php",
+      "bytes": 1242,
+      "sha256": "a58d2c0fe8543578c974de05cd84f2918f38247204412dff0d738cf97f5b2926",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "users"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->enum('role', ['admin', 'estilista', 'recepcion'])->default('estilista');"
+        },
+        {
+          "line": 16,
+          "declaration": "$table->decimal('salario_fijo', 10, 2)->default(0); // Ej: 1850.00"
+        },
+        {
+          "line": 19,
+          "declaration": "$table->decimal('comision_servicio', 5, 2)->default(0);"
+        },
+        {
+          "line": 20,
+          "declaration": "$table->decimal('comision_producto', 5, 2)->default(0);"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2
+      ]
+    },
+    {
+      "order": 14,
+      "path": "database/migrations/2026_07_31_012913_create_attendances_table.php",
+      "bytes": 1009,
+      "sha256": "7ecbea90e2171f5cb4fbbc202818511aad87e7e428469f1f5812a36299b4c7df",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "attendances"
+      ],
+      "creates_up": [
+        "attendances"
+      ],
+      "fk_parent_tables_literal": [
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 14,
+          "declaration": "$table->foreignId('user_id')->constrained('users')->onDelete('cascade');"
+        },
+        {
+          "line": 25,
+          "declaration": "$table->unique(['user_id', 'date']);"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2
+      ]
+    },
+    {
+      "order": 15,
+      "path": "database/migrations/2026_07_31_014553_create_advances_table.php",
+      "bytes": 778,
+      "sha256": "9bb12bbc7eacb3f4f35e0805edff52c80476f51595cf8b50ef44fc89222b0dab",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "advances"
+      ],
+      "creates_up": [
+        "advances"
+      ],
+      "fk_parent_tables_literal": [
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->foreignId('user_id')->constrained('users')->onDelete('cascade');"
+        },
+        {
+          "line": 15,
+          "declaration": "$table->decimal('amount', 10, 2); // Monto del adelanto"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2
+      ]
+    },
+    {
+      "order": 16,
+      "path": "database/migrations/2026_07_31_021548_transform_advances_to_cxc.php",
+      "bytes": 1006,
+      "sha256": "f8627dd0e7eaf2f8321d975f8b1fbf79175b77a41b7a6455ff42bb7ccf3dc059",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "advances"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [
+        "clients"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 16,
+          "declaration": "$table->foreignId('client_id')->nullable()->constrained('clients')->onDelete('cascade')->after('user_id');"
+        },
+        {
+          "line": 19,
+          "declaration": "$table->enum('type', ['debe', 'haber'])->default('debe')->after('amount');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        10,
+        15
+      ]
+    },
+    {
+      "order": 17,
+      "path": "database/migrations/2026_07_31_023857_create_services_table.php",
+      "bytes": 852,
+      "sha256": "16f14401687bc07f86c5adbf744eb48ad131663a5fbbac928e6e9e78b04d2cdb",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "services"
+      ],
+      "creates_up": [
+        "services"
+      ],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [
+        {
+          "line": 14,
+          "declaration": "$table->decimal('price', 10, 2); // Precio fijo o base"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": []
+    },
+    {
+      "order": 18,
+      "path": "database/migrations/2026_07_31_061430_fix_sales_and_details_schema.php",
+      "bytes": 1991,
+      "sha256": "d8212307e87bd72690b9c83a60733e2a5da8d220676a91f2e201675fc1a5f112",
+      "classification_up": "DDL_DESTRUCTIVO",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": true,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "sales",
+        "sale_details"
+      ],
+      "creates_up": [
+        "sales",
+        "sale_details"
+      ],
+      "fk_parent_tables_literal": [
+        "users",
+        "clients",
+        "sales",
+        "items",
+        "services"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 18,
+          "declaration": "$table->foreignId('cashier_id')->nullable()->constrained('users');"
+        },
+        {
+          "line": 19,
+          "declaration": "$table->foreignId('client_id')->nullable()->constrained('clients');"
+        },
+        {
+          "line": 20,
+          "declaration": "$table->decimal('subtotal', 10, 2)->default(0);"
+        },
+        {
+          "line": 21,
+          "declaration": "$table->decimal('discount', 10, 2)->default(0);"
+        },
+        {
+          "line": 22,
+          "declaration": "$table->decimal('total', 10, 2)->default(0);"
+        },
+        {
+          "line": 24,
+          "declaration": "$table->decimal('exchange_rate', 10, 2)->default(36.80);"
+        },
+        {
+          "line": 34,
+          "declaration": "$table->foreignId('sale_id')->constrained('sales')->onDelete('cascade');"
+        },
+        {
+          "line": 35,
+          "declaration": "$table->foreignId('item_id')->nullable()->constrained('items');"
+        },
+        {
+          "line": 36,
+          "declaration": "$table->foreignId('service_id')->nullable()->constrained('services');"
+        },
+        {
+          "line": 37,
+          "declaration": "$table->foreignId('stylist_id')->nullable()->constrained('users');"
+        },
+        {
+          "line": 39,
+          "declaration": "$table->decimal('unit_price', 10, 2)->default(0);"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        5,
+        6,
+        7,
+        10,
+        17
+      ]
+    },
+    {
+      "order": 19,
+      "path": "database/migrations/2026_07_31_110749_create_providers_table.php",
+      "bytes": 823,
+      "sha256": "1ce0d35b9127360a3ccce20064d2d90154a80762222b0119f35572aba2a9779a",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "providers"
+      ],
+      "creates_up": [
+        "providers"
+      ],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": []
+    },
+    {
+      "order": 20,
+      "path": "database/migrations/2026_07_31_110807_add_volume_fields_to_items_table.php",
+      "bytes": 1074,
+      "sha256": "a3c84159274f40721ec581a2fb70d1a131bd071b8a6ecf65296dbe0e86cd6cbb",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "items"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [
+        "providers"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 15,
+          "declaration": "$table->foreignId('provider_id')->nullable()->constrained('providers')->onDelete('set null');"
+        },
+        {
+          "line": 21,
+          "declaration": "$table->decimal('total_volume', 8, 2)->default(0);"
+        },
+        {
+          "line": 24,
+          "declaration": "$table->decimal('current_volume', 8, 2)->default(0);"
+        }
+      ],
+      "down_destructive": false,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        5,
+        19
+      ]
+    },
+    {
+      "order": 21,
+      "path": "database/migrations/2026_07_31_110832_create_service_formulas_table.php",
+      "bytes": 888,
+      "sha256": "82f27f4ee6556798da5e77741f1134e166a94e390fe4575ac31b82e90e1b62a5",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "service_formulas"
+      ],
+      "creates_up": [
+        "service_formulas"
+      ],
+      "fk_parent_tables_literal": [
+        "services",
+        "items"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 16,
+          "declaration": "$table->foreignId('service_id')->constrained('services')->onDelete('cascade');"
+        },
+        {
+          "line": 17,
+          "declaration": "$table->foreignId('item_id')->constrained('items')->onDelete('cascade');"
+        },
+        {
+          "line": 20,
+          "declaration": "$table->decimal('quantity_used', 8, 2);"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        5,
+        17
+      ]
+    },
+    {
+      "order": 22,
+      "path": "database/migrations/2026_07_31_112723_add_unit_measure_to_items_table.php",
+      "bytes": 676,
+      "sha256": "d9e93dfd7502f9f37a556557b1aa02d7770e8b87732c8f753213fa11f3c0cfd1",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "items"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [],
+      "down_destructive": false,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        5
+      ]
+    },
+    {
+      "order": 23,
+      "path": "database/migrations/2026_08_04_041555_create_monedas_table.php",
+      "bytes": 694,
+      "sha256": "33726a7ea9f3329d51244b973878effc88ad43520a07b3977f14ef29ec3402c9",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "monedas"
+      ],
+      "creates_up": [
+        "monedas"
+      ],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->string('codigo', 3)->unique(); // Ej. NIO, USD"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": []
+    },
+    {
+      "order": 24,
+      "path": "database/migrations/2026_08_04_041558_create_tipos_cambio_table.php",
+      "bytes": 875,
+      "sha256": "cc5f8dc773f275610faf8afa16d1f2903d0e626625bb91105815ab2ce694fcc0",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "tipos_cambio"
+      ],
+      "creates_up": [
+        "tipos_cambio"
+      ],
+      "fk_parent_tables_literal": [
+        "monedas"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 14,
+          "declaration": "$table->foreignId('moneda_origen_id')->constrained('monedas');"
+        },
+        {
+          "line": 15,
+          "declaration": "$table->foreignId('moneda_destino_id')->constrained('monedas');"
+        },
+        {
+          "line": 17,
+          "declaration": "$table->decimal('tasa_compra', 15, 6);"
+        },
+        {
+          "line": 18,
+          "declaration": "$table->decimal('tasa_venta', 15, 6);"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        23
+      ]
+    },
+    {
+      "order": 25,
+      "path": "database/migrations/2026_08_04_041601_create_centros_costo_table.php",
+      "bytes": 640,
+      "sha256": "db1211f9941d2023d384125c0b47e6831d2392f11585c7a553d68e33d8cd340f",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "centros_costo"
+      ],
+      "creates_up": [
+        "centros_costo"
+      ],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->string('codigo')->unique();"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": []
+    },
+    {
+      "order": 26,
+      "path": "database/migrations/2026_08_04_041604_create_periodos_contables_table.php",
+      "bytes": 730,
+      "sha256": "24d1e9b207650e559d8b06273548a0611d335924aec1d94275fbc9085b43edc2",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "periodos_contables"
+      ],
+      "creates_up": [
+        "periodos_contables"
+      ],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [
+        {
+          "line": 16,
+          "declaration": "$table->enum('estado', ['abierto', 'cerrado'])->default('abierto');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": []
+    },
+    {
+      "order": 27,
+      "path": "database/migrations/2026_08_04_041607_create_cuentas_contables_table.php",
+      "bytes": 1140,
+      "sha256": "b3d9c075313bcfbf70d4a3e830f8d3af9ceac8377a94d36ab2704e888014a589",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "cuentas_contables"
+      ],
+      "creates_up": [
+        "cuentas_contables"
+      ],
+      "fk_parent_tables_literal": [
+        "cuentas_contables"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->string('codigo')->unique();"
+        },
+        {
+          "line": 15,
+          "declaration": "$table->enum('tipo', ['activo', 'pasivo', 'patrimonio', 'ingreso', 'gasto', 'costo']);"
+        },
+        {
+          "line": 16,
+          "declaration": "$table->enum('naturaleza', ['deudora', 'acreedora']);"
+        },
+        {
+          "line": 18,
+          "declaration": "$table->foreignId('cuenta_padre_id')->nullable()->constrained('cuentas_contables')->onDelete('cascade');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": []
+    },
+    {
+      "order": 28,
+      "path": "database/migrations/2026_08_04_041610_create_asientos_contables_table.php",
+      "bytes": 1251,
+      "sha256": "d485c3c1f7303a1543d7b684d5d8584344d14d928c446ab57e8d6fb3465aa962",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "asientos_contables"
+      ],
+      "creates_up": [
+        "asientos_contables"
+      ],
+      "fk_parent_tables_literal": [
+        "periodos_contables",
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->string('numero_asiento')->unique();"
+        },
+        {
+          "line": 21,
+          "declaration": "$table->foreignId('periodo_id')->constrained('periodos_contables');"
+        },
+        {
+          "line": 22,
+          "declaration": "$table->foreignId('usuario_id')->constrained('users');"
+        },
+        {
+          "line": 23,
+          "declaration": "$table->enum('estado', ['borrador', 'contabilizado', 'anulado'])->default('contabilizado');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        26
+      ]
+    },
+    {
+      "order": 29,
+      "path": "database/migrations/2026_08_04_041613_create_detalle_asientos_table.php",
+      "bytes": 1116,
+      "sha256": "fabc206bc229fd9af385dc52d19fbb93578501d536591ecf15fc91c625eee06b",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "detalle_asientos"
+      ],
+      "creates_up": [
+        "detalle_asientos"
+      ],
+      "fk_parent_tables_literal": [
+        "asientos_contables",
+        "cuentas_contables",
+        "centros_costo",
+        "monedas",
+        "tipos_cambio"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->foreignId('asiento_id')->constrained('asientos_contables')->onDelete('cascade');"
+        },
+        {
+          "line": 14,
+          "declaration": "$table->foreignId('cuenta_id')->constrained('cuentas_contables');"
+        },
+        {
+          "line": 15,
+          "declaration": "$table->foreignId('centro_costo_id')->nullable()->constrained('centros_costo');"
+        },
+        {
+          "line": 16,
+          "declaration": "$table->foreignId('moneda_id')->constrained('monedas');"
+        },
+        {
+          "line": 17,
+          "declaration": "$table->foreignId('tasa_cambio_id')->nullable()->constrained('tipos_cambio');"
+        },
+        {
+          "line": 19,
+          "declaration": "$table->decimal('debe', 15, 2)->default(0);"
+        },
+        {
+          "line": 20,
+          "declaration": "$table->decimal('haber', 15, 2)->default(0);"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        23,
+        24,
+        25,
+        27,
+        28
+      ]
+    },
+    {
+      "order": 30,
+      "path": "database/migrations/2026_08_04_041830_create_auditoria_asientos_table.php",
+      "bytes": 881,
+      "sha256": "72b845a93eaed92c64cba0b31331b24b207a75cfb325c5132c6160f20f224550",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "auditoria_asientos"
+      ],
+      "creates_up": [
+        "auditoria_asientos"
+      ],
+      "fk_parent_tables_literal": [
+        "asientos_contables",
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->foreignId('asiento_id')->constrained('asientos_contables')->onDelete('cascade');"
+        },
+        {
+          "line": 14,
+          "declaration": "$table->foreignId('usuario_id')->constrained('users'); // Quién hizo el cambio[cite: 3]"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        28
+      ]
+    },
+    {
+      "order": 31,
+      "path": "database/migrations/2026_08_04_073238_create_cash_sessions_table.php",
+      "bytes": 1128,
+      "sha256": "b98551cc8899e224023ec3b6828a0add71576b672129120b511c12928e254294",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "cash_sessions"
+      ],
+      "creates_up": [
+        "cash_sessions"
+      ],
+      "fk_parent_tables_literal": [
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->foreignId('user_id')->constrained('users');"
+        },
+        {
+          "line": 17,
+          "declaration": "$table->decimal('monto_apertura', 10, 2)->default(0);"
+        },
+        {
+          "line": 18,
+          "declaration": "$table->decimal('monto_teorico', 10, 2)->nullable(); // Lo que dice el sistema"
+        },
+        {
+          "line": 19,
+          "declaration": "$table->decimal('monto_fisico', 10, 2)->nullable();  // Lo que contó el cajero"
+        },
+        {
+          "line": 20,
+          "declaration": "$table->decimal('diferencia', 10, 2)->nullable();    // Físico - Teórico"
+        },
+        {
+          "line": 22,
+          "declaration": "$table->enum('estado', ['abierta', 'cerrada'])->default('abierta');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2
+      ]
+    },
+    {
+      "order": 32,
+      "path": "database/migrations/2026_08_05_002418_create_cuentas_por_pagar_table.php",
+      "bytes": 1206,
+      "sha256": "a95465ab46b316faffbb0e5dd2fa287687bb74ffa73275051ab89db24d9fe245",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "cuentas_por_pagar"
+      ],
+      "creates_up": [
+        "cuentas_por_pagar"
+      ],
+      "fk_parent_tables_literal": [
+        "providers"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 14,
+          "declaration": "$table->foreignId('provider_id')->constrained('providers')->onDelete('cascade');"
+        },
+        {
+          "line": 22,
+          "declaration": "$table->decimal('monto_original', 15, 2);"
+        },
+        {
+          "line": 23,
+          "declaration": "$table->decimal('saldo_pendiente', 15, 2);"
+        },
+        {
+          "line": 25,
+          "declaration": "$table->enum('estado', ['pendiente', 'parcial', 'pagada'])->default('pendiente');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        19
+      ]
+    },
+    {
+      "order": 33,
+      "path": "database/migrations/2026_08_05_002420_create_pagos_proveedor_table.php",
+      "bytes": 954,
+      "sha256": "2e3382d5b57f5be121d581e48afe126559d753b2965537bf77b8c499ca35a5ff",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "pagos_proveedor"
+      ],
+      "creates_up": [
+        "pagos_proveedor"
+      ],
+      "fk_parent_tables_literal": [
+        "cuentas_por_pagar",
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->foreignId('cuenta_por_pagar_id')->constrained('cuentas_por_pagar')->onDelete('cascade');"
+        },
+        {
+          "line": 16,
+          "declaration": "$table->decimal('monto', 15, 2);"
+        },
+        {
+          "line": 22,
+          "declaration": "$table->foreignId('usuario_id')->constrained('users'); // Quién registró el pago"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        32
+      ]
+    },
+    {
+      "order": 34,
+      "path": "database/migrations/2026_08_05_132022_create_tipos_gasto_table.php",
+      "bytes": 842,
+      "sha256": "d72b5b97ae55ebe266fd83ddb7d46f3f3b00c07b4df29a2d6df0eb931d89fcbf",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "tipos_gasto"
+      ],
+      "creates_up": [
+        "tipos_gasto"
+      ],
+      "fk_parent_tables_literal": [
+        "cuentas_contables"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->string('codigo')->unique(); // ej. TG-01[cite: 2]"
+        },
+        {
+          "line": 17,
+          "declaration": "$table->foreignId('cuenta_contable_id')->constrained('cuentas_contables');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        27
+      ]
+    },
+    {
+      "order": 35,
+      "path": "database/migrations/2026_08_05_132024_create_cajas_chicas_table.php",
+      "bytes": 815,
+      "sha256": "e33950cd18b56ae66f7683625aeb8b481fb17d99fac42a859769478e1e151151",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "cajas_chicas"
+      ],
+      "creates_up": [
+        "cajas_chicas"
+      ],
+      "fk_parent_tables_literal": [
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->string('codigo')->unique(); // ej. CCH-01"
+        },
+        {
+          "line": 14,
+          "declaration": "$table->foreignId('responsable_id')->constrained('users'); // Quién la maneja"
+        },
+        {
+          "line": 15,
+          "declaration": "$table->decimal('monto_fondo', 10, 2)->default(0); // El dinero asignado"
+        },
+        {
+          "line": 16,
+          "declaration": "$table->enum('estado', ['activa', 'inactiva'])->default('activa');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2
+      ]
+    },
+    {
+      "order": 36,
+      "path": "database/migrations/2026_08_05_132026_create_movimientos_caja_chica_table.php",
+      "bytes": 960,
+      "sha256": "560f8541a4d13538ca5082727b276bf6f6a70a441429a679518b2737625c5fc9",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "movimientos_caja_chica"
+      ],
+      "creates_up": [
+        "movimientos_caja_chica"
+      ],
+      "fk_parent_tables_literal": [
+        "cajas_chicas",
+        "tipos_gasto"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->foreignId('caja_chica_id')->constrained('cajas_chicas')->onDelete('cascade');"
+        },
+        {
+          "line": 14,
+          "declaration": "$table->foreignId('tipo_gasto_id')->constrained('tipos_gasto');"
+        },
+        {
+          "line": 17,
+          "declaration": "$table->decimal('monto', 10, 2);"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        34,
+        35
+      ]
+    },
+    {
+      "order": 37,
+      "path": "database/migrations/2026_08_05_134621_create_bancos_table.php",
+      "bytes": 691,
+      "sha256": "70bcced13898794df19aaca20f962e59f7c2705f688c13a740086a3a63e33adf",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "bancos"
+      ],
+      "creates_up": [
+        "bancos"
+      ],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->string('codigo')->unique(); // Ej: BAC, LAFISE"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": []
+    },
+    {
+      "order": 38,
+      "path": "database/migrations/2026_08_05_134622_create_cuentas_bancarias_table.php",
+      "bytes": 1055,
+      "sha256": "ce266141e2a77cff697650fab378aace83dff39b895055ed9946e81663f43c08",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "cuentas_bancarias"
+      ],
+      "creates_up": [
+        "cuentas_bancarias"
+      ],
+      "fk_parent_tables_literal": [
+        "bancos",
+        "monedas"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->foreignId('banco_id')->constrained('bancos')->onDelete('cascade');"
+        },
+        {
+          "line": 18,
+          "declaration": "$table->foreignId('moneda_id')->constrained('monedas');"
+        },
+        {
+          "line": 20,
+          "declaration": "$table->decimal('saldo_actual', 15, 2)->default(0); // Se calculará automáticamente[cite: 3]"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        23,
+        37
+      ]
+    },
+    {
+      "order": 39,
+      "path": "database/migrations/2026_08_05_134623_create_transferencias_table.php",
+      "bytes": 1120,
+      "sha256": "457081598cba1846c83beee4195b7f00ea13f1e249faaf75845f646d9237a684",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "transferencias"
+      ],
+      "creates_up": [
+        "transferencias"
+      ],
+      "fk_parent_tables_literal": [
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 22,
+          "declaration": "$table->decimal('monto', 15, 2);"
+        },
+        {
+          "line": 24,
+          "declaration": "$table->foreignId('usuario_id')->constrained('users');"
+        },
+        {
+          "line": 25,
+          "declaration": "$table->enum('estado', ['completada', 'anulada'])->default('completada');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2
+      ]
+    },
+    {
+      "order": 40,
+      "path": "database/migrations/2026_08_05_134627_create_movimientos_bancarios_table.php",
+      "bytes": 1103,
+      "sha256": "16c1b0f6f2aafd6399b005b902f3d199eb9cc064c9125ac84a6ff49d01a6d683",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "movimientos_bancarios"
+      ],
+      "creates_up": [
+        "movimientos_bancarios"
+      ],
+      "fk_parent_tables_literal": [
+        "cuentas_bancarias"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->foreignId('cuenta_bancaria_id')->constrained('cuentas_bancarias')->onDelete('cascade');"
+        },
+        {
+          "line": 15,
+          "declaration": "$table->enum('tipo', ['deposito', 'retiro', 'cargo', 'abono']);"
+        },
+        {
+          "line": 16,
+          "declaration": "$table->decimal('monto', 15, 2);"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        38
+      ]
+    },
+    {
+      "order": 41,
+      "path": "database/migrations/2026_08_05_205540_create_esquemas_comision_table.php",
+      "bytes": 1036,
+      "sha256": "dd72b73c351b85afa9326fd4937d56f6671a3cb56ea3ec2aac5e1395989a413a",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "esquemas_comision"
+      ],
+      "creates_up": [
+        "esquemas_comision"
+      ],
+      "fk_parent_tables_literal": [
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->foreignId('empleado_id')->constrained('users')->onDelete('cascade');"
+        },
+        {
+          "line": 19,
+          "declaration": "$table->decimal('porcentaje_comision', 5, 2); // Ej: 30.00"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2
+      ]
+    },
+    {
+      "order": 42,
+      "path": "database/migrations/2026_08_05_205542_create_comisiones_generadas_table.php",
+      "bytes": 1288,
+      "sha256": "872f81eaf9ec238044e8ecb007fe9d260d74846828ad252cd7220509f4a25cca",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "comisiones_generadas"
+      ],
+      "creates_up": [
+        "comisiones_generadas"
+      ],
+      "fk_parent_tables_literal": [
+        "users",
+        "sales"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->foreignId('empleado_id')->constrained('users')->onDelete('cascade');"
+        },
+        {
+          "line": 16,
+          "declaration": "$table->foreignId('venta_id')->constrained('sales')->onDelete('cascade');"
+        },
+        {
+          "line": 18,
+          "declaration": "$table->decimal('monto_venta', 10, 2);"
+        },
+        {
+          "line": 19,
+          "declaration": "$table->decimal('porcentaje_aplicado', 5, 2);"
+        },
+        {
+          "line": 20,
+          "declaration": "$table->decimal('monto_comision', 10, 2);"
+        },
+        {
+          "line": 25,
+          "declaration": "$table->enum('estado', ['pendiente', 'pagada', 'anulada'])->default('pendiente');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        18
+      ]
+    },
+    {
+      "order": 43,
+      "path": "database/migrations/2026_08_05_225833_create_saldos_moneda_table.php",
+      "bytes": 1122,
+      "sha256": "bdb859f602ca0e90e7317e17427f04fc695ca82c8b0c2b0c894dbc49646742ec",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "saldos_moneda"
+      ],
+      "creates_up": [
+        "saldos_moneda"
+      ],
+      "fk_parent_tables_literal": [
+        "monedas"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->foreignId('moneda_id')->constrained('monedas');"
+        },
+        {
+          "line": 19,
+          "declaration": "$table->decimal('saldo_actual', 15, 2)->default(0);"
+        },
+        {
+          "line": 22,
+          "declaration": "$table->decimal('costo_promedio_ponderado', 15, 6)->default(0);"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        23
+      ]
+    },
+    {
+      "order": 44,
+      "path": "database/migrations/2026_08_05_225834_create_operaciones_cambio_table.php",
+      "bytes": 1639,
+      "sha256": "9dd4f6c694159967d9fc53194ac1b09250af59890232308fbea1fda59856b91a",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "operaciones_cambio"
+      ],
+      "creates_up": [
+        "operaciones_cambio"
+      ],
+      "fk_parent_tables_literal": [
+        "monedas",
+        "clients",
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 14,
+          "declaration": "$table->enum('tipo', ['compra', 'venta']); // Si tú compras los USD al cliente o le vendes[cite: 5]"
+        },
+        {
+          "line": 16,
+          "declaration": "$table->foreignId('moneda_origen_id')->constrained('monedas');"
+        },
+        {
+          "line": 17,
+          "declaration": "$table->foreignId('moneda_destino_id')->constrained('monedas');"
+        },
+        {
+          "line": 19,
+          "declaration": "$table->decimal('monto_origen', 15, 2);"
+        },
+        {
+          "line": 20,
+          "declaration": "$table->decimal('monto_destino', 15, 2);"
+        },
+        {
+          "line": 21,
+          "declaration": "$table->decimal('tasa_aplicada', 15, 6); // Ej: 36.666667[cite: 5]"
+        },
+        {
+          "line": 30,
+          "declaration": "$table->foreignId('cliente_id')->nullable()->constrained('clients');"
+        },
+        {
+          "line": 31,
+          "declaration": "$table->foreignId('usuario_id')->constrained('users');"
+        },
+        {
+          "line": 32,
+          "declaration": "$table->enum('estado', ['completada', 'anulada'])->default('completada');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        10,
+        23
+      ]
+    },
+    {
+      "order": 45,
+      "path": "database/migrations/2026_08_05_225836_create_cierres_mesa_cambio_table.php",
+      "bytes": 1034,
+      "sha256": "395a1d693b86e19c1f73006b22f74d1568fda996115ea6b030ba69e136b0dda4",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "cierres_mesa_cambio"
+      ],
+      "creates_up": [
+        "cierres_mesa_cambio"
+      ],
+      "fk_parent_tables_literal": [
+        "monedas",
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 14,
+          "declaration": "$table->foreignId('moneda_id')->constrained('monedas');"
+        },
+        {
+          "line": 16,
+          "declaration": "$table->decimal('saldo_inicial', 15, 2);"
+        },
+        {
+          "line": 17,
+          "declaration": "$table->decimal('total_compras', 15, 2);"
+        },
+        {
+          "line": 18,
+          "declaration": "$table->decimal('total_ventas', 15, 2);"
+        },
+        {
+          "line": 19,
+          "declaration": "$table->decimal('saldo_final_teorico', 15, 2);"
+        },
+        {
+          "line": 20,
+          "declaration": "$table->decimal('saldo_final_contado', 15, 2);"
+        },
+        {
+          "line": 21,
+          "declaration": "$table->decimal('diferencia', 15, 2);"
+        },
+        {
+          "line": 23,
+          "declaration": "$table->foreignId('usuario_id')->constrained('users');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        23
+      ]
+    },
+    {
+      "order": 46,
+      "path": "database/migrations/2026_08_05_225838_create_diferencial_cambiario_table.php",
+      "bytes": 1146,
+      "sha256": "43d57a31913d895a453eee43c7a7a99989725349e880db9a7f67af5ee05b2707",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "diferencial_cambiario"
+      ],
+      "creates_up": [
+        "diferencial_cambiario"
+      ],
+      "fk_parent_tables_literal": [
+        "saldos_moneda"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->foreignId('saldo_moneda_id')->constrained('saldos_moneda');"
+        },
+        {
+          "line": 16,
+          "declaration": "$table->decimal('monto_moneda_extranjera', 15, 2);"
+        },
+        {
+          "line": 17,
+          "declaration": "$table->decimal('tasa_costo_promedio', 15, 6);"
+        },
+        {
+          "line": 18,
+          "declaration": "$table->decimal('tasa_revaluacion', 15, 6); // La tasa de referencia al cierre del mes[cite: 5]"
+        },
+        {
+          "line": 20,
+          "declaration": "$table->decimal('diferencia_calculada', 15, 2); // C$ Ganados o Perdidos[cite: 5]"
+        },
+        {
+          "line": 21,
+          "declaration": "$table->enum('tipo', ['ganancia', 'perdida']);"
+        },
+        {
+          "line": 22,
+          "declaration": "$table->enum('estado', ['borrador', 'contabilizado'])->default('contabilizado');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        43
+      ]
+    },
+    {
+      "order": 47,
+      "path": "database/migrations/2026_08_06_000720_create_appointment_user_table.php",
+      "bytes": 706,
+      "sha256": "5c2e788fde3124ada8243289ca35be67e6c7cccbcb37d39f98c6ab8484995d10",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "appointment_user"
+      ],
+      "creates_up": [
+        "appointment_user"
+      ],
+      "fk_parent_tables_literal": [
+        "appointments",
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 13,
+          "declaration": "$table->foreignId('appointment_id')->constrained('appointments')->onDelete('cascade');"
+        },
+        {
+          "line": 14,
+          "declaration": "$table->foreignId('user_id')->constrained('users')->onDelete('cascade'); // El Estilista"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        11
+      ]
+    },
+    {
+      "order": 48,
+      "path": "database/migrations/2026_08_06_002355_remove_stylist_id_from_appointments_table.php",
+      "bytes": 724,
+      "sha256": "2851bc14f7e1e56aa7612c752398181fab07a3a7d9f61e36717f4bc4e9501ceb",
+      "classification_up": "DDL_DESTRUCTIVO",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": true,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "appointments"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [
+        {
+          "line": 23,
+          "declaration": "$table->foreignId('stylist_id')->nullable()->constrained('users');"
+        }
+      ],
+      "down_destructive": false,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        11
+      ]
+    },
+    {
+      "order": 49,
+      "path": "database/migrations/2026_09_03_192403_add_cuentas_faltantes_fase1.php",
+      "bytes": 2516,
+      "sha256": "0eec6f0a7b63add22c2cb3d37a71bc5a41b70c50fe7ffaf8ad589fea729c74fe",
+      "classification_up": "DDL_MAS_DATOS",
+      "dml_up": true,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "cuentas_contables"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [],
+      "down_destructive": false,
+      "dml_down": true,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        27
+      ]
+    },
+    {
+      "order": 50,
+      "path": "database/migrations/2026_09_17_000000_add_retiros_propietario.php",
+      "bytes": 2769,
+      "sha256": "7f52f079e257ed86b7f5eaeeba39edd4946e0be0c3280d26063aea180d9ab43e",
+      "classification_up": "DDL_MAS_DATOS",
+      "dml_up": true,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "cuentas_contables",
+        "retiros_propietario"
+      ],
+      "creates_up": [
+        "retiros_propietario"
+      ],
+      "fk_parent_tables_literal": [
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 49,
+          "declaration": "$table->decimal('monto', 15, 2);"
+        },
+        {
+          "line": 50,
+          "declaration": "$table->enum('moneda', ['nio', 'usd'])->default('nio');"
+        },
+        {
+          "line": 51,
+          "declaration": "$table->enum('metodo_pago', ['efectivo', 'banco'])->default('efectivo');"
+        },
+        {
+          "line": 53,
+          "declaration": "$table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": true,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        27
+      ]
+    },
+    {
+      "order": 51,
+      "path": "database/migrations/2026_09_17_000001_add_soft_deletes_to_catalogs.php",
+      "bytes": 1122,
+      "sha256": "f04fc53cdfa4b3dc26431f14fe59901e82823f03ab1df0c4ba1120bc966c5fe1",
+      "classification_up": "DDL_CON_PREFLIGHT",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": true,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "clients",
+        "providers"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [],
+      "down_destructive": false,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        10,
+        19
+      ]
+    },
+    {
+      "order": 52,
+      "path": "database/migrations/2026_09_17_000002_add_soft_deletes_to_items_formulas.php",
+      "bytes": 1139,
+      "sha256": "7ccbfd00585b7bd409f77a2acd08da0b4021447b14b94a1cf428fd46fda46d00",
+      "classification_up": "DDL_CON_PREFLIGHT",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": true,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "items",
+        "service_formulas"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [],
+      "down_destructive": false,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        5,
+        21
+      ]
+    },
+    {
+      "order": 53,
+      "path": "database/migrations/2026_09_17_000003_create_mermas_table.php",
+      "bytes": 2070,
+      "sha256": "f2989f99b5f99443527ed58ff81f13c3025763c0d9e1b4a714c0f20ba3579a53",
+      "classification_up": "DDL_MAS_DATOS",
+      "dml_up": true,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "cuentas_contables",
+        "mermas"
+      ],
+      "creates_up": [
+        "mermas"
+      ],
+      "fk_parent_tables_literal": [
+        "items",
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 38,
+          "declaration": "$table->foreignId('item_id')->constrained('items');"
+        },
+        {
+          "line": 40,
+          "declaration": "$table->enum('tipo', ['unidad', 'volumen'])->default('unidad');"
+        },
+        {
+          "line": 41,
+          "declaration": "$table->decimal('cantidad', 12, 4);"
+        },
+        {
+          "line": 42,
+          "declaration": "$table->decimal('valor', 15, 2)->default(0);"
+        },
+        {
+          "line": 44,
+          "declaration": "$table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": true,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        5,
+        27
+      ]
+    },
+    {
+      "order": 54,
+      "path": "database/migrations/2026_09_17_000004_create_pagos_table.php",
+      "bytes": 1186,
+      "sha256": "b553e2192c5e6696a9dc54673e479e53be6af96dd6273d41a56070f712d11a50",
+      "classification_up": "DDL_CON_PREFLIGHT",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": true,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "pagos"
+      ],
+      "creates_up": [
+        "pagos"
+      ],
+      "fk_parent_tables_literal": [
+        "sales"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 19,
+          "declaration": "$table->foreignId('venta_id')->constrained('sales');"
+        },
+        {
+          "line": 20,
+          "declaration": "$table->enum('metodo', ['efectivo', 'bac', 'lafise']);"
+        },
+        {
+          "line": 21,
+          "declaration": "$table->enum('moneda', ['nio', 'usd'])->default('nio');"
+        },
+        {
+          "line": 22,
+          "declaration": "$table->decimal('monto', 15, 2);"
+        },
+        {
+          "line": 23,
+          "declaration": "$table->decimal('tasa', 15, 6)->default(1);"
+        },
+        {
+          "line": 24,
+          "declaration": "$table->decimal('valor_nio', 15, 2);"
+        },
+        {
+          "line": 25,
+          "declaration": "$table->enum('tipo', ['pago', 'vuelto'])->default('pago');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        18
+      ]
+    },
+    {
+      "order": 55,
+      "path": "database/migrations/2026_09_17_000005_create_lotes_table.php",
+      "bytes": 1492,
+      "sha256": "9f1679f3fc64a4f3605bf20522b73201fd806a4f3b9124f9df89c2ef348e8120",
+      "classification_up": "DDL_CON_PREFLIGHT",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": true,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "items",
+        "lotes"
+      ],
+      "creates_up": [
+        "lotes"
+      ],
+      "fk_parent_tables_literal": [
+        "items"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 18,
+          "declaration": "$table->decimal('costo_promedio', 15, 6)->default(0)->after('precio_usd');"
+        },
+        {
+          "line": 25,
+          "declaration": "$table->foreignId('item_id')->constrained('items');"
+        },
+        {
+          "line": 29,
+          "declaration": "$table->decimal('cantidad_entrada', 12, 4);"
+        },
+        {
+          "line": 30,
+          "declaration": "$table->decimal('cantidad_disponible', 12, 4);"
+        },
+        {
+          "line": 31,
+          "declaration": "$table->decimal('costo_unitario', 15, 6);"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        5
+      ]
+    },
+    {
+      "order": 56,
+      "path": "database/migrations/2026_09_17_000006_add_payroll_deductions.php",
+      "bytes": 1899,
+      "sha256": "d2d6e5ce930f207f5c596d38ad250a94817499828d705149042916bfb9cea0b2",
+      "classification_up": "DDL_MAS_DATOS",
+      "dml_up": true,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "cuentas_contables",
+        "payrolls"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [
+        {
+          "line": 36,
+          "declaration": "$table->decimal('inss_empleado', 10, 2)->default(0)->after('loan_payments');"
+        },
+        {
+          "line": 37,
+          "declaration": "$table->decimal('impuesto_renta', 10, 2)->default(0)->after('inss_empleado');"
+        },
+        {
+          "line": 38,
+          "declaration": "$table->decimal('retenciones_totales', 10, 2)->default(0)->after('impuesto_renta');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": true,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        9,
+        27
+      ]
+    },
+    {
+      "order": 57,
+      "path": "database/migrations/2026_09_17_000007_fase5_avanzada.php",
+      "bytes": 3819,
+      "sha256": "4b3ff1ab8ac273d62be9ccbba7ff8cc06ef72273d9161828f23d5c50187baaa8",
+      "classification_up": "DDL_MAS_DATOS",
+      "dml_up": true,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "esquema_rangos",
+        "adelanto_cuotas",
+        "portal_colaborador_config",
+        "portal_colaborador_tokens"
+      ],
+      "creates_up": [
+        "esquema_rangos",
+        "adelanto_cuotas",
+        "portal_colaborador_config",
+        "portal_colaborador_tokens"
+      ],
+      "fk_parent_tables_literal": [
+        "esquemas_comision",
+        "advances",
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 22,
+          "declaration": "$table->foreignId('esquema_comision_id')->constrained('esquemas_comision')->cascadeOnDelete();"
+        },
+        {
+          "line": 23,
+          "declaration": "$table->decimal('desde', 15, 2)->default(0);"
+        },
+        {
+          "line": 24,
+          "declaration": "$table->decimal('hasta', 15, 2)->nullable(); // null = sin límite superior"
+        },
+        {
+          "line": 25,
+          "declaration": "$table->decimal('porcentaje', 5, 2); // porcentaje de comisión en este rango"
+        },
+        {
+          "line": 35,
+          "declaration": "$table->foreignId('adelanto_id')->constrained('advances')->cascadeOnDelete();"
+        },
+        {
+          "line": 38,
+          "declaration": "$table->decimal('monto', 15, 2);"
+        },
+        {
+          "line": 39,
+          "declaration": "$table->enum('estado', ['pendiente', 'pagada', 'parcial'])->default('pendiente');"
+        },
+        {
+          "line": 40,
+          "declaration": "$table->decimal('monto_pagado', 15, 2)->default(0);"
+        },
+        {
+          "line": 50,
+          "declaration": "$table->string('clave', 100)->unique();"
+        },
+        {
+          "line": 69,
+          "declaration": "$table->foreignId('usuario_id')->constrained('users')->cascadeOnDelete();"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        15,
+        41
+      ]
+    },
+    {
+      "order": 58,
+      "path": "database/migrations/2026_09_22_000001_add_is_system_account_to_cuentas_contables.php",
+      "bytes": 1402,
+      "sha256": "ea5cb19706d495861a052397531a08c7cb0b885afe0c10743d77eac2909070ff",
+      "classification_up": "DDL_MAS_DATOS",
+      "dml_up": true,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "cuentas_contables"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        27
+      ]
+    },
+    {
+      "order": 59,
+      "path": "database/migrations/2026_09_22_000002_add_centro_costo_to_detalle_asientos.php",
+      "bytes": 1191,
+      "sha256": "e6c437797883c71514a93bbdf2e75b9300212a49723b993eed9e810950e9ce36",
+      "classification_up": "DDL_CON_PREFLIGHT",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": true,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "detalle_asientos"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [
+        "centros_costo"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 20,
+          "declaration": "$table->foreignId('centro_costo_id')->nullable()->constrained('centros_costo')->onDelete('set null')->after('cuenta_id');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        25,
+        29
+      ]
+    },
+    {
+      "order": 60,
+      "path": "database/migrations/2026_09_25_000001_add_generado_automaticamente_to_periodos_contables.php",
+      "bytes": 1060,
+      "sha256": "d62a346ea2a5fee424234787ee58056bf73ce76fbec43114ae996fecd531f3ce",
+      "classification_up": "DDL_CON_PREFLIGHT",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": true,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "periodos_contables"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        26
+      ]
+    },
+    {
+      "order": 61,
+      "path": "database/migrations/2026_09_25_000002_add_contador_role_to_users.php",
+      "bytes": 1186,
+      "sha256": "6c1c588c011c1bf5372994eef90725e1428fd52063c9a36d9d2b8021c4a8d48d",
+      "classification_up": "DDL_MAS_DATOS",
+      "dml_up": true,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "roles"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [],
+      "down_destructive": false,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        1
+      ]
+    },
+    {
+      "order": 62,
+      "path": "database/migrations/2026_10_07_000001_ciclo_vida_ventas.php",
+      "bytes": 2523,
+      "sha256": "dc82c3a0ac4089f8ecad1a7fd4b03a08cb5df25ffdf124b37284c2afc30c90fd",
+      "classification_up": "DDL_MAS_DATOS",
+      "dml_up": true,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "sales"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [
+        "appointments",
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 23,
+          "declaration": "$table->foreignId('appointment_id')->nullable()->after('client_id')->constrained('appointments');"
+        },
+        {
+          "line": 29,
+          "declaration": "$table->foreignId('anulada_por')->nullable()->after('anulada_at')->constrained('users');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": true,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        11,
+        18
+      ]
+    },
+    {
+      "order": 63,
+      "path": "database/migrations/2026_10_11_000001_bancario_mesa_cambio_corporativo.php",
+      "bytes": 11055,
+      "sha256": "538be846d81791c4f234fbbbbb284005979a2fc46f2536e487b28441e518dc5e",
+      "classification_up": "DDL_MAS_DATOS",
+      "dml_up": true,
+      "seeder_up": true,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "cuentas_bancarias",
+        "movimientos_bancarios",
+        "conciliaciones_bancarias",
+        "transferencias",
+        "operaciones_cambio"
+      ],
+      "creates_up": [
+        "conciliaciones_bancarias"
+      ],
+      "fk_parent_tables_literal": [
+        "cuentas_bancarias",
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 45,
+          "declaration": "$table->index('cuenta_contable_id');"
+        },
+        {
+          "line": 57,
+          "declaration": "$table->enum('estado_conciliacion', ['pendiente', 'en_transito', 'conciliado'])"
+        },
+        {
+          "line": 87,
+          "declaration": "$table->foreignId('cuenta_bancaria_id')->constrained('cuentas_bancarias')->onDelete('cascade');"
+        },
+        {
+          "line": 89,
+          "declaration": "$table->decimal('saldo_inicial_conciliado', 15, 2)->default(0);"
+        },
+        {
+          "line": 90,
+          "declaration": "$table->decimal('saldo_extracto', 15, 2);    // saldo según el banco"
+        },
+        {
+          "line": 91,
+          "declaration": "$table->decimal('saldo_libros', 15, 2);      // saldo según el sistema"
+        },
+        {
+          "line": 92,
+          "declaration": "$table->decimal('diferencia', 15, 2)->default(0);"
+        },
+        {
+          "line": 93,
+          "declaration": "$table->enum('estado', ['borrador', 'cerrada'])->default('borrador');"
+        },
+        {
+          "line": 95,
+          "declaration": "$table->foreignId('usuario_id')->constrained('users');"
+        },
+        {
+          "line": 114,
+          "declaration": "$table->decimal('comision', 15, 2)->default(0)->after('referencia_bancaria');"
+        },
+        {
+          "line": 130,
+          "declaration": "$table->decimal('tasa_oficial', 15, 6)->nullable()->after('tasa_aplicada');"
+        },
+        {
+          "line": 133,
+          "declaration": "$table->decimal('tasa_costo_usd', 15, 6)->nullable()->after('tasa_oficial');"
+        },
+        {
+          "line": 136,
+          "declaration": "$table->decimal('diferencial_costo', 15, 2)->nullable()->after('tasa_costo_usd');"
+        },
+        {
+          "line": 139,
+          "declaration": "$table->decimal('diferencial_oficial', 15, 2)->nullable()->after('diferencial_costo');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": true,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        38,
+        39,
+        40,
+        44
+      ]
+    },
+    {
+      "order": 64,
+      "path": "database/migrations/2026_10_13_000001_hr_nucleo_rrhh.php",
+      "bytes": 7801,
+      "sha256": "6436bb24a9847ac3184f87e5203c724727755022ed62e17c6990e4aa049c81cc",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "salary_structures",
+        "salary_structure_details",
+        "employees",
+        "shifts",
+        "employee_shifts",
+        "leave_types",
+        "leave_applications",
+        "tips"
+      ],
+      "creates_up": [
+        "salary_structures",
+        "salary_structure_details",
+        "employees",
+        "shifts",
+        "employee_shifts",
+        "leave_types",
+        "leave_applications",
+        "tips"
+      ],
+      "fk_parent_tables_literal": [
+        "salary_structures",
+        "users",
+        "employees",
+        "shifts",
+        "leave_types"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 23,
+          "declaration": "$table->string('nombre', 120)->unique();"
+        },
+        {
+          "line": 31,
+          "declaration": "$table->foreignId('salary_structure_id')->constrained('salary_structures')->cascadeOnDelete();"
+        },
+        {
+          "line": 34,
+          "declaration": "$table->enum('tipo', ['ingreso', 'deduccion']);"
+        },
+        {
+          "line": 37,
+          "declaration": "$table->decimal('valor', 10, 4)->default(0); // Parámetro (multiplicador, monto fijo, etc.)"
+        },
+        {
+          "line": 43,
+          "declaration": "$table->unique(['salary_structure_id', 'codigo'], 'uq_estructura_codigo');"
+        },
+        {
+          "line": 51,
+          "declaration": "$table->foreignId('user_id')->nullable()->unique()->constrained('users')->nullOnDelete();"
+        },
+        {
+          "line": 52,
+          "declaration": "$table->string('codigo_empleado', 20)->unique();"
+        },
+        {
+          "line": 53,
+          "declaration": "$table->foreignId('salary_structure_id')->nullable()->constrained('salary_structures')->nullOnDelete();"
+        },
+        {
+          "line": 54,
+          "declaration": "$table->enum('tipo_contrato', ['indefinido', 'plazo_fijo', 'obra_labor', 'servicios_profesionales'])->default('indefinido');"
+        },
+        {
+          "line": 57,
+          "declaration": "$table->enum('estado_laboral', ['activo', 'vacaciones', 'licencia', 'suspendido', 'retirado'])->default('activo');"
+        },
+        {
+          "line": 59,
+          "declaration": "$table->decimal('salario_base', 10, 2)->default(0);"
+        },
+        {
+          "line": 60,
+          "declaration": "$table->enum('periodicidad_pago', ['semanal', 'quincenal', 'mensual'])->default('quincenal');"
+        },
+        {
+          "line": 75,
+          "declaration": "$table->string('nombre', 120)->unique();"
+        },
+        {
+          "line": 85,
+          "declaration": "$table->foreignId('employee_id')->constrained('employees')->cascadeOnDelete();"
+        },
+        {
+          "line": 86,
+          "declaration": "$table->foreignId('shift_id')->constrained('shifts')->cascadeOnDelete();"
+        },
+        {
+          "line": 91,
+          "declaration": "$table->index(['employee_id', 'vigente_desde']);"
+        },
+        {
+          "line": 99,
+          "declaration": "$table->string('codigo', 20)->unique();"
+        },
+        {
+          "line": 100,
+          "declaration": "$table->string('nombre', 120)->unique();"
+        },
+        {
+          "line": 109,
+          "declaration": "$table->foreignId('employee_id')->constrained('employees')->cascadeOnDelete();"
+        },
+        {
+          "line": 110,
+          "declaration": "$table->foreignId('leave_type_id')->constrained('leave_types')->restrictOnDelete();"
+        },
+        {
+          "line": 113,
+          "declaration": "$table->decimal('dias', 5, 2)->default(1);"
+        },
+        {
+          "line": 115,
+          "declaration": "$table->enum('estado', ['pendiente', 'aprobada', 'rechazada', 'cancelada'])->default('pendiente');"
+        },
+        {
+          "line": 116,
+          "declaration": "$table->foreignId('revisado_por')->nullable()->constrained('users')->nullOnDelete();"
+        },
+        {
+          "line": 121,
+          "declaration": "$table->index(['employee_id', 'estado']);"
+        },
+        {
+          "line": 122,
+          "declaration": "$table->index(['fecha_inicio', 'fecha_fin']);"
+        },
+        {
+          "line": 130,
+          "declaration": "$table->foreignId('employee_id')->constrained('employees')->cascadeOnDelete();"
+        },
+        {
+          "line": 132,
+          "declaration": "$table->decimal('monto', 10, 2);"
+        },
+        {
+          "line": 134,
+          "declaration": "$table->enum('estado', ['pendiente', 'pagada'])->default('pendiente');"
+        },
+        {
+          "line": 140,
+          "declaration": "$table->index(['employee_id', 'estado']);"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "DDL de n?cleo RRHH sin backfill en up. El backfill de empleados se encuentra en la migraci?n 65 de corridas/colillas.",
+      "prerequisites_literal_prior_orders": [
+        2
+      ]
+    },
+    {
+      "order": 65,
+      "path": "database/migrations/2026_10_13_000002_payroll_runs_colillas_corporativo.php",
+      "bytes": 9480,
+      "sha256": "ed0359ef732fff604db2061d5ad60de9de33bbebabdd9bc6c22b9925c2ad8529",
+      "classification_up": "DDL_MAS_DATOS",
+      "dml_up": true,
+      "seeder_up": true,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "payroll_runs",
+        "salary_slips",
+        "salary_slip_details",
+        "attendances",
+        "cuentas_contables",
+        "comisiones_generadas",
+        "users",
+        "employees"
+      ],
+      "creates_up": [
+        "payroll_runs",
+        "salary_slips",
+        "salary_slip_details"
+      ],
+      "fk_parent_tables_literal": [
+        "users",
+        "payroll_runs",
+        "employees",
+        "salary_slips",
+        "shifts"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 30,
+          "declaration": "$table->enum('metodo_pago', ['efectivo', 'banco'])->default('banco');"
+        },
+        {
+          "line": 31,
+          "declaration": "$table->enum('estado', ['borrador', 'contabilizada', 'anulada'])->default('borrador');"
+        },
+        {
+          "line": 32,
+          "declaration": "$table->decimal('total_ingresos', 12, 2)->default(0);"
+        },
+        {
+          "line": 33,
+          "declaration": "$table->decimal('total_deducciones', 12, 2)->default(0);"
+        },
+        {
+          "line": 34,
+          "declaration": "$table->decimal('total_neto', 12, 2)->default(0);"
+        },
+        {
+          "line": 36,
+          "declaration": "$table->foreignId('creado_por')->nullable()->constrained('users')->nullOnDelete();"
+        },
+        {
+          "line": 39,
+          "declaration": "$table->index(['estado', 'periodo_inicio']);"
+        },
+        {
+          "line": 44,
+          "declaration": "$table->foreignId('payroll_run_id')->constrained('payroll_runs')->cascadeOnDelete();"
+        },
+        {
+          "line": 45,
+          "declaration": "$table->foreignId('employee_id')->constrained('employees')->restrictOnDelete();"
+        },
+        {
+          "line": 46,
+          "declaration": "$table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();"
+        },
+        {
+          "line": 49,
+          "declaration": "$table->decimal('salario_base', 10, 2)->default(0);"
+        },
+        {
+          "line": 50,
+          "declaration": "$table->decimal('total_ingresos', 12, 2)->default(0);"
+        },
+        {
+          "line": 51,
+          "declaration": "$table->decimal('total_deducciones', 12, 2)->default(0);"
+        },
+        {
+          "line": 52,
+          "declaration": "$table->decimal('neto_pagar', 12, 2)->default(0);"
+        },
+        {
+          "line": 53,
+          "declaration": "$table->enum('estado', ['borrador', 'pagada', 'anulada'])->default('borrador');"
+        },
+        {
+          "line": 58,
+          "declaration": "$table->index(['payroll_run_id']);"
+        },
+        {
+          "line": 63,
+          "declaration": "$table->foreignId('salary_slip_id')->constrained('salary_slips')->cascadeOnDelete();"
+        },
+        {
+          "line": 64,
+          "declaration": "$table->enum('tipo', ['ingreso', 'deduccion']);"
+        },
+        {
+          "line": 68,
+          "declaration": "$table->decimal('monto', 10, 2)->default(0);"
+        },
+        {
+          "line": 73,
+          "declaration": "$table->index(['salary_slip_id', 'tipo']);"
+        },
+        {
+          "line": 81,
+          "declaration": "$table->foreignId('shift_id')->nullable()->after('user_id')->constrained('shifts')->nullOnDelete();"
+        },
+        {
+          "line": 84,
+          "declaration": "$table->decimal('horas_trabajadas', 5, 2)->nullable()->after('minutos_tardanza');"
+        },
+        {
+          "line": 85,
+          "declaration": "$table->decimal('horas_extras', 5, 2)->default(0)->after('horas_trabajadas');"
+        },
+        {
+          "line": 86,
+          "declaration": "$table->enum('estado', ['asistio', 'tardanza', 'ausente', 'justificado'])->default('asistio')->after('horas_extras');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": true,
+      "note": "Backfill employees desde users, cuentas, asistencia y RrhhBaseSeeder.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        14,
+        27,
+        42,
+        64
+      ]
+    },
+    {
+      "order": 66,
+      "path": "database/migrations/2026_10_13_110001_admin_catalogos_base.php",
+      "bytes": 2333,
+      "sha256": "fe2d020a8eb598ee8d8187668f3b782771fc3be148d4156ff683be5c1d7d00ac",
+      "classification_up": "DDL_MAS_DATOS",
+      "dml_up": false,
+      "seeder_up": true,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "customer_groups",
+        "service_categories",
+        "tax_templates"
+      ],
+      "creates_up": [
+        "customer_groups",
+        "service_categories",
+        "tax_templates"
+      ],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [
+        {
+          "line": 25,
+          "declaration": "$table->string('name', 120)->unique();"
+        },
+        {
+          "line": 29,
+          "declaration": "$table->decimal('discount_percent', 5, 2)->default(0);"
+        },
+        {
+          "line": 36,
+          "declaration": "$table->string('name', 120)->unique();"
+        },
+        {
+          "line": 45,
+          "declaration": "$table->string('name', 120)->unique();"
+        },
+        {
+          "line": 46,
+          "declaration": "$table->decimal('rate', 5, 2)->default(0); // % de impuesto"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": []
+    },
+    {
+      "order": 67,
+      "path": "database/migrations/2026_10_13_110002_admin_clientes_ar.php",
+      "bytes": 1572,
+      "sha256": "ec3f6694b66605992e0dee97da9f45ccf923541f961d3cda2e2cf125b57b2d7d",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "clients"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [
+        "customer_groups"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 24,
+          "declaration": "$table->foreignId('customer_group_id')"
+        },
+        {
+          "line": 26,
+          "declaration": "->constrained('customer_groups')"
+        },
+        {
+          "line": 27,
+          "declaration": "->nullOnDelete();"
+        },
+        {
+          "line": 28,
+          "declaration": "$table->decimal('credit_limit', 12, 2)->nullable();"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        10,
+        66
+      ]
+    },
+    {
+      "order": 68,
+      "path": "database/migrations/2026_10_13_110003_admin_servicios_pricing.php",
+      "bytes": 2988,
+      "sha256": "72d085d958d9a86c2f1cbc7927f261236db5c77ce5e6b355ff0a6a6ecd5a2d6e",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "services",
+        "service_variants",
+        "sale_details"
+      ],
+      "creates_up": [
+        "service_variants"
+      ],
+      "fk_parent_tables_literal": [
+        "service_categories",
+        "tax_templates",
+        "services",
+        "service_variants"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 22,
+          "declaration": "$table->foreignId('service_category_id')"
+        },
+        {
+          "line": 24,
+          "declaration": "->constrained('service_categories')"
+        },
+        {
+          "line": 25,
+          "declaration": "->nullOnDelete();"
+        },
+        {
+          "line": 26,
+          "declaration": "$table->foreignId('tax_template_id')"
+        },
+        {
+          "line": 28,
+          "declaration": "->constrained('tax_templates')"
+        },
+        {
+          "line": 29,
+          "declaration": "->nullOnDelete();"
+        },
+        {
+          "line": 37,
+          "declaration": "$table->foreignId('service_id')->constrained('services')->cascadeOnDelete();"
+        },
+        {
+          "line": 39,
+          "declaration": "$table->decimal('price', 10, 2);"
+        },
+        {
+          "line": 46,
+          "declaration": "$table->index(['service_id', 'sort_order']);"
+        },
+        {
+          "line": 52,
+          "declaration": "$table->foreignId('service_variant_id')"
+        },
+        {
+          "line": 54,
+          "declaration": "->constrained('service_variants')"
+        },
+        {
+          "line": 55,
+          "declaration": "->nullOnDelete();"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        17,
+        18,
+        66
+      ]
+    },
+    {
+      "order": 69,
+      "path": "database/migrations/2026_10_13_110004_admin_bom_consumo_real.php",
+      "bytes": 2068,
+      "sha256": "745d7d2d68fbf4b9233f9433abd567878ce9970c85a376d23afb1cda606a791a",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "service_formulas",
+        "sale_detail_consumptions"
+      ],
+      "creates_up": [
+        "sale_detail_consumptions"
+      ],
+      "fk_parent_tables_literal": [
+        "sale_details",
+        "items"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 29,
+          "declaration": "$table->foreignId('sale_detail_id')->constrained('sale_details')->cascadeOnDelete();"
+        },
+        {
+          "line": 32,
+          "declaration": "$table->foreignId('item_id')->constrained('items')->restrictOnDelete();"
+        },
+        {
+          "line": 34,
+          "declaration": "$table->decimal('quantity_standard', 10, 2)->default(0);"
+        },
+        {
+          "line": 36,
+          "declaration": "$table->decimal('quantity_actual', 10, 2);"
+        },
+        {
+          "line": 39,
+          "declaration": "$table->unique(['sale_detail_id', 'item_id']);"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        5,
+        18,
+        21
+      ]
+    },
+    {
+      "order": 70,
+      "path": "database/migrations/2026_10_14_000001_scm_ap_corporativo.php",
+      "bytes": 9291,
+      "sha256": "cd96ea54662e79404b00685181bff7c900066b6dee31d0893adbcce35dec6197",
+      "classification_up": "DDL_MAS_DATOS",
+      "dml_up": false,
+      "seeder_up": true,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "providers",
+        "purchase_invoices",
+        "purchase_invoice_lines",
+        "stock_ledger_entries",
+        "cuentas_por_pagar",
+        "lotes"
+      ],
+      "creates_up": [
+        "purchase_invoices",
+        "purchase_invoice_lines",
+        "stock_ledger_entries"
+      ],
+      "fk_parent_tables_literal": [
+        "providers",
+        "users",
+        "purchase_invoices",
+        "items",
+        "purchase_invoice_lines"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 44,
+          "declaration": "$table->foreignId('provider_id')->constrained('providers')->restrictOnDelete();"
+        },
+        {
+          "line": 45,
+          "declaration": "$table->unsignedBigInteger('cuenta_por_pagar_id')->nullable()->index();"
+        },
+        {
+          "line": 48,
+          "declaration": "$table->enum('condicion_pago', ['credito', 'contado'])->default('credito');"
+        },
+        {
+          "line": 50,
+          "declaration": "$table->decimal('subtotal', 15, 2)->default(0);"
+        },
+        {
+          "line": 51,
+          "declaration": "$table->decimal('descuento', 15, 2)->default(0);"
+        },
+        {
+          "line": 52,
+          "declaration": "$table->decimal('gastos_envio', 15, 2)->default(0);"
+        },
+        {
+          "line": 53,
+          "declaration": "$table->decimal('impuestos', 15, 2)->default(0);"
+        },
+        {
+          "line": 54,
+          "declaration": "$table->decimal('total', 15, 2)->default(0);"
+        },
+        {
+          "line": 55,
+          "declaration": "$table->enum('estado', ['registrada', 'anulada'])->default('registrada');"
+        },
+        {
+          "line": 58,
+          "declaration": "$table->foreignId('usuario_id')->nullable()->constrained('users')->nullOnDelete();"
+        },
+        {
+          "line": 61,
+          "declaration": "$table->index(['provider_id', 'fecha_factura']);"
+        },
+        {
+          "line": 69,
+          "declaration": "$table->foreignId('purchase_invoice_id')->constrained('purchase_invoices')->cascadeOnDelete();"
+        },
+        {
+          "line": 70,
+          "declaration": "$table->foreignId('item_id')->nullable()->constrained('items')->nullOnDelete();"
+        },
+        {
+          "line": 72,
+          "declaration": "$table->decimal('cantidad', 12, 4);"
+        },
+        {
+          "line": 73,
+          "declaration": "$table->decimal('costo_unitario', 15, 6);"
+        },
+        {
+          "line": 74,
+          "declaration": "$table->decimal('costo_unitario_final', 15, 6);"
+        },
+        {
+          "line": 75,
+          "declaration": "$table->decimal('impuesto_porcentaje', 5, 2)->default(0);"
+        },
+        {
+          "line": 76,
+          "declaration": "$table->decimal('impuesto_monto', 15, 2)->default(0);"
+        },
+        {
+          "line": 77,
+          "declaration": "$table->decimal('valor_neto', 15, 2)->default(0);"
+        },
+        {
+          "line": 78,
+          "declaration": "$table->decimal('total_linea', 15, 2)->default(0);"
+        },
+        {
+          "line": 90,
+          "declaration": "$table->foreignId('item_id')->nullable()->constrained('items')->nullOnDelete();"
+        },
+        {
+          "line": 92,
+          "declaration": "$table->enum('movimiento', ['entrada', 'salida', 'ajuste']);"
+        },
+        {
+          "line": 96,
+          "declaration": "$table->decimal('cantidad', 15, 4);"
+        },
+        {
+          "line": 97,
+          "declaration": "$table->decimal('volumen', 15, 4)->nullable();"
+        },
+        {
+          "line": 98,
+          "declaration": "$table->decimal('costo_unitario', 15, 6)->default(0);"
+        },
+        {
+          "line": 99,
+          "declaration": "$table->decimal('valor', 15, 2)->default(0);"
+        },
+        {
+          "line": 100,
+          "declaration": "$table->decimal('saldo_cantidad', 15, 4)->default(0);"
+        },
+        {
+          "line": 101,
+          "declaration": "$table->decimal('saldo_volumen', 15, 4)->nullable();"
+        },
+        {
+          "line": 102,
+          "declaration": "$table->decimal('saldo_valor', 15, 2)->default(0);"
+        },
+        {
+          "line": 103,
+          "declaration": "$table->decimal('costo_promedio', 15, 6)->default(0);"
+        },
+        {
+          "line": 104,
+          "declaration": "$table->foreignId('usuario_id')->nullable()->constrained('users')->nullOnDelete();"
+        },
+        {
+          "line": 108,
+          "declaration": "$table->index(['item_id', 'fecha']);"
+        },
+        {
+          "line": 109,
+          "declaration": "$table->index(['item_id', 'id']);"
+        },
+        {
+          "line": 110,
+          "declaration": "$table->index(['referencia_tipo', 'referencia_id']);"
+        },
+        {
+          "line": 117,
+          "declaration": "$table->foreignId('purchase_invoice_id')->nullable()->after('gasto_id')->constrained('purchase_invoices')->nullOnDelete();"
+        },
+        {
+          "line": 130,
+          "declaration": "$table->foreignId('purchase_invoice_line_id')->nullable()->after('item_id')->constrained('purchase_invoice_lines')->nullOnDelete();"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": true,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        5,
+        19,
+        32,
+        55
+      ]
+    },
+    {
+      "order": 71,
+      "path": "database/migrations/2026_10_15_000001_create_company_targets_table.php",
+      "bytes": 1169,
+      "sha256": "b5e0cb4ecae264ff42bd0eb9b17e3ea37a5589eeade556b6318af27189ace65f",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "company_targets"
+      ],
+      "creates_up": [
+        "company_targets"
+      ],
+      "fk_parent_tables_literal": [
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 20,
+          "declaration": "$table->date('periodo')->unique();"
+        },
+        {
+          "line": 22,
+          "declaration": "$table->decimal('monto', 15, 2);"
+        },
+        {
+          "line": 24,
+          "declaration": "$table->foreignId('creado_por')->nullable()->constrained('users')->nullOnDelete();"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2
+      ]
+    },
+    {
+      "order": 72,
+      "path": "database/migrations/2026_10_26_000001_seguridad_rbac_aprobaciones.php",
+      "bytes": 6380,
+      "sha256": "b9624fe4a238b3ab42a4d6d08ada66d5cb3d35da751f182be0df8ffa43f5cb08",
+      "classification_up": "DDL_MAS_DATOS",
+      "dml_up": true,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "excluida",
+      "tables_literal_references": [
+        "users",
+        "roles",
+        "sales",
+        "purchase_invoices"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 75,
+          "declaration": "$table->foreignId('aprobada_por')->nullable()->after('aprobada_at')->constrained('users');"
+        },
+        {
+          "line": 93,
+          "declaration": "$table->foreignId('aprobada_por')->nullable()->after('aprobada_at')->constrained('users');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": true,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        1,
+        2,
+        18,
+        70
+      ]
+    },
+    {
+      "order": 73,
+      "path": "database/migrations/2026_11_06_191459_create_notifications_table.php",
+      "bytes": 1232,
+      "sha256": "607e761a8edaf00a02ae0ecec68c5b4b375f5784ee079b97a401f29da4ea46c5",
+      "classification_up": "DDL_ESTRUCTURAL",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": false,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "notifications"
+      ],
+      "creates_up": [
+        "notifications"
+      ],
+      "fk_parent_tables_literal": [
+        "users"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 16,
+          "declaration": "$table->foreignId('user_id')->constrained('users')->onDelete('cascade');"
+        },
+        {
+          "line": 26,
+          "declaration": "$table->index(['user_id', 'read', 'created_at']);"
+        },
+        {
+          "line": 27,
+          "declaration": "$table->index(['type', 'read']);"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2
+      ]
+    },
+    {
+      "order": 74,
+      "path": "database/migrations/2026_11_13_000001_point_appointments_to_services.php",
+      "bytes": 4274,
+      "sha256": "40f4275c30fb29b89056a88e39757c4e137a13fbf8fe9b7b6ce50aad5ea0e253",
+      "classification_up": "DDL_CON_PREFLIGHT",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": true,
+      "helpers": [
+        "changeReference"
+      ],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "appointments",
+        "items",
+        "services"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [
+        {
+          "line": 29,
+          "declaration": "if (count($tables) !== 3 || collect($tables)->contains(fn ($table) => $table->ENGINE !== 'InnoDB')) {"
+        },
+        {
+          "line": 60,
+          "declaration": "$connection->statement(\"ALTER TABLE `appointments` DROP FOREIGN KEY `$oldName`, ADD CONSTRAINT `$newName` FOREIGN KEY (`service_id`) REFERENCES `$target` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION\");"
+        }
+      ],
+      "down_destructive": false,
+      "dml_down": false,
+      "note": "H13-D: helper inspecciona tipos/FK/InnoDB y exige appointments vac?o antes de reemplazar FK items por services; DROP FOREIGN KEY estructural en helper, no DML.",
+      "prerequisites_literal_prior_orders": [
+        11,
+        17,
+        18
+      ]
+    },
+    {
+      "order": 75,
+      "path": "database/migrations/2026_11_14_000001_add_fractional_inventory_representation.php",
+      "bytes": 6025,
+      "sha256": "c88e31ffcb36de8118bda2346713104eb47a8055e88e368944d80016c2fd9dfb",
+      "classification_up": "DDL_CON_PREFLIGHT",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": true,
+      "helpers": [
+        "assertEngine"
+      ],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "items",
+        "stock_ledger_entries",
+        "lotes"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [
+        {
+          "line": 33,
+          "declaration": "$t->decimal('volumen_abierto', 8, 2)->nullable();"
+        },
+        {
+          "line": 34,
+          "declaration": "$t->decimal('volumen_entrada', 15, 2)->nullable();"
+        },
+        {
+          "line": 35,
+          "declaration": "$t->decimal('capacidad_envase', 8, 2)->nullable();"
+        },
+        {
+          "line": 38,
+          "declaration": "$t->unique('open_item_guard', 'lotes_one_open_item_unique');"
+        },
+        {
+          "line": 40,
+          "declaration": "DB::statement('ALTER TABLE items ADD CONSTRAINT items_representation_check CHECK (inventory_representation_version IS NULL OR (inventory_representation_version = 2 AND is_fractionable = 1 AND existencia_actual >= 0 AND total_volume > 0 AND current_volume BETWEEN 0 AND total_volume AND existencia_actual * total_volume + current_volume <= 99999999999.99))');"
+        },
+        {
+          "line": 41,
+          "declaration": "DB::statement('ALTER TABLE stock_ledger_entries ADD CONSTRAINT ledger_representation_check CHECK (inventory_representation_version IS NULL OR (inventory_representation_version = 2 AND volumen IS NOT NULL AND saldo_volumen IS NOT NULL AND saldo_volumen >= 0 AND saldo_cantidad >= 0))');"
+        },
+        {
+          "line": 42,
+          "declaration": "DB::statement(\"ALTER TABLE lotes ADD CONSTRAINT lotes_representation_check CHECK ("
+        },
+        {
+          "line": 92,
+          "declaration": "if (count($tables) !== 4 || collect($tables)->contains(fn ($t) => $t->ENGINE !== 'InnoDB')) {"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        5,
+        55,
+        70
+      ]
+    },
+    {
+      "order": 76,
+      "path": "database/migrations/2026_11_14_000002_create_stock_ledger_lot_allocations.php",
+      "bytes": 4574,
+      "sha256": "bd83eb8912b4676f9303ab58150562a5fec119c8b354f8bf7aee51683401bcce",
+      "classification_up": "DDL_CON_PREFLIGHT",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": true,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "stock_ledger_lot_allocations",
+        "lotes",
+        "stock_ledger_entries"
+      ],
+      "creates_up": [
+        "stock_ledger_lot_allocations"
+      ],
+      "fk_parent_tables_literal": [
+        "sale_details",
+        "stock_ledger_entries",
+        "lotes",
+        "stock_ledger_lot_allocations"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 21,
+          "declaration": "$t->unique(['id', 'item_id'], 'lotes_id_item_allocation_unique');"
+        },
+        {
+          "line": 24,
+          "declaration": "$t->unique(['id', 'item_id'], 'ledger_id_item_allocation_unique');"
+        },
+        {
+          "line": 31,
+          "declaration": "$t->foreignId('sale_detail_id')->nullable()->constrained('sale_details')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 32,
+          "declaration": "$t->decimal('physical_delta', 15, 2);"
+        },
+        {
+          "line": 34,
+          "declaration": "$t->decimal('container_capacity', 8, 2);"
+        },
+        {
+          "line": 37,
+          "declaration": "$t->decimal('open_before', 8, 2);"
+        },
+        {
+          "line": 38,
+          "declaration": "$t->decimal('open_after', 8, 2);"
+        },
+        {
+          "line": 39,
+          "declaration": "$t->decimal('value_delta', 15, 2);"
+        },
+        {
+          "line": 40,
+          "declaration": "$t->unsignedBigInteger('reverses_allocation_id')->nullable()->unique();"
+        },
+        {
+          "line": 42,
+          "declaration": "$t->unique(['id', 'item_id', 'lote_id'], 'allocations_original_lot_unique');"
+        },
+        {
+          "line": 43,
+          "declaration": "$t->foreign(['stock_ledger_entry_id', 'item_id'], 'allocation_ledger_item_fk')->references(['id', 'item_id'])->on('stock_ledger_entries')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 44,
+          "declaration": "$t->foreign(['lote_id', 'item_id'], 'allocation_lot_item_fk')->references(['id', 'item_id'])->on('lotes')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 45,
+          "declaration": "$t->foreign(['reverses_allocation_id', 'item_id', 'lote_id'], 'allocation_original_lot_fk')->references(['id', 'item_id', 'lote_id'])->on('stock_ledger_lot_allocations')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 47,
+          "declaration": "DB::statement(\"ALTER TABLE stock_ledger_lot_allocations ADD CONSTRAINT allocation_physical_check CHECK ("
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        18,
+        55,
+        70
+      ]
+    },
+    {
+      "order": 77,
+      "path": "database/migrations/2026_11_14_000003_add_consumption_composition_evidence.php",
+      "bytes": 1810,
+      "sha256": "b32b0f859cf12357c8fb467da3ad4aa560402eeeed00061e0c1f1b84b92e7c6b",
+      "classification_up": "DDL_CON_PREFLIGHT",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": true,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "stock_ledger_lot_allocations",
+        "sale_details",
+        "stock_ledger_entries"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [
+        "sale_details"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 22,
+          "declaration": "Schema::table('stock_ledger_entries', fn (Blueprint $t) => $t->foreignId('sale_detail_id')->nullable()->constrained('sale_details')->restrictOnDelete()->restrictOnUpdate());"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        18,
+        70,
+        76
+      ]
+    },
+    {
+      "order": 78,
+      "path": "database/migrations/2026_11_14_000004_add_sale_annulment_evidence.php",
+      "bytes": 1071,
+      "sha256": "4f5cdffa49acf7483cb10bfbbfb9562bca0f267c97c2b35487ceeb5733d51c13",
+      "classification_up": "DDL_CON_PREFLIGHT",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": true,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "sales"
+      ],
+      "creates_up": [],
+      "fk_parent_tables_literal": [],
+      "contracts_source_lines": [],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        18
+      ]
+    },
+    {
+      "order": 79,
+      "path": "database/migrations/2026_11_14_000005_create_inventory_opening_documents.php",
+      "bytes": 9975,
+      "sha256": "f20eebf7a9d19d7b3d5fe8cbfc6287a1aa07969634a2279235b89f62d4f0a06e",
+      "classification_up": "DDL_CON_PREFLIGHT",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": true,
+      "helpers": [
+        "prerequisites"
+      ],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "inventory_openings",
+        "inventory_opening_lines"
+      ],
+      "creates_up": [
+        "inventory_openings",
+        "inventory_opening_lines"
+      ],
+      "fk_parent_tables_literal": [
+        "users",
+        "cuentas_contables",
+        "asientos_contables",
+        "inventory_openings",
+        "items",
+        "lotes",
+        "stock_ledger_entries"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 34,
+          "declaration": "if ($engines->count() !== count($parents) || $engines->contains(fn ($r) => $r->ENGINE !== 'InnoDB')"
+        },
+        {
+          "line": 45,
+          "declaration": "$t->engine = 'InnoDB';"
+        },
+        {
+          "line": 47,
+          "declaration": "$t->char('operation_uuid',36)->charset('ascii')->collation('ascii_bin')->unique('opening_uuid_unique');"
+        },
+        {
+          "line": 55,
+          "declaration": "$t->foreignId('executed_by')->constrained('users')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 56,
+          "declaration": "$t->foreignId('counted_by')->nullable()->constrained('users')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 57,
+          "declaration": "$t->foreignId('supervised_by')->nullable()->constrained('users')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 60,
+          "declaration": "$t->foreignId('counterpart_account_id')->nullable()->constrained('cuentas_contables')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 61,
+          "declaration": "$t->decimal('total_value_nio',15,2)->nullable();"
+        },
+        {
+          "line": 62,
+          "declaration": "$t->foreignId('result_asiento_id')->nullable()->unique('opening_asiento_unique')->constrained('asientos_contables')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 65,
+          "declaration": "DB::statement(\"ALTER TABLE inventory_openings ADD CONSTRAINT opening_identity_check CHECK ("
+        },
+        {
+          "line": 71,
+          "declaration": "DB::statement(\"ALTER TABLE inventory_openings ADD CONSTRAINT opening_{$field}_check CHECK ("
+        },
+        {
+          "line": 78,
+          "declaration": "DB::statement(\"ALTER TABLE inventory_openings ADD CONSTRAINT opening_confirmation_check CHECK ("
+        },
+        {
+          "line": 83,
+          "declaration": "$t->engine = 'InnoDB';"
+        },
+        {
+          "line": 85,
+          "declaration": "$t->foreignId('opening_id')->constrained('inventory_openings')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 87,
+          "declaration": "$t->foreignId('item_id')->constrained('items')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 92,
+          "declaration": "$t->decimal('counted_units',12,4)->nullable();"
+        },
+        {
+          "line": 93,
+          "declaration": "$t->decimal('counted_remainder',8,2)->nullable();"
+        },
+        {
+          "line": 94,
+          "declaration": "$t->decimal('container_capacity',8,2)->nullable();"
+        },
+        {
+          "line": 95,
+          "declaration": "$t->decimal('native_quantity',15,2);"
+        },
+        {
+          "line": 99,
+          "declaration": "$t->decimal('document_value_nio',15,2)->nullable();"
+        },
+        {
+          "line": 100,
+          "declaration": "$t->decimal('informational_unit_cost',15,6)->nullable();"
+        },
+        {
+          "line": 102,
+          "declaration": "$t->unsignedBigInteger('result_lot_id')->nullable()->unique('opening_line_lot_unique');"
+        },
+        {
+          "line": 103,
+          "declaration": "$t->unsignedBigInteger('result_ledger_id')->nullable()->unique('opening_line_ledger_unique');"
+        },
+        {
+          "line": 104,
+          "declaration": "$t->unique(['opening_id','position'],'opening_position_unique');"
+        },
+        {
+          "line": 105,
+          "declaration": "$t->foreign(['result_lot_id','item_id'],'opening_line_lot_item_fk')->references(['id','item_id'])->on('lotes')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 106,
+          "declaration": "$t->foreign(['result_ledger_id','item_id'],'opening_line_ledger_item_fk')->references(['id','item_id'])->on('stock_ledger_entries')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 109,
+          "declaration": "DB::statement(\"ALTER TABLE inventory_opening_lines ADD CONSTRAINT opening_line_physical_check CHECK ("
+        },
+        {
+          "line": 123,
+          "declaration": "DB::statement('ALTER TABLE inventory_opening_lines ADD CONSTRAINT opening_line_value_check CHECK ("
+        },
+        {
+          "line": 127,
+          "declaration": "DB::statement(\"ALTER TABLE inventory_opening_lines ADD CONSTRAINT opening_line_{$field}_check CHECK ("
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Exige H03/H04 completos y padres InnoDB; contrato documental de apertura, no escritor f?sico autorizado.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        5,
+        27,
+        28,
+        55,
+        70
+      ]
+    },
+    {
+      "order": 80,
+      "path": "database/migrations/2026_11_16_000001_create_versioned_accounting_policies.php",
+      "bytes": 7558,
+      "sha256": "2bda91fc2590f3032f6685d59d8f765884f318b17161c02b91ffe99d6b74d866",
+      "classification_up": "DDL_CON_PREFLIGHT",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": true,
+      "helpers": [
+        "prerequisites"
+      ],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "inventory_openings",
+        "accounting_policy_versions",
+        "accounting_account_bindings",
+        "accounting_policy_audits"
+      ],
+      "creates_up": [
+        "accounting_policy_versions",
+        "accounting_account_bindings",
+        "accounting_policy_audits"
+      ],
+      "fk_parent_tables_literal": [
+        "users",
+        "accounting_policy_versions",
+        "items",
+        "cuentas_bancarias",
+        "cuentas_contables"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 27,
+          "declaration": "if (!$row || $row->ENGINE!=='InnoDB') throw new RuntimeException('AC-03A: padre ausente o motor incompatible.');"
+        },
+        {
+          "line": 31,
+          "declaration": "$t->engine='InnoDB'; $t->id(); $t->unsignedInteger('version_number')->unique();"
+        },
+        {
+          "line": 36,
+          "declaration": "$t->foreignId('created_by')->constrained('users')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 37,
+          "declaration": "$t->foreignId('approved_by')->nullable()->constrained('users')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 45,
+          "declaration": "DB::statement(\"ALTER TABLE accounting_policy_versions ADD CONSTRAINT accounting_policy_state_check CHECK ("
+        },
+        {
+          "line": 56,
+          "declaration": "$t->engine='InnoDB'; $t->id();"
+        },
+        {
+          "line": 57,
+          "declaration": "$t->foreignId('policy_version_id')->constrained('accounting_policy_versions')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 60,
+          "declaration": "$t->foreignId('item_id')->nullable()->constrained('items')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 61,
+          "declaration": "$t->foreignId('bank_account_id')->nullable()->constrained('cuentas_bancarias')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 63,
+          "declaration": "$t->foreignId('account_id')->constrained('cuentas_contables')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 65,
+          "declaration": "$t->unique(['policy_version_id','semantic_role','scope_key'],'accounting_binding_slot_unique');"
+        },
+        {
+          "line": 67,
+          "declaration": "DB::statement(\"ALTER TABLE accounting_account_bindings ADD CONSTRAINT accounting_binding_scope_check CHECK ("
+        },
+        {
+          "line": 73,
+          "declaration": "DB::statement(\"ALTER TABLE accounting_account_bindings ADD CONSTRAINT accounting_binding_{$field}_check CHECK ("
+        },
+        {
+          "line": 78,
+          "declaration": "$t->engine='InnoDB'; $t->id();"
+        },
+        {
+          "line": 79,
+          "declaration": "$t->foreignId('policy_version_id')->constrained('accounting_policy_versions')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 81,
+          "declaration": "$t->foreignId('actor_id')->constrained('users')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 85,
+          "declaration": "$t->unique(['policy_version_id','event_sequence'],'accounting_policy_audit_sequence_unique');"
+        },
+        {
+          "line": 87,
+          "declaration": "DB::statement(\"ALTER TABLE accounting_policy_audits ADD CONSTRAINT accounting_policy_audit_check CHECK ("
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        5,
+        27,
+        38,
+        79
+      ]
+    },
+    {
+      "order": 81,
+      "path": "database/migrations/2026_11_16_000002_add_accounting_event_documentation.php",
+      "bytes": 13448,
+      "sha256": "a423ad6567e802391a01333671dc15c5e7585259e38f98761e57e2ebb4fed828",
+      "classification_up": "DDL_CON_PREFLIGHT",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": true,
+      "helpers": [
+        "preflight",
+        "hash",
+        "scope"
+      ],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "accounting_policy_versions",
+        "accounting_account_bindings",
+        "detalle_asientos",
+        "movimientos_bancarios",
+        "accounting_policy_authorizations",
+        "asientos_contables",
+        "accounting_event_operations",
+        "accounting_entry_line_resolutions"
+      ],
+      "creates_up": [
+        "accounting_policy_authorizations",
+        "accounting_event_operations",
+        "accounting_entry_line_resolutions"
+      ],
+      "fk_parent_tables_literal": [
+        "cuentas_bancarias",
+        "users",
+        "accounting_policy_versions",
+        "accounting_policy_authorizations",
+        "movimientos_bancarios",
+        "asientos_contables",
+        "accounting_event_operations",
+        "detalle_asientos",
+        "accounting_account_bindings"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 20,
+          "declaration": "$t->foreignId('bank_account_id')->constrained('cuentas_bancarias')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 29,
+          "declaration": "if(!$row||$row->ENGINE!=='InnoDB')throw new RuntimeException('Padres InnoDB requeridos.');"
+        },
+        {
+          "line": 31,
+          "declaration": "Schema::table('accounting_policy_versions',fn(Blueprint $t)=>$t->unique(['id','content_hash'],'policy_id_hash_uq'));"
+        },
+        {
+          "line": 32,
+          "declaration": "Schema::table('accounting_account_bindings',fn(Blueprint $t)=>$t->unique(['id','policy_version_id','account_id','semantic_role','scope_key','bank_account_id'],'binding_identity_uq'));"
+        },
+        {
+          "line": 33,
+          "declaration": "Schema::table('detalle_asientos',fn(Blueprint $t)=>$t->unique(['id','asiento_id','cuenta_id'],'detail_identity_uq'));"
+        },
+        {
+          "line": 34,
+          "declaration": "Schema::table('movimientos_bancarios',fn(Blueprint $t)=>$t->unique(['id','asiento_contable_id','cuenta_bancaria_id'],'bank_move_identity_uq'));"
+        },
+        {
+          "line": 36,
+          "declaration": "$t->engine='InnoDB';$t->id();$this->scope($t);$t->string('action',16)->charset('ascii')->collation('ascii_bin');"
+        },
+        {
+          "line": 38,
+          "declaration": "$t->foreignId('actor_id')->constrained('users')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 41,
+          "declaration": "$t->foreign(['policy_version_id','policy_hash'],'auth_policy_fk')->references(['id','content_hash'])->on('accounting_policy_versions')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 42,
+          "declaration": "$t->unique(['id','action','policy_version_id','policy_hash','purpose','event_key','bank_account_id','currency','environment'],'auth_context_uq');"
+        },
+        {
+          "line": 43,
+          "declaration": "$t->unique(['id','action','policy_version_id','policy_hash'],'auth_entry_uq');"
+        },
+        {
+          "line": 44,
+          "declaration": "$t->unique(['parent_id','action'],'auth_parent_action_uq');"
+        },
+        {
+          "line": 47,
+          "declaration": "$t->foreign(['parent_id','parent_action','policy_version_id','policy_hash','purpose','event_key','bank_account_id','currency','environment'],'auth_parent_fk')"
+        },
+        {
+          "line": 48,
+          "declaration": "->references(['id','action','policy_version_id','policy_hash','purpose','event_key','bank_account_id','currency','environment'])->on('accounting_policy_authorizations')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 50,
+          "declaration": "DB::statement(\"ALTER TABLE accounting_policy_authorizations ADD CONSTRAINT auth_contract_ck CHECK ("
+        },
+        {
+          "line": 64,
+          "declaration": "$t->foreign(['accounting_policy_version_id','accounting_policy_hash'],'entry_policy_fk')->references(['id','content_hash'])->on('accounting_policy_versions')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 65,
+          "declaration": "$t->foreign(['accounting_authorization_id','accounting_authorization_action','accounting_policy_version_id','accounting_policy_hash'],'entry_auth_fk')"
+        },
+        {
+          "line": 66,
+          "declaration": "->references(['id','action','policy_version_id','policy_hash'])->on('accounting_policy_authorizations')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 67,
+          "declaration": "$t->unique(['id','accounting_policy_version_id','accounting_policy_hash','accounting_authorization_id'],'entry_policy_identity_uq');"
+        },
+        {
+          "line": 69,
+          "declaration": "DB::statement(\"ALTER TABLE asientos_contables ADD CONSTRAINT entry_policy_ck CHECK ("
+        },
+        {
+          "line": 74,
+          "declaration": "$t->engine='InnoDB';$t->id();$t->char('operation_uuid',36)->charset('ascii')->collation('ascii_bin')->unique('event_uuid_uq');"
+        },
+        {
+          "line": 77,
+          "declaration": "$t->foreignId('created_by')->constrained('users')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 78,
+          "declaration": "$t->string('classification',16)->charset('ascii')->collation('ascii_bin');$t->decimal('amount',15,2);$t->date('recognition_date');"
+        },
+        {
+          "line": 81,
+          "declaration": "$t->foreign(['authorization_id','authorization_action','policy_version_id','policy_hash','purpose','event_key','bank_account_id','currency','environment'],'operation_auth_fk')"
+        },
+        {
+          "line": 82,
+          "declaration": "->references(['id','action','policy_version_id','policy_hash','purpose','event_key','bank_account_id','currency','environment'])->on('accounting_policy_authorizations')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 83,
+          "declaration": "$t->foreign(['result_movement_id','result_asiento_id','bank_account_id'],'operation_move_fk')->references(['id','asiento_contable_id','cuenta_bancaria_id'])->on('movimientos_bancarios')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 84,
+          "declaration": "$t->foreign(['result_asiento_id','policy_version_id','policy_hash','authorization_id'],'operation_entry_fk')->references(['id','accounting_policy_version_id','accounting_policy_hash','accounting_authorization_id'])->on('asientos_contables')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 85,
+          "declaration": "$t->unique(['id','policy_version_id','policy_hash','authorization_id','bank_account_id','result_movement_id','result_asiento_id'],'operation_result_uq');"
+        },
+        {
+          "line": 87,
+          "declaration": "DB::statement(\"ALTER TABLE accounting_event_operations ADD CONSTRAINT operation_contract_ck CHECK ("
+        },
+        {
+          "line": 95,
+          "declaration": "$t->engine='InnoDB';$t->id();$t->unsignedBigInteger('operation_id');$t->unsignedBigInteger('policy_version_id');$this->hash($t,'policy_hash');"
+        },
+        {
+          "line": 97,
+          "declaration": "$t->unsignedBigInteger('detail_id')->unique('resolution_detail_uq');$t->unsignedBigInteger('binding_id');$t->unsignedBigInteger('account_id');"
+        },
+        {
+          "line": 101,
+          "declaration": "$t->foreign(['operation_id','policy_version_id','policy_hash','authorization_id','bank_account_id','movement_id','asiento_id'],'resolution_operation_fk')"
+        },
+        {
+          "line": 102,
+          "declaration": "->references(['id','policy_version_id','policy_hash','authorization_id','bank_account_id','result_movement_id','result_asiento_id'])->on('accounting_event_operations')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 103,
+          "declaration": "$t->foreign(['detail_id','asiento_id','account_id'],'resolution_detail_fk')->references(['id','asiento_id','cuenta_id'])->on('detalle_asientos')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 104,
+          "declaration": "$t->foreign(['binding_id','policy_version_id','account_id','semantic_role','scope_key','bank_account_id'],'resolution_binding_fk')"
+        },
+        {
+          "line": 105,
+          "declaration": "->references(['id','policy_version_id','account_id','semantic_role','scope_key','bank_account_id'])->on('accounting_account_bindings')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 107,
+          "declaration": "DB::statement(\"ALTER TABLE accounting_entry_line_resolutions ADD CONSTRAINT resolution_contract_ck CHECK (contract_version=1 AND semantic_role IN ('gasto.cargo_bancario','fondos.banco'))\");"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Clasificaci?n est?tica de up; declaraciones pueden incluir helpers/down como referencia, no DDL ejecutable.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        28,
+        29,
+        38,
+        40,
+        80
+      ]
+    },
+    {
+      "order": 82,
+      "path": "database/migrations/2026_11_16_000003_create_bank_charge_refunds.php",
+      "bytes": 6164,
+      "sha256": "46c38ac025016ae93cdcf742404016b7436c4e3b20cdd6887a4a9832bf5f721c",
+      "classification_up": "DDL_CON_PREFLIGHT",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": true,
+      "helpers": [
+        "guard",
+        "hash"
+      ],
+      "identity_bound": true,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "bank_charge_reversals",
+        "bank_charge_reversal_lines"
+      ],
+      "creates_up": [
+        "bank_charge_reversals",
+        "bank_charge_reversal_lines"
+      ],
+      "fk_parent_tables_literal": [
+        "cuentas_bancarias",
+        "users",
+        "accounting_event_operations",
+        "movimientos_bancarios",
+        "asientos_contables",
+        "monedas",
+        "bank_charge_reversals",
+        "detalle_asientos"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 18,
+          "declaration": "$t->engine='InnoDB';$t->id();$t->char('operation_uuid',36)->charset('ascii')->collation('ascii_bin')->unique('refund_uuid_uq');$this->hash($t,'content_hash');$t->json('content');"
+        },
+        {
+          "line": 19,
+          "declaration": "$t->unsignedBigInteger('original_operation_id')->unique('refund_original_uq');$t->unsignedBigInteger('original_movement_id')->unique('refund_original_move_uq');$t->unsignedBigInteger('original_asiento_id')->unique('refund_original_entry_uq');"
+        },
+        {
+          "line": 21,
+          "declaration": "$t->foreignId('bank_account_id')->constrained('cuentas_bancarias')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 22,
+          "declaration": "$t->string('purpose',16);$t->char('currency',3);$t->string('reason_code',32);$t->decimal('amount',15,2);$t->date('effective_date');$t->date('recognition_date');"
+        },
+        {
+          "line": 23,
+          "declaration": "$t->foreignId('created_by')->constrained('users')->restrictOnDelete()->restrictOnUpdate();$t->dateTime('recorded_at');$t->json('evidence');$this->hash($t,'evidence_hash');$t->string('status',16);"
+        },
+        {
+          "line": 24,
+          "declaration": "$t->unsignedBigInteger('result_movement_id')->nullable()->unique('refund_result_move_uq');$t->unsignedBigInteger('result_asiento_id')->nullable()->unique('refund_result_entry_uq');"
+        },
+        {
+          "line": 25,
+          "declaration": "$t->foreign(['original_operation_id','policy_version_id','policy_hash','authorization_id','bank_account_id','original_movement_id','original_asiento_id'],'refund_origin_fk')"
+        },
+        {
+          "line": 26,
+          "declaration": "->references(['id','policy_version_id','policy_hash','authorization_id','bank_account_id','result_movement_id','result_asiento_id'])->on('accounting_event_operations')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 27,
+          "declaration": "$t->foreign(['result_movement_id','result_asiento_id','bank_account_id'],'refund_result_fk')->references(['id','asiento_contable_id','cuenta_bancaria_id'])->on('movimientos_bancarios')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 28,
+          "declaration": "$t->foreign('result_asiento_id','refund_entry_fk')->references('id')->on('asientos_contables')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 29,
+          "declaration": "$t->unique(['id','original_asiento_id','result_asiento_id'],'refund_line_parent_uq');"
+        },
+        {
+          "line": 31,
+          "declaration": "DB::statement(\"ALTER TABLE bank_charge_reversals ADD CONSTRAINT refund_contract_ck CHECK ("
+        },
+        {
+          "line": 39,
+          "declaration": "$t->engine='InnoDB';$t->id();$t->unsignedBigInteger('reversal_id');$t->unsignedBigInteger('original_asiento_id');$t->unsignedBigInteger('reversal_asiento_id');"
+        },
+        {
+          "line": 40,
+          "declaration": "$t->unsignedBigInteger('original_detail_id')->unique('refund_original_detail_uq');$t->unsignedBigInteger('reversal_detail_id')->unique('refund_reverse_detail_uq');$t->unsignedBigInteger('account_id');"
+        },
+        {
+          "line": 41,
+          "declaration": "$t->foreignId('currency_id')->constrained('monedas')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 42,
+          "declaration": "foreach(['original_debe','original_haber','reversal_debe','reversal_haber'] as $c)$t->decimal($c,15,2);"
+        },
+        {
+          "line": 43,
+          "declaration": "$t->foreign(['reversal_id','original_asiento_id','reversal_asiento_id'],'refund_line_parent_fk')->references(['id','original_asiento_id','result_asiento_id'])->on('bank_charge_reversals')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 44,
+          "declaration": "$t->foreign(['original_detail_id','original_asiento_id','account_id'],'refund_line_original_fk')->references(['id','asiento_id','cuenta_id'])->on('detalle_asientos')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 45,
+          "declaration": "$t->foreign(['reversal_detail_id','reversal_asiento_id','account_id'],'refund_line_inverse_fk')->references(['id','asiento_id','cuenta_id'])->on('detalle_asientos')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 47,
+          "declaration": "DB::statement('ALTER TABLE bank_charge_reversal_lines ADD CONSTRAINT refund_line_ck CHECK (original_debe>=0 AND original_haber>=0 AND ((original_debe>0 AND original_haber=0) OR (original_haber>0 AND original_debe=0)) AND reversal_debe=original_haber AND reversal_haber=original_debe)');"
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Requiere identidad hist?rica y versi?n exacta; no portar ni ejecutar sin contrato nuevo.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        23,
+        28,
+        29,
+        38,
+        40,
+        81
+      ]
+    },
+    {
+      "order": 83,
+      "path": "database/migrations/2026_11_21_000001_prepare_shared_service_contract.php",
+      "bytes": 6681,
+      "sha256": "109c8704ec2de6106d1158941438dec4e1eb69d152cb6c0079deeba223179b87",
+      "classification_up": "DDL_CON_PREFLIGHT",
+      "dml_up": false,
+      "seeder_up": false,
+      "destructive_up": false,
+      "reads_or_helpers": true,
+      "helpers": [],
+      "identity_bound": false,
+      "transfer": "solo_referencia",
+      "tables_literal_references": [
+        "service_participations",
+        "sales",
+        "sale_details",
+        "comisiones_generadas"
+      ],
+      "creates_up": [
+        "service_participations"
+      ],
+      "fk_parent_tables_literal": [
+        "appointments",
+        "users",
+        "sale_details",
+        "service_participations"
+      ],
+      "contracts_source_lines": [
+        {
+          "line": 26,
+          "declaration": "$t->char('creation_key', 36)->charset('ascii')->collation('ascii_bin')->nullable()->unique('h06_sale_creation');"
+        },
+        {
+          "line": 31,
+          "declaration": "$t->char('performance_key', 36)->charset('ascii')->collation('ascii_bin')->nullable()->unique('h06_performance');"
+        },
+        {
+          "line": 32,
+          "declaration": "$t->foreignId('appointment_id')->nullable()->constrained('appointments')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 34,
+          "declaration": "$t->unique(['id','sale_id'], 'h06_detail_sale');"
+        },
+        {
+          "line": 37,
+          "declaration": "$t->engine = 'InnoDB';"
+        },
+        {
+          "line": 39,
+          "declaration": "$t->foreignId('user_id')->constrained('users')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 41,
+          "declaration": "$t->unique(['sale_detail_id','user_id'], 'h06_participant_once');"
+        },
+        {
+          "line": 42,
+          "declaration": "$t->unique(['id','sale_id','user_id'], 'h06_participant_origin');"
+        },
+        {
+          "line": 43,
+          "declaration": "$t->index('sale_id', 'h06_participant_sale');"
+        },
+        {
+          "line": 44,
+          "declaration": "$t->foreign(['sale_detail_id','sale_id'], 'h06_participant_detail')->references(['id','sale_id'])->on('sale_details')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 47,
+          "declaration": "$t->unsignedBigInteger('service_participation_id')->nullable()->unique('h06_commission_once');"
+        },
+        {
+          "line": 48,
+          "declaration": "$t->foreign(['service_participation_id','venta_id','empleado_id'], 'h06_commission_origin')"
+        },
+        {
+          "line": 49,
+          "declaration": "->references(['id','sale_id','user_id'])->on('service_participations')->restrictOnDelete()->restrictOnUpdate();"
+        },
+        {
+          "line": 51,
+          "declaration": "DB::statement(\"ALTER TABLE sales ADD CONSTRAINT h06_sale_contract CHECK ("
+        },
+        {
+          "line": 55,
+          "declaration": "DB::statement(\"ALTER TABLE sale_details ADD CONSTRAINT h06_detail_contract CHECK ("
+        }
+      ],
+      "down_destructive": true,
+      "dml_down": false,
+      "note": "Contrato H06-P1 preparado, no ejecutado; H03-B2 previo y FK compuestas.",
+      "prerequisites_literal_prior_orders": [
+        2,
+        11,
+        18,
+        42
+      ]
+    }
+  ]
+}

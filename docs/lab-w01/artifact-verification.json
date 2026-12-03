@@ -1,0 +1,37 @@
+{
+    "status":  "verified",
+    "checked_utc":  "2026-12-02T22:29:20.0852553Z",
+    "os":  {
+               "pid":  12468,
+               "launcher_pid":  12736,
+               "bind":  "127.0.0.1",
+               "port":  3317,
+               "uuid":  "9de8e5fd-ee9e-11f1-ad46-0250ee2ea75b",
+               "config_sha256":  "999140B0FA42C08BCB0BE00E941992AF964220B5CDCF114A7F2087183942D21E"
+           },
+    "private_root_acl":  true,
+    "secrets":  [
+                    {
+                        "name":  "admin",
+                        "dpapi":  true,
+                        "private_acl":  true
+                    },
+                    {
+                        "name":  "provision",
+                        "dpapi":  true,
+                        "private_acl":  true
+                    },
+                    {
+                        "name":  "runtime",
+                        "dpapi":  true,
+                        "private_acl":  true
+                    },
+                    {
+                        "name":  "observer",
+                        "dpapi":  true,
+                        "private_acl":  true
+                    }
+                ],
+    "initial_password_redacted":  true,
+    "ddl_sha256":  "418BD83B464978C3C25A15CD5D66C68F103701BE111B09C2D43935238D2655B9"
+}

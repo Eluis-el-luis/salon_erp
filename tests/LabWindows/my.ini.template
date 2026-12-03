@@ -1,0 +1,30 @@
+# LAB-W01: copy only after owner approval to E:/salon-lab-w01/my.ini.
+# Always pass --defaults-file as the FIRST mysqld option.
+[mysqld]
+basedir=E:/laragon/bin/mysql/mysql-8.4.3-winx64
+datadir=E:/salon-lab-w01/data
+port=3317
+bind-address=127.0.0.1
+mysqlx=OFF
+named-pipe=OFF
+shared-memory=OFF
+# root@localhost must resolve from loopback TCP during the secure bootstrap.
+skip-name-resolve=OFF
+partial-revokes=ON
+skip-log-bin
+skip-replica-start=ON
+local-infile=OFF
+secure-file-priv=NULL
+general-log=OFF
+slow-query-log=OFF
+log-error=E:/salon-lab-w01/logs/mysql-error.log
+pid-file=E:/salon-lab-w01/run/mysqld.pid
+tmpdir=E:/salon-lab-w01/tmp
+default-storage-engine=InnoDB
+innodb-file-per-table=ON
+innodb-buffer-pool-size=128M
+character-set-server=utf8mb4
+collation-server=utf8mb4_0900_ai_ci
+sql-mode=ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+default-time-zone=+00:00
+max-connections=20

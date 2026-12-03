@@ -1,0 +1,215 @@
+{
+    "status": "failed",
+    "stage": "retained_sale",
+    "code": "0",
+    "type": "RuntimeException",
+    "source": "w06-integration.php",
+    "line": 5,
+    "assertions_completed": 26,
+    "milestones": {
+        "ordinary": {
+            "request": {
+                "cart": [
+                    {
+                        "id": 14,
+                        "type": "producto",
+                        "quantity": 2,
+                        "precio_c": "100.00"
+                    }
+                ],
+                "discount": "20.00",
+                "action": "pagar",
+                "payments": [
+                    {
+                        "metodo": "efectivo",
+                        "moneda": "nio",
+                        "monto": "180.00",
+                        "tasa": "1.000000"
+                    }
+                ]
+            },
+            "request_sha256": "4a2b10dcab5cafdacc2987b479a470ad0c8fd68ac2fe920a4f649b2b334de690",
+            "response": {
+                "message": "Venta registrada y contabilizada con \u00e9xito",
+                "sale_id": 1,
+                "notificaciones": []
+            },
+            "observed": {
+                "sale": {
+                    "id": 1,
+                    "cashier_id": 6002,
+                    "client_id": null,
+                    "appointment_id": null,
+                    "subtotal": "200.00",
+                    "discount": "20.00",
+                    "total": "180.00",
+                    "currency": "nio",
+                    "exchange_rate": "1.00",
+                    "payment_method": "efectivo",
+                    "observations": null,
+                    "status": "pagada",
+                    "anulada_at": null,
+                    "anulada_por": null,
+                    "motivo_anulacion": null,
+                    "aprobada_at": null,
+                    "aprobada_por": null,
+                    "payload_aprobacion": null,
+                    "created_at": "2026-12-02 15:00:00",
+                    "updated_at": "2026-12-02 15:00:00"
+                },
+                "details": [
+                    {
+                        "id": 1,
+                        "sale_id": 1,
+                        "item_id": 14,
+                        "service_id": null,
+                        "service_variant_id": null,
+                        "stylist_id": null,
+                        "quantity": 2,
+                        "unit_price": "100.00",
+                        "created_at": "2026-12-02 15:00:00",
+                        "updated_at": "2026-12-02 15:00:00"
+                    }
+                ],
+                "payment": [
+                    {
+                        "id": 1,
+                        "venta_id": 1,
+                        "metodo": "efectivo",
+                        "moneda": "nio",
+                        "monto": "180.00",
+                        "tasa": "1.000000",
+                        "valor_nio": "180.00",
+                        "tipo": "pago",
+                        "created_at": "2026-12-02 15:00:00",
+                        "updated_at": "2026-12-02 15:00:00"
+                    }
+                ],
+                "item": {
+                    "id": 14,
+                    "codigo": "LAB-W06-0001",
+                    "ubicacion": null,
+                    "producto": "LAB-W06-0001 synthetic resale",
+                    "categoria": null,
+                    "marca": null,
+                    "type": "producto_venta",
+                    "precio_c": "100.00",
+                    "precio_usd": "0.00",
+                    "costo_promedio": "20.000000",
+                    "existencia_actual": 18,
+                    "stock_min": 0,
+                    "provider_id": 5,
+                    "is_fractionable": 0,
+                    "unit_measure": "unidad",
+                    "total_volume": "0.00",
+                    "current_volume": "0.00",
+                    "created_at": "2026-12-02 15:00:00",
+                    "updated_at": "2026-12-02 15:00:00",
+                    "deleted_at": null
+                },
+                "lots": [
+                    {
+                        "id": 17,
+                        "item_id": 14,
+                        "purchase_invoice_line_id": 17,
+                        "lote": "LAB-W06-0001-LOT",
+                        "fecha_entrada": "2026-12-02",
+                        "fecha_vencimiento": "2027-12-02",
+                        "cantidad_entrada": "20.0000",
+                        "cantidad_disponible": "18.0000",
+                        "costo_unitario": "20.000000",
+                        "created_at": "2026-12-02 15:00:00",
+                        "updated_at": "2026-12-02 15:00:00"
+                    }
+                ],
+                "ledger": [
+                    {
+                        "id": 24,
+                        "item_id": 14,
+                        "fecha": "2026-12-02 15:00:00",
+                        "movimiento": "salida",
+                        "origen": "venta",
+                        "referencia_tipo": "venta",
+                        "referencia_id": 1,
+                        "cantidad": "-2.0000",
+                        "volumen": null,
+                        "costo_unitario": "20.000000",
+                        "valor": "-40.00",
+                        "saldo_cantidad": "18.0000",
+                        "saldo_volumen": null,
+                        "saldo_valor": "360.00",
+                        "costo_promedio": "20.000000",
+                        "usuario_id": 6002,
+                        "notas": null,
+                        "created_at": "2026-12-02 15:00:00",
+                        "updated_at": "2026-12-02 15:00:00"
+                    }
+                ],
+                "journals": [
+                    {
+                        "entry": {
+                            "id": 32,
+                            "numero_asiento": "ING-00001",
+                            "fecha": "2026-12-02",
+                            "concepto": "Ingreso por venta de factura #1",
+                            "modulo_origen": "ventas",
+                            "referencia_id": 1,
+                            "tipo_asiento": "diario",
+                            "periodo_id": 1,
+                            "usuario_id": 6002,
+                            "estado": "contabilizado",
+                            "created_at": "2026-12-02 15:00:00",
+                            "updated_at": "2026-12-02 15:00:00"
+                        },
+                        "lines": [
+                            {
+                                "codigo": "1.1.1",
+                                "debe": "180.00",
+                                "haber": "0.00"
+                            },
+                            {
+                                "codigo": "4.4",
+                                "debe": "0.00",
+                                "haber": "200.00"
+                            },
+                            {
+                                "codigo": "4.5",
+                                "debe": "20.00",
+                                "haber": "0.00"
+                            }
+                        ]
+                    },
+                    {
+                        "entry": {
+                            "id": 33,
+                            "numero_asiento": "CMV-00001",
+                            "fecha": "2026-12-02",
+                            "concepto": "Costo de mercader\u00eda vendida en factura #1",
+                            "modulo_origen": "inventario",
+                            "referencia_id": 1,
+                            "tipo_asiento": "diario",
+                            "periodo_id": 1,
+                            "usuario_id": 6002,
+                            "estado": "contabilizado",
+                            "created_at": "2026-12-02 15:00:00",
+                            "updated_at": "2026-12-02 15:00:00"
+                        },
+                        "lines": [
+                            {
+                                "codigo": "1.1.4",
+                                "debe": "0.00",
+                                "haber": "40.00"
+                            },
+                            {
+                                "codigo": "5.1",
+                                "debe": "40.00",
+                                "haber": "0.00"
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    },
+    "reason": "Assertion: retained_original_payment_payload"
+}

@@ -1,0 +1,3465 @@
+{
+  "contract": "LAB-01-transfer-v1",
+  "date": "2026-11-23",
+  "source_commit": "3e2859c542e3340a303babc3c74460fa64fab68a",
+  "approval": "candidata_revisable_no_transferida_no_autoriza_ejecucion",
+  "privacy_review": "Selecci?n de c?digo/contratos y filtros est?ticos; identificadores y literales no clasificados excluidos. No certifica secretos ausentes por s? sola; revisi?n final del propietario requerida.",
+  "files_count": 423,
+  "total_bytes": 3535239,
+  "files": [
+    {
+      "path": "app/Exceptions/ContabilidadException.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 256,
+      "sha256": "fae482ee3629ea8794c8e1934a36229215a2b52a095cbc86cd68fdf07553fc92",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Exceptions/OpeningDocumentValidationException.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 366,
+      "sha256": "611b03fd4b36b406271884dbaa8a0664d3c408a2b74c6439a4289c2ffa394c0e",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Exports/CuentasContablesExport.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1431,
+      "sha256": "addcec665bf8cdf2732108e44b7a4049f74005d542f0158af4a578e56590826c",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Exports/KardexExport.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 3753,
+      "sha256": "0e98a3e5614701bee417ac62bcfb21306d5c726a4e93d21be9e85a3a47df16f9",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Exports/PlantillaCuentasExport.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 2152,
+      "sha256": "de0afff1c2c8fff0ae36018eaaef77ba5289867e68db711ac359b077ac45425c",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/AccountingAdministrationController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 2818,
+      "sha256": "70c9d1e308d08c3eec936429079d6c3eec95a9780b7f8af33c5687484610eb61",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/AdelantoController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 4390,
+      "sha256": "4f40f28432d2a8e4fa0827e09fc7b60c4d826db7362a2053363adcabd41c4718",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/AprobacionController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 4484,
+      "sha256": "38e2f48d75256f96d1d12977d393150f9daa60952450f34a4ec32bd194380a5b",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/ArticuloController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1006,
+      "sha256": "80dc63546951a508449420f6effb9a1b998c4562d95cef1b4d0cd28261b107bc",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/AsientoManualController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 7615,
+      "sha256": "9f40da4002cced9b05fe19e87a1198024f4fa01268b850cfcbbd63f367c6fbfc",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/AsistenciaController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 6459,
+      "sha256": "85457a69c0b61b72bb4eab494cf8d1fb2d439c88522da96599cb2cdae5227a92",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/AusenciaController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 6386,
+      "sha256": "59ed7eefc704a52b0f90cdf6cc999e96c48158081a08f0ee9d2ccf11cf06aa13",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/AutenticacionController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 2898,
+      "sha256": "03f2428e63f2508ddef10942ed33d458d6fb65f19c02abe43848fd9e4f28e99d",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/BancoController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 33136,
+      "sha256": "048328d1a77f39caf4e98782db7166aeef4f40ac01b7b1a4e6004c6c0ce5b533",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/CajaChicaController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 4603,
+      "sha256": "160a28133331ff89f0d6e6c79242793dece14519ebeab0473674038b1489338a",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/CajaController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 7267,
+      "sha256": "abc1ad79d3fada5c1382785043cfb94f48b65897953cb1e15c3b0e2b6a417072",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/CitaController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 3838,
+      "sha256": "e56ae127e1a6c1182c797d906a8b1a6b4978b52ec4effa544b3b0b73a7850fff",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/ClienteController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 6422,
+      "sha256": "d98eb6145faba909630c85e74c2d4828b5e996782c3fb304ecd3e06e03aa20c1",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/ContabilidadController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 12013,
+      "sha256": "86efd88b636d5c794102765765573813096c0ddbf028fe315df203e6a5f6040c",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/Controller.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 77,
+      "sha256": "25d1c1ef8e6cc8a376553faacfba2b07d9dfaee9bdbb84f14f77517580e9deb1",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/CuentaContableController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 11653,
+      "sha256": "3df319bd26c696b02d264d2067b44cef4c6bcacd6646e3f41bd98fe4d3e7ff70",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/CuentaPorPagarController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1874,
+      "sha256": "9351dcd4d4c70a209d78bcd6c72c97aa7a5482f97c31fec93685403f2677377a",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/FacturaCompraController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1178,
+      "sha256": "0873f43d01f436f0424b05122cdf0d41db6a02a078b945db2e2166d6f0d637c7",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/FormulaController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 4824,
+      "sha256": "5bf1225ab6a42139d6ee0ff59fd476f0ea24a0ccd3e6de482f6476889bb97e7d",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/InventarioController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 18138,
+      "sha256": "6425e7c53207d45ad28e140fe08b0563d6a9c4acca805dbdf4585011e6c5eabd",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/MermaController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 3805,
+      "sha256": "57b5d2ec6f5d9c8234581714f3e4d84f46f069746b15674c37ac387802ae43e8",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/MesaCambioController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 17518,
+      "sha256": "5e2bdffed290aa975aaf3d44d1b379b5402d97103b7928294e250ae13f23eae2",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/NominaController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 11049,
+      "sha256": "62a50130f284f6ef10aeee7c19c3b87f904908dd5c031a7c9ac9d99650ada4fa",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/NotificationController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 2573,
+      "sha256": "60dc3e58c9af5d6ff59f52044607e8c60af6ac52eea018e75aee950f01934027",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/PanelController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 8507,
+      "sha256": "1f117a2008b5cdb7bfe93414cbfdffd0b790ca480833b3bb504c056ae23c5b86",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/PeriodoContableController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 14432,
+      "sha256": "1069f99ec9ed8079a809ae966797148d3e1c8ab0a862bbab7d6ee9e2e461f215",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/PilotDemoController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 3689,
+      "sha256": "dcdce8054f7ea679640b5933faf767ce3763604a0852b609526d3b2fcb43d90b",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/PortalColaboradorController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 6063,
+      "sha256": "b220896c98210345236fd9c5ac960d0222b6dd103947c768a629ae5729f0aa51",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/ProveedorController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 5912,
+      "sha256": "09ab478ed01ca99b2ad718183f8a30346f1696e403a9e35ce2db5aefa2b428c4",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/ReporteController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 7489,
+      "sha256": "9c67e236c5bb017038a71b607789d29461872f7f8f90f4306d7db7b8d623dcdc",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/ReportPresentationDemoController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 2026,
+      "sha256": "8b8cbb043fa20898c19144565c7397e8c337169701763c8bfff6ff8f5a8d1165",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/RespaldoController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 4161,
+      "sha256": "434f9871d173f74eddf9131144201f20e6ba3a99801a7b29a652602f3af22ffa",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/RetiroController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1931,
+      "sha256": "4cdf418358b0ecc40bd87244fdf10fae76ff0e9d667854754f4022f62e9a418f",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/RrhhController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 11741,
+      "sha256": "c0d45b16cf7f063c5c8dc8ca011f9fb43e9cee1f948e31b7a6825d11bfe9f3df",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/ServicioController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 6927,
+      "sha256": "7b34d5846fb837d4a646fdb74d0a9a17d93bc06ebc7e1a5d4dde6ebea7574e81",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Controllers/VentaController.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 51152,
+      "sha256": "a595bc85af619ae2065674ccb56997d6454ffb8faabaeb4edc03677ad1458f10",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Middleware/PilotDemoAccess.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 393,
+      "sha256": "4dc891387248b26aa9c09a141672300c354b81afd9d92909489607ccd38ec60d",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Http/Middleware/RoleMiddleware.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 2011,
+      "sha256": "28a2471d36571af6d1e81cb80a798a3993ad584e9814c5e8d3fbfdd99388a7aa",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Imports/CuentasContablesImport.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 2974,
+      "sha256": "35179d7be609b1f6c9bb962e0efa95390a7e07244ce2b41111a68e1014bc0f66",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Imports/CuentasContablesReader.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 553,
+      "sha256": "b924f341b2b3185046a7e6dbfaa338efed8b35763dfce8f95a69eb4c07e8a805",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/AccountingAccountBinding.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 601,
+      "sha256": "a1719b14347bffe2109486d2ffd4159c6d967e5129b331f0b6a9a2ff317f8106",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/AccountingPolicyAudit.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 549,
+      "sha256": "9760059654baf6106d32e42e204cc4086efdf541e94f207ee03715a21403e532",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/AccountingPolicyVersion.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 762,
+      "sha256": "e518d513bed005d42d8ba8c2cdd4214b14b9b01cd6cd210bad0055dbb59e1855",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Adelanto.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 778,
+      "sha256": "f6f3b07171d7df2007cd4f165cccc3d9e03ddb529f7f6aeab70d4ccd09d7c9c6",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/AdelantoCuota.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 703,
+      "sha256": "0294511784f8e1aa33050f2196a87cf60457e5b7d70977f65996ffd5de142eb3",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Articulo.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 5828,
+      "sha256": "d45c06d942dfd0ccde433e1f6a8ef3acbe7d173955db6f68b0d8451d6c90897a",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/AsientoContable.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 752,
+      "sha256": "af85c4094dd31d6679473cb23b3ef90006d19cb4a10589f8fc549bbdcca95519",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/AsignacionTurno.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 555,
+      "sha256": "1d3f9c4b30a23b50c18f264d1576d50729181e0eff8e65e7decb87ad5f3a1273",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Asistencia.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 849,
+      "sha256": "97bb076ba18475dcef76e4e85f794411cbe420aa7123e64b889c44b4ad8e720a",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Ausencia.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 902,
+      "sha256": "add95d8dc707928b09ea38faedb6e0c4af1c8366e6578f452e67afe92925ee98",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Banco.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 376,
+      "sha256": "8ce5e486d6917b87d69bcf84125d1c2093ade803bb7687835fd17f5202c33f1d",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/CajaChica.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 574,
+      "sha256": "adbb89fd796581b373af64c86d4b40d5d694cbc13e055ef6969e23e7f05a3a29",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/CentroCosto.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 309,
+      "sha256": "3a765d5a05f7a37d86195bf218485e1b175e0ce3183da6ed0e3fc77de242e081",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/CierreMesaCambio.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 442,
+      "sha256": "e5f27aad3a2d39c746c066673be709467d38a8e628f28e5f70a37bf73cb4b799",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Cita.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 906,
+      "sha256": "df062267acf1b2c52a99a5a8eaef434637efb4ca9cdbfc0a46ad522d3cea4f74",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Cliente.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 3882,
+      "sha256": "25e469dd68387923e63625e714138e85d685723cf63dac504d6a6655f6d6a851",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/ClienteGrupo.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 721,
+      "sha256": "aae387df14648603536bd00feb629a2d6dd70c085e724446d07de3509e85d33b",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/ColillaNomina.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1736,
+      "sha256": "0aa25405e278ac2ebc641fbb963ea81b4f4516aeeaf3bf6c98884f9f3dd5aec1",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/ComisionGenerada.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 586,
+      "sha256": "a5f8cebc6fc8be87081b8da0f0dd54550bed5863e50a007eb5f6cbe022b6a735",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/CompanyTarget.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1668,
+      "sha256": "2967a9b18711efaf0694e11efd1420fe9dc22ba65ab1f833a202daee5d585bfa",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/ConciliacionBancaria.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1083,
+      "sha256": "ba8be04d3ebbce36c6e738a35c60ab19a0de6f5bab6cd66b9190fcdf55a436d8",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/ConsumoVenta.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1278,
+      "sha256": "a45704eb09b41e73e37c39fad99398c49583258f1966a018dd14f04634d61dd0",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/CorridaNomina.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1022,
+      "sha256": "77b72507de8d311fc2616f9ffb214eb94e1526eb1bb3a156f514d7ee2f402408",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/CuentaBancaria.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1448,
+      "sha256": "1355b1f26a4ac64f03d7a0ff3714ded0e294a9ebc2a794fed6826c6bc6bf731e",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/CuentaContable.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 851,
+      "sha256": "7d3d0fd30ba20524512e26830ba0f3b5d6522d8c7d765768c49bf76a9ec4cf72",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/CuentaPorPagar.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1130,
+      "sha256": "af8853fc09a159ab75c5012f46a36e4ff8bd33189e6785ffa86fc96094e17805",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/DetalleAsiento.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 736,
+      "sha256": "fb8d6f94c17922c7d1011c454c36e1bcc183f4e3b0201fb1bb6daa08a3cf8120",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/DetalleColilla.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 515,
+      "sha256": "d5e1504e150a0c42d056a34adeee465c41c75409cc1274d376deff6502c6ce43",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/DetalleEstructuraSalarial.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 745,
+      "sha256": "c5c834d3e0e8ac963c65676616db52b18245581353e4ffdabfa6c83a83007b60",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/DetalleVenta.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 2044,
+      "sha256": "8b728a8835606bc393b643bc5a1bbf4d54314cd62aeedb0516453e7d127e26bd",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/DiferencialCambiario.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 522,
+      "sha256": "c29c8e63de81a0e6f55b55858c3417b55243c9fb2a143831998e4ba8621bc910",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Empleado.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 3804,
+      "sha256": "5dfe58c30da93c708912569fdb9f7bae62c9f48438540d27181b54b7e8e5ade4",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/EsquemaComision.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 514,
+      "sha256": "22a0e962b1895c81a2b73e1913763639e2af5665c19ede06867dee7d64678395",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/EsquemaRango.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 629,
+      "sha256": "1787f7530937912a45af31e94f8bad3eed4750aa45e36142a07dcec12e358f96",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/EstructuraSalarial.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 762,
+      "sha256": "c10af4dd60d29f1b320f34067c3726b49561238af73ec5528660eb08750a3cf0",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/FacturaCompra.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 2046,
+      "sha256": "fb77f9c2c61963131df441389f99e14a6890d300abcc19df56552bf6fa35d60a",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/FormulaServicio.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1390,
+      "sha256": "c5cb2000e497bf4363fec38bbe9695703eb92d4fb89176c015fe1045abaf221f",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Gasto.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 456,
+      "sha256": "691a7d8f1645195a8efd3e4b0a12426033488377a1b4a8be1594cd9cffd597b7",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/LineaFacturaCompra.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1466,
+      "sha256": "4a082616218b73b78ce5bfba81e0d2441dfa887a188da1da670e3dd3c0e74366",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Lote.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 783,
+      "sha256": "3732f6726c3e36df029138d5b8763b34375b4d3385faee59775a72e701e33863",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Merma.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 698,
+      "sha256": "a38790c2730f6c8606abba5c0c649e59d01705eabb252e09ce700233f9e362a2",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Moneda.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 684,
+      "sha256": "c228f1785d145df4aa103e92bc6cfc2de7c38114355a8cb4b47c6938f7dd2d6a",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/MovimientoBancario.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1325,
+      "sha256": "11183c49c80b62cae5e81abe2b098820d2a7c76c8ec8e4650c6efcd0fdfe88d5",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/MovimientoCajaChica.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 503,
+      "sha256": "f4a13fa833103a9ebe35d8c262768cd0c1af7cbd6d2f4766a84f3aaed70d889a",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Nomina.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 723,
+      "sha256": "31d52206c320daed83f265a283762a74c8c1d2ec8697ea5194d4364bb39069bb",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Notification.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 882,
+      "sha256": "606d7608a9b6faa073458ba8f72b72f34ee111a610411425cc9d3241a8316359",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/OperacionCambio.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1781,
+      "sha256": "42c8bfef13057f055d208556a1b016f051d7f7bb45341a4e2100b657ec0bfe0a",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Pago.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 589,
+      "sha256": "9c4f2937d5b23ca7382d43bcbcd786aeada9049d8f6501013fabe75476fdfd41",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/PagoProveedor.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 603,
+      "sha256": "977f56a909be0a5cf96d1400cc91886a132408404033951103ecb76e3d1783ac",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/PeriodoContable.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 522,
+      "sha256": "32d92b4041f6399e299b76598921593fc91c6116eebb6a63066e8b0173440721",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/PlantillaImpuesto.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 674,
+      "sha256": "6b67e4f83f353f808631c87e9af029854662954cd4e086038c08be9273105dc5",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/PortalColaboradorConfig.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 339,
+      "sha256": "67d200390738768c24485de9c18ac1b0fec7394897fd126deccccc6faad41310",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/PortalColaboradorToken.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 564,
+      "sha256": "2bc23cd5707d5b235bc0d5567eef50a05f8a695328ef914faa4fd55638b084b2",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Propina.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 878,
+      "sha256": "f6f9924aecb38d987dcd860f3780acc8edfa67c4a962999263c01e1285026017",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Proveedor.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 3254,
+      "sha256": "6bb2c06e64083e73e1c447f575fb874da84fb10bc8bf491c66e0e3445f01486a",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/RetiroPropietario.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 579,
+      "sha256": "c18aa20885e3e59e4635c579036b90361dd8966298d23a31c32b5d89d750533a",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Rol.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 385,
+      "sha256": "58fdc4457967bf0c3ede965f3bea4e10aa5d376fc7600b40edcfaac10c8e2f96",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/SaldoMoneda.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 489,
+      "sha256": "aa8681557e70ad8b756326e84180303dd55c8f888893bba159318b68983d8cda",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/ServiceParticipation.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 521,
+      "sha256": "94cbaa9cfc7e3fce168f3c902d69e181ded085c5dc4eacc2e66a8c02f6161369",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Servicio.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 3028,
+      "sha256": "b492d4f8ddc699c1ab1e778ff9cbf3cf2decb8129df3aef2bd38bb2dad975ae6",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/ServicioCategoria.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 616,
+      "sha256": "d296113d47c4db9efd94cc81e71b8304e558d5f5c8365e1c26cf73e889786e7c",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/ServicioVariante.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 971,
+      "sha256": "1773156b87ae3657deef43911a43ba5eaa7d3ae3f005ec0a8bc0d8264c563246",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/SesionCaja.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 419,
+      "sha256": "a2913403c1b86f7942b9b3c5a013eb28aa845ace04a4da1fb2bb377e5aedd9f4",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/StockLedger.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 9927,
+      "sha256": "792b2f959b67aa33c5e2b0896f4f1ad8cde0f8b12de351f17ae6731404b3ecb2",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/TipoAusencia.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 485,
+      "sha256": "c712922cdf0eaef763a7882be7529e3dfeefe43b39e15f8b6592a5fd197aa148",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/TipoCambio.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1142,
+      "sha256": "e8e8796cd45e4c55bdf53f4bff74b59ca766e2b3b80a22de9ddf338d9948e076",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/TipoGasto.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 379,
+      "sha256": "ded536f0e1507fb0334abdb7d6da5593d6136df82e7169650adff7ba876a08c1",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Transferencia.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1042,
+      "sha256": "491f085a5ff9ac1744dfec97564f59d9e77e0d7c4813094dbede0dccd2a0e68d",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Turno.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 400,
+      "sha256": "6e947cb2676da22891fc313071aecaf969af14f643b284a91d9a3d3fd1b1c454",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Usuario.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 3100,
+      "sha256": "955048b513dec5b08408b7feeb5c057ca984cbf7ae27e313e5a18a23a3c45445",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Models/Venta.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 5361,
+      "sha256": "b7089a735eb0af78dc46a07fbe57b235fccb9d27c7d78c134d9fcd21eb578564",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Providers/AppServiceProvider.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1015,
+      "sha256": "1e7139b382c484ed976d931a66afe05cd18c2a5dc305e4a212d2daa4cda805a7",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/AccountingAccountResolver.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 8650,
+      "sha256": "0060eee8c9b19f0faea6f62432c5888984d24602cd16d74e5e56fb948a0298f4",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/AccountingBankChargeSimulation.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 9610,
+      "sha256": "35774b466d98697c821b910f5ee8d4876eff239d166a896a81b6a4e712cea64c",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/AccountingCatalogueInventory.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 8260,
+      "sha256": "83a9b0f707a7756d81cb35c00c8838f7d00e9947a4475cfaba9843e9e4398c79",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/AccountingCatalogueInventoryReader.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 5719,
+      "sha256": "4a10cdc9166e9037524ec81e747bb1231408ff4518e283de30ab01f7b3a013d1",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/AccountingEventAuthorizationService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 19048,
+      "sha256": "1ede17195739b8b478a6a58d4b2f9e35ad8d0411c273ec4abcf36fab2015e451",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/AccountingEventIdentityService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 7078,
+      "sha256": "27f620c683a68e495a3673c75455e926bfe2d9da4347a52c1aaed1c5c9a14387",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/AccountingPolicyService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 18225,
+      "sha256": "d20301eb47c7b02d7602b7fcf8d2e21614cfa8ba7f8a7102af16f47e6ebfd7f6",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/AccountingPresentationComparison.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 6804,
+      "sha256": "d584ccea9b5bce210c8dcd626e307690cbca97a6e0cc213015d7aa267a2019b2",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/AccountingReportExtractor.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 10345,
+      "sha256": "b8bbf53d7653d9f930cfbe7373763524cc535fcb32d7af3b9c3afc7663ed6d34",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/AccountIntegrityService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 8861,
+      "sha256": "12378bcc91e6bf38062a7c6f86ed38f1d7f6a85de9d36ade9379088c02dab859",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/AgendaService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 16698,
+      "sha256": "4a7e041c7606d688efac86110d35a092e250ade2cb66b469cfd716ca409afa4c",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/AnulacionVentaService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 10264,
+      "sha256": "39e85e95ce31b52d82782205c4e600f3ce00994052d80c022fee127a01244545",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/AprobacionService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 10663,
+      "sha256": "7893686a739f7d3fa07cd3b156218cd6fac1b153387df058139c0b655ec5a227",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/BankBalanceService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1235,
+      "sha256": "b01336ab9e4ebae194582f58f8c0b729b2d7ed65e57cc4ed2b85d71c6808bd91",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/BankChargeRefundSimulation.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 18312,
+      "sha256": "775e4d3b2ae8a4c0524ec332523f9da76d29416007008366dde3bdd404a38b43",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/CapturaConsumoService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 6027,
+      "sha256": "b27c83f552a1effd72c8f7a541d189c61435cff95ebb9d56f25f34b9702a65ef",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/CarritoVentaService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 11743,
+      "sha256": "1513ce95a5038c9ce88f0586084618c336530a1fcfe9d117046f85307fdc0f04",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/ComisionService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 6887,
+      "sha256": "e146026baff3984fe1b375dec3a06e41311ca4768b095a5e9d2eae95b542f1c9",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/CompraService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 21428,
+      "sha256": "18453dc9b0478cf5b0b0281381b6e01bc39e7dd9fb0f43b70f7501e0acbb456f",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/ConciliacionNomina.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 7241,
+      "sha256": "3f58e329cd586c933d825880cc3658f28e5fab28aa9485e99f575112fb987024",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/ContabilidadService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 91461,
+      "sha256": "d707e5e562ad7ac79110a944c5792731ed0988675aca7bb874e1b848c229d35e",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/DashboardService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 12526,
+      "sha256": "f68a84b18be2ba744ee25adb4230e0d90e6e64abfe01067e47f32b5b8a17e13f",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/DivisaService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 4871,
+      "sha256": "34b2fc7776fba45411dec4c310b98374435cd087d2d13934fd925719579f167c",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/FinancialPresentationContractValidator.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 13374,
+      "sha256": "6e91a7b3f670a897a62b816e6da8f7404c929b42961adb20324a383f418874a1",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/FinancialPresentationSyntheticAdapter.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 5359,
+      "sha256": "cd87abdb1ae9feb3b469ed7c560cab533ed270b22f1a5679612783d447a60b5d",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/FondosService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 8894,
+      "sha256": "1c39506f245df22e78810586f989512c71ff6c7e831582875d77be86da8ad631",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/InventarioFraccionableService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 19383,
+      "sha256": "92e3b77310133deac2b8c5c6864f51bb0f95676a025cbc2a3fc24ac7e0b002ca",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/InventarioService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 33346,
+      "sha256": "7e772552dd18b376b72b8b0f034958977423733cdbff312f703bd5930f749c2a",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/LibroPagosService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 5224,
+      "sha256": "6ea5804f29b49eaddba82cc2e9a43663a94f599f0c2adf79629d7d2aa617f4e2",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/NominaService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 31796,
+      "sha256": "ddbbe4723d05b7f2d90f1d9896cd8156d65a7d005928d0f9349f718d8bfc7a2f",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/NotificationService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 34263,
+      "sha256": "6c814f0e8b5311993063d8cd80be9b4604beb2ecb874d3ee3caa0c6d92a21115",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/OpeningDocumentContract.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 17707,
+      "sha256": "c34539e8c2b79feda3fbc8d5f78c2c878765b3a2f6a55f30d968883fb0b97c15",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/OpeningDocumentIdentity.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 2668,
+      "sha256": "7d9fe95e4ecdef3b0b608f94a5266e7eaf7668e63a18509d2604062d0480eeec",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/OpeningInventoryEligibility.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 3611,
+      "sha256": "4e38092ec98fce1c53187d9f5377c3e7d24644dd2d03992bec4ed18c53c38c7d",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/PagoProveedorService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 3763,
+      "sha256": "56ef0fd19dabae3cf1c638dc640f578a5bf39cdbe47a55c988e4b4788ce20635",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/PilotDemoReadOnly.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 11187,
+      "sha256": "d0777bc1502e672fc384acc0018ba4cbb9b4daa841ab2e2f74fa8b8874b55845",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/PrestacionCompartidaService.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 16679,
+      "sha256": "4e848b9288a0a9a9537354ea27f279dd4c4c35bf7e5c72885c87ecd8fcf98dc4",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/ReportPresentationDemo.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 2638,
+      "sha256": "5f9d9e330488aa57108a07a21f6ad8860a46684229a9c7325ed82cfe28e493fc",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/SyntheticAccountingPresentation.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 7320,
+      "sha256": "29ef59d3137aaba8b0d71dd8e6b5baf8621a0f3098ca0ea0cd3b12aaea2803bf",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/SyntheticFinancialPresentationDraftPreview.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1675,
+      "sha256": "e680d0249f528dbe8012088f25cc88e88d55ba41a9ba517fa8623669e84075b0",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/SyntheticFinancialPresentationDraftReader.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 5330,
+      "sha256": "e1b990aebb0ab75125f3832ba48ea7c7e4565fa74f08632f6a456212deaa654a",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/SyntheticFinancialPresentationDraftRepository.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 9408,
+      "sha256": "b92df7871c76f9d39014ec6109192e829742fc6afbe5939cbf791f037c2a2600",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/SyntheticPresentationDraftIntegrity.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 3502,
+      "sha256": "059ab64886ce1bec292eaf3da73a98da31ccf86e42ac7d52f2958d79c761bfe7",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Services/SyntheticPresentationDraftSnapshot.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 310,
+      "sha256": "9b237426d40db09bded93f6fd1e9b59e96f1519a3f3172a2c30461a7255cd486",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Support/AccountingHttpSimulationBoundary.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 2390,
+      "sha256": "5640f6e1b2022ff10cac74e6058961883ecef55b84d99b76a5432bac989f6f65",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Support/AccountingPolicyRoles.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1430,
+      "sha256": "4a850a02bdcb0345c154e3b7dc9161b32355e9d887285e2b26102d461af3f97e",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Support/AccountingSimulationAccess.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 597,
+      "sha256": "682613e1101cfb4761fe8e795ff0e874cfe9fbbaeae17c1fa5d7a9def9481c12",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Support/AccountingSimulationBoundary.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1550,
+      "sha256": "942ba75c25b108b8256aa42c152ca847c4114768fba9eb81bcdc3a24f7c9e0cd",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Support/AccountingSimulationPosting.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 4210,
+      "sha256": "fbe9b4d25a42afc11df772cfd40968f7978a6a92a09d02d65aff1e8106766865",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Support/FinancialPresentationCanonicalizer.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1396,
+      "sha256": "10f005f6cf3c9b3f5a60bda051101c8e830ad4328ba21cf35973501fe4bb5509",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Support/HttpRestoreGate.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 618,
+      "sha256": "7bd8b9129dddf3cdb0bcf3a4e280ad0d229cdf91a4e3826082887df9c8bf99c1",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Support/InventoryDecimal.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 2790,
+      "sha256": "665a2db927c71ec53c877a6f2737fc8a1c7e15859fb23bd4a81ccb17ce8b04f5",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Support/ReportDemoBoundary.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 1764,
+      "sha256": "4bd93660a3a081bdb3d0ff693a502e6ba62cb6c39cae434c6162d7158d6729bc",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Traits/AutorizaPinSupervisor.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 4162,
+      "sha256": "a8e9efeb65683141acb7ecb7eef2a72e5f821bf7621b365f335300fcf84440f0",
+      "origin": "versionado"
+    },
+    {
+      "path": "app/Traits/Notificable.php",
+      "purpose": "runtime",
+      "reason": "C?digo funcional; conservar contratos existentes, no ejecutar procesos autom?ticamente.",
+      "bytes": 7286,
+      "sha256": "858ecd59d6916b76f2156954e6ddd48e4a7289391e178bc39e8c36bcee748235",
+      "origin": "versionado"
+    },
+    {
+      "path": "artisan",
+      "purpose": "referencia",
+      "reason": "Entrada Laravel; no ejecutar autom?ticamente.",
+      "bytes": 425,
+      "sha256": "f91a517c0c5d3a904c3f390933964a5e08ec1fc68146882730daac4aca4ffcec",
+      "origin": "versionado"
+    },
+    {
+      "path": "bootstrap/app.php",
+      "purpose": "runtime",
+      "reason": "Arranque declarativo Laravel; no se ejecuta en LAB-01.",
+      "bytes": 1225,
+      "sha256": "45e0b2e51ed4cf6aed66a899065b8f498360be49e5466ce32025a38bf8d21fdb",
+      "origin": "versionado"
+    },
+    {
+      "path": "bootstrap/providers.php",
+      "purpose": "runtime",
+      "reason": "Arranque declarativo Laravel; no se ejecuta en LAB-01.",
+      "bytes": 89,
+      "sha256": "f720e185207a343d4c19fc99dbb317a4187efbcd7d38a303a695bbdd77ffb943",
+      "origin": "versionado"
+    },
+    {
+      "path": "composer.json",
+      "purpose": "dependencias",
+      "reason": "Dependencias y build fijados; no ejecutar hooks.",
+      "bytes": 2996,
+      "sha256": "501fcd79518f0ce89bc66b953bad7601342b4731872a47b5f1f6d85944ee4047",
+      "origin": "versionado"
+    },
+    {
+      "path": "composer.lock",
+      "purpose": "dependencias",
+      "reason": "Lock obligatorio revisado; correos de autores de dependencias son metadatos p?blicos upstream, no identidades empresariales ni credenciales.",
+      "bytes": 334948,
+      "sha256": "00cd4d6dc0bc2dbd6161d195fdff58458539c14b7c3c392cea212e3f1526a9b0",
+      "origin": "versionado"
+    },
+    {
+      "path": "config/app.php",
+      "purpose": "runtime",
+      "reason": "Configuraci?n declarativa sin entorno secreto; reemplazar defaults solo en perfil futuro autorizado.",
+      "bytes": 4284,
+      "sha256": "2a90fd90a002761ece58e7d88c6a7d09af4375e69028283eaee4f112ef21e355",
+      "origin": "versionado"
+    },
+    {
+      "path": "config/auth.php",
+      "purpose": "runtime",
+      "reason": "Configuraci?n declarativa sin entorno secreto; reemplazar defaults solo en perfil futuro autorizado.",
+      "bytes": 4046,
+      "sha256": "ec1f1ee005c28770c2c7c0a23dd4ff991544ad9b919e2a3b6ec1e2e4df16a5be",
+      "origin": "versionado"
+    },
+    {
+      "path": "config/backups.php",
+      "purpose": "runtime",
+      "reason": "Configuraci?n declarativa sin entorno secreto; reemplazar defaults solo en perfil futuro autorizado.",
+      "bytes": 209,
+      "sha256": "20d2fcd6cbec81e60c8dff077a95c6f792eedaae5114a2a402b95d78d7e58f23",
+      "origin": "versionado"
+    },
+    {
+      "path": "config/cache.php",
+      "purpose": "runtime",
+      "reason": "Configuraci?n declarativa sin entorno secreto; reemplazar defaults solo en perfil futuro autorizado.",
+      "bytes": 4369,
+      "sha256": "ee4ad2bba1edfcff52e9599f37371f2370d0b167cc226ce72d46cdf6edf2dc55",
+      "origin": "versionado"
+    },
+    {
+      "path": "config/database.php",
+      "purpose": "runtime",
+      "reason": "Configuraci?n declarativa sin entorno secreto; reemplazar defaults solo en perfil futuro autorizado.",
+      "bytes": 7050,
+      "sha256": "005140fe0a76d8272ffd5d519d07f539422f1aa210d2469091ae172bbdb21f97",
+      "origin": "versionado"
+    },
+    {
+      "path": "config/filesystems.php",
+      "purpose": "runtime",
+      "reason": "Configuraci?n declarativa sin entorno secreto; reemplazar defaults solo en perfil futuro autorizado.",
+      "bytes": 2532,
+      "sha256": "ba7060d7a23e490c3ce830656f6d24ad3ccf5b868e3293f2a12e411959dc5635",
+      "origin": "versionado"
+    },
+    {
+      "path": "config/logging.php",
+      "purpose": "runtime",
+      "reason": "Configuraci?n declarativa sin entorno secreto; reemplazar defaults solo en perfil futuro autorizado.",
+      "bytes": 4340,
+      "sha256": "299ec1ba5b5a803c8e20f666ae7628e442e856cc2ff7ac9e2adb17b97e8ad63b",
+      "origin": "versionado"
+    },
+    {
+      "path": "config/mail.php",
+      "purpose": "runtime",
+      "reason": "Configuraci?n declarativa sin entorno secreto; reemplazar defaults solo en perfil futuro autorizado.",
+      "bytes": 3631,
+      "sha256": "c43ff49a31c5f32ce21eb7159f2a4b3cd2f4074eaed5838d265646dbfedd3474",
+      "origin": "versionado"
+    },
+    {
+      "path": "config/queue.php",
+      "purpose": "runtime",
+      "reason": "Configuraci?n declarativa sin entorno secreto; reemplazar defaults solo en perfil futuro autorizado.",
+      "bytes": 4199,
+      "sha256": "6101774da7c8b79af46d0028f2b8b31a484c3f7eda10b76e5b27b6093ad364a4",
+      "origin": "versionado"
+    },
+    {
+      "path": "config/salon.php",
+      "purpose": "runtime",
+      "reason": "Configuraci?n declarativa sin entorno secreto; reemplazar defaults solo en perfil futuro autorizado.",
+      "bytes": 3425,
+      "sha256": "c12991598e2cb3444757aa1888a8f632105fd70c1b6130d6c619ece5b90a0d0a",
+      "origin": "versionado"
+    },
+    {
+      "path": "config/sanctum.php",
+      "purpose": "runtime",
+      "reason": "Configuraci?n declarativa sin entorno secreto; reemplazar defaults solo en perfil futuro autorizado.",
+      "bytes": 3105,
+      "sha256": "f8ae35944312702e9004765c753e16ec8b0cb0a7bcc3f379efa250bfd7a53753",
+      "origin": "versionado"
+    },
+    {
+      "path": "config/services.php",
+      "purpose": "runtime",
+      "reason": "Configuraci?n declarativa sin entorno secreto; reemplazar defaults solo en perfil futuro autorizado.",
+      "bytes": 1039,
+      "sha256": "8258c4487eb1d73a97e569eb0e411e3f25368044812df4cba807860432be1d92",
+      "origin": "versionado"
+    },
+    {
+      "path": "config/session.php",
+      "purpose": "runtime",
+      "reason": "Configuraci?n declarativa sin entorno secreto; reemplazar defaults solo en perfil futuro autorizado.",
+      "bytes": 8423,
+      "sha256": "64272cfbef6f47c65bf857f1c5b1e853700c0d0278de46b86663fd83ef4aeed8",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/0000_01_01_000000_create_roles_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 592,
+      "sha256": "c149fb4c7d3eb700b881fd828eaf89e7e5653d6af356a10b6ab0e9fff91b2d3d",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/0001_01_01_000000_create_users_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1645,
+      "sha256": "764580309c94cb5e11fb4ef8c56fd24999439b1554ff893a7cc708e52ea5c08b",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/0001_01_01_000001_create_cache_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 873,
+      "sha256": "fbb4665e5a977e71df4e74ec75b3c06ca4f17ad0de7138fe9786639189978e77",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/0001_01_01_000002_create_jobs_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1883,
+      "sha256": "df4910687180313a14a3f96a8bddd808ae145ed1b107cd772caf865c0dc2b746",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_07_29_032124_create_items_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1489,
+      "sha256": "d9b703fc025c46fa00d1cef8bd4d24dc19f77a0e96c0e0df186470f0f2f2a4d7",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_07_29_032133_create_sales_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1115,
+      "sha256": "cfe4980ac48ddd054543fd1784553749a3a32b9a31fa8d6efdf768604e14cb6c",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_07_29_032141_create_sale_details_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 883,
+      "sha256": "51613d1d23cf51bf416ac9c40339f26b0b622eca366bdf79ac0149638b8accf0",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_07_29_032153_create_expenses_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 854,
+      "sha256": "658f5a00561fbe468195b549c36835b9b88e4deabc45d9836f69a5693b380240",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_07_29_032202_create_payrolls_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1486,
+      "sha256": "3c2c39a9295f638f725020f96ff09d4591aa5e57db9debd200cb7ab3191d714d",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_07_30_040518_create_clients_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 667,
+      "sha256": "df88d6b78ee6ec7da555afc0a5ddf53c7aae4b9cf2baeff2757d1894f0706bc7",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_07_30_040530_create_appointments_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1191,
+      "sha256": "b265d4ab55547ee9fb53af9a2d5995eb00acd3398647f436a0490c655a746fa7",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_07_30_044546_create_personal_access_tokens_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 863,
+      "sha256": "c81ecde85ea5072188c468dcaf79776728b6eb8f684d63fc0d88a4908484ca75",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_07_30_213534_add_employee_fields_to_users_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1242,
+      "sha256": "a58d2c0fe8543578c974de05cd84f2918f38247204412dff0d738cf97f5b2926",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_07_31_012913_create_attendances_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1009,
+      "sha256": "7ecbea90e2171f5cb4fbbc202818511aad87e7e428469f1f5812a36299b4c7df",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_07_31_014553_create_advances_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 778,
+      "sha256": "9bb12bbc7eacb3f4f35e0805edff52c80476f51595cf8b50ef44fc89222b0dab",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_07_31_021548_transform_advances_to_cxc.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1006,
+      "sha256": "f8627dd0e7eaf2f8321d975f8b1fbf79175b77a41b7a6455ff42bb7ccf3dc059",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_07_31_023857_create_services_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 852,
+      "sha256": "16f14401687bc07f86c5adbf744eb48ad131663a5fbbac928e6e9e78b04d2cdb",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_07_31_061430_fix_sales_and_details_schema.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1991,
+      "sha256": "d8212307e87bd72690b9c83a60733e2a5da8d220676a91f2e201675fc1a5f112",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_07_31_110749_create_providers_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 823,
+      "sha256": "1ce0d35b9127360a3ccce20064d2d90154a80762222b0119f35572aba2a9779a",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_07_31_110807_add_volume_fields_to_items_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1074,
+      "sha256": "a3c84159274f40721ec581a2fb70d1a131bd071b8a6ecf65296dbe0e86cd6cbb",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_07_31_110832_create_service_formulas_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 888,
+      "sha256": "82f27f4ee6556798da5e77741f1134e166a94e390fe4575ac31b82e90e1b62a5",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_07_31_112723_add_unit_measure_to_items_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 676,
+      "sha256": "d9e93dfd7502f9f37a556557b1aa02d7770e8b87732c8f753213fa11f3c0cfd1",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_04_041555_create_monedas_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 694,
+      "sha256": "33726a7ea9f3329d51244b973878effc88ad43520a07b3977f14ef29ec3402c9",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_04_041558_create_tipos_cambio_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 875,
+      "sha256": "cc5f8dc773f275610faf8afa16d1f2903d0e626625bb91105815ab2ce694fcc0",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_04_041601_create_centros_costo_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 640,
+      "sha256": "db1211f9941d2023d384125c0b47e6831d2392f11585c7a553d68e33d8cd340f",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_04_041604_create_periodos_contables_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 730,
+      "sha256": "24d1e9b207650e559d8b06273548a0611d335924aec1d94275fbc9085b43edc2",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_04_041607_create_cuentas_contables_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1140,
+      "sha256": "b3d9c075313bcfbf70d4a3e830f8d3af9ceac8377a94d36ab2704e888014a589",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_04_041610_create_asientos_contables_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1251,
+      "sha256": "d485c3c1f7303a1543d7b684d5d8584344d14d928c446ab57e8d6fb3465aa962",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_04_041613_create_detalle_asientos_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1116,
+      "sha256": "fabc206bc229fd9af385dc52d19fbb93578501d536591ecf15fc91c625eee06b",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_04_041830_create_auditoria_asientos_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 881,
+      "sha256": "72b845a93eaed92c64cba0b31331b24b207a75cfb325c5132c6160f20f224550",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_04_073238_create_cash_sessions_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1128,
+      "sha256": "b98551cc8899e224023ec3b6828a0add71576b672129120b511c12928e254294",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_05_002418_create_cuentas_por_pagar_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1206,
+      "sha256": "a95465ab46b316faffbb0e5dd2fa287687bb74ffa73275051ab89db24d9fe245",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_05_002420_create_pagos_proveedor_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 954,
+      "sha256": "2e3382d5b57f5be121d581e48afe126559d753b2965537bf77b8c499ca35a5ff",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_05_132022_create_tipos_gasto_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 842,
+      "sha256": "d72b5b97ae55ebe266fd83ddb7d46f3f3b00c07b4df29a2d6df0eb931d89fcbf",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_05_132024_create_cajas_chicas_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 815,
+      "sha256": "e33950cd18b56ae66f7683625aeb8b481fb17d99fac42a859769478e1e151151",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_05_132026_create_movimientos_caja_chica_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 960,
+      "sha256": "560f8541a4d13538ca5082727b276bf6f6a70a441429a679518b2737625c5fc9",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_05_134621_create_bancos_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 691,
+      "sha256": "70bcced13898794df19aaca20f962e59f7c2705f688c13a740086a3a63e33adf",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_05_134622_create_cuentas_bancarias_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1055,
+      "sha256": "ce266141e2a77cff697650fab378aace83dff39b895055ed9946e81663f43c08",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_05_134623_create_transferencias_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1120,
+      "sha256": "457081598cba1846c83beee4195b7f00ea13f1e249faaf75845f646d9237a684",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_05_134627_create_movimientos_bancarios_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1103,
+      "sha256": "16c1b0f6f2aafd6399b005b902f3d199eb9cc064c9125ac84a6ff49d01a6d683",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_05_205540_create_esquemas_comision_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1036,
+      "sha256": "dd72b73c351b85afa9326fd4937d56f6671a3cb56ea3ec2aac5e1395989a413a",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_05_205542_create_comisiones_generadas_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1288,
+      "sha256": "872f81eaf9ec238044e8ecb007fe9d260d74846828ad252cd7220509f4a25cca",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_05_225833_create_saldos_moneda_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1122,
+      "sha256": "bdb859f602ca0e90e7317e17427f04fc695ca82c8b0c2b0c894dbc49646742ec",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_05_225834_create_operaciones_cambio_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1639,
+      "sha256": "9dd4f6c694159967d9fc53194ac1b09250af59890232308fbea1fda59856b91a",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_05_225836_create_cierres_mesa_cambio_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1034,
+      "sha256": "395a1d693b86e19c1f73006b22f74d1568fda996115ea6b030ba69e136b0dda4",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_05_225838_create_diferencial_cambiario_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1146,
+      "sha256": "43d57a31913d895a453eee43c7a7a99989725349e880db9a7f67af5ee05b2707",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_06_000720_create_appointment_user_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 706,
+      "sha256": "5c2e788fde3124ada8243289ca35be67e6c7cccbcb37d39f98c6ab8484995d10",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_08_06_002355_remove_stylist_id_from_appointments_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 724,
+      "sha256": "2851bc14f7e1e56aa7612c752398181fab07a3a7d9f61e36717f4bc4e9501ceb",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_09_03_192403_add_cuentas_faltantes_fase1.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 2516,
+      "sha256": "0eec6f0a7b63add22c2cb3d37a71bc5a41b70c50fe7ffaf8ad589fea729c74fe",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_09_17_000000_add_retiros_propietario.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 2769,
+      "sha256": "7f52f079e257ed86b7f5eaeeba39edd4946e0be0c3280d26063aea180d9ab43e",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_09_17_000001_add_soft_deletes_to_catalogs.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1122,
+      "sha256": "f04fc53cdfa4b3dc26431f14fe59901e82823f03ab1df0c4ba1120bc966c5fe1",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_09_17_000002_add_soft_deletes_to_items_formulas.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1139,
+      "sha256": "7ccbfd00585b7bd409f77a2acd08da0b4021447b14b94a1cf428fd46fda46d00",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_09_17_000003_create_mermas_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 2070,
+      "sha256": "f2989f99b5f99443527ed58ff81f13c3025763c0d9e1b4a714c0f20ba3579a53",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_09_17_000004_create_pagos_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1186,
+      "sha256": "b553e2192c5e6696a9dc54673e479e53be6af96dd6273d41a56070f712d11a50",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_09_17_000005_create_lotes_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1492,
+      "sha256": "9f1679f3fc64a4f3605bf20522b73201fd806a4f3b9124f9df89c2ef348e8120",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_09_17_000006_add_payroll_deductions.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1899,
+      "sha256": "d2d6e5ce930f207f5c596d38ad250a94817499828d705149042916bfb9cea0b2",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_09_17_000007_fase5_avanzada.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 3819,
+      "sha256": "4b3ff1ab8ac273d62be9ccbba7ff8cc06ef72273d9161828f23d5c50187baaa8",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_09_22_000001_add_is_system_account_to_cuentas_contables.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1402,
+      "sha256": "ea5cb19706d495861a052397531a08c7cb0b885afe0c10743d77eac2909070ff",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_09_22_000002_add_centro_costo_to_detalle_asientos.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1191,
+      "sha256": "e6c437797883c71514a93bbdf2e75b9300212a49723b993eed9e810950e9ce36",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_09_25_000001_add_generado_automaticamente_to_periodos_contables.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1060,
+      "sha256": "d62a346ea2a5fee424234787ee58056bf73ce76fbec43114ae996fecd531f3ce",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_09_25_000002_add_contador_role_to_users.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1186,
+      "sha256": "6c1c588c011c1bf5372994eef90725e1428fd52063c9a36d9d2b8021c4a8d48d",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_10_07_000001_ciclo_vida_ventas.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 2523,
+      "sha256": "dc82c3a0ac4089f8ecad1a7fd4b03a08cb5df25ffdf124b37284c2afc30c90fd",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_10_11_000001_bancario_mesa_cambio_corporativo.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 11055,
+      "sha256": "538be846d81791c4f234fbbbbb284005979a2fc46f2536e487b28441e518dc5e",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_10_13_000001_hr_nucleo_rrhh.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 7801,
+      "sha256": "6436bb24a9847ac3184f87e5203c724727755022ed62e17c6990e4aa049c81cc",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_10_13_000002_payroll_runs_colillas_corporativo.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 9480,
+      "sha256": "ed0359ef732fff604db2061d5ad60de9de33bbebabdd9bc6c22b9925c2ad8529",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_10_13_110001_admin_catalogos_base.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 2333,
+      "sha256": "fe2d020a8eb598ee8d8187668f3b782771fc3be148d4156ff683be5c1d7d00ac",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_10_13_110002_admin_clientes_ar.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1572,
+      "sha256": "ec3f6694b66605992e0dee97da9f45ccf923541f961d3cda2e2cf125b57b2d7d",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_10_13_110003_admin_servicios_pricing.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 2988,
+      "sha256": "72d085d958d9a86c2f1cbc7927f261236db5c77ce5e6b355ff0a6a6ecd5a2d6e",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_10_13_110004_admin_bom_consumo_real.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 2068,
+      "sha256": "745d7d2d68fbf4b9233f9433abd567878ce9970c85a376d23afb1cda606a791a",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_10_14_000001_scm_ap_corporativo.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 9291,
+      "sha256": "cd96ea54662e79404b00685181bff7c900066b6dee31d0893adbcce35dec6197",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_10_15_000001_create_company_targets_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1169,
+      "sha256": "b5e0cb4ecae264ff42bd0eb9b17e3ea37a5589eeade556b6318af27189ace65f",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_11_06_191459_create_notifications_table.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1232,
+      "sha256": "607e761a8edaf00a02ae0ecec68c5b4b375f5784ee079b97a401f29da4ea46c5",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_11_13_000001_point_appointments_to_services.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 4274,
+      "sha256": "40f4275c30fb29b89056a88e39757c4e137a13fbf8fe9b7b6ce50aad5ea0e253",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_11_14_000001_add_fractional_inventory_representation.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 6025,
+      "sha256": "c88e31ffcb36de8118bda2346713104eb47a8055e88e368944d80016c2fd9dfb",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_11_14_000002_create_stock_ledger_lot_allocations.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 4574,
+      "sha256": "bd83eb8912b4676f9303ab58150562a5fec119c8b354f8bf7aee51683401bcce",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_11_14_000003_add_consumption_composition_evidence.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1810,
+      "sha256": "b32b0f859cf12357c8fb467da3ad4aa560402eeeed00061e0c1f1b84b92e7c6b",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_11_14_000004_add_sale_annulment_evidence.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 1071,
+      "sha256": "4f5cdffa49acf7483cb10bfbbfb9562bca0f267c97c2b35487ceeb5733d51c13",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_11_14_000005_create_inventory_opening_documents.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 9975,
+      "sha256": "f20eebf7a9d19d7b3d5fe8cbfc6287a1aa07969634a2279235b89f62d4f0a06e",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_11_16_000001_create_versioned_accounting_policies.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 7558,
+      "sha256": "2bda91fc2590f3032f6685d59d8f765884f318b17161c02b91ffe99d6b74d866",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_11_16_000002_add_accounting_event_documentation.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 13448,
+      "sha256": "a423ad6567e802391a01333671dc15c5e7585259e38f98761e57e2ebb4fed828",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_11_16_000003_create_bank_charge_refunds.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 6164,
+      "sha256": "46c38ac025016ae93cdcf742404016b7436c4e3b20cdd6887a4a9832bf5f721c",
+      "origin": "versionado"
+    },
+    {
+      "path": "database/migrations/2026_11_21_000001_prepare_shared_service_contract.php",
+      "purpose": "solo_referencia_ddl",
+      "reason": "Migraci?n versionada para an?lisis; no ejecutable de aprovisionamiento aprobado.",
+      "bytes": 6681,
+      "sha256": "109c8704ec2de6106d1158941438dec4e1eb69d152cb6c0079deeba223179b87",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H01_A_CATALOGO_INVENTARIO.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 10540,
+      "sha256": "94d157e9ec8a24f82a5c69f3ecd7e17f158de857a9dc0f480fb74f4522cb5700",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H01_B1_DISENO_APERTURA.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 26532,
+      "sha256": "ab20cac943be5946d3829142c8e2e7b2b0ea376233dcfe56690e617ac40d2c09",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H01_B2A_ESQUEMA_APERTURA.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 17222,
+      "sha256": "bcee4d68189b9fa9565bf0ac5d9835bf16def47aa564a901028818e96d2fd23b",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H01_B2B0_POLITICAS_APERTURA.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 32125,
+      "sha256": "7387fd09cce9ef4111c8dd4909b89bde226f47b04a6f88abd2f63d839eb6ab2b",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H01_B2B1_CONTRATO_VALIDACION.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 13711,
+      "sha256": "c54d9fa4854f450269bdbf4164e5371fbe48d03438be06673b7c0399734d3bd3",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H01_R_TRAZABILIDAD_INVENTARIO.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 31206,
+      "sha256": "f56e071d7e4a3f3ecf7fd138deaf5893a4b73fe05cd6ea4d0d98a28359803a48",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H02_A_UNIDADES_CONCURRENCIA.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 12227,
+      "sha256": "6c597e6328b9ab32ad5228811c691650713efaa7f507fbc0cf071834dbd54657",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H03_B1_ESQUEMA_ADITIVO.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 12129,
+      "sha256": "800296a2853508e3923e2fa98ec7344cfe7029a77fb85dbecea74b28e127110e",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H03_B2_IMPLEMENTACION.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 19048,
+      "sha256": "428862c6658399a4db3be9b27321434e5ac27bf6deb22ad009c9143f6088c26b",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H04_A_ANULACIONES_SIN_EFECTOS.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 8123,
+      "sha256": "799fa9c05ab97a8b2969e460b0be68e010a58dbd5d48a6e4681be5df1662c610",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H04_B_REVERSIBILIDAD.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 55536,
+      "sha256": "72d6c2b07d6f3e0c4a2cb8c1c456b11552f65efe323ed70ae7cd7f7b9a786aa3",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H05_R_VALIDACION_CARRITO.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 22010,
+      "sha256": "6afda9609d9ffe7675e587d53e4537eb3a2244aed9862a82f5ce016137a89fa4",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H05_V0_PLAN_SQL_AISLADO.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 35638,
+      "sha256": "68e3027e84f05201095e13fccdc829d6cf34e2f48f77ceb1260819dee1aa6725",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H06_P_MODELO_PRESTACION_COMPARTIDA.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 51257,
+      "sha256": "f9038cde88f961e158c389eec9e462f663ae9f92eca3c7521ceebcd6c9be6694",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H06_P1_IMPLEMENTACION_AISLADA.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 28344,
+      "sha256": "09437374779e1c90048f853af44b9683e4e8dd0ea30456b720ba10cc1639e19d",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H06_R_FACTURACION_CITAS.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 27435,
+      "sha256": "b15bf1fa41183ad80faa2dd4a2fac2de512fe2e4708caf8f7d56d4814fa68811",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H07_R_NOMINA_DUPLICADA.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 22523,
+      "sha256": "4f6ab08b4ce7d2256088ea468795d0014daf1fa8c639b73d48b8afb36edf203b",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H08_R_CONCILIACION_CONCEPTOS_NOMINA.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 23878,
+      "sha256": "d83ddb9632f513c08d97671a14c204e130a82be1e2358c8675048fe4f937b2cb",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H09_R_ABONOS_PROVEEDORES.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 21664,
+      "sha256": "916b540be64194ca893b9d93877c7386108a5d96d7aea4f83f638e322f71d9a0",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H11_R_ORDEN_CALCULO_Y_CUOTAS.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 22434,
+      "sha256": "7d3ca485632fba19db343ed06a82bab3b75058e638d14d2c9cbab02a1fd232ae",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/H16_DISPONIBILIDAD.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 13999,
+      "sha256": "3945259cb61e524e8434b8ff5fecb2764568330ba2041fb55cced7de10bd091c",
+      "origin": "versionado"
+    },
+    {
+      "path": "docs/LAB_00_COMPATIBILIDAD_DEBIAN.md",
+      "purpose": "documentacion",
+      "reason": "Manifiesto previo expl?citamente solicitado, actualmente no versionado.",
+      "bytes": 34795,
+      "sha256": "7702b7be600c33babb427c1f5daa8cf2e13cacbeeefc5416767e12624cda4c1b",
+      "origin": "artefacto_documental_explicito"
+    },
+    {
+      "path": "docs/lab01/verify-transfer.mjs",
+      "purpose": "herramienta_lectura",
+      "reason": "Verifica ?nicamente rutas y hashes; no importa ERP ni usa red/SQL.",
+      "bytes": 3166,
+      "sha256": "529b50315a5844e7748cd6267a28ef7bd12980affe746e13754399df0f83e888",
+      "origin": "artefacto_documental_explicito"
+    },
+    {
+      "path": "docs/R01_C0_CONTENCION_RESTAURACIONES.md",
+      "purpose": "documentacion",
+      "reason": "Contrato t?cnico de fase; no habilitaci?n o autorizaci?n SQL.",
+      "bytes": 15509,
+      "sha256": "88ed332789f4607ab2142271c9887e430b907fc932ec5aa928dfc65d8caffdaf",
+      "origin": "versionado"
+    },
+    {
+      "path": "package-lock.json",
+      "purpose": "dependencias",
+      "reason": "Dependencias y build fijados; no ejecutar hooks.",
+      "bytes": 74302,
+      "sha256": "a6517624bf0f5c22b21db1abccc4b2b4d318935221711f6dff65eb05ac2e41c6",
+      "origin": "versionado"
+    },
+    {
+      "path": "package.json",
+      "purpose": "dependencias",
+      "reason": "Dependencias y build fijados; no ejecutar hooks.",
+      "bytes": 614,
+      "sha256": "88937f54a86273be0c8fa4c58a51c96cab01d96324ef0b061416603846699667",
+      "origin": "versionado"
+    },
+    {
+      "path": "public/.htaccess",
+      "purpose": "runtime",
+      "reason": "Entrada web y metadatos est?ticos revisados.",
+      "bytes": 740,
+      "sha256": "b7e379c77639fd56144947dbae84c84eb466d9c686ea81f2f013ae85421da923",
+      "origin": "versionado"
+    },
+    {
+      "path": "public/index.php",
+      "purpose": "runtime",
+      "reason": "Entrada web y metadatos est?ticos revisados.",
+      "bytes": 543,
+      "sha256": "eba77cba39695b6bd091fe5211d481f7ebb2ce2d8d26230b5a609465d0a4aff9",
+      "origin": "versionado"
+    },
+    {
+      "path": "public/robots.txt",
+      "purpose": "runtime",
+      "reason": "Entrada web y metadatos est?ticos revisados.",
+      "bytes": 24,
+      "sha256": "e5c4b84484ee4216e9373be99380320c25dd94805f99f0a805846f087636553f",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/css/app.css",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 2123,
+      "sha256": "30a3bf4d1a2fb1c2a080698ccd2b3dd479554e8abbc7b5e2eccd584d2efcb9f4",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/js/annulment.js",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 1890,
+      "sha256": "c6a419358e05b94a5197e535c0b0f69ff22d7f3f518e4a7e589b9f1a62691f67",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/js/app.js",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 613,
+      "sha256": "5128daa58b4c70f711d9832f115db7a743ae171a6965e5fb6d36b6da2b0765cc",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/js/dashboard.js",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 12879,
+      "sha256": "7ca25ddfc69bc479fa263a93505052616b28aa33381a7a8466c58df3915dea5f",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/js/notification-bell.js",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 11252,
+      "sha256": "af19121ea8f638148bb05f49c14dd5858328707805e6b5374eff2b5fd9a36d68",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/js/pin-modal.js",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 2139,
+      "sha256": "0aa6c9758fd3bfdbe45f9daf177a1a6b9b9a14e066a111bbda9bc21c62bd47e1",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/accounting/asientos/create.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 12616,
+      "sha256": "b92338e56ce996b4986b421657bac0fbdca4e0c8aa79ac4c6083bdb9a5c8ab0a",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/accounting/asientos/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 5752,
+      "sha256": "908806f5f985c8a87841c1bc4177bbea277dc1d92a495c740e78debfd379d039",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/accounting/asientos/show.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 9015,
+      "sha256": "be9541e1d7673b528eff5a3e2b4ae4526a789f568fc6181362a61c3c192a1609",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/accounting/balance.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 11308,
+      "sha256": "b75d8ec5967eec675fee58549b200feefc4fcc83e4ab765efdaaf58f3cddc451",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/accounting/catalogo.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 16718,
+      "sha256": "43410e00712e6dc6ebcd0046c398db1f1aaddcf235b5d02444b4e48eda202e00",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/accounting/diario.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 7996,
+      "sha256": "000b70573210ded27d18bf6e506e7e71b8a8fa0b513b80b78b4ad0b0fcd854df",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/accounting/mayor.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 16800,
+      "sha256": "aec761d1241688dcab7c4e518301dfc46df670d8a83985918795d20a47a4e42a",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/accounting/periodos/create.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 1988,
+      "sha256": "5c77d7a42a689c2f8c59c2aed1c8f376c311e7ab726b915c54c1b4399c24f46a",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/accounting/periodos/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 6205,
+      "sha256": "57301db8c1a12e8241c73a8ca901a205422c1d256c83f689bec42e2ed6d99926",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/accounting/periodos/show.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 6695,
+      "sha256": "7719ca548470bd0bd23d875a339edf2913c988dcd61d5f26c62197485ef7ba36",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/accounting/pilot-demo.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 11000,
+      "sha256": "330e4ace3964c25e0e3547c5ec6d7657c8ae253b2182feaadf4194843340529c",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/accounting/policy-administration.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 4865,
+      "sha256": "84964c9980eba7b241b635999b166afb73de6f08b02bbc7ba73d5dc1020cc4c0",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/accounting/report-demo.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 11215,
+      "sha256": "c8d708e3fcd2f7f6e27b811e80167227d06ed02969618547f12f8ee5cfe96f0f",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/accounting/resultados.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 8303,
+      "sha256": "08e76150c99024d78a53ef2a3a3a744b9175e3d5312ab22c3963fc6dfd3823f2",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/advances/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 14948,
+      "sha256": "bbfbb87e325f6dc83e47d7205bf1df2bf69a98d82c85e28b31a06f49ec2977ad",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/appointments/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 26154,
+      "sha256": "afbaacc5313430e86ca1315c36842301537a8466c958c8ffecb953b940fbfcd1",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/aprobaciones/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 13235,
+      "sha256": "5125dd461d4861d627354decd0620d1a821fc785f0e4d07cf471302b38bcb8d6",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/attendances/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 16766,
+      "sha256": "c312066aebdaa5304d469940e1857531256cd2906703dfa163f541e78a9185a9",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/ausencias/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 10351,
+      "sha256": "ada527952d86d4b50dd878078f4448a6af6b76d1581e135d08a38ff0fae6be3b",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/backups/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 3318,
+      "sha256": "63b122c3819a6e231d443227b523eb0c5d51eda2c1ac5faf2d61f8381b34114e",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/banks/conciliacion.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 19266,
+      "sha256": "f6908ed7478326beb250c457245724a13f16e847619eb099bd5e501d63c2b4bb",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/banks/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 24167,
+      "sha256": "dd746834f2b0c6a22a3ea4affb4e715203137e8cbfc95191a7976082e56d5adb",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/banks/libro.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 7803,
+      "sha256": "527a231c58d694ca47c468744b2717d6689554f529c7d798422db4db0618ae15",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/cash/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 11673,
+      "sha256": "709adba44b9b2b4afe6ffb2800126e6518f8cbc38ba8d8942b175cee0f21270f",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/clients/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 17696,
+      "sha256": "35e85ffb02bb2c46ecad2256174e02961e743afa6e8a3c383681d3d210abe1a4",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/clients/show.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 14960,
+      "sha256": "11ecafd3c476183b0afc3b91ef628a430a73686845b2d548dc6bab37bc6a4df4",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/components/cuenta-row.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 3968,
+      "sha256": "7924731dc18cf20f87d8042821abbdbdb5c72197b413faab9a0116f4992c5229",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/components/nav-icon.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 3817,
+      "sha256": "a0fe8567e94f19c2b9a5232772bc06122a33359422e6be637fb3fc2ee99cb158",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/components/pin-modal.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 3153,
+      "sha256": "24a227543bb971a0aeba498fce7941d91d6f1435ec1e0f9670d1154a8a74c31b",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/dashboard.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 34426,
+      "sha256": "561e4c49d1e8f067ed37f28542e1641caa7618a79f960cb07defb14c3013196a",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/errors/403.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 2153,
+      "sha256": "f7cb1d7a82db8efb472f75da09e377cce1a8cb696b10dc4833403fb365c09776",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/exchange/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 24688,
+      "sha256": "50374432799123a137e0d583738349800a527ef2070c3171faec2c57b65f739a",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/formulas/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 20147,
+      "sha256": "1cc0433eb1bef94d3d3239bf635e42cf7a3db15f639d5995a096041d0ade3c4b",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/inventory/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 21966,
+      "sha256": "12d3787bbd6ea3294cadeacd0cda45090f91ac133d51f50416904d984080d9d0",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/inventory/kardex_pdf.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 3248,
+      "sha256": "bfd0b12b2837643e93d127a15d09517238b5d205beb396b8354eb310d811acdc",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/inventory/kardex.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 17178,
+      "sha256": "2a4205450fbbfb401fb83d96cab589b90927997c275458a6f6b07f0d695dd654",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/inventory/mermas.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 7160,
+      "sha256": "82424a9bfae25d38223ef8fd47cf2c4a3f58ca08e03516a3f9b4015440ed3b8a",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/inventory/purchases.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 18967,
+      "sha256": "f7eb36209e1016be1fdd5852fd62834767068283bc7305fd9245be7252eabf29",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/layouts/app.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 27364,
+      "sha256": "5c6e168e41bb6b65e0e7e4f428cfb2d729a95c26dec455117b3c5e143a54688b",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/notifications/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 16473,
+      "sha256": "da8a41bb137d16d8097434f78c306a34862a8be878143b8e4169d5fffa1d58bf",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/payables/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 5954,
+      "sha256": "b26070e7b52269117486ce2dc7136f630f66d739a750184a462810407630dcf9",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/payrolls/colilla.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 6064,
+      "sha256": "fa30821615a6aba75000e5fa53d9f19577386d7a54d82838f31471f844f30560",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/payrolls/corrida.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 7033,
+      "sha256": "b8e220a8c401a90136c1174d0cf8ad1ce711d9c3fb630c745e41b399d635908d",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/payrolls/estructuras.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 9588,
+      "sha256": "4889dd194a25036445ee2f006bb276768224e9e21197cfee6579cf1c0f714aa5",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/payrolls/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 8077,
+      "sha256": "ed43dcb396764b5dcb5c9cade114fc79fa63f8dd99421f4e5389c789846a8fb2",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/payrolls/preview.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 7594,
+      "sha256": "5b9064a0860fa153012ff852574506be5982634395af86df65da164e7ea032eb",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/payrolls/ticket.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 7164,
+      "sha256": "b10466b2d5fd8593ad56407f555ae8c793b2827485c290afe49b989007f434d0",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/payrolls/wizard.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 7732,
+      "sha256": "51ff87bbb5e914fd97714c3ad7a23f95e3db688abaed81d52aefb88ffa64277f",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/petty_cash/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 6872,
+      "sha256": "fcdffcbcef412da7536042ef5c4ec29f6b0000c42dde2e3de386853678e83aa9",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/portal/adelantos.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 3178,
+      "sha256": "2f7b506d16ce399bb2c3f3666a31ab325feb3c7ca2dd1b2b4f1cfda8f554b07a",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/portal/comisiones.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 3389,
+      "sha256": "b72c02166cacfda6b272f05fdebf1cafb8fa9f89aa959b02155e548f2f5f872b",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/portal/dashboard.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 7004,
+      "sha256": "8aa3db713130ef5601c0488f1dcd611b5eca019f8fdafe5784c34113f3f481d2",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/portal/nominas.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 3528,
+      "sha256": "f728f5ef44a062822227052e4817cfd6a5ca32cf4b9aaacb4763a1af0bc9cc6b",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/portal/perfil.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 3471,
+      "sha256": "8aa983083b141052e8505f7ec415929597924a34ef5bd4f547dcf70e1c124499",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/providers/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 13348,
+      "sha256": "a5a643f0304e190bf6daf13277e0b5f12e99fc3922c3c8b66ba78788833f9df0",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/providers/show.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 21374,
+      "sha256": "54f003ebf85f8f21bd6494dd22a44d93855574e2f8c064be8c64a61050251f28",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/purchases/show.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 10161,
+      "sha256": "e54f1963e509986cf1b4db42d7777a5c6720dbe0afa441622e4ac558319b85ab",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/reports/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 16413,
+      "sha256": "01bb7d4faaf2f29a28e404191ef85e6ad896d8776591bb21911122f0fa73dd1d",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/reports/pdf.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 5082,
+      "sha256": "2f65fd0ffbf1c730db1eb909db31b2f560737459dc9becebdbb5b6299a7bd48e",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/retiros/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 6622,
+      "sha256": "2ba941335064ff4fc9a64537f9541b5eb1b5c9580b128e632f667a07ebc64ea9",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/rrhh/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 8720,
+      "sha256": "56faaf7162d694c6ff05014c8d26cc9b150f79001be9632d45a7340016488080",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/rrhh/perfil.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 8650,
+      "sha256": "74fe2fe83b2bfe098f9a2bf2bd70093b8ffcb22211b6208017d0804a506a1637",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/rrhh/propinas.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 7438,
+      "sha256": "4c8668aeec72530b322629b48df16f29f86bf8479b44e349347c4cc01d901601",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/rrhh/turnos.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 8300,
+      "sha256": "f699d4aed3a6b51f953f5c6e7ba090642e26a98aa8a943ef0cd25c6633a4d774",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/sales/documento.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 18389,
+      "sha256": "08284248aab62535be78c13eb340fff28326b21fd3bd9a7a2a7d4c163955e781",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/sales/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 16768,
+      "sha256": "800dc4d0152cfe93115edd783a7910d71286317cea72cba769f8a5ba8e124e5e",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/sales/mis-aprobaciones.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 11644,
+      "sha256": "4d29ce48cb4ac999edfbe959a8b848af9bed4b5b4d01d4add70cc5311f5ce8a3",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/sales/pos.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 55038,
+      "sha256": "9c010f362ad31f66afff604fdb8a3c243840f82de5c8dce88c78944c23f09ec1",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/sales/ticket.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 11376,
+      "sha256": "6a2d35bf8ba5dc70f11d93e63a60a7a34de2ac7946aa8250678b80a262817d54",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/services/index.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 22586,
+      "sha256": "6b8d6e315767a2a0fab80e6a5a7e43969abbdb524f741ae3d5fdf7758edf9cec",
+      "origin": "versionado"
+    },
+    {
+      "path": "resources/views/welcome.blade.php",
+      "purpose": "runtime",
+      "reason": "Vista o fuente frontend; sin datos de almacenamiento del anfitri?n.",
+      "bytes": 72302,
+      "sha256": "bdb9bb7d2eecceb3581e429545b6ec96014ccab6d0ae83d4c52930e9a15f7d65",
+      "origin": "versionado"
+    },
+    {
+      "path": "routes/api.php",
+      "purpose": "runtime",
+      "reason": "Rutas vigentes, incluyendo contenci?n R01; autorizaci?n de ejecuci?n separada.",
+      "bytes": 155,
+      "sha256": "b869c6f77b39946620ddf2c70a01282f9566a99e085f27caf4393c2a0b490a17",
+      "origin": "versionado"
+    },
+    {
+      "path": "routes/console.php",
+      "purpose": "runtime",
+      "reason": "Rutas vigentes, incluyendo contenci?n R01; autorizaci?n de ejecuci?n separada.",
+      "bytes": 210,
+      "sha256": "9adccc33e7dd400683e434774077c7fdb2f299c5712cedf16a43fdf56f2850fa",
+      "origin": "versionado"
+    },
+    {
+      "path": "routes/web.php",
+      "purpose": "runtime",
+      "reason": "Rutas vigentes, incluyendo contenci?n R01; autorizaci?n de ejecuci?n separada.",
+      "bytes": 26032,
+      "sha256": "fe448ac331f96ffd10e45c26830a5432c279b51a12fa1eb61df80d872b961882",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Feature/AppointmentSaleLinksTest.php",
+      "purpose": "solo_referencia_sql",
+      "reason": "Preparar port Linux; requiere TestCase/fixtures hist?ricos excluidos. No ejecutar sin adaptaci?n.",
+      "bytes": 3898,
+      "sha256": "1261ffdef0e62003a5c3dfe127cf7d90398892218b6b39ef5f322c12253021b6",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Feature/CatalogInventoryProtectionTest.php",
+      "purpose": "solo_referencia_sql",
+      "reason": "Preparar port Linux; requiere TestCase/fixtures hist?ricos excluidos. No ejecutar sin adaptaci?n.",
+      "bytes": 10482,
+      "sha256": "4d50591f59a5058c2965edacc944fb13049b0248ee43192761aa28835812b49e",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Feature/FractionalInventoryV2ConcurrencyTest.php",
+      "purpose": "solo_referencia_sql",
+      "reason": "Preparar port Linux; requiere TestCase/fixtures hist?ricos excluidos. No ejecutar sin adaptaci?n.",
+      "bytes": 4754,
+      "sha256": "02bdb37ffd3d944a481c30e1f4410938edacd90ec674143b67c56d6f7e820f5a",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Feature/FractionalInventoryV2Test.php",
+      "purpose": "solo_referencia_sql",
+      "reason": "Preparar port Linux; requiere TestCase/fixtures hist?ricos excluidos. No ejecutar sin adaptaci?n.",
+      "bytes": 25422,
+      "sha256": "e7fd27ba9d3ae023fc3f3b2a8666b87c80905dcb94d9feb44d00f4152618376c",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Feature/HistoricalInventoryReturnConcurrencyTest.php",
+      "purpose": "solo_referencia_sql",
+      "reason": "Preparar port Linux; requiere TestCase/fixtures hist?ricos excluidos. No ejecutar sin adaptaci?n.",
+      "bytes": 6804,
+      "sha256": "e50e2f280549c44360be13c364b0bae20bd3f6185137ecdf6eb79e19e2cb4f93",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Feature/HistoricalInventoryReturnTest.php",
+      "purpose": "solo_referencia_sql",
+      "reason": "Preparar port Linux; requiere TestCase/fixtures hist?ricos excluidos. No ejecutar sin adaptaci?n.",
+      "bytes": 20941,
+      "sha256": "91ccf2fc3cd68b7a9fd01330c7b276974d0492d9a440e5af5ca72fe478230713",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Feature/InventoryAccountConsistencyTest.php",
+      "purpose": "solo_referencia_sql",
+      "reason": "Preparar port Linux; requiere TestCase/fixtures hist?ricos excluidos. No ejecutar sin adaptaci?n.",
+      "bytes": 12705,
+      "sha256": "41d2d69989a564b596cb73bdd4a427f34f9740123195c1c11a63c25e6536e945",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Feature/InventoryUnitConcurrencyTest.php",
+      "purpose": "solo_referencia_sql",
+      "reason": "Preparar port Linux; requiere TestCase/fixtures hist?ricos excluidos. No ejecutar sin adaptaci?n.",
+      "bytes": 5309,
+      "sha256": "28b6a37a650a457d9645ff982ce08baa440ee81534c8475081dbf680e5be8428",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Feature/InventoryUnitIntegrityTest.php",
+      "purpose": "solo_referencia_sql",
+      "reason": "Preparar port Linux; requiere TestCase/fixtures hist?ricos excluidos. No ejecutar sin adaptaci?n.",
+      "bytes": 12008,
+      "sha256": "c58c1f215b3e557cc5e0816c4a6c22a3bca027b1f440f230cb096c313e8c7c2b",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Feature/SaleCancellationEvidenceTest.php",
+      "purpose": "solo_referencia_sql",
+      "reason": "Preparar port Linux; requiere TestCase/fixtures hist?ricos excluidos. No ejecutar sin adaptaci?n.",
+      "bytes": 7418,
+      "sha256": "6fce58082521b28bf9e5f4e0e86aa2c84b7dcf098e105ac911d2814a569fa4ae",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Frontend/agenda.test.cjs",
+      "purpose": "prueba_frontend_candidata",
+      "reason": "Prueba Node sint?tica; no lanzar navegador empresarial ni red real.",
+      "bytes": 12563,
+      "sha256": "5680a1067b1af829e1562986c7decb85aa8d2f19b33ef8c80064033aaf781ee9",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Frontend/annulment.test.cjs",
+      "purpose": "prueba_frontend_candidata",
+      "reason": "Prueba Node sint?tica; no lanzar navegador empresarial ni red real.",
+      "bytes": 3240,
+      "sha256": "9f7c75e28484ec4d8385080aac7d7cd22909410bfa78e64f0a1cbc746ce32943",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Frontend/backups-containment.test.cjs",
+      "purpose": "prueba_frontend_candidata",
+      "reason": "Prueba Node sint?tica; no lanzar navegador empresarial ni red real.",
+      "bytes": 1018,
+      "sha256": "7d897ac14bc7d46a0ce0613e874b17c10d0fc82e5e79cd9c1b75407aa0c66cc7",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Frontend/inventory.test.cjs",
+      "purpose": "prueba_frontend_candidata",
+      "reason": "Prueba Node sint?tica; no lanzar navegador empresarial ni red real.",
+      "bytes": 2703,
+      "sha256": "f2e47e022fff24b87edd625d2519004e5ddd742272d13092c3c8eff65bf927e5",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Frontend/pos-cart.test.cjs",
+      "purpose": "prueba_frontend_candidata",
+      "reason": "Prueba Node sint?tica; no lanzar navegador empresarial ni red real.",
+      "bytes": 3935,
+      "sha256": "4c827331d518ad9aa4e2c661f44e8ec155ab94a2a42d9c2faad198f77a56a829",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Frontend/pos-consumption.test.cjs",
+      "purpose": "prueba_frontend_candidata",
+      "reason": "Prueba Node sint?tica; no lanzar navegador empresarial ni red real.",
+      "bytes": 1836,
+      "sha256": "39e70e8e1bed35ba84762d937fcb799607c2067be388cde38ed606947f3d5910",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Frontend/pos-shared-service.test.cjs",
+      "purpose": "prueba_frontend_candidata",
+      "reason": "Prueba Node sint?tica; no lanzar navegador empresarial ni red real.",
+      "bytes": 4155,
+      "sha256": "acd2ff6c88b3ac49b1407b7d23dc35123c5bed6f2c0437b2323d0c8b6514510f",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Support/H01InventoryMemory.php",
+      "purpose": "soporte_aislado",
+      "reason": "Doble sint?tico/contrato t?cnico; no bootstrap empresarial.",
+      "bytes": 6319,
+      "sha256": "2df3994c140dcd3682d1b2c4cbfe24dee770fa87ba29cab757d6324d6f497008",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Support/H06SaleMemory.php",
+      "purpose": "soporte_aislado",
+      "reason": "Doble sint?tico/contrato t?cnico; no bootstrap empresarial.",
+      "bytes": 6051,
+      "sha256": "9a226cbcb8f1814cd8a1b442960ac03eedb147d3d57c366668f5f5828955c227",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Support/H07MemoryConnection.php",
+      "purpose": "soporte_aislado",
+      "reason": "Doble sint?tico/contrato t?cnico; no bootstrap empresarial.",
+      "bytes": 7754,
+      "sha256": "b912089de359f517ac7584ad3a01c31398321003ada2bef6f78f68f9e43b9adf",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Support/OpeningContractHypotheses.php",
+      "purpose": "soporte_aislado",
+      "reason": "Doble sint?tico/contrato t?cnico; no bootstrap empresarial.",
+      "bytes": 2927,
+      "sha256": "1d11daadec7e76b10c094a1f9a3fe5a778de4adf0bfe3d3809a0c0eb9d210a88",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Support/R01RestoreTripwires.php",
+      "purpose": "soporte_aislado",
+      "reason": "Doble sint?tico/contrato t?cnico; no bootstrap empresarial.",
+      "bytes": 2040,
+      "sha256": "c7209b20938b94ec1ea65f91dc17479070aec69ae6da7ff66ad7addb24fe0061",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Unit/CarritoVentaHttpTest.php",
+      "purpose": "prueba_aislada_candidata",
+      "reason": "Datos sint?ticos/dobles; ejecuci?n posterior con selecci?n expl?cita y revisi?n de dependencias.",
+      "bytes": 4333,
+      "sha256": "3afb12a50f304066e46dd2455fc51e2b8c810b665f340499c3047ce0cf3f1bcd",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Unit/CarritoVentaTest.php",
+      "purpose": "prueba_aislada_candidata",
+      "reason": "Datos sint?ticos/dobles; ejecuci?n posterior con selecci?n expl?cita y revisi?n de dependencias.",
+      "bytes": 14193,
+      "sha256": "7493a8413e44626d2ecd6b8ed76cbefbaf17e2d29927f45fa73447e67b2a0e57",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Unit/CitaCommissionCharacterizationTest.php",
+      "purpose": "prueba_aislada_candidata",
+      "reason": "Datos sint?ticos/dobles; ejecuci?n posterior con selecci?n expl?cita y revisi?n de dependencias.",
+      "bytes": 4018,
+      "sha256": "a950c49889c87cdac83e5108848384b729657f8966b3ad73019c09769501c1e2",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Unit/CitaConsumptionCharacterizationTest.php",
+      "purpose": "prueba_aislada_candidata",
+      "reason": "Datos sint?ticos/dobles; ejecuci?n posterior con selecci?n expl?cita y revisi?n de dependencias.",
+      "bytes": 5260,
+      "sha256": "15738acdf4fd86f94626ba20501b1a64ed95591941cbb64257c7a606a0a25fd9",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Unit/ConciliacionNominaTest.php",
+      "purpose": "prueba_aislada_candidata",
+      "reason": "Datos sint?ticos/dobles; ejecuci?n posterior con selecci?n expl?cita y revisi?n de dependencias.",
+      "bytes": 8432,
+      "sha256": "69a40eaa6088e6acc5ca5f28b781adc7e28e4a9166c66429d24ec2a38d58beb0",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Unit/FacturacionCitaGuardTest.php",
+      "purpose": "prueba_aislada_candidata",
+      "reason": "Datos sint?ticos/dobles; ejecuci?n posterior con selecci?n expl?cita y revisi?n de dependencias.",
+      "bytes": 6966,
+      "sha256": "4c7ffe60be09c0278b5ccc567526053a86eda84cb8f95c5784682ad8c26fd7bd",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Unit/FacturacionCitaPaymentsTest.php",
+      "purpose": "prueba_aislada_candidata",
+      "reason": "Datos sint?ticos/dobles; ejecuci?n posterior con selecci?n expl?cita y revisi?n de dependencias.",
+      "bytes": 14549,
+      "sha256": "0f7cb571fc09072077c5985fb3b9ded83a96a8b22296e23b3dc31d02d8837211",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Unit/H01InventoryTraceTest.php",
+      "purpose": "prueba_aislada_candidata",
+      "reason": "Datos sint?ticos/dobles; ejecuci?n posterior con selecci?n expl?cita y revisi?n de dependencias.",
+      "bytes": 18250,
+      "sha256": "9b6a29bd94ab3728f7878026939088439576afb56b59321366c137847ae58a71",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Unit/NominaConceptosIntegrityTest.php",
+      "purpose": "prueba_aislada_candidata",
+      "reason": "Datos sint?ticos/dobles; ejecuci?n posterior con selecci?n expl?cita y revisi?n de dependencias.",
+      "bytes": 13263,
+      "sha256": "ab454b05edecbae2138a65b5f3f8d21bccaa2cdc0ef30d74936527320636511f",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Unit/NominaCoverageTest.php",
+      "purpose": "prueba_aislada_candidata",
+      "reason": "Datos sint?ticos/dobles; ejecuci?n posterior con selecci?n expl?cita y revisi?n de dependencias.",
+      "bytes": 17776,
+      "sha256": "b51b7a977d9929b852c988bf31b1797b99053e897d2639bba0bfd7fecfdc45b3",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Unit/NominaOrdenCuotasTest.php",
+      "purpose": "prueba_aislada_candidata",
+      "reason": "Datos sint?ticos/dobles; ejecuci?n posterior con selecci?n expl?cita y revisi?n de dependencias.",
+      "bytes": 16516,
+      "sha256": "b16587c00d318aa284c040324155104b773ab3167b2e2eb4295126f0a0773fb3",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Unit/NominaWizardContractTest.php",
+      "purpose": "prueba_aislada_candidata",
+      "reason": "Datos sint?ticos/dobles; ejecuci?n posterior con selecci?n expl?cita y revisi?n de dependencias.",
+      "bytes": 5480,
+      "sha256": "66a8f1b347c0161bc45f862ae072adcaab422a264595297c64931a2d2e58344c",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Unit/OpeningCatalogueGuardTest.php",
+      "purpose": "prueba_aislada_candidata",
+      "reason": "Datos sint?ticos/dobles; ejecuci?n posterior con selecci?n expl?cita y revisi?n de dependencias.",
+      "bytes": 1784,
+      "sha256": "c73a8f33b5b914f257d6e05b7c53e9d0bd7a3501cfaadf38146d0f3deb6c2cbe",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Unit/OpeningDocumentContractTest.php",
+      "purpose": "prueba_aislada_candidata",
+      "reason": "Datos sint?ticos/dobles; ejecuci?n posterior con selecci?n expl?cita y revisi?n de dependencias.",
+      "bytes": 9265,
+      "sha256": "e981bc65c18e80232d27d592312c180eced7c501ac72cf4602f45ac0d65c6098",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Unit/PagoProveedorAccountingTest.php",
+      "purpose": "prueba_aislada_candidata",
+      "reason": "Datos sint?ticos/dobles; ejecuci?n posterior con selecci?n expl?cita y revisi?n de dependencias.",
+      "bytes": 4095,
+      "sha256": "4b683b035fb0150633ea8eef487b33b1d4846b75d3648c65ed25fef8394e2847",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Unit/PagoProveedorHttpTest.php",
+      "purpose": "prueba_aislada_candidata",
+      "reason": "Datos sint?ticos/dobles; ejecuci?n posterior con selecci?n expl?cita y revisi?n de dependencias.",
+      "bytes": 4676,
+      "sha256": "824e7ed3ac97ec373c53ba9b0de4f64381ea4f9cdccee081e81339e6f20605ea",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Unit/PagoProveedorIntegrityTest.php",
+      "purpose": "prueba_aislada_candidata",
+      "reason": "Datos sint?ticos/dobles; ejecuci?n posterior con selecci?n expl?cita y revisi?n de dependencias.",
+      "bytes": 13536,
+      "sha256": "bbcb828fc8c9f08d526046662e6006d8a52afdffa310464dd9fb77e01c434dd2",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Unit/PrestacionCompartidaTest.php",
+      "purpose": "prueba_aislada_candidata",
+      "reason": "Datos sint?ticos/dobles; ejecuci?n posterior con selecci?n expl?cita y revisi?n de dependencias.",
+      "bytes": 25758,
+      "sha256": "0c029ed3a1c46e6ae31ce379f265397780f4773d6e2bd19d39cceb75512e9c70",
+      "origin": "versionado"
+    },
+    {
+      "path": "tests/Unit/PrestacionFisicaTest.php",
+      "purpose": "prueba_aislada_candidata",
+      "reason": "Datos sint?ticos/dobles; ejecuci?n posterior con selecci?n expl?cita y revisi?n de dependencias.",
+      "bytes": 3014,
+      "sha256": "050d30feb4a6e1d034c94df4b282fdc1e82ab5c5b923039cb2d51cccae33956f",
+      "origin": "versionado"
+    },
+    {
+      "path": "vite.config.js",
+      "purpose": "dependencias",
+      "reason": "Dependencias y build fijados; no ejecutar hooks.",
+      "bytes": 682,
+      "sha256": "bbd726806933a1d9b46cc825a71e63075d7b5482a723764ce0d6f7594bdbe56d",
+      "origin": "versionado"
+    }
+  ],
+  "excluded_candidates": [
+    {
+      "path": "AGENTS.md",
+      "reason": "Incluye identidades de configuraci?n de usuarios; consultar en origen, preparar extracto redactado si se necesita transferir."
+    },
+    {
+      "path": "app/Console/Commands/ConfigureOwner.php",
+      "reason": "Identificador empresarial literal; pendiente revisi?n/redacci?n autorizada."
+    },
+    {
+      "path": "app/Http/Controllers/EmpleadoController.php",
+      "reason": "Literal potencial de credencial no clasificado; pendiente revisi?n sin traslado."
+    },
+    {
+      "path": "database/migrations/2026_10_26_000001_seguridad_rbac_aprobaciones.php",
+      "reason": "DML dirigido a identidad empresarial literal; solo inventario de metadatos, no transferencia."
+    },
+    {
+      "path": "docs/PRUEBAS_SEGURAS.md",
+      "reason": "Evidencia y procedimientos hist?ricos; no trasladar como bootstrap ni autorizaci?n vigente."
+    },
+    {
+      "path": "resources/views/auth/login.blade.php",
+      "reason": "Identificador de correo no reservado; revisi?n pendiente."
+    },
+    {
+      "path": "resources/views/employees/index.blade.php",
+      "reason": "Identificador de correo no reservado; revisi?n pendiente."
+    },
+    {
+      "path": "resources/views/portal/login.blade.php",
+      "reason": "Identificador de correo no reservado; revisi?n pendiente."
+    },
+    {
+      "path": "tests/Feature/CadenaSuministroApTest.php",
+      "reason": "Identificador de correo no reservado: excluido hasta revisi?n."
+    },
+    {
+      "path": "tests/Feature/NominaCorridaTest.php",
+      "reason": "Identificador de correo no reservado: excluido hasta revisi?n."
+    },
+    {
+      "path": "tests/Feature/VentaCicloVidaTest.php",
+      "reason": "Identificador de correo no reservado: excluido hasta revisi?n."
+    },
+    {
+      "path": "tests/Feature/VentaPagosMixtosTest.php",
+      "reason": "Identificador de correo no reservado: excluido hasta revisi?n."
+    },
+    {
+      "path": "tests/Unit/HttpRestoreContainmentTest.php",
+      "reason": "Literal de credencial pendiente de clasificaci?n; no transferir hasta confirmar car?cter sint?tico."
+    }
+  ],
+  "excluded_categories": [
+    ".env* y credenciales",
+    "backups/dumps/datadirs",
+    "evidencia AC-04/AC-05 y artefactos hist?ricos",
+    "XLSX/XLSM/CSV empresariales",
+    "storage real/logs/sesiones/cache compilada",
+    "vendor/node_modules/public/build de Windows",
+    ".git/herramientas personales/archivos .bak",
+    "seeders/factories/fixtures SQL y bootstraps no revisados"
+  ],
+  "limitations": [
+    "No incluye todos los formularios de acceso/empleados por privacidad.",
+    "Los tests SQL son referencia; no incluye tests/bootstrap.php, tests/TestCase.php ni phpunit.xml hist?ricos.",
+    "Ning?n seeder o fixture SQL existente se autoriza por esta lista.",
+    "El informe LAB-01 y metadatos de control se distribuyen aparte con huellas revisadas; no hay autorreferencia de hash."
+  ]
+}

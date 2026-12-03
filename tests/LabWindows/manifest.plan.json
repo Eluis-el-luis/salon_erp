@@ -1,0 +1,26 @@
+{
+  "contract": "LAB-W01-W03-v1",
+  "status": "owner-approved-and-executed-see-external-identity-and-LAB-W01-report",
+  "mysqld": "E:/laragon/bin/mysql/mysql-8.4.3-winx64/bin/mysqld.exe",
+  "mysqld_sha256": "EE6B6BA65D99BCEA50B6605BC0650588C4D5B91B11AEFCF4D9E5BD2C12E07D8E",
+  "version": "8.4.3",
+  "root": "E:/salon-lab-w01",
+  "datadir": "E:/salon-lab-w01/data",
+  "defaults_file": "E:/salon-lab-w01/my.ini",
+  "host": "127.0.0.1",
+  "port": 3317,
+  "schema": "salon_lab_core",
+  "engine": "InnoDB",
+  "uuid_policy": "Capture auto.cnf from exclusively new datadir after --initialize, before first SQL; pin in external identity manifest; reject missing/mismatching UUID on every connection.",
+  "denied_schemas": ["salon_erp", "salon_erp_test", "salon_erp_bootstrap_check"],
+  "accounts": {
+    "provision": "lab_w01_provision@127.0.0.1",
+    "runtime": "lab_w01_runtime@127.0.0.1",
+    "observer": "lab_w01_observer@127.0.0.1"
+  },
+  "credential_policy": "Generate cryptographic random secrets in memory; rotate expired root via private client API; persist only separate Windows DPAPI CurrentUser ciphertext under private external ACL; never print secrets or pass via argv/environment/repository. Runner loads runtime and observer credentials only.",
+  "service_install": false,
+  "autostart": false,
+  "tests": ["H01 real InventarioController::store positive persistence", "H01 forbidden initial stock rejection without effects"],
+  "second_scenario": "Not executed: owner authorization requires stopping after first H01 integration."
+}

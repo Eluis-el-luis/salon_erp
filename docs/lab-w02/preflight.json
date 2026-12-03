@@ -1,0 +1,177 @@
+{
+    "status":  "passed",
+    "identity":  {
+                     "version":  "8.4.3",
+                     "port":  3317,
+                     "datadir":  "E:\\salon-lab-w01\\data\\",
+                     "uuid":  "9de8e5fd-ee9e-11f1-ad46-0250ee2ea75b",
+                     "db":  "salon_lab_core",
+                     "account":  "lab_w01_runtime@127.0.0.1",
+                     "engine":  "InnoDB",
+                     "sql_mode":  "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+                     "partial_revokes":  1,
+                     "bind_address":  "127.0.0.1",
+                     "active_role":  "NONE",
+                     "tmpdir":  "E:/salon-lab-w01/tmp",
+                     "log_error":  "E:\\salon-lab-w01\\logs\\mysql-error.log",
+                     "pid_file":  "E:/salon-lab-w01/run/mysqld.pid",
+                     "log_bin":  0,
+                     "local_infile":  0,
+                     "secure_file_priv":  "NULL",
+                     "named_pipe":  0,
+                     "shared_memory":  0,
+                     "grants":  [
+                                    "GRANT USAGE ON *.* TO `lab_w01_runtime`@`127.0.0.1`",
+                                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `salon_lab_core`.* TO `lab_w01_runtime`@`127.0.0.1`"
+                                ]
+                 },
+    "observer":  {
+                     "version":  "8.4.3",
+                     "port":  3317,
+                     "datadir":  "E:\\salon-lab-w01\\data\\",
+                     "uuid":  "9de8e5fd-ee9e-11f1-ad46-0250ee2ea75b",
+                     "db":  "salon_lab_core",
+                     "account":  "lab_w01_observer@127.0.0.1",
+                     "engine":  "InnoDB",
+                     "sql_mode":  "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+                     "partial_revokes":  1,
+                     "bind_address":  "127.0.0.1",
+                     "active_role":  "NONE",
+                     "tmpdir":  "E:/salon-lab-w01/tmp",
+                     "log_error":  "E:\\salon-lab-w01\\logs\\mysql-error.log",
+                     "pid_file":  "E:/salon-lab-w01/run/mysqld.pid",
+                     "log_bin":  0,
+                     "local_infile":  0,
+                     "secure_file_priv":  "NULL",
+                     "named_pipe":  0,
+                     "shared_memory":  0,
+                     "grants":  [
+                                    "GRANT USAGE ON *.* TO `lab_w01_observer`@`127.0.0.1`",
+                                    "GRANT SELECT ON `salon_lab_core`.* TO `lab_w01_observer`@`127.0.0.1`"
+                                ]
+                 },
+    "provision":  {
+                      "version":  "8.4.3",
+                      "port":  3317,
+                      "datadir":  "E:\\salon-lab-w01\\data\\",
+                      "uuid":  "9de8e5fd-ee9e-11f1-ad46-0250ee2ea75b",
+                      "db":  "salon_lab_core",
+                      "account":  "lab_w01_provision@127.0.0.1",
+                      "engine":  "InnoDB",
+                      "sql_mode":  "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+                      "partial_revokes":  1,
+                      "bind_address":  "127.0.0.1",
+                      "active_role":  "NONE",
+                      "tmpdir":  "E:/salon-lab-w01/tmp",
+                      "log_error":  "E:\\salon-lab-w01\\logs\\mysql-error.log",
+                      "pid_file":  "E:/salon-lab-w01/run/mysqld.pid",
+                      "log_bin":  0,
+                      "local_infile":  0,
+                      "secure_file_priv":  "NULL",
+                      "named_pipe":  0,
+                      "shared_memory":  0,
+                      "grants":  [
+                                     "GRANT USAGE ON *.* TO `lab_w01_provision`@`127.0.0.1`",
+                                     "GRANT SELECT, INSERT, CREATE, REFERENCES ON `salon_lab_core`.* TO `lab_w01_provision`@`127.0.0.1`"
+                                 ]
+                  },
+    "tables":  [
+                   {
+                       "TABLE_NAME":  "asientos_contables",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "items",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "lotes",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "periodos_contables",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "providers",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "purchase_invoice_lines",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "purchase_invoices",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "stock_ledger_entries",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "users",
+                       "ENGINE":  "InnoDB"
+                   }
+               ],
+    "original_h01_unchanged":  true,
+    "snapshot":  {
+                     "asientos_contables":  [
+
+                                            ],
+                     "items":  [
+                                   {
+                                       "id":  1,
+                                       "codigo":  "LAB-W01-0001-EMPTY",
+                                       "ubicacion":  null,
+                                       "producto":  "LAB-W01-0001 synthetic catalogue item",
+                                       "categoria":  null,
+                                       "marca":  null,
+                                       "type":  "producto_interno",
+                                       "precio_c":  "125.00",
+                                       "precio_usd":  "0.00",
+                                       "costo_promedio":  "0.000000",
+                                       "existencia_actual":  0,
+                                       "stock_min":  0,
+                                       "provider_id":  null,
+                                       "is_fractionable":  1,
+                                       "unit_measure":  "ml",
+                                       "total_volume":  "250.00",
+                                       "current_volume":  "0.00",
+                                       "created_at":  "2026-12-02 16:27:58",
+                                       "updated_at":  "2026-12-02 16:27:58",
+                                       "deleted_at":  null
+                                   }
+                               ],
+                     "lotes":  [
+
+                               ],
+                     "periodos_contables":  [
+
+                                            ],
+                     "providers":  [
+
+                                   ],
+                     "purchase_invoice_lines":  [
+
+                                                ],
+                     "purchase_invoices":  [
+
+                                           ],
+                     "stock_ledger_entries":  [
+
+                                              ],
+                     "users":  [
+
+                               ]
+                 },
+    "snapshot_sha256":  "ba30763a5766a33b515da06aa4bf887faa4e3acac1f6f2f1db6099e0b2d50ee9",
+    "one_laravel_connection":  true,
+    "os":  {
+               "pid":  12468,
+               "launcher_pid":  12736,
+               "bind":  "127.0.0.1",
+               "port":  3317,
+               "uuid":  "9de8e5fd-ee9e-11f1-ad46-0250ee2ea75b",
+               "config_sha256":  "999140B0FA42C08BCB0BE00E941992AF964220B5CDCF114A7F2087183942D21E"
+           }
+}
