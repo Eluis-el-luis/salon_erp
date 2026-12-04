@@ -18,6 +18,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Coordination context only; this does not register any refund authorization.
+        $this->app->scoped(\App\Services\CashRefundService::class);
         Relation::morphMap([
             'App\Models\SesionCaja' => SesionCaja::class,
             'App\Models\CashSession' => SesionCaja::class,  // Legacy: datos históricos en BD

@@ -168,7 +168,9 @@ class UnitInventoryService
     /** No representa desembolso: usa la reversa contable existente y conserva pagos. */
     public function annul(Venta $sale, Request $request, int $supervisor): void
     {
+        if ($sale->getRawOriginal('cash_refund_version') !== null) app(CashRefundService::class)->assertCoordinated($sale);
         $sale = $this->lockSale($sale, true);
+        if ($sale->getRawOriginal('cash_refund_version') !== null) app(CashRefundService::class)->assertCoordinated($sale);
         if ($sale->getRawOriginal('unit_return_evidence') !== null) $this->reject('La restitución ya está documentada.');
         $data = Validator::make($request->all(), [
             'unit_return_version' => 'required|integer|in:1', 'inventory_intent' => 'required|in:devolucion_completa',

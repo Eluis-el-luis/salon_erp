@@ -33,6 +33,17 @@ class LibroPagosService
      */
     public function registrar(Venta $venta, float $total, array $pagosRaw, float $tasaReferencia, ?string $changeCurrency = null, ?SesionCaja $cajaDivisas = null): array
     {
+        $refundSession = null;
+        if ($venta->getRawOriginal('cash_refund_version') !== null) {
+            app(CashRefundGate::class)->assertAvailable();
+            $refundSession = app(CashRefundFunds::class)->lock((int) $venta->getRawOriginal('refund_cash_session_id'), [auth()->id(), $venta->cashier_id]);
+            if ($refundSession->estado !== 'abierta' || (int) $refundSession->user_id !== (int) $venta->cashier_id || (int) auth()->id() !== (int) $refundSession->user_id || ($cajaDivisas && $cajaDivisas->id !== $refundSession->id)) throw new \App\Exceptions\ContabilidadException('La sesión de cobro prospectivo no es compatible.');
+            if ($changeCurrency !== null && $changeCurrency !== 'nio') throw new \App\Exceptions\ContabilidadException('Reembolso inicial solo admite vuelto NIO.');
+            foreach ($pagosRaw as $p) if ($p['metodo'] !== 'efectivo' || $p['moneda'] !== 'nio') throw new \App\Exceptions\ContabilidadException('El cobro prospectivo debe ser íntegramente efectivo NIO.');
+        } else {
+            $active = $cajaDivisas ?? SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->first();
+            if ($active) CashRefundFunds::rejectLegacy($active);
+        }
         $totalRecibidoNio = 0;
         $pagosAInsertar = [];
 
@@ -85,7 +96,11 @@ class LibroPagosService
         }
 
         foreach ($pagosAInsertar as $pp) {
-            Pago::create(['venta_id' => $venta->id] + $pp);
+            Pago::create(['venta_id' => $venta->id] + ($refundSession ? ['cash_session_id' => $refundSession->id] : []) + $pp);
+        }
+        if ($refundSession) {
+            $rows = Pago::where('venta_id', $venta->id)->orderBy('id')->lockForUpdate()->get();
+            \App\Support\CashRefundMath::payments($rows->map(fn ($p) => $p->getAttributes())->all(), (int) $venta->id, (int) $refundSession->id, \App\Support\CashRefundMath::cents($venta->getRawOriginal('total')));
         }
 
         // Multimoneda: los pagos en USD en efectivo aumentan el inventario físico

@@ -280,6 +280,7 @@ class VentaController extends Controller
         \Illuminate\Support\Facades\DB::beginTransaction();
 
         try {
+            $refundSession = $request->exists('cash_refund_version') ? app(\App\Services\CashRefundService::class)->prepareCreation($request) : null;
             if ($compartida) {
                 app(PrestacionCompartidaService::class)->bloquearContexto($compartida);
                 if ($replay = app(PrestacionCompartidaService::class)->repeticion($compartida)) {
@@ -406,6 +407,7 @@ class VentaController extends Controller
                 ]);
                 if ($compartida) { foreach (app(PrestacionCompartidaService::class)->metadatos($compartida) as $key => $value) $venta->$key = $value; $venta->save(); }
                 if ($unitInventory) app(\App\Services\UnitInventoryService::class)->markNew($venta);
+            if ($refundSession) app(\App\Services\CashRefundService::class)->markNew($venta, $refundSession);
             }
 
             $detallesCreados = [];
@@ -769,6 +771,11 @@ class VentaController extends Controller
         \Illuminate\Support\Facades\DB::beginTransaction();
 
         try {
+            if ($request->exists('cash_refund_version')) {
+                $receipt = app(\App\Services\CashRefundService::class)->annul((int) $id, $request, (int) $supervisor->id);
+                DB::commit();
+                return back()->with('success', 'Anulación y reembolso sintético documentados. Comprobante #'.$receipt->id.'. No acredita entrega empresarial.');
+            }
             $venta = app(AgendaService::class)->bloquearVenta((int)$id, false);
             if (PrestacionCompartidaService::nueva($venta)) app(PrestacionCompartidaService::class)->validarDocumento($venta->load('detalles'));
             $venta->load(['detalles', 'pagos']);

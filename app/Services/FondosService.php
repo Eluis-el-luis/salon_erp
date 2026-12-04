@@ -40,6 +40,7 @@ class FondosService
             ->get();
 
         foreach ($sesiones as $sesion) {
+            if (CashRefundFunds::marked($sesion)) continue; // Not offered to unaccredited legacy spenders.
             $divisas = app(DivisaService::class)->saldoDivisas('USD', self::SESION, $sesion->id);
 
             $ubicaciones[] = [
@@ -88,6 +89,7 @@ class FondosService
             if (! $sesion || $sesion->estado !== 'abierta') {
                 throw new \Exception('La caja seleccionada no existe o no tiene un turno abierto.');
             }
+            CashRefundFunds::rejectLegacy($sesion);
 
             return $sesion;
         }
@@ -111,6 +113,7 @@ class FondosService
      */
     public function efectivoNioDisponible(SesionCaja $sesion): float
     {
+        CashRefundFunds::rejectLegacy($sesion);
         $ventasEfectivo = Venta::efectivoNioNeto(
             Venta::where('status', Venta::ESTADO_PAGADA)
                 ->where('cashier_id', $sesion->user_id)

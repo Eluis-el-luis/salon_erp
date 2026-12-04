@@ -1,0 +1,845 @@
+{
+    "format": "LAB-W13-R1B/1",
+    "identity": {
+        "host": "127.0.0.1",
+        "port": 3317,
+        "schema": "salon_lab_core",
+        "datadir": "E:/salon-lab-w01/data/",
+        "uuid": "9de8e5fd-ee9e-11f1-ad46-0250ee2ea75b"
+    },
+    "migration": "database/migrations/2026_12_03_000001_create_unit_inventory_trace.php",
+    "migration_sha256": "ab984aefb50072d3b81fad775e83b0ebcfcfd94d25fefb78187e9aaac323e3d4",
+    "parent_manifest_sha256": "9bbd7de2845d18c3fe07298136549fae4d181711c84e29dfef142895f2920692",
+    "parent_manifest_file_sha256": "db2d06ab53a7a59f3786b035aa9e094198c96899c46a5ef04b3d9c6d86e293dc",
+    "R1_install_evidence_sha256": "aba54c6705461c19673e12792e4dbd1435d3a69187d0a4767bd06933e84dd464",
+    "already_satisfied": [
+        {
+            "sql": "alter table `sales` add `unit_inventory_version` tinyint unsigned null",
+            "sql_sha256": "04f657497520bbc228290919d27eaf1bc287e869d3c55ba851c0c952f1ebf729",
+            "execute": false
+        },
+        {
+            "sql": "alter table `sales` add `unit_return_evidence` json null",
+            "sql_sha256": "6ce80257dd02538c8486dca3d3647e72fccd4f00442be597293520a59a521e74",
+            "execute": false
+        },
+        {
+            "sql": "alter table `sale_details` add unique `f1b_detail_identity`(`id`, `sale_id`, `item_id`)",
+            "sql_sha256": "5164dc7bf8d53906e264962e61483fd97a465114e25458255ce7bd38451e95a3",
+            "execute": false
+        },
+        {
+            "sql": "alter table `lotes` add unique `f1b_lot_identity`(`id`, `item_id`)",
+            "sql_sha256": "451722ebd74afb47c35a1d89f236cae34b9b532ac842717caf779df349bd7227",
+            "execute": false
+        },
+        {
+            "sql": "alter table `stock_ledger_entries` add unique `f1b_ledger_identity`(`id`, `item_id`, `referencia_id`)",
+            "sql_sha256": "9feb7611498df860a11f6678325b232b320d11c6cab6c8e07147396d39cd4da2",
+            "execute": false
+        },
+        {
+            "sql": "ALTER TABLE sales ADD CONSTRAINT f1b_sale_version CHECK ((unit_inventory_version IS NULL AND unit_return_evidence IS NULL) OR (unit_inventory_version IS NOT NULL AND unit_inventory_version = 1))",
+            "sql_sha256": "4a620fc4fb31e805b278951d7bf6624e586b0e34dae5f4545360075dff869397",
+            "execute": false
+        },
+        {
+            "sql": "create table `stock_unit_movements` (`id` bigint unsigned not null auto_increment primary key, `stock_ledger_entry_id` bigint unsigned not null, `sale_id` bigint unsigned not null, `sale_detail_id` bigint unsigned not null, `item_id` bigint unsigned not null, `quantity_delta` bigint not null, `value_delta` decimal(15, 2) not null, `inventory_account_id` bigint unsigned not null, `reverses_movement_id` bigint unsigned null, `source_detail_guard` bigint unsigned as (CASE WHEN reverses_movement_id IS NULL THEN sale_detail_id ELSE NULL END) stored, `created_at` timestamp null, `updated_at` timestamp null) engine = InnoDB",
+            "sql_sha256": "c1e4b53a3720215a8d1897702842f5afc0cfcf45674a358fa5a68a6abaf64ce7",
+            "execute": false
+        }
+    ],
+    "remaining": [
+        {
+            "position": 1,
+            "R1_position": 3,
+            "sql": "alter table `stock_unit_movements` add constraint `stock_unit_movements_sale_id_foreign` foreign key (`sale_id`) references `sales` (`id`) on delete restrict on update restrict",
+            "sql_sha256": "3b3648a7e8b400d7d9446c95e7f6753805e6ca72e3314d805e4783fcbdbd6b50",
+            "operation": "foreign",
+            "table": "stock_unit_movements",
+            "object": "stock_unit_movements_sale_id_foreign",
+            "required_privileges": [
+                "ALTER",
+                "REFERENCES"
+            ],
+            "dependency_prefix": 7,
+            "before": {
+                "R1_prefix": 2,
+                "object_absent": true,
+                "prior_definitions_exact": true
+            },
+            "after": {
+                "R1_prefix": 3,
+                "expected": {
+                    "table": "stock_unit_movements",
+                    "kind": "foreign",
+                    "name": "stock_unit_movements_sale_id_foreign",
+                    "columns": [
+                        "sale_id"
+                    ],
+                    "references": "sales",
+                    "reference_columns": [
+                        "id"
+                    ],
+                    "delete": "RESTRICT",
+                    "update": "RESTRICT"
+                },
+                "enforced": true
+            }
+        },
+        {
+            "position": 2,
+            "R1_position": 4,
+            "sql": "alter table `stock_unit_movements` add constraint `stock_unit_movements_inventory_account_id_foreign` foreign key (`inventory_account_id`) references `cuentas_contables` (`id`) on delete restrict on update restrict",
+            "sql_sha256": "da7488464c44e733d25fdcb15960c635a819ddafd094dc76c333efa658f9fadd",
+            "operation": "foreign",
+            "table": "stock_unit_movements",
+            "object": "stock_unit_movements_inventory_account_id_foreign",
+            "required_privileges": [
+                "ALTER",
+                "REFERENCES"
+            ],
+            "dependency_prefix": 8,
+            "before": {
+                "R1_prefix": 3,
+                "object_absent": true,
+                "prior_definitions_exact": true
+            },
+            "after": {
+                "R1_prefix": 4,
+                "expected": {
+                    "table": "stock_unit_movements",
+                    "kind": "foreign",
+                    "name": "stock_unit_movements_inventory_account_id_foreign",
+                    "columns": [
+                        "inventory_account_id"
+                    ],
+                    "references": "cuentas_contables",
+                    "reference_columns": [
+                        "id"
+                    ],
+                    "delete": "RESTRICT",
+                    "update": "RESTRICT"
+                },
+                "enforced": true
+            }
+        },
+        {
+            "position": 3,
+            "R1_position": 5,
+            "sql": "alter table `stock_unit_movements` add unique `f1b_one_source_per_detail`(`source_detail_guard`)",
+            "sql_sha256": "73f7de064b1bbe89301d8b6f0467a947b8680e4ea910e5cc7766e11b85bb5983",
+            "operation": "unique",
+            "table": "stock_unit_movements",
+            "object": "f1b_one_source_per_detail",
+            "required_privileges": [
+                "INDEX"
+            ],
+            "dependency_prefix": 9,
+            "before": {
+                "R1_prefix": 4,
+                "object_absent": true,
+                "prior_definitions_exact": true
+            },
+            "after": {
+                "R1_prefix": 5,
+                "expected": {
+                    "table": "stock_unit_movements",
+                    "kind": "unique",
+                    "name": "f1b_one_source_per_detail",
+                    "columns": [
+                        "source_detail_guard"
+                    ]
+                },
+                "enforced": true
+            }
+        },
+        {
+            "position": 4,
+            "R1_position": 6,
+            "sql": "alter table `stock_unit_movements` add unique `f1b_movement_identity`(`id`, `item_id`, `sale_id`, `sale_detail_id`)",
+            "sql_sha256": "5fb203146c11b87e0fdfdd806b0be6cc8eb6a47b0d3a50aad3eff014fb4ef34a",
+            "operation": "unique",
+            "table": "stock_unit_movements",
+            "object": "f1b_movement_identity",
+            "required_privileges": [
+                "INDEX"
+            ],
+            "dependency_prefix": 10,
+            "before": {
+                "R1_prefix": 5,
+                "object_absent": true,
+                "prior_definitions_exact": true
+            },
+            "after": {
+                "R1_prefix": 6,
+                "expected": {
+                    "table": "stock_unit_movements",
+                    "kind": "unique",
+                    "name": "f1b_movement_identity",
+                    "columns": [
+                        "id",
+                        "item_id",
+                        "sale_id",
+                        "sale_detail_id"
+                    ]
+                },
+                "enforced": true
+            }
+        },
+        {
+            "position": 5,
+            "R1_position": 7,
+            "sql": "alter table `stock_unit_movements` add constraint `f1b_movement_ledger_fk` foreign key (`stock_ledger_entry_id`, `item_id`, `sale_id`) references `stock_ledger_entries` (`id`, `item_id`, `referencia_id`) on delete restrict on update restrict",
+            "sql_sha256": "9ef79ec9d9bafef135959e1a2dad005595136007fff75ae90b5e763e1e17cd80",
+            "operation": "foreign",
+            "table": "stock_unit_movements",
+            "object": "f1b_movement_ledger_fk",
+            "required_privileges": [
+                "ALTER",
+                "REFERENCES"
+            ],
+            "dependency_prefix": 11,
+            "before": {
+                "R1_prefix": 6,
+                "object_absent": true,
+                "prior_definitions_exact": true
+            },
+            "after": {
+                "R1_prefix": 7,
+                "expected": {
+                    "table": "stock_unit_movements",
+                    "kind": "foreign",
+                    "name": "f1b_movement_ledger_fk",
+                    "columns": [
+                        "stock_ledger_entry_id",
+                        "item_id",
+                        "sale_id"
+                    ],
+                    "references": "stock_ledger_entries",
+                    "reference_columns": [
+                        "id",
+                        "item_id",
+                        "referencia_id"
+                    ],
+                    "delete": "RESTRICT",
+                    "update": "RESTRICT"
+                },
+                "enforced": true
+            }
+        },
+        {
+            "position": 6,
+            "R1_position": 8,
+            "sql": "alter table `stock_unit_movements` add constraint `f1b_movement_detail_fk` foreign key (`sale_detail_id`, `sale_id`, `item_id`) references `sale_details` (`id`, `sale_id`, `item_id`) on delete restrict on update restrict",
+            "sql_sha256": "96890985c9672fd6bd5b51e110804d92d0056cc916c3857f38d6a2ae29e4fd8c",
+            "operation": "foreign",
+            "table": "stock_unit_movements",
+            "object": "f1b_movement_detail_fk",
+            "required_privileges": [
+                "ALTER",
+                "REFERENCES"
+            ],
+            "dependency_prefix": 12,
+            "before": {
+                "R1_prefix": 7,
+                "object_absent": true,
+                "prior_definitions_exact": true
+            },
+            "after": {
+                "R1_prefix": 8,
+                "expected": {
+                    "table": "stock_unit_movements",
+                    "kind": "foreign",
+                    "name": "f1b_movement_detail_fk",
+                    "columns": [
+                        "sale_detail_id",
+                        "sale_id",
+                        "item_id"
+                    ],
+                    "references": "sale_details",
+                    "reference_columns": [
+                        "id",
+                        "sale_id",
+                        "item_id"
+                    ],
+                    "delete": "RESTRICT",
+                    "update": "RESTRICT"
+                },
+                "enforced": true
+            }
+        },
+        {
+            "position": 7,
+            "R1_position": 9,
+            "sql": "alter table `stock_unit_movements` add constraint `f1b_movement_source_fk` foreign key (`reverses_movement_id`, `item_id`, `sale_id`, `sale_detail_id`) references `stock_unit_movements` (`id`, `item_id`, `sale_id`, `sale_detail_id`) on delete restrict on update restrict",
+            "sql_sha256": "eb56d94735db4515b6cd9af6bef9ed3e063c223de6fabd346f424a0481474ffc",
+            "operation": "foreign",
+            "table": "stock_unit_movements",
+            "object": "f1b_movement_source_fk",
+            "required_privileges": [
+                "ALTER",
+                "REFERENCES"
+            ],
+            "dependency_prefix": 13,
+            "before": {
+                "R1_prefix": 8,
+                "object_absent": true,
+                "prior_definitions_exact": true
+            },
+            "after": {
+                "R1_prefix": 9,
+                "expected": {
+                    "table": "stock_unit_movements",
+                    "kind": "foreign",
+                    "name": "f1b_movement_source_fk",
+                    "columns": [
+                        "reverses_movement_id",
+                        "item_id",
+                        "sale_id",
+                        "sale_detail_id"
+                    ],
+                    "references": "stock_unit_movements",
+                    "reference_columns": [
+                        "id",
+                        "item_id",
+                        "sale_id",
+                        "sale_detail_id"
+                    ],
+                    "delete": "RESTRICT",
+                    "update": "RESTRICT"
+                },
+                "enforced": true
+            }
+        },
+        {
+            "position": 8,
+            "R1_position": 10,
+            "sql": "alter table `stock_unit_movements` add unique `stock_unit_movements_stock_ledger_entry_id_unique`(`stock_ledger_entry_id`)",
+            "sql_sha256": "f869bc7139687d0e012b83bf7de048b8bd1f891a23c519af143245a955331ebb",
+            "operation": "unique",
+            "table": "stock_unit_movements",
+            "object": "stock_unit_movements_stock_ledger_entry_id_unique",
+            "required_privileges": [
+                "INDEX"
+            ],
+            "dependency_prefix": 14,
+            "before": {
+                "R1_prefix": 9,
+                "object_absent": true,
+                "prior_definitions_exact": true
+            },
+            "after": {
+                "R1_prefix": 10,
+                "expected": {
+                    "table": "stock_unit_movements",
+                    "kind": "unique",
+                    "name": "stock_unit_movements_stock_ledger_entry_id_unique",
+                    "columns": [
+                        "stock_ledger_entry_id"
+                    ]
+                },
+                "enforced": true
+            }
+        },
+        {
+            "position": 9,
+            "R1_position": 11,
+            "sql": "alter table `stock_unit_movements` add unique `stock_unit_movements_reverses_movement_id_unique`(`reverses_movement_id`)",
+            "sql_sha256": "83a69ac6d24ed4b97f5c3c7b0ed98a0dee4cac9a7eb2f48b9acefec3ee428ec9",
+            "operation": "unique",
+            "table": "stock_unit_movements",
+            "object": "stock_unit_movements_reverses_movement_id_unique",
+            "required_privileges": [
+                "INDEX"
+            ],
+            "dependency_prefix": 15,
+            "before": {
+                "R1_prefix": 10,
+                "object_absent": true,
+                "prior_definitions_exact": true
+            },
+            "after": {
+                "R1_prefix": 11,
+                "expected": {
+                    "table": "stock_unit_movements",
+                    "kind": "unique",
+                    "name": "stock_unit_movements_reverses_movement_id_unique",
+                    "columns": [
+                        "reverses_movement_id"
+                    ]
+                },
+                "enforced": true
+            }
+        },
+        {
+            "position": 10,
+            "R1_position": 12,
+            "sql": "ALTER TABLE stock_unit_movements ADD CONSTRAINT f1b_movement_sign CHECK (ABS(quantity_delta) BETWEEN 1 AND 2147483647 AND ((reverses_movement_id IS NULL AND quantity_delta < 0 AND value_delta <= 0) OR (reverses_movement_id IS NOT NULL AND quantity_delta > 0 AND value_delta >= 0)))",
+            "sql_sha256": "100309e7bf113c2597d26445c42063310f8e0b80f8b7c264bbde244ab73c8e52",
+            "operation": "check",
+            "table": "stock_unit_movements",
+            "object": "f1b_movement_sign",
+            "required_privileges": [
+                "ALTER"
+            ],
+            "dependency_prefix": 16,
+            "before": {
+                "R1_prefix": 11,
+                "object_absent": true,
+                "prior_definitions_exact": true
+            },
+            "after": {
+                "R1_prefix": 12,
+                "expected": {
+                    "table": "stock_unit_movements",
+                    "kind": "check",
+                    "name": "f1b_movement_sign",
+                    "expression": "ABS(quantity_delta) BETWEEN 1 AND 2147483647 AND ((reverses_movement_id IS NULL AND quantity_delta < 0 AND value_delta <= 0) OR (reverses_movement_id IS NOT NULL AND quantity_delta > 0 AND value_delta >= 0))"
+                },
+                "enforced": true
+            }
+        },
+        {
+            "position": 11,
+            "R1_position": 13,
+            "sql": "create table `stock_unit_lot_allocations` (`id` bigint unsigned not null auto_increment primary key, `unit_movement_id` bigint unsigned not null, `sale_id` bigint unsigned not null, `sale_detail_id` bigint unsigned not null, `item_id` bigint unsigned not null, `lote_id` bigint unsigned not null, `units_delta` bigint not null, `units_before` int unsigned not null, `units_after` int unsigned not null, `value_delta` decimal(15, 2) not null, `reverses_allocation_id` bigint unsigned null, `created_at` timestamp null, `updated_at` timestamp null) engine = InnoDB",
+            "sql_sha256": "4cea0c144ad5109abcef1b8047f69e5513aaed641c04328d6327057f33c81ce7",
+            "operation": "create",
+            "table": "stock_unit_lot_allocations",
+            "object": "stock_unit_lot_allocations",
+            "required_privileges": [
+                "CREATE"
+            ],
+            "dependency_prefix": 17,
+            "before": {
+                "R1_prefix": 12,
+                "object_absent": true,
+                "prior_definitions_exact": true
+            },
+            "after": {
+                "R1_prefix": 13,
+                "expected": {
+                    "table": "stock_unit_lot_allocations",
+                    "kind": "create"
+                },
+                "enforced": true
+            }
+        },
+        {
+            "position": 12,
+            "R1_position": 14,
+            "sql": "alter table `stock_unit_lot_allocations` add unique `f1b_one_allocation_per_lot`(`unit_movement_id`, `lote_id`)",
+            "sql_sha256": "25790c4338e6d0ecf181fc61537ba5e4473b25d07f6b8fff11161fa3d9cbe36d",
+            "operation": "unique",
+            "table": "stock_unit_lot_allocations",
+            "object": "f1b_one_allocation_per_lot",
+            "required_privileges": [
+                "INDEX"
+            ],
+            "dependency_prefix": 18,
+            "before": {
+                "R1_prefix": 13,
+                "object_absent": true,
+                "prior_definitions_exact": true
+            },
+            "after": {
+                "R1_prefix": 14,
+                "expected": {
+                    "table": "stock_unit_lot_allocations",
+                    "kind": "unique",
+                    "name": "f1b_one_allocation_per_lot",
+                    "columns": [
+                        "unit_movement_id",
+                        "lote_id"
+                    ]
+                },
+                "enforced": true
+            }
+        },
+        {
+            "position": 13,
+            "R1_position": 15,
+            "sql": "alter table `stock_unit_lot_allocations` add unique `f1b_allocation_identity`(`id`, `item_id`, `lote_id`, `sale_id`, `sale_detail_id`)",
+            "sql_sha256": "1404ededb428facf807767d690d92326ca5feb3223b3817ac491d63cf72adb9b",
+            "operation": "unique",
+            "table": "stock_unit_lot_allocations",
+            "object": "f1b_allocation_identity",
+            "required_privileges": [
+                "INDEX"
+            ],
+            "dependency_prefix": 19,
+            "before": {
+                "R1_prefix": 14,
+                "object_absent": true,
+                "prior_definitions_exact": true
+            },
+            "after": {
+                "R1_prefix": 15,
+                "expected": {
+                    "table": "stock_unit_lot_allocations",
+                    "kind": "unique",
+                    "name": "f1b_allocation_identity",
+                    "columns": [
+                        "id",
+                        "item_id",
+                        "lote_id",
+                        "sale_id",
+                        "sale_detail_id"
+                    ]
+                },
+                "enforced": true
+            }
+        },
+        {
+            "position": 14,
+            "R1_position": 16,
+            "sql": "alter table `stock_unit_lot_allocations` add constraint `f1b_allocation_movement_fk` foreign key (`unit_movement_id`, `item_id`, `sale_id`, `sale_detail_id`) references `stock_unit_movements` (`id`, `item_id`, `sale_id`, `sale_detail_id`) on delete restrict on update restrict",
+            "sql_sha256": "ed6e3208b0f1a87d86a514ffa9bddfb999d1a54b8d94c3f2191fc7b190e7bcf4",
+            "operation": "foreign",
+            "table": "stock_unit_lot_allocations",
+            "object": "f1b_allocation_movement_fk",
+            "required_privileges": [
+                "ALTER",
+                "REFERENCES"
+            ],
+            "dependency_prefix": 20,
+            "before": {
+                "R1_prefix": 15,
+                "object_absent": true,
+                "prior_definitions_exact": true
+            },
+            "after": {
+                "R1_prefix": 16,
+                "expected": {
+                    "table": "stock_unit_lot_allocations",
+                    "kind": "foreign",
+                    "name": "f1b_allocation_movement_fk",
+                    "columns": [
+                        "unit_movement_id",
+                        "item_id",
+                        "sale_id",
+                        "sale_detail_id"
+                    ],
+                    "references": "stock_unit_movements",
+                    "reference_columns": [
+                        "id",
+                        "item_id",
+                        "sale_id",
+                        "sale_detail_id"
+                    ],
+                    "delete": "RESTRICT",
+                    "update": "RESTRICT"
+                },
+                "enforced": true
+            }
+        },
+        {
+            "position": 15,
+            "R1_position": 17,
+            "sql": "alter table `stock_unit_lot_allocations` add constraint `f1b_allocation_lot_fk` foreign key (`lote_id`, `item_id`) references `lotes` (`id`, `item_id`) on delete restrict on update restrict",
+            "sql_sha256": "92e524560bcd6594b6651f79b61407be817d4946d06d90ef58caf4f26a9ee6af",
+            "operation": "foreign",
+            "table": "stock_unit_lot_allocations",
+            "object": "f1b_allocation_lot_fk",
+            "required_privileges": [
+                "ALTER",
+                "REFERENCES"
+            ],
+            "dependency_prefix": 21,
+            "before": {
+                "R1_prefix": 16,
+                "object_absent": true,
+                "prior_definitions_exact": true
+            },
+            "after": {
+                "R1_prefix": 17,
+                "expected": {
+                    "table": "stock_unit_lot_allocations",
+                    "kind": "foreign",
+                    "name": "f1b_allocation_lot_fk",
+                    "columns": [
+                        "lote_id",
+                        "item_id"
+                    ],
+                    "references": "lotes",
+                    "reference_columns": [
+                        "id",
+                        "item_id"
+                    ],
+                    "delete": "RESTRICT",
+                    "update": "RESTRICT"
+                },
+                "enforced": true
+            }
+        },
+        {
+            "position": 16,
+            "R1_position": 18,
+            "sql": "alter table `stock_unit_lot_allocations` add constraint `f1b_allocation_source_fk` foreign key (`reverses_allocation_id`, `item_id`, `lote_id`, `sale_id`, `sale_detail_id`) references `stock_unit_lot_allocations` (`id`, `item_id`, `lote_id`, `sale_id`, `sale_detail_id`) on delete restrict on update restrict",
+            "sql_sha256": "0aa1daa0b93b478f1595610bdfc24342e42bb73cd3fcf596a2b9c49f00462c75",
+            "operation": "foreign",
+            "table": "stock_unit_lot_allocations",
+            "object": "f1b_allocation_source_fk",
+            "required_privileges": [
+                "ALTER",
+                "REFERENCES"
+            ],
+            "dependency_prefix": 22,
+            "before": {
+                "R1_prefix": 17,
+                "object_absent": true,
+                "prior_definitions_exact": true
+            },
+            "after": {
+                "R1_prefix": 18,
+                "expected": {
+                    "table": "stock_unit_lot_allocations",
+                    "kind": "foreign",
+                    "name": "f1b_allocation_source_fk",
+                    "columns": [
+                        "reverses_allocation_id",
+                        "item_id",
+                        "lote_id",
+                        "sale_id",
+                        "sale_detail_id"
+                    ],
+                    "references": "stock_unit_lot_allocations",
+                    "reference_columns": [
+                        "id",
+                        "item_id",
+                        "lote_id",
+                        "sale_id",
+                        "sale_detail_id"
+                    ],
+                    "delete": "RESTRICT",
+                    "update": "RESTRICT"
+                },
+                "enforced": true
+            }
+        },
+        {
+            "position": 17,
+            "R1_position": 19,
+            "sql": "alter table `stock_unit_lot_allocations` add unique `stock_unit_lot_allocations_reverses_allocation_id_unique`(`reverses_allocation_id`)",
+            "sql_sha256": "646f22e2ee4943d40e9615ad0ef777f35d63358549350d2f8bf3bc698419561b",
+            "operation": "unique",
+            "table": "stock_unit_lot_allocations",
+            "object": "stock_unit_lot_allocations_reverses_allocation_id_unique",
+            "required_privileges": [
+                "INDEX"
+            ],
+            "dependency_prefix": 23,
+            "before": {
+                "R1_prefix": 18,
+                "object_absent": true,
+                "prior_definitions_exact": true
+            },
+            "after": {
+                "R1_prefix": 19,
+                "expected": {
+                    "table": "stock_unit_lot_allocations",
+                    "kind": "unique",
+                    "name": "stock_unit_lot_allocations_reverses_allocation_id_unique",
+                    "columns": [
+                        "reverses_allocation_id"
+                    ]
+                },
+                "enforced": true
+            }
+        },
+        {
+            "position": 18,
+            "R1_position": 20,
+            "sql": "ALTER TABLE stock_unit_lot_allocations ADD CONSTRAINT f1b_allocation_sign CHECK (ABS(units_delta) BETWEEN 1 AND 2147483647 AND units_before <= 2147483647 AND units_after <= 2147483647 AND units_delta = CAST(units_after AS SIGNED) - CAST(units_before AS SIGNED) AND ((reverses_allocation_id IS NULL AND units_delta < 0 AND value_delta <= 0) OR (reverses_allocation_id IS NOT NULL AND units_delta > 0 AND value_delta >= 0)))",
+            "sql_sha256": "ea34b89351589f1d821894866a418650b173f7aa0f3475c49c953625bbe32ec8",
+            "operation": "check",
+            "table": "stock_unit_lot_allocations",
+            "object": "f1b_allocation_sign",
+            "required_privileges": [
+                "ALTER"
+            ],
+            "dependency_prefix": 24,
+            "before": {
+                "R1_prefix": 19,
+                "object_absent": true,
+                "prior_definitions_exact": true
+            },
+            "after": {
+                "R1_prefix": 20,
+                "expected": {
+                    "table": "stock_unit_lot_allocations",
+                    "kind": "check",
+                    "name": "f1b_allocation_sign",
+                    "expression": "ABS(units_delta) BETWEEN 1 AND 2147483647 AND units_before <= 2147483647 AND units_after <= 2147483647 AND units_delta = CAST(units_after AS SIGNED) - CAST(units_before AS SIGNED) AND ((reverses_allocation_id IS NULL AND units_delta < 0 AND value_delta <= 0) OR (reverses_allocation_id IS NOT NULL AND units_delta > 0 AND value_delta >= 0))"
+                },
+                "enforced": true
+            }
+        }
+    ],
+    "columns": {
+        "stock_unit_movements": [
+            {
+                "type": "bigInteger",
+                "name": "id",
+                "autoIncrement": true,
+                "unsigned": true
+            },
+            {
+                "type": "bigInteger",
+                "name": "stock_ledger_entry_id",
+                "autoIncrement": false,
+                "unsigned": true,
+                "unique": true
+            },
+            {
+                "type": "bigInteger",
+                "name": "sale_id",
+                "autoIncrement": false,
+                "unsigned": true
+            },
+            {
+                "type": "bigInteger",
+                "name": "sale_detail_id",
+                "autoIncrement": false,
+                "unsigned": true
+            },
+            {
+                "type": "bigInteger",
+                "name": "item_id",
+                "autoIncrement": false,
+                "unsigned": true
+            },
+            {
+                "type": "bigInteger",
+                "name": "quantity_delta",
+                "autoIncrement": false,
+                "unsigned": false
+            },
+            {
+                "type": "decimal",
+                "name": "value_delta",
+                "total": 15,
+                "places": 2
+            },
+            {
+                "type": "bigInteger",
+                "name": "inventory_account_id",
+                "autoIncrement": false,
+                "unsigned": true
+            },
+            {
+                "type": "bigInteger",
+                "name": "reverses_movement_id",
+                "autoIncrement": false,
+                "unsigned": true,
+                "nullable": true,
+                "unique": true
+            },
+            {
+                "type": "bigInteger",
+                "name": "source_detail_guard",
+                "autoIncrement": false,
+                "unsigned": true,
+                "nullable": true,
+                "storedAs": "CASE WHEN reverses_movement_id IS NULL THEN sale_detail_id ELSE NULL END"
+            },
+            {
+                "type": "timestamp",
+                "name": "created_at",
+                "precision": 0,
+                "nullable": true
+            },
+            {
+                "type": "timestamp",
+                "name": "updated_at",
+                "precision": 0,
+                "nullable": true
+            }
+        ],
+        "stock_unit_lot_allocations": [
+            {
+                "type": "bigInteger",
+                "name": "id",
+                "autoIncrement": true,
+                "unsigned": true
+            },
+            {
+                "type": "bigInteger",
+                "name": "unit_movement_id",
+                "autoIncrement": false,
+                "unsigned": true
+            },
+            {
+                "type": "bigInteger",
+                "name": "sale_id",
+                "autoIncrement": false,
+                "unsigned": true
+            },
+            {
+                "type": "bigInteger",
+                "name": "sale_detail_id",
+                "autoIncrement": false,
+                "unsigned": true
+            },
+            {
+                "type": "bigInteger",
+                "name": "item_id",
+                "autoIncrement": false,
+                "unsigned": true
+            },
+            {
+                "type": "bigInteger",
+                "name": "lote_id",
+                "autoIncrement": false,
+                "unsigned": true
+            },
+            {
+                "type": "bigInteger",
+                "name": "units_delta",
+                "autoIncrement": false,
+                "unsigned": false
+            },
+            {
+                "type": "integer",
+                "name": "units_before",
+                "autoIncrement": false,
+                "unsigned": true
+            },
+            {
+                "type": "integer",
+                "name": "units_after",
+                "autoIncrement": false,
+                "unsigned": true
+            },
+            {
+                "type": "decimal",
+                "name": "value_delta",
+                "total": 15,
+                "places": 2
+            },
+            {
+                "type": "bigInteger",
+                "name": "reverses_allocation_id",
+                "autoIncrement": false,
+                "unsigned": true,
+                "nullable": true,
+                "unique": true
+            },
+            {
+                "type": "timestamp",
+                "name": "created_at",
+                "precision": 0,
+                "nullable": true
+            },
+            {
+                "type": "timestamp",
+                "name": "updated_at",
+                "precision": 0,
+                "nullable": true
+            }
+        ]
+    },
+    "capability_enabled": false,
+    "manifest_sha256": "fb2abd380c4d7f85fea41ac949ae4f8ef337be9af9f519721fd318fe3e619042"
+}

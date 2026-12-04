@@ -19,6 +19,7 @@ class Pago extends Model
         'tasa',
         'valor_nio',
         'tipo',
+        'cash_session_id',
     ];
 
     protected $casts = [

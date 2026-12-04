@@ -5,6 +5,7 @@ return [
     'shared_services' => ['enabled' => false, 'sql_verified' => false],
     // F1b prospectivo: sin proveedor de capacidad ni habilitación empresarial.
     'unit_inventory' => ['enabled' => false],
+    'cash_refund' => ['enabled' => false],
     /*
     |--------------------------------------------------------------------------
     | Configuración del negocio

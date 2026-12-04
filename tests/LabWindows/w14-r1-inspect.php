@@ -1,0 +1,19 @@
+<?php
+declare(strict_types=1);
+require dirname(__DIR__,2).'/vendor/autoload.php';require __DIR__.'/W14R1Support.php';
+try{
+    $in=json_decode(stream_get_contents(STDIN),true,512,JSON_THROW_ON_ERROR);$os=$in['os'];$runtime=LabIdentity::connect('lab_w01_runtime',$in['runtime']);$observer=LabIdentity::connect('lab_w01_observer',$in['observer']);$provision=LabIdentity::connect('lab_w01_provision',$in['provision'],true);unset($in);
+    $ready=W14R1::load('ready');$failed=W14R1::load('install');$parent=W14Contract::build();$original=W14R1::original();
+    W14::check($failed['status']==='stopped'&&count($failed['completed'])===8&&$failed['SQLSTATE']==='42000'&&$failed['driver_code']===1142,'known_failure_eight_confirmed_statements');
+    W14R1::preserveOriginalArtifacts();$allowed=[__DIR__.'/W14R1Expression.php',__DIR__.'/W14R1Contract.php'];$harnessChanges=[];
+    foreach($ready['artifact_hashes']as$p=>$h){$now=hash_file('sha256',$p);if($now!==$h){W14::check(in_array($p,$allowed,true),'only_authorized_parser_hardening_after_stop');$harnessChanges[$p]=['ready_sha256'=>$h,'current_sha256'=>$now];}else W14::check(true,'protected_seal_'.basename($p));}
+    $metadata=LabW13::metadata($observer);W14::check($metadata===$failed['metadata'],'effective_schema_exactly_matches_stop');W14::state($observer,$parent,11,$ready['original_metadata']);
+    $expressions=W14R1::generatedExpressions($observer);W14R1::noBackfill($observer);$preservation=W14::history($observer,$original['baseline_snapshot']);
+    $identity=['runtime'=>LabIdentity::verify($runtime,'lab_w01_runtime'),'observer'=>LabIdentity::verify($observer,'lab_w01_observer'),'provision'=>LabIdentity::verify($provision,'lab_w01_provision',false,true)];W14::check($identity===$ready['identity'],'all_grants_roles_original_from_new_connections');
+    W14::check(!$runtime->inTransaction()&&!$observer->inTransaction()&&!$provision->inTransaction(),'all_PDO_outside_transaction');
+    $oldValue=\App\Support\InventoryDecimal::signed($observer->query('SELECT saldo_valor FROM stock_ledger_entries WHERE item_id=20 ORDER BY id DESC LIMIT 1')->fetchColumn());$gl=LabW11::inventoryGL($observer,[66,69,67,68,70,71]);W14::check($oldValue===38750&&$gl===35000&&$oldValue-$gl===3750,'historical_W11_difference_3750_preserved');
+    $counts=['foreign'=>0,'foreign_columns'=>0,'unique'=>0,'check'=>0];
+    foreach(array_slice($parent['statements'],0,11)as$s)if(in_array($s['operation'],['foreign','unique','check'],true)){$counts[$s['operation']]++;if($s['operation']==='foreign')$counts['foreign_columns']+=count(W14::spec($s,$parent)['columns']);}
+    $result=['status'=>'passed','scope'=>'readonly_after_R1_partial_stop','os'=>$os,'identity'=>$identity,'connections'=>['runtime'=>(int)$runtime->query('SELECT CONNECTION_ID()')->fetchColumn(),'observer'=>(int)$observer->query('SELECT CONNECTION_ID()')->fetchColumn(),'provision'=>(int)$provision->query('SELECT CONNECTION_ID()')->fetchColumn()],'metadata'=>$metadata,'show_create'=>W13R1::show($observer),'generated_expressions'=>$expressions,'installed_F1c_counts'=>$counts,'satisfied_original_positions'=>range(1,11),'remaining_original_positions'=>range(12,30),'selftests'=>W14R1Contract::selftest(),'harness_changes_after_stop'=>$harnessChanges,'preservation'=>$preservation,'W11'=>['ledger_cents'=>$oldValue,'GL_cents'=>$gl,'difference_cents'=>$oldValue-$gl],'F1c_capability_enabled'=>false,'business_executed'=>false,'schema_complete'=>false,'assertions_passed'=>count(W14::$checks),'assertions_failed'=>0,'checks'=>W14::$checks];
+    echo json_encode($result,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+}catch(Throwable$e){echo json_encode(['status'=>'stopped','reason'=>get_class($e)===RuntimeException::class?$e->getMessage():null,'type'=>get_class($e),'assertions_passed'=>count(W14::$checks),'assertions_failed'=>1]);}

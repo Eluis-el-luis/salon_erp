@@ -37,13 +37,20 @@ class CajaController extends Controller
 
         $ventasEfectivo = 0;
         if ($sesion) {
-            // PAGOS MIXTOS: efectivo NIO neto (cobros menos vueltos) de ESTE cajero
-            // durante ESTE turno, leído del libro de pagos. Fallback legacy incluido.
-            $ventasEfectivo = Venta::efectivoNioNeto(
-                Venta::where('status', Venta::ESTADO_PAGADA)
-                    ->where('cashier_id', auth()->id())
-                    ->where('created_at', '>=', $sesion->fecha_apertura)
-            );
+            if (\App\Services\CashRefundFunds::marked($sesion)) {
+                $ventasEfectivo = DB::transaction(function () use ($sesion) {
+                    $funds = app(\App\Services\CashRefundFunds::class);
+                    $locked = $funds->lock((int) $sesion->id, [auth()->id()]);
+                    return ($funds->position($locked)['cents'] - \App\Support\CashRefundMath::cents($locked->getRawOriginal('monto_apertura'))) / 100; // Display boundary only.
+                });
+            } else {
+                // Libro histórico: efectivo NIO neto del cajero durante este turno.
+                $ventasEfectivo = Venta::efectivoNioNeto(
+                    Venta::where('status', Venta::ESTADO_PAGADA)
+                        ->where('cashier_id', auth()->id())
+                        ->where('created_at', '>=', $sesion->fecha_apertura)
+                );
+            }
         }
 
         // Monto automático de apertura: el cierre de la última sesión de CUALQUIER usuario.
@@ -87,6 +94,14 @@ class CajaController extends Controller
         DB::beginTransaction();
 
         try {
+            \App\Models\Usuario::whereKey(auth()->id())->lockForUpdate()->firstOrFail();
+            $openSessions = SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->lockForUpdate()->get();
+            if ($openSessions->contains(fn ($s) => \App\Services\CashRefundFunds::marked($s))) throw new \App\Exceptions\ContabilidadException('Existe un fondo prospectivo abierto; no se abre un turno paralelo.');
+            if ($request->exists('cash_refund_version')) {
+                $fund = app(\App\Services\CashRefundFunds::class)->open($request);
+                DB::commit();
+                return back()->with('success', 'Fondo sintético prospectivo abierto #'.$fund->id.'.');
+            }
             if ($privilegiado) {
                 $montoApertura = round((float) ($request->monto_apertura ?? 0), 2);
             } else {
@@ -135,7 +150,18 @@ class CajaController extends Controller
         DB::beginTransaction();
 
         try {
-            $sesion = SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->firstOrFail();
+            (new \App\Services\InventarioService)->bloquearUsuarios([auth()->id()]);
+            $sesion = SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->lockForUpdate()->firstOrFail();
+            if (\App\Services\CashRefundFunds::marked($sesion)) {
+                $funds = app(\App\Services\CashRefundFunds::class);
+                $sesion = $funds->lock((int) $sesion->id, [auth()->id()]);
+                $cents = $funds->position($sesion)['cents'];
+                $physical = $privilegiado ? \App\Support\CashRefundMath::cents($request->input('monto_fisico')) : $cents;
+                $sesion->update(['fecha_cierre' => now(), 'monto_teorico' => \App\Support\InventoryDecimal::text($cents), 'monto_fisico' => \App\Support\InventoryDecimal::text($physical), 'diferencia' => \App\Support\InventoryDecimal::text($physical - $cents), 'estado' => 'cerrada']);
+                app(ContabilidadService::class)->contabilizarArqueo($sesion);
+                DB::commit();
+                return back()->with('success', 'Turno prospectivo cerrado usando su libro operativo una sola vez.');
+            }
 
             // MANDAMIENTO: El monto teórico SIEMPRE lo calcula el backend.
             // PAGOS MIXTOS: se lee del libro de pagos (efectivo NIO neto de vuelto).

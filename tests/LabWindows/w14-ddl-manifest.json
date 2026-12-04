@@ -1,0 +1,652 @@
+{
+    "format": "LAB-W14-DDL/1",
+    "identity": {
+        "host": "127.0.0.1",
+        "port": 3317,
+        "database": "salon_lab_core",
+        "uuid": "9de8e5fd-ee9e-11f1-ad46-0250ee2ea75b",
+        "datadir": "E:/salon-lab-w01/data/"
+    },
+    "migration": "database/migrations/2026_12_04_000001_create_cash_refund_trace.php",
+    "migration_sha256": "284a039c92616136619735eb8e57431794166ccec361673a7eba2182562c531d",
+    "columns": {
+        "cash_sessions": {
+            "cash_refund_version": {
+                "type": "tinyInteger",
+                "name": "cash_refund_version",
+                "autoIncrement": false,
+                "unsigned": true,
+                "nullable": true
+            },
+            "fund_evidence": {
+                "type": "json",
+                "name": "fund_evidence",
+                "nullable": true
+            },
+            "f1c_open_owner": {
+                "type": "bigInteger",
+                "name": "f1c_open_owner",
+                "autoIncrement": false,
+                "unsigned": true,
+                "nullable": true,
+                "storedAs": "CASE WHEN cash_refund_version = 1 AND estado = 'abierta' THEN user_id ELSE NULL END",
+                "unique": true
+            }
+        },
+        "sales": {
+            "cash_refund_version": {
+                "type": "tinyInteger",
+                "name": "cash_refund_version",
+                "autoIncrement": false,
+                "unsigned": true,
+                "nullable": true
+            },
+            "refund_cash_session_id": {
+                "type": "bigInteger",
+                "name": "refund_cash_session_id",
+                "autoIncrement": false,
+                "unsigned": true,
+                "nullable": true
+            }
+        },
+        "pagos": {
+            "cash_session_id": {
+                "type": "bigInteger",
+                "name": "cash_session_id",
+                "autoIncrement": false,
+                "unsigned": true,
+                "nullable": true
+            }
+        },
+        "cash_refunds": {
+            "id": {
+                "type": "bigInteger",
+                "name": "id",
+                "autoIncrement": true,
+                "unsigned": true
+            },
+            "operation_id": {
+                "type": "uuid",
+                "name": "operation_id",
+                "unique": true
+            },
+            "fingerprint": {
+                "type": "char",
+                "name": "fingerprint",
+                "length": 64
+            },
+            "sale_id": {
+                "type": "bigInteger",
+                "name": "sale_id",
+                "autoIncrement": false,
+                "unsigned": true,
+                "unique": true
+            },
+            "cash_session_id": {
+                "type": "bigInteger",
+                "name": "cash_session_id",
+                "autoIncrement": false,
+                "unsigned": true
+            },
+            "amount": {
+                "type": "decimal",
+                "name": "amount",
+                "total": 15,
+                "places": 2
+            },
+            "currency": {
+                "type": "char",
+                "name": "currency",
+                "length": 3
+            },
+            "fund_delta": {
+                "type": "decimal",
+                "name": "fund_delta",
+                "total": 15,
+                "places": 2,
+                "nullable": true
+            },
+            "state": {
+                "type": "string",
+                "name": "state",
+                "length": 16
+            },
+            "actor_id": {
+                "type": "bigInteger",
+                "name": "actor_id",
+                "autoIncrement": false,
+                "unsigned": true
+            },
+            "supervisor_id": {
+                "type": "bigInteger",
+                "name": "supervisor_id",
+                "autoIncrement": false,
+                "unsigned": true
+            },
+            "reference": {
+                "type": "string",
+                "name": "reference",
+                "length": 160
+            },
+            "reason": {
+                "type": "string",
+                "name": "reason",
+                "length": 255
+            },
+            "income_reversal_id": {
+                "type": "bigInteger",
+                "name": "income_reversal_id",
+                "autoIncrement": false,
+                "unsigned": true,
+                "unique": true
+            },
+            "disbursed_at": {
+                "type": "timestamp",
+                "name": "disbursed_at",
+                "precision": 0,
+                "nullable": true
+            },
+            "delivery_evidence": {
+                "type": "json",
+                "name": "delivery_evidence",
+                "nullable": true
+            },
+            "created_at": {
+                "type": "timestamp",
+                "name": "created_at",
+                "precision": 0,
+                "nullable": true
+            },
+            "updated_at": {
+                "type": "timestamp",
+                "name": "updated_at",
+                "precision": 0,
+                "nullable": true
+            }
+        },
+        "cash_refund_payments": {
+            "id": {
+                "type": "bigInteger",
+                "name": "id",
+                "autoIncrement": true,
+                "unsigned": true
+            },
+            "refund_id": {
+                "type": "bigInteger",
+                "name": "refund_id",
+                "autoIncrement": false,
+                "unsigned": true
+            },
+            "sale_id": {
+                "type": "bigInteger",
+                "name": "sale_id",
+                "autoIncrement": false,
+                "unsigned": true
+            },
+            "cash_session_id": {
+                "type": "bigInteger",
+                "name": "cash_session_id",
+                "autoIncrement": false,
+                "unsigned": true
+            },
+            "payment_id": {
+                "type": "bigInteger",
+                "name": "payment_id",
+                "autoIncrement": false,
+                "unsigned": true,
+                "unique": true
+            },
+            "original_delta": {
+                "type": "decimal",
+                "name": "original_delta",
+                "total": 15,
+                "places": 2
+            },
+            "created_at": {
+                "type": "timestamp",
+                "name": "created_at",
+                "precision": 0,
+                "nullable": true
+            },
+            "updated_at": {
+                "type": "timestamp",
+                "name": "updated_at",
+                "precision": 0,
+                "nullable": true
+            }
+        }
+    },
+    "statements": [
+        {
+            "position": 1,
+            "sql": "alter table `cash_sessions` add `cash_refund_version` tinyint unsigned null",
+            "sql_sha256": "08efb369c803f966aa9c41a7fd341c30061c175bf57ff520f08927997f93aa01",
+            "operation": "column",
+            "table": "cash_sessions",
+            "object": "cash_refund_version",
+            "privileges": [
+                "ALTER"
+            ],
+            "requires_prefix": 0,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 2,
+            "sql": "alter table `cash_sessions` add `fund_evidence` json null",
+            "sql_sha256": "138e3978fe918fc64a91c69221c22cf61a8c0cb82b23f87a9c0c98cbfbc0b233",
+            "operation": "column",
+            "table": "cash_sessions",
+            "object": "fund_evidence",
+            "privileges": [
+                "ALTER"
+            ],
+            "requires_prefix": 1,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 3,
+            "sql": "alter table `cash_sessions` add `f1c_open_owner` bigint unsigned as (CASE WHEN cash_refund_version = 1 AND estado = 'abierta' THEN user_id ELSE NULL END) stored",
+            "sql_sha256": "b6881178f6e07f03be09aa7f46dd3a95c7f1aacdc97b93ea582f8ae7756ab946",
+            "operation": "column",
+            "table": "cash_sessions",
+            "object": "f1c_open_owner",
+            "privileges": [
+                "ALTER"
+            ],
+            "requires_prefix": 2,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 4,
+            "sql": "alter table `cash_sessions` add unique `cash_sessions_f1c_open_owner_unique`(`f1c_open_owner`)",
+            "sql_sha256": "a683accef31719762594cdd56b766a5f2c0afef9deac7e740db0a4ea10bd9000",
+            "operation": "unique",
+            "table": "cash_sessions",
+            "object": "cash_sessions_f1c_open_owner_unique",
+            "privileges": [
+                "INDEX"
+            ],
+            "requires_prefix": 3,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 5,
+            "sql": "alter table `sales` add `cash_refund_version` tinyint unsigned null",
+            "sql_sha256": "e018c483a998a26daf7fe4c73383bc03a51e8e3755647e9b0c0d87637e9bdb88",
+            "operation": "column",
+            "table": "sales",
+            "object": "cash_refund_version",
+            "privileges": [
+                "ALTER"
+            ],
+            "requires_prefix": 4,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 6,
+            "sql": "alter table `sales` add `refund_cash_session_id` bigint unsigned null",
+            "sql_sha256": "7b6085db732ee64321753138d4523e5356f34537e100ba5ecff134660455591d",
+            "operation": "column",
+            "table": "sales",
+            "object": "refund_cash_session_id",
+            "privileges": [
+                "ALTER"
+            ],
+            "requires_prefix": 5,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 7,
+            "sql": "alter table `sales` add constraint `sales_refund_cash_session_id_foreign` foreign key (`refund_cash_session_id`) references `cash_sessions` (`id`) on delete restrict on update restrict",
+            "sql_sha256": "5e334eb9f2be907a3d575dbaf64da87b5c6269654b1a85a349cf7ffa7376019a",
+            "operation": "foreign",
+            "table": "sales",
+            "object": "sales_refund_cash_session_id_foreign",
+            "privileges": [
+                "ALTER",
+                "REFERENCES"
+            ],
+            "requires_prefix": 6,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 8,
+            "sql": "alter table `pagos` add `cash_session_id` bigint unsigned null",
+            "sql_sha256": "13c0bee89f6083c5fbc58c412a325c5ba0f1951983d63963e9e2417f1dfebb19",
+            "operation": "column",
+            "table": "pagos",
+            "object": "cash_session_id",
+            "privileges": [
+                "ALTER"
+            ],
+            "requires_prefix": 7,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 9,
+            "sql": "alter table `pagos` add constraint `pagos_cash_session_id_foreign` foreign key (`cash_session_id`) references `cash_sessions` (`id`) on delete restrict on update restrict",
+            "sql_sha256": "8f40f1a72363948f24dc8353528947a77cf646e762ac82976963782517905624",
+            "operation": "foreign",
+            "table": "pagos",
+            "object": "pagos_cash_session_id_foreign",
+            "privileges": [
+                "ALTER",
+                "REFERENCES"
+            ],
+            "requires_prefix": 8,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 10,
+            "sql": "alter table `pagos` add unique `f1c_payment_identity`(`id`, `venta_id`, `cash_session_id`)",
+            "sql_sha256": "a104b121a332cb0c056d9878351038e6f941c8772d62785ce1a5ad37f65e6ba7",
+            "operation": "unique",
+            "table": "pagos",
+            "object": "f1c_payment_identity",
+            "privileges": [
+                "INDEX"
+            ],
+            "requires_prefix": 9,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 11,
+            "sql": "alter table `sales` add unique `f1c_sale_fund_identity`(`id`, `refund_cash_session_id`)",
+            "sql_sha256": "fa13e69b3a3a354083447d7ee5917ff45ff0460b93861b73c38fa32baa96214f",
+            "operation": "unique",
+            "table": "sales",
+            "object": "f1c_sale_fund_identity",
+            "privileges": [
+                "INDEX"
+            ],
+            "requires_prefix": 10,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 12,
+            "sql": "alter table `asientos_contables` add unique `f1c_income_identity`(`id`, `referencia_id`)",
+            "sql_sha256": "21edb241a946a4f268ec112adbda0caa4ce2928655851cd5077286cc324394ff",
+            "operation": "unique",
+            "table": "asientos_contables",
+            "object": "f1c_income_identity",
+            "privileges": [
+                "INDEX"
+            ],
+            "requires_prefix": 11,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 13,
+            "sql": "ALTER TABLE cash_sessions ADD CONSTRAINT f1c_session_contract CHECK ((cash_refund_version IS NULL AND fund_evidence IS NULL) OR (cash_refund_version = 1 AND cash_refund_version IS NOT NULL AND fund_evidence IS NOT NULL))",
+            "sql_sha256": "4bdbe1bb344af74f521f86a3335116c0d1e5e54de5fe4251161722f139d25711",
+            "operation": "check",
+            "table": "cash_sessions",
+            "object": "f1c_session_contract",
+            "privileges": [
+                "ALTER"
+            ],
+            "requires_prefix": 12,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 14,
+            "sql": "ALTER TABLE sales ADD CONSTRAINT f1c_sale_contract CHECK ((cash_refund_version IS NULL AND refund_cash_session_id IS NULL) OR (cash_refund_version IS NOT NULL AND cash_refund_version = 1 AND unit_inventory_version = 1 AND unit_inventory_version IS NOT NULL AND refund_cash_session_id IS NOT NULL))",
+            "sql_sha256": "b74a9aca029ffcc1d295e90d1255e6b8f11ca73aa367d37314256a4d2b7da474",
+            "operation": "check",
+            "table": "sales",
+            "object": "f1c_sale_contract",
+            "privileges": [
+                "ALTER"
+            ],
+            "requires_prefix": 13,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 15,
+            "sql": "create table `cash_refunds` (`id` bigint unsigned not null auto_increment primary key, `operation_id` char(36) not null, `fingerprint` char(64) not null, `sale_id` bigint unsigned not null, `cash_session_id` bigint unsigned not null, `amount` decimal(15, 2) not null, `currency` char(3) not null, `fund_delta` decimal(15, 2) null, `state` varchar(16) not null, `actor_id` bigint unsigned not null, `supervisor_id` bigint unsigned not null, `reference` varchar(160) not null, `reason` varchar(255) not null, `income_reversal_id` bigint unsigned not null, `disbursed_at` timestamp null, `delivery_evidence` json null, `created_at` timestamp null, `updated_at` timestamp null) engine = InnoDB",
+            "sql_sha256": "f509f0b6f5ca53d66fb636b3d3f790f5f8cacd0421e39300932c5c4f161dabd7",
+            "operation": "create",
+            "table": "cash_refunds",
+            "object": "cash_refunds",
+            "privileges": [
+                "CREATE"
+            ],
+            "requires_prefix": 14,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 16,
+            "sql": "alter table `cash_refunds` add constraint `cash_refunds_cash_session_id_foreign` foreign key (`cash_session_id`) references `cash_sessions` (`id`) on delete restrict on update restrict",
+            "sql_sha256": "e2cf4ce5fbb46d256b2e623a375db7971f134da43c4406acbb9c32ad72106edd",
+            "operation": "foreign",
+            "table": "cash_refunds",
+            "object": "cash_refunds_cash_session_id_foreign",
+            "privileges": [
+                "ALTER",
+                "REFERENCES"
+            ],
+            "requires_prefix": 15,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 17,
+            "sql": "alter table `cash_refunds` add constraint `cash_refunds_actor_id_foreign` foreign key (`actor_id`) references `users` (`id`) on delete restrict on update restrict",
+            "sql_sha256": "68dc98a508761a60ec07f68901a6e1e5d8c23abb6ede297ba2ed9c525aadc896",
+            "operation": "foreign",
+            "table": "cash_refunds",
+            "object": "cash_refunds_actor_id_foreign",
+            "privileges": [
+                "ALTER",
+                "REFERENCES"
+            ],
+            "requires_prefix": 16,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 18,
+            "sql": "alter table `cash_refunds` add constraint `cash_refunds_supervisor_id_foreign` foreign key (`supervisor_id`) references `users` (`id`) on delete restrict on update restrict",
+            "sql_sha256": "d4259c3b27f750d6e080b1941df602cdc1fa3dc16e47515a51f7a521e5c46a1a",
+            "operation": "foreign",
+            "table": "cash_refunds",
+            "object": "cash_refunds_supervisor_id_foreign",
+            "privileges": [
+                "ALTER",
+                "REFERENCES"
+            ],
+            "requires_prefix": 17,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 19,
+            "sql": "alter table `cash_refunds` add unique `f1c_refund_identity`(`id`, `sale_id`, `cash_session_id`)",
+            "sql_sha256": "400c482020b97253955cb9ae45e3939026acf4f5ff470bd0ef9922c5adfe0eda",
+            "operation": "unique",
+            "table": "cash_refunds",
+            "object": "f1c_refund_identity",
+            "privileges": [
+                "INDEX"
+            ],
+            "requires_prefix": 18,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 20,
+            "sql": "alter table `cash_refunds` add constraint `f1c_sale_fund_fk` foreign key (`sale_id`, `cash_session_id`) references `sales` (`id`, `refund_cash_session_id`) on delete restrict on update restrict",
+            "sql_sha256": "1da0354a9ce3ff73c4252c92837514b696b17a5b3221507f040339f14683ca55",
+            "operation": "foreign",
+            "table": "cash_refunds",
+            "object": "f1c_sale_fund_fk",
+            "privileges": [
+                "ALTER",
+                "REFERENCES"
+            ],
+            "requires_prefix": 19,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 21,
+            "sql": "alter table `cash_refunds` add constraint `f1c_income_reversal_fk` foreign key (`income_reversal_id`, `sale_id`) references `asientos_contables` (`id`, `referencia_id`) on delete restrict on update restrict",
+            "sql_sha256": "b4ea2010eea3bebf244f097ba6fe545e50b64100fdd6c8e37dfb8308dc5bbe4b",
+            "operation": "foreign",
+            "table": "cash_refunds",
+            "object": "f1c_income_reversal_fk",
+            "privileges": [
+                "ALTER",
+                "REFERENCES"
+            ],
+            "requires_prefix": 20,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 22,
+            "sql": "alter table `cash_refunds` add unique `cash_refunds_operation_id_unique`(`operation_id`)",
+            "sql_sha256": "9d3abb9198f599de8e5f831303f0f53d0a72e4dd921a261e61769a592b69a5a8",
+            "operation": "unique",
+            "table": "cash_refunds",
+            "object": "cash_refunds_operation_id_unique",
+            "privileges": [
+                "INDEX"
+            ],
+            "requires_prefix": 21,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 23,
+            "sql": "alter table `cash_refunds` add unique `cash_refunds_sale_id_unique`(`sale_id`)",
+            "sql_sha256": "b494189467295de4e3eebea2470e827e8602ecdeb5c9b2401904d16e4af74ef9",
+            "operation": "unique",
+            "table": "cash_refunds",
+            "object": "cash_refunds_sale_id_unique",
+            "privileges": [
+                "INDEX"
+            ],
+            "requires_prefix": 22,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 24,
+            "sql": "alter table `cash_refunds` add unique `cash_refunds_income_reversal_id_unique`(`income_reversal_id`)",
+            "sql_sha256": "76170b49eb66399ac8790b195de2b0179183dbb692bdd6b9afa6b26a92f56c10",
+            "operation": "unique",
+            "table": "cash_refunds",
+            "object": "cash_refunds_income_reversal_id_unique",
+            "privileges": [
+                "INDEX"
+            ],
+            "requires_prefix": 23,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 25,
+            "sql": "ALTER TABLE cash_refunds ADD CONSTRAINT f1c_refund_contract CHECK (amount > 0 AND currency = 'nio' AND ((state = 'prepared' AND fund_delta IS NULL AND disbursed_at IS NULL AND delivery_evidence IS NULL) OR (state = 'recorded' AND fund_delta IS NOT NULL AND fund_delta = -amount AND disbursed_at IS NOT NULL AND delivery_evidence IS NOT NULL)))",
+            "sql_sha256": "c92cc47b9769bce7c4b0a964f6585117c64f681274bcd2e9ff124c8a90a71d64",
+            "operation": "check",
+            "table": "cash_refunds",
+            "object": "f1c_refund_contract",
+            "privileges": [
+                "ALTER"
+            ],
+            "requires_prefix": 24,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 26,
+            "sql": "create table `cash_refund_payments` (`id` bigint unsigned not null auto_increment primary key, `refund_id` bigint unsigned not null, `sale_id` bigint unsigned not null, `cash_session_id` bigint unsigned not null, `payment_id` bigint unsigned not null, `original_delta` decimal(15, 2) not null, `created_at` timestamp null, `updated_at` timestamp null) engine = InnoDB",
+            "sql_sha256": "10d3c8a7b13e39ffc6bbea8e0959044bea641921330e474d2e253405f463f702",
+            "operation": "create",
+            "table": "cash_refund_payments",
+            "object": "cash_refund_payments",
+            "privileges": [
+                "CREATE"
+            ],
+            "requires_prefix": 25,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 27,
+            "sql": "alter table `cash_refund_payments` add constraint `f1c_refund_payment_fk` foreign key (`refund_id`, `sale_id`, `cash_session_id`) references `cash_refunds` (`id`, `sale_id`, `cash_session_id`) on delete restrict on update restrict",
+            "sql_sha256": "660824c1808c1b2135fe1d71b7f87b3034196cd18f92810559b25f735e1d3e82",
+            "operation": "foreign",
+            "table": "cash_refund_payments",
+            "object": "f1c_refund_payment_fk",
+            "privileges": [
+                "ALTER",
+                "REFERENCES"
+            ],
+            "requires_prefix": 26,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 28,
+            "sql": "alter table `cash_refund_payments` add constraint `f1c_original_payment_fk` foreign key (`payment_id`, `sale_id`, `cash_session_id`) references `pagos` (`id`, `venta_id`, `cash_session_id`) on delete restrict on update restrict",
+            "sql_sha256": "53238e4672564539ccb1a60dc65c6a6d68fa67796609627c2c96e7c9a2fd2f03",
+            "operation": "foreign",
+            "table": "cash_refund_payments",
+            "object": "f1c_original_payment_fk",
+            "privileges": [
+                "ALTER",
+                "REFERENCES"
+            ],
+            "requires_prefix": 27,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 29,
+            "sql": "alter table `cash_refund_payments` add unique `cash_refund_payments_payment_id_unique`(`payment_id`)",
+            "sql_sha256": "2ea6dbc5dc011761a95fdc584e42c74cf48fee863f5d849ad3b1f956a3dd11dd",
+            "operation": "unique",
+            "table": "cash_refund_payments",
+            "object": "cash_refund_payments_payment_id_unique",
+            "privileges": [
+                "INDEX"
+            ],
+            "requires_prefix": 28,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        },
+        {
+            "position": 30,
+            "sql": "ALTER TABLE cash_refund_payments ADD CONSTRAINT f1c_payment_delta CHECK (original_delta <> 0)",
+            "sql_sha256": "d005ed08c108d4b67cfc8203b98a3c1ab05b255c50cb5d8c4bbeead480256d13",
+            "operation": "check",
+            "table": "cash_refund_payments",
+            "object": "f1c_payment_delta",
+            "privileges": [
+                "ALTER"
+            ],
+            "requires_prefix": 29,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable"
+        }
+    ],
+    "capability_enabled": false,
+    "manifest_sha256": "2579ddd6e00d042e5a20f287a3998a225eb6f685ce69d9d903cf62b53ffb2fa6"
+}
