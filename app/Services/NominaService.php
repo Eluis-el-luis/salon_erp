@@ -77,6 +77,7 @@ class NominaService
      */
     public function procesar(array $datos): CorridaNomina
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         DB::beginTransaction();
         try {
             $resultado = $this->liquidar($datos, bloquear: true, persistir: true);
@@ -102,6 +103,7 @@ class NominaService
      */
     public function anular(CorridaNomina $corrida, string $motivo): void
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         DB::beginTransaction();
         try {
             if (trim($motivo) === '') {

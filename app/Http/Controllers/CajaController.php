@@ -27,6 +27,7 @@ class CajaController extends Controller
     // Mostrar la pantalla de Caja
     public function index()
     {
+        \App\Services\CashDemoBoundary::entry(\App\Support\CashDemoOperation::Position);
         $puedeGestionarMontos = $this->puedeGestionarMontos();
 
         // Cargamos la sesión actual incluyendo los datos del usuario responsable
@@ -59,9 +60,7 @@ class CajaController extends Controller
         // (Solo relevante para usuarios no privilegiados.)
         $autoApertura = 0;
         if (!$puedeGestionarMontos && !$sesion) {
-            $ultimaCerrada = SesionCaja::where('estado', 'cerrada')
-                ->orderByDesc('fecha_cierre')
-                ->first();
+            $ultimaCerrada = SesionCaja::ultimaCerradaTradicional();
             $autoApertura = $ultimaCerrada ? (float) $ultimaCerrada->monto_fisico : 0;
         }
 
@@ -81,6 +80,10 @@ class CajaController extends Controller
     // Abrir Turno (requiere doble confirmación con PIN propio o de supervisor)
     public function open(Request $request)
     {
+        \App\Services\CashDemoBoundary::entry(\App\Support\CashDemoOperation::Open);
+        if (app(\App\Services\CashDemoBoundary::class)->active() && (int) $request->input('cash_refund_version') !== 1) {
+            \App\Services\CashDemoBoundary::rejectLegacy();
+        }
         $privilegiado = $this->puedeGestionarMontos();
 
         $request->validate([
@@ -107,9 +110,7 @@ class CajaController extends Controller
             } else {
                 // Automático: se hereda el monto con el que se cerró la última sesión de CUALQUIER usuario.
                 // La caja es un recurso físico compartido.
-                $ultimaCerrada = SesionCaja::where('estado', 'cerrada')
-                    ->orderByDesc('fecha_cierre')
-                    ->first();
+                $ultimaCerrada = SesionCaja::ultimaCerradaTradicional();
                 $montoApertura = $ultimaCerrada ? round((float) $ultimaCerrada->monto_fisico, 2) : 0;
             }
 
@@ -137,6 +138,7 @@ class CajaController extends Controller
     // Cerrar Turno (Arqueo, con doble confirmación por PIN)
     public function close(Request $request)
     {
+        \App\Services\CashDemoBoundary::entry(\App\Support\CashDemoOperation::Close);
         $privilegiado = $this->puedeGestionarMontos();
 
         $request->validate([
@@ -152,11 +154,15 @@ class CajaController extends Controller
         try {
             (new \App\Services\InventarioService)->bloquearUsuarios([auth()->id()]);
             $sesion = SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->lockForUpdate()->firstOrFail();
+            if (app(\App\Services\CashDemoBoundary::class)->active() && ! \App\Services\CashRefundFunds::marked($sesion)) {
+                \App\Services\CashDemoBoundary::rejectLegacy();
+            }
             if (\App\Services\CashRefundFunds::marked($sesion)) {
                 $funds = app(\App\Services\CashRefundFunds::class);
                 $sesion = $funds->lock((int) $sesion->id, [auth()->id()]);
                 $cents = $funds->position($sesion)['cents'];
                 $physical = $privilegiado ? \App\Support\CashRefundMath::cents($request->input('monto_fisico')) : $cents;
+                \App\Services\CashRefundFunds::requireExactClose($cents, $physical);
                 $sesion->update(['fecha_cierre' => now(), 'monto_teorico' => \App\Support\InventoryDecimal::text($cents), 'monto_fisico' => \App\Support\InventoryDecimal::text($physical), 'diferencia' => \App\Support\InventoryDecimal::text($physical - $cents), 'estado' => 'cerrada']);
                 app(ContabilidadService::class)->contabilizarArqueo($sesion);
                 DB::commit();

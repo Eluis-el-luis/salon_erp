@@ -14,6 +14,7 @@ class CashRefundService
     private ?int $coordinatedSale = null;
     public function prepareCreation(Request $request): SesionCaja
     {
+        \App\Services\CashDemoBoundary::entry(\App\Support\CashDemoOperation::Sale);
         app(CashRefundGate::class)->assertAvailable();
         $v = Validator::make($request->all(), ['cash_refund_version' => 'required|integer|in:1', 'refund_cash_session_id' => 'required|integer|min:1'])->validate();
         if ((int) $request->input('unit_inventory_version') !== 1 || $request->draft_id || $request->input('action') !== 'pagar') throw new ContabilidadException('Solo creación F1b nueva y pagada admite reembolso prospectivo.');
@@ -23,7 +24,9 @@ class CashRefundService
     }
     public function markNew(Venta $sale, SesionCaja $session): void
     {
+        \App\Services\CashDemoBoundary::entry(\App\Support\CashDemoOperation::Sale);
         app(CashRefundGate::class)->assertAvailable();
+        app(CashDemoBoundary::class)->requireContext(DB::connection(), \App\Support\CashDemoOperation::Sale, (int) $session->id);
         if (! $sale->wasRecentlyCreated || (int) $sale->getRawOriginal('unit_inventory_version') !== 1 || $sale->status !== 'pagada' || $sale->currency !== 'nio'
             || $sale->getRawOriginal('cash_refund_version') !== null || (int) $sale->cashier_id !== (int) $session->user_id) throw new ContabilidadException('No se convierte historia al contrato de reembolso.');
         $sale->forceFill(['cash_refund_version' => 1, 'refund_cash_session_id' => $session->id])->save();
@@ -68,13 +71,29 @@ class CashRefundService
         $currency = \App\Models\Moneda::where('codigo', 'NIO')->sharedLock()->firstOrFail();
         $originalCash = $o->filter(fn ($l) => (int) $l->cuenta_id === $sessionAccount);
         $reverseCash = $r->filter(fn ($l) => (int) $l->cuenta_id === $sessionAccount);
-        if ($originalCash->count() !== 1 || $reverseCash->count() !== 1 || $o->contains(fn ($l) => (int) $l->moneda_id !== (int) $currency->id)
-            || M::cents($originalCash->first()->getRawOriginal('debe')) !== $amount || M::cents($originalCash->first()->getRawOriginal('haber')) !== 0
-            || M::cents($reverseCash->first()->getRawOriginal('haber')) !== $amount || M::cents($reverseCash->first()->getRawOriginal('debe')) !== 0) throw new ContabilidadException('La cuenta/fondo original no concilia con el reembolso NIO.');
+        $net = static function ($lines): int {
+            $value = 0;
+            foreach ($lines as $line) $value = M::sum($value, M::sum(M::cents($line->getRawOriginal('debe')), -M::cents($line->getRawOriginal('haber'))));
+            return $value;
+        };
+        // Keep the complete multiset above: equal net amounts alone do not prove a mirror.
+        // Payment and change legitimately occupy different lines of the same cash account.
+        $payments = Pago::where('venta_id', $sale->id)->orderBy('id')->lockForUpdate()->get();
+        $sources = M::payments($payments->map(fn ($p) => $p->getAttributes())->all(), (int) $sale->id,
+            (int) $sale->getRawOriginal('refund_cash_session_id'), $amount);
+        $paidNet = 0;
+        foreach ($sources as $source) $paidNet = M::sum($paidNet, $source['delta']);
+        if ($originalCash->isEmpty() || $reverseCash->isEmpty()
+            || $o->contains(fn ($l) => (int) $l->moneda_id !== (int) $currency->id)
+            || $r->contains(fn ($l) => (int) $l->moneda_id !== (int) $currency->id)
+            || $paidNet !== $amount || $net($originalCash) !== $paidNet || $net($reverseCash) !== -$paidNet) {
+            throw new ContabilidadException('La cuenta/fondo original no concilia con el reembolso NIO.');
+        }
         return (int) $reverse->id;
     }
     public function annul(int $saleId, Request $request, int $supervisor): CashRefund
     {
+        \App\Services\CashDemoBoundary::entry(\App\Support\CashDemoOperation::Refund);
         app(CashRefundGate::class)->assertAvailable(); $data = $this->evidence($request);
         // Unlocked hint is only for mutex discovery; every field is revalidated under locks.
         $hint = Venta::findOrFail($saleId);

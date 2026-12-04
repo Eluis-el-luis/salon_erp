@@ -20,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Coordination context only; this does not register any refund authorization.
         $this->app->scoped(\App\Services\CashRefundService::class);
+        $this->app->singleton(\App\Services\CashDemoBoundary::class);
         Relation::morphMap([
             'App\Models\SesionCaja' => SesionCaja::class,
             'App\Models\CashSession' => SesionCaja::class,  // Legacy: datos históricos en BD
@@ -32,6 +33,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Inactive by default: installing callbacks neither opens PDO nor grants F1c authority.
+        $boundary = $this->app->make(\App\Services\CashDemoBoundary::class);
+        $events = $this->app->make('events');
+        $events->listen(\Illuminate\Database\Events\ConnectionEstablished::class,
+            fn ($event) => $boundary->attach($event->connection));
+        foreach ($this->app->make('db')->getConnections() as $connection) $boundary->attach($connection);
+        foreach (['saving', 'deleting', 'restoring'] as $event) {
+            $events->listen('eloquent.'.$event.': *', function ($name, $data) use ($boundary, $event) {
+                $boundary->model($data[0], $event);
+            });
+        }
     }
 }

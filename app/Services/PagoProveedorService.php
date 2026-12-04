@@ -23,6 +23,7 @@ class PagoProveedorService
 
     public function registrar(int $cuentaId, $monto, string $formaPago, int $usuarioId): PagoProveedor
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $centavos = self::montoCentavos($monto);
         if (!in_array($formaPago, ['efectivo', 'banco'], true)) {
             throw new ContabilidadException('Forma de pago no válida.');

@@ -95,6 +95,7 @@ class AprobacionService
      */
     public function aprobarVenta(int $ventaId, ?int $aprobadorId = null): Venta
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         return DB::transaction(function () use ($ventaId, $aprobadorId) {
             $venta = app(AgendaService::class)->bloquearVenta($ventaId, true);
             $sharedLevel = PrestacionCompartidaService::nueva($venta) ? DB::transactionLevel() : null;
@@ -237,6 +238,7 @@ class AprobacionService
      */
     public function aprobarCompra(int $facturaId, ?int $aprobadorId = null): FacturaCompra
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         return app(CompraService::class)->aprobarFactura($facturaId, $aprobadorId ?? auth()->id());
     }
 

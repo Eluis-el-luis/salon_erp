@@ -1,0 +1,276 @@
+{
+    "version": 1,
+    "applied": false,
+    "global_privileges": [],
+    "roles": [],
+    "rows": [
+        {
+            "table": "cash_sessions",
+            "SQL_privileges": [
+                "SELECT",
+                "INSERT",
+                "UPDATE"
+            ],
+            "UPDATE_only_for_lock": false,
+            "allowed_business_updates": [
+                "estado",
+                "fecha_cierre",
+                "monto_teorico",
+                "monto_fisico",
+                "diferencia",
+                "fund_evidence",
+                "updated_at"
+            ],
+            "status": "METADATA_FROM_R2AII_NOT_LIVE",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        },
+        {
+            "table": "sales",
+            "SQL_privileges": [
+                "SELECT",
+                "INSERT",
+                "UPDATE"
+            ],
+            "UPDATE_only_for_lock": false,
+            "allowed_business_updates": [
+                "unit_inventory_version",
+                "cash_refund_version",
+                "refund_cash_session_id",
+                "status",
+                "unit_return_evidence",
+                "anulada_at",
+                "anulada_por",
+                "motivo_anulacion",
+                "payload_aprobacion",
+                "updated_at"
+            ],
+            "status": "METADATA_FROM_R2AII_NOT_LIVE",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        },
+        {
+            "table": "sale_details",
+            "SQL_privileges": [
+                "SELECT",
+                "INSERT"
+            ],
+            "UPDATE_only_for_lock": false,
+            "allowed_business_updates": [],
+            "status": "METADATA_FROM_R2AII_NOT_LIVE",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        },
+        {
+            "table": "pagos",
+            "SQL_privileges": [
+                "SELECT",
+                "INSERT",
+                "UPDATE"
+            ],
+            "UPDATE_only_for_lock": true,
+            "allowed_business_updates": [],
+            "status": "METADATA_FROM_R2AII_NOT_LIVE",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        },
+        {
+            "table": "items",
+            "SQL_privileges": [
+                "SELECT",
+                "UPDATE"
+            ],
+            "UPDATE_only_for_lock": false,
+            "allowed_business_updates": [
+                "existencia_actual",
+                "costo_promedio",
+                "updated_at"
+            ],
+            "status": "METADATA_FROM_R2AII_NOT_LIVE",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        },
+        {
+            "table": "lotes",
+            "SQL_privileges": [
+                "SELECT",
+                "UPDATE"
+            ],
+            "UPDATE_only_for_lock": false,
+            "allowed_business_updates": [
+                "cantidad_disponible",
+                "updated_at"
+            ],
+            "status": "METADATA_FROM_R2AII_NOT_LIVE",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        },
+        {
+            "table": "stock_ledger_entries",
+            "SQL_privileges": [
+                "SELECT",
+                "INSERT",
+                "UPDATE"
+            ],
+            "UPDATE_only_for_lock": true,
+            "allowed_business_updates": [],
+            "status": "METADATA_FROM_R2AII_NOT_LIVE",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        },
+        {
+            "table": "stock_unit_movements",
+            "SQL_privileges": [
+                "SELECT",
+                "INSERT",
+                "UPDATE"
+            ],
+            "UPDATE_only_for_lock": true,
+            "allowed_business_updates": [],
+            "status": "METADATA_FROM_R2AII_NOT_LIVE",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        },
+        {
+            "table": "stock_unit_lot_allocations",
+            "SQL_privileges": [
+                "SELECT",
+                "INSERT",
+                "UPDATE"
+            ],
+            "UPDATE_only_for_lock": true,
+            "allowed_business_updates": [],
+            "status": "METADATA_FROM_R2AII_NOT_LIVE",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        },
+        {
+            "table": "asientos_contables",
+            "SQL_privileges": [
+                "SELECT",
+                "INSERT",
+                "UPDATE"
+            ],
+            "UPDATE_only_for_lock": true,
+            "allowed_business_updates": [],
+            "status": "METADATA_FROM_R2AII_NOT_LIVE",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        },
+        {
+            "table": "detalle_asientos",
+            "SQL_privileges": [
+                "SELECT",
+                "INSERT",
+                "UPDATE"
+            ],
+            "UPDATE_only_for_lock": true,
+            "allowed_business_updates": [],
+            "status": "METADATA_FROM_R2AII_NOT_LIVE",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        },
+        {
+            "table": "comisiones_generadas",
+            "SQL_privileges": [
+                "SELECT",
+                "UPDATE"
+            ],
+            "UPDATE_only_for_lock": false,
+            "allowed_business_updates": [
+                "estado",
+                "updated_at"
+            ],
+            "status": "METADATA_FROM_R2AII_NOT_LIVE",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        },
+        {
+            "table": "cash_refunds",
+            "SQL_privileges": [
+                "SELECT",
+                "INSERT",
+                "UPDATE"
+            ],
+            "UPDATE_only_for_lock": false,
+            "allowed_business_updates": [
+                "state",
+                "fund_delta",
+                "disbursed_at",
+                "delivery_evidence",
+                "updated_at"
+            ],
+            "status": "METADATA_FROM_R2AII_NOT_LIVE",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        },
+        {
+            "table": "cash_refund_payments",
+            "SQL_privileges": [
+                "SELECT",
+                "INSERT"
+            ],
+            "UPDATE_only_for_lock": false,
+            "allowed_business_updates": [],
+            "status": "METADATA_FROM_R2AII_NOT_LIVE",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        },
+        {
+            "table": "users",
+            "SQL_privileges": [
+                "SELECT",
+                "UPDATE"
+            ],
+            "UPDATE_only_for_lock": true,
+            "allowed_business_updates": [],
+            "status": "METADATA_FROM_R2AII_NOT_LIVE",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        },
+        {
+            "table": "cuentas_contables",
+            "SQL_privileges": [
+                "SELECT"
+            ],
+            "UPDATE_only_for_lock": false,
+            "allowed_business_updates": [],
+            "status": "METADATA_FROM_R2AII_NOT_LIVE",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        },
+        {
+            "table": "monedas",
+            "SQL_privileges": [
+                "SELECT"
+            ],
+            "UPDATE_only_for_lock": false,
+            "allowed_business_updates": [],
+            "status": "METADATA_FROM_R2AII_NOT_LIVE",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        },
+        {
+            "table": "periodos_contables",
+            "SQL_privileges": [
+                "SELECT",
+                "INSERT"
+            ],
+            "UPDATE_only_for_lock": false,
+            "allowed_business_updates": [],
+            "status": "METADATA_FROM_R2AII_NOT_LIVE",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        },
+        {
+            "table": "cash_demo_runs",
+            "SQL_privileges": [
+                "SELECT",
+                "INSERT",
+                "UPDATE"
+            ],
+            "UPDATE_only_for_lock": false,
+            "allowed_business_updates": [],
+            "status": "PROPOSED_NOT_INSTALLED",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        },
+        {
+            "table": "cash_demo_operations",
+            "SQL_privileges": [
+                "SELECT",
+                "INSERT",
+                "UPDATE"
+            ],
+            "UPDATE_only_for_lock": false,
+            "allowed_business_updates": [],
+            "status": "PROPOSED_NOT_INSTALLED",
+            "scope": "future isolated target only; no grant issued; exact SQL graph still required"
+        }
+    ],
+    "observer": "SELECT on these same tables only; no DML",
+    "all_other_tables": "NONE",
+    "lock_privilege_warning": "Table UPDATE is required for current FOR UPDATE statements; this is not database-enforced append-only. Column privilege optimization is unverified and not relied upon.",
+    "metadata_sha256": "be33290b935e6c3929b3ef5cfe56509397844beac3d87b6bf8155a6ca383f46b"
+}

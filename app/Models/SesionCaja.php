@@ -14,6 +14,15 @@ class SesionCaja extends Model
     ];
     protected $casts = ['fund_evidence' => 'array'];
 
+    /** Read legacy columns safely even before the prospective migration exists in a business database. */
+    public static function ultimaCerradaTradicional(): ?self
+    {
+        foreach (self::where('estado', 'cerrada')->orderByDesc('fecha_cierre')->orderByDesc('id')->cursor() as $session) {
+            if ($session->getRawOriginal('cash_refund_version') === null) return $session;
+        }
+        return null;
+    }
+
     public function usuario()
     {
         return $this->belongsTo(Usuario::class, 'user_id');

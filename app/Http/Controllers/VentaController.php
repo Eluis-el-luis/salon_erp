@@ -206,6 +206,10 @@ class VentaController extends Controller
 
     public function store(Request $request)
     {
+        \App\Services\CashDemoBoundary::entry(\App\Support\CashDemoOperation::Sale);
+        if (app(\App\Services\CashDemoBoundary::class)->active() && (int) $request->input('cash_refund_version') !== 1) {
+            \App\Services\CashDemoBoundary::rejectLegacy();
+        }
         $compartida = null;
         if (PrestacionCompartidaService::solicitada($request->all())) {
             try { $compartida = app(PrestacionCompartidaService::class)->entrada($request->all(), $request->attributes->get('h06_direct_intent')); }
@@ -674,6 +678,7 @@ class VentaController extends Controller
      */
     public function cobrar(Request $request, $id)
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $cajaAbierta = SesionCaja::where('user_id', auth()->id())
                                     ->where('estado', 'abierta')
                                     ->exists();
@@ -761,6 +766,10 @@ class VentaController extends Controller
      */
     public function anular(Request $request, $id)
     {
+        \App\Services\CashDemoBoundary::entry(\App\Support\CashDemoOperation::Refund);
+        if (app(\App\Services\CashDemoBoundary::class)->active() && (int) $request->input('cash_refund_version') !== 1) {
+            \App\Services\CashDemoBoundary::rejectLegacy();
+        }
         $request->validate([
             'motivo' => 'required|string|min:5|max:255',
         ]);

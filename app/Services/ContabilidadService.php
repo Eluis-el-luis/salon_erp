@@ -191,6 +191,7 @@ class ContabilidadService
 
     public function contabilizarVenta($sale)
     {
+        \App\Services\CashDemoBoundary::entry(\App\Support\CashDemoOperation::Sale);
         // 1. Identificar (o autogenerar) el periodo contable que cubre la venta
         $periodo = $this->resolverPeriodo($sale->created_at);
 
@@ -642,6 +643,7 @@ class ContabilidadService
      */
     public function contabilizarVentaCredito($sale)
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $periodo = $this->resolverPeriodo($sale->created_at);
         $monedaBase = $this->getMonedaBaseId();
 
@@ -690,6 +692,7 @@ class ContabilidadService
      */
     public function contabilizarCobroVenta($sale)
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $periodo = $this->resolverPeriodo(Carbon::now());
         $monedaBase = $this->getMonedaBaseId();
         $totalNeto = round((float) $sale->total, 2);
@@ -764,6 +767,7 @@ class ContabilidadService
      */
     public function reversarVenta($venta, string $motivo, bool $conservarCostos = false): int
     {
+        \App\Services\CashDemoBoundary::entry(\App\Support\CashDemoOperation::Refund);
         $periodo = $this->resolverPeriodo(Carbon::now());
         $monedaBase = $this->getMonedaBaseId();
 
@@ -817,6 +821,7 @@ class ContabilidadService
 
     public function contabilizarGasto($descripcion, $monto, $cuentaGastoId, $metodoPago)
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         // 1. Identificar periodo
         $periodo = $this->resolverPeriodo(now());
 
@@ -870,6 +875,11 @@ class ContabilidadService
 
     public function contabilizarArqueo($cashSession)
     {
+        \App\Services\CashDemoBoundary::entry(\App\Support\CashDemoOperation::Close);
+        if (app(CashDemoBoundary::class)->active()) {
+            app(CashDemoBoundary::class)->requireContext(DB::connection(), \App\Support\CashDemoOperation::Close, (int) $cashSession->id);
+            if (! CashRefundFunds::marked($cashSession) || (float) $cashSession->diferencia != 0) CashDemoBoundary::rejectLegacy();
+        }
         if ($cashSession->diferencia == 0) {
             return;
         }
@@ -937,6 +947,7 @@ class ContabilidadService
      */
     public function contabilizarFacturaCompra(FacturaCompra $factura, ?int $usuarioId = null): AsientoContable
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $factura->loadMissing('proveedor', 'lineas.articulo');
         $periodo = $this->resolverPeriodo($factura->fecha_factura ?? now());
         $monedaBase = $this->getMonedaBaseId();
@@ -1024,6 +1035,7 @@ class ContabilidadService
      */
     public function contabilizarAnulacionCompra(FacturaCompra $factura, string $motivo, ?int $usuarioId = null): AsientoContable
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $factura->loadMissing('proveedor', 'lineas.articulo');
         $periodo = $this->resolverPeriodo(now());
         $monedaBase = $this->getMonedaBaseId();
@@ -1124,6 +1136,7 @@ class ContabilidadService
 
     public function contabilizarPagoProveedor($monto, $referenciaId, $metodoPago = 'efectivo')
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $periodo = $this->resolverPeriodo(now());
 
         $cuentaPasivo = CuentaContable::where('codigo', '2.1.1')->first()->id;
@@ -1167,6 +1180,7 @@ class ContabilidadService
 
     public function contabilizarGastoCajaChica($movimiento)
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $periodo = $this->resolverPeriodo(now());
 
         $monedaBase = DB::table('monedas')->where('es_base', true)->first()->id;
@@ -1223,6 +1237,7 @@ class ContabilidadService
      */
     public function contabilizarTransferencia($transferencia, ?float $tasaValoracionUsd = null): int
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $periodo = $this->resolverPeriodo($transferencia->fecha ?? now());
 
         $fondos = app(FondosService::class);
@@ -1340,6 +1355,7 @@ class ContabilidadService
      */
     public function contabilizarMovimientoBancario($movimiento, int $cuentaContrapartidaId, ?\App\Support\AccountingSimulationPosting $simulation = null): int
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $simulationOperation=$simulation?->assertMovement($movimiento,$cuentaContrapartidaId);
         $periodo = $this->resolverPeriodo($movimiento->fecha ?? now());
         $monedaBase = $this->getMonedaBaseId();
@@ -1411,6 +1427,7 @@ class ContabilidadService
 
     public function contabilizarNomina($payroll, $metodoPago = 'efectivo')
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $periodo = $this->resolverPeriodo(now());
 
         $monedaBase = DB::table('monedas')->where('es_base', true)->first()->id;
@@ -1513,6 +1530,7 @@ class ContabilidadService
      */
     public function contabilizarColillaNomina($colilla, string $metodoPago = 'banco'): int
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $detalles = $colilla->detalles()->get();
         // Misma política HRMS, con cobertura exhaustiva y autoridad monetaria en centavos.
         $resumen = ConciliacionNomina::resumir($detalles, [
@@ -1634,6 +1652,7 @@ class ContabilidadService
      */
     public function reversarColillaNomina($colilla, string $motivo): int
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $periodo = $this->resolverPeriodo(Carbon::now());
         $monedaBase = $this->getMonedaBaseId();
 
@@ -1690,6 +1709,7 @@ class ContabilidadService
      */
     public function contabilizarRegistroPropinas(float $monto, string $descripcion, $fecha = null): int
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $periodo = $this->resolverPeriodo($fecha ?? now());
         $monedaBase = $this->getMonedaBaseId();
 
@@ -1729,6 +1749,7 @@ class ContabilidadService
 
     public function contabilizarAdelantoCXC($advance, $metodoPago = 'efectivo')
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $periodo = $this->resolverPeriodo($advance->date);
 
         $monedaBase = DB::table('monedas')->where('es_base', true)->first()->id;
@@ -1843,6 +1864,7 @@ class ContabilidadService
      */
     public function contabilizarRetiroPropietario($retiro, $metodoPago = 'efectivo')
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $periodo = $this->resolverPeriodo($retiro->fecha);
 
         $monedaBase = $this->getMonedaBaseId();
@@ -1970,6 +1992,7 @@ class ContabilidadService
      */
     public function contabilizarOperacionCambio($operacion, array $contexto = []): int
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $periodo = $this->resolverPeriodo($operacion->fecha);
         $monedaBase = $this->getMonedaBaseId();
         $fondos = app(FondosService::class);

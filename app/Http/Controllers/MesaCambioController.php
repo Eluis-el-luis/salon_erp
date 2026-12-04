@@ -80,6 +80,7 @@ class MesaCambioController extends Controller
     // =====================================================================
     public function store(Request $request)
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $request->validate([
             'tipo' => 'required|in:compra,venta',
             'monto_usd' => 'required|numeric|min:0.01',

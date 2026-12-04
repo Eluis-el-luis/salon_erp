@@ -32,6 +32,7 @@ class ContabilidadController extends Controller
 
     public function storeGasto(Request $request)
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $request->validate([
             'descripcion' => 'required|string|max:255',
             'monto' => 'required|numeric|min:1',

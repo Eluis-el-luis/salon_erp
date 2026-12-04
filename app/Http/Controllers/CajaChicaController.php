@@ -19,6 +19,7 @@ class CajaChicaController extends Controller
 
     public function index()
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         // 1. Truco: Crear tipos de gasto de prueba si no existen
         if (TipoGasto::count() == 0) {
             $cuentaGasto = CuentaContable::where('codigo', 'like', '6.%')->where('permite_movimiento', true)->first();
@@ -59,6 +60,7 @@ class CajaChicaController extends Controller
 
     public function store(Request $request)
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $request->validate([
             'caja_chica_id' => 'required|exists:cajas_chicas,id',
             'tipo_gasto_id' => 'required|exists:tipos_gasto,id',

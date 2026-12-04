@@ -1,0 +1,1788 @@
+{
+    "format": "LAB-W14-R1B/1",
+    "identity": {
+        "host": "127.0.0.1",
+        "port": 3317,
+        "database": "salon_lab_core",
+        "uuid": "9de8e5fd-ee9e-11f1-ad46-0250ee2ea75b",
+        "datadir": "E:/salon-lab-w01/data/"
+    },
+    "migration": "database/migrations/2026_12_04_000001_create_cash_refund_trace.php",
+    "migration_sha256": "284a039c92616136619735eb8e57431794166ccec361673a7eba2182562c531d",
+    "parent_manifests": [
+        "2579ddd6e00d042e5a20f287a3998a225eb6f685ce69d9d903cf62b53ffb2fa6",
+        "407c8b44fba6a1438b04a37ce90a5943ad5833b7bafba25cd6afb5a9036c39f6"
+    ],
+    "source_evidence_sha256": {
+        "tests/LabWindows/w14-ddl-manifest.json": "d901cf9069635c22eda977acac16579e16eb42b79b316cf693aeb9521defc164",
+        "tests/LabWindows/w14-r1-remaining-ddl.json": "5e8e1b0606f0028aba43cd1256d306812506cec96fb25aec62bad92b1ab038f7",
+        "docs/lab-w14/install.json": "a1d5d8a19420200b74f1c87f2e75ab6dc0075756db1522beae7d8169d02f9b60",
+        "docs/lab-w14-r1/install.json": "b61446b39b28f7a00dc604fea03f30cecc6cb5ad74cf5882cf0ce0fbd9160709",
+        "docs/lab-w14-r1/inspection.json": "1b7086276697b5841a48b7ae5119902448ffc89cd00fef8d341c1f49d413b725"
+    },
+    "privilege_sources": [
+        "https://dev.mysql.com/doc/refman/8.4/en/alter-table.html",
+        "https://dev.mysql.com/doc/refman/8.4/en/privileges-provided.html",
+        "https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html"
+    ],
+    "original_grants": [
+        "GRANT USAGE ON *.* TO `lab_w01_provision`@`127.0.0.1`",
+        "GRANT SELECT, INSERT, CREATE, REFERENCES ON `salon_lab_core`.* TO `lab_w01_provision`@`127.0.0.1`",
+        "GRANT ALTER ON `salon_lab_core`.`periodos_contables` TO `lab_w01_provision`@`127.0.0.1`",
+        "GRANT ALTER ON `salon_lab_core`.`providers` TO `lab_w01_provision`@`127.0.0.1`",
+        "GRANT ALTER ON `salon_lab_core`.`purchase_invoices` TO `lab_w01_provision`@`127.0.0.1`"
+    ],
+    "satisfied": [
+        {
+            "position": 1,
+            "sql": "alter table `cash_sessions` add `cash_refund_version` tinyint unsigned null",
+            "sql_sha256": "08efb369c803f966aa9c41a7fd341c30061c175bf57ff520f08927997f93aa01",
+            "operation": "column",
+            "table": "cash_sessions",
+            "object": "cash_refund_version",
+            "privileges": [
+                "ALTER"
+            ],
+            "requires_prefix": 0,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable",
+            "execute": false
+        },
+        {
+            "position": 2,
+            "sql": "alter table `cash_sessions` add `fund_evidence` json null",
+            "sql_sha256": "138e3978fe918fc64a91c69221c22cf61a8c0cb82b23f87a9c0c98cbfbc0b233",
+            "operation": "column",
+            "table": "cash_sessions",
+            "object": "fund_evidence",
+            "privileges": [
+                "ALTER"
+            ],
+            "requires_prefix": 1,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable",
+            "execute": false
+        },
+        {
+            "position": 3,
+            "sql": "alter table `cash_sessions` add `f1c_open_owner` bigint unsigned as (CASE WHEN cash_refund_version = 1 AND estado = 'abierta' THEN user_id ELSE NULL END) stored",
+            "sql_sha256": "b6881178f6e07f03be09aa7f46dd3a95c7f1aacdc97b93ea582f8ae7756ab946",
+            "operation": "column",
+            "table": "cash_sessions",
+            "object": "f1c_open_owner",
+            "privileges": [
+                "ALTER"
+            ],
+            "requires_prefix": 2,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable",
+            "execute": false
+        },
+        {
+            "position": 4,
+            "sql": "alter table `cash_sessions` add unique `cash_sessions_f1c_open_owner_unique`(`f1c_open_owner`)",
+            "sql_sha256": "a683accef31719762594cdd56b766a5f2c0afef9deac7e740db0a4ea10bd9000",
+            "operation": "unique",
+            "table": "cash_sessions",
+            "object": "cash_sessions_f1c_open_owner_unique",
+            "privileges": [
+                "INDEX"
+            ],
+            "requires_prefix": 3,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable",
+            "execute": false
+        },
+        {
+            "position": 5,
+            "sql": "alter table `sales` add `cash_refund_version` tinyint unsigned null",
+            "sql_sha256": "e018c483a998a26daf7fe4c73383bc03a51e8e3755647e9b0c0d87637e9bdb88",
+            "operation": "column",
+            "table": "sales",
+            "object": "cash_refund_version",
+            "privileges": [
+                "ALTER"
+            ],
+            "requires_prefix": 4,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable",
+            "execute": false
+        },
+        {
+            "position": 6,
+            "sql": "alter table `sales` add `refund_cash_session_id` bigint unsigned null",
+            "sql_sha256": "7b6085db732ee64321753138d4523e5356f34537e100ba5ecff134660455591d",
+            "operation": "column",
+            "table": "sales",
+            "object": "refund_cash_session_id",
+            "privileges": [
+                "ALTER"
+            ],
+            "requires_prefix": 5,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable",
+            "execute": false
+        },
+        {
+            "position": 7,
+            "sql": "alter table `sales` add constraint `sales_refund_cash_session_id_foreign` foreign key (`refund_cash_session_id`) references `cash_sessions` (`id`) on delete restrict on update restrict",
+            "sql_sha256": "5e334eb9f2be907a3d575dbaf64da87b5c6269654b1a85a349cf7ffa7376019a",
+            "operation": "foreign",
+            "table": "sales",
+            "object": "sales_refund_cash_session_id_foreign",
+            "privileges": [
+                "ALTER",
+                "REFERENCES"
+            ],
+            "requires_prefix": 6,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable",
+            "execute": false
+        },
+        {
+            "position": 8,
+            "sql": "alter table `pagos` add `cash_session_id` bigint unsigned null",
+            "sql_sha256": "13c0bee89f6083c5fbc58c412a325c5ba0f1951983d63963e9e2417f1dfebb19",
+            "operation": "column",
+            "table": "pagos",
+            "object": "cash_session_id",
+            "privileges": [
+                "ALTER"
+            ],
+            "requires_prefix": 7,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable",
+            "execute": false
+        },
+        {
+            "position": 9,
+            "sql": "alter table `pagos` add constraint `pagos_cash_session_id_foreign` foreign key (`cash_session_id`) references `cash_sessions` (`id`) on delete restrict on update restrict",
+            "sql_sha256": "8f40f1a72363948f24dc8353528947a77cf646e762ac82976963782517905624",
+            "operation": "foreign",
+            "table": "pagos",
+            "object": "pagos_cash_session_id_foreign",
+            "privileges": [
+                "ALTER",
+                "REFERENCES"
+            ],
+            "requires_prefix": 8,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable",
+            "execute": false
+        },
+        {
+            "position": 10,
+            "sql": "alter table `pagos` add unique `f1c_payment_identity`(`id`, `venta_id`, `cash_session_id`)",
+            "sql_sha256": "a104b121a332cb0c056d9878351038e6f941c8772d62785ce1a5ad37f65e6ba7",
+            "operation": "unique",
+            "table": "pagos",
+            "object": "f1c_payment_identity",
+            "privileges": [
+                "INDEX"
+            ],
+            "requires_prefix": 9,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable",
+            "execute": false
+        },
+        {
+            "position": 11,
+            "sql": "alter table `sales` add unique `f1c_sale_fund_identity`(`id`, `refund_cash_session_id`)",
+            "sql_sha256": "fa13e69b3a3a354083447d7ee5917ff45ff0460b93861b73c38fa32baa96214f",
+            "operation": "unique",
+            "table": "sales",
+            "object": "f1c_sale_fund_identity",
+            "privileges": [
+                "INDEX"
+            ],
+            "requires_prefix": 10,
+            "expected_before": "Object absent; exact previous prefix present",
+            "expected_after": "Exact pinned SQL definition; InnoDB; enforced CHECK/UNIQUE/FK where applicable",
+            "execute": false
+        }
+    ],
+    "remaining": [
+        {
+            "original_position": 12,
+            "execute": true,
+            "sql": "alter table `asientos_contables` add unique `f1c_income_identity`(`id`, `referencia_id`)",
+            "sql_sha256": "21edb241a946a4f268ec112adbda0caa4ce2928655851cd5077286cc324394ff",
+            "object": "f1c_income_identity",
+            "classification": {
+                "verb": "ALTER TABLE",
+                "object_type": "TABLE",
+                "table": "asientos_contables",
+                "operation": "unique",
+                "requirements": [
+                    {
+                        "table": "asientos_contables",
+                        "privilege": "ALTER",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "asientos_contables",
+                        "privilege": "CREATE",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "asientos_contables",
+                        "privilege": "INSERT",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "asientos_contables",
+                        "privilege": "INDEX",
+                        "reason": "ALTER TABLE"
+                    }
+                ],
+                "referenced_table": null,
+                "expected_definition": {
+                    "table": "asientos_contables",
+                    "kind": "unique",
+                    "name": "f1c_income_identity",
+                    "columns": [
+                        "id",
+                        "referencia_id"
+                    ]
+                }
+            },
+            "account": "lab_w01_provision@127.0.0.1",
+            "target_exists_initially": true,
+            "target_exists_before_statement": true,
+            "existing_privileges": [
+                {
+                    "table": "asientos_contables",
+                    "privilege": "CREATE",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "asientos_contables",
+                    "privilege": "INSERT",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "temporary_required": [
+                {
+                    "table": "asientos_contables",
+                    "privilege": "ALTER",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "asientos_contables",
+                    "privilege": "INDEX",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "grant_timing": "Only after verified CREATE/existence, immediately before first required statement",
+            "revoke_condition": "Every success/error exit; exactly the privileges added; compare original complete grants",
+            "requires_original_prefix": 11,
+            "index_dependencies": [],
+            "expected_before": "Exact prefix; target object absent",
+            "expected_after": {
+                "table": "asientos_contables",
+                "kind": "unique",
+                "name": "f1c_income_identity",
+                "columns": [
+                    "id",
+                    "referencia_id"
+                ]
+            },
+            "offline_validation": "passed"
+        },
+        {
+            "original_position": 13,
+            "execute": true,
+            "sql": "ALTER TABLE cash_sessions ADD CONSTRAINT f1c_session_contract CHECK ((cash_refund_version IS NULL AND fund_evidence IS NULL) OR (cash_refund_version = 1 AND cash_refund_version IS NOT NULL AND fund_evidence IS NOT NULL))",
+            "sql_sha256": "4bdbe1bb344af74f521f86a3335116c0d1e5e54de5fe4251161722f139d25711",
+            "object": "f1c_session_contract",
+            "classification": {
+                "verb": "ALTER TABLE",
+                "object_type": "TABLE",
+                "table": "cash_sessions",
+                "operation": "check",
+                "requirements": [
+                    {
+                        "table": "cash_sessions",
+                        "privilege": "ALTER",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_sessions",
+                        "privilege": "CREATE",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_sessions",
+                        "privilege": "INSERT",
+                        "reason": "ALTER TABLE"
+                    }
+                ],
+                "referenced_table": null,
+                "expected_definition": {
+                    "table": "cash_sessions",
+                    "kind": "check",
+                    "name": "f1c_session_contract",
+                    "expression": "(cash_refund_version IS NULL AND fund_evidence IS NULL) OR (cash_refund_version = 1 AND cash_refund_version IS NOT NULL AND fund_evidence IS NOT NULL)"
+                }
+            },
+            "account": "lab_w01_provision@127.0.0.1",
+            "target_exists_initially": true,
+            "target_exists_before_statement": true,
+            "existing_privileges": [
+                {
+                    "table": "cash_sessions",
+                    "privilege": "CREATE",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_sessions",
+                    "privilege": "INSERT",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "temporary_required": [
+                {
+                    "table": "cash_sessions",
+                    "privilege": "ALTER",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "grant_timing": "Only after verified CREATE/existence, immediately before first required statement",
+            "revoke_condition": "Every success/error exit; exactly the privileges added; compare original complete grants",
+            "requires_original_prefix": 12,
+            "index_dependencies": [],
+            "expected_before": "Exact prefix; target object absent",
+            "expected_after": {
+                "table": "cash_sessions",
+                "kind": "check",
+                "name": "f1c_session_contract",
+                "expression": "(cash_refund_version IS NULL AND fund_evidence IS NULL) OR (cash_refund_version = 1 AND cash_refund_version IS NOT NULL AND fund_evidence IS NOT NULL)"
+            },
+            "offline_validation": "passed"
+        },
+        {
+            "original_position": 14,
+            "execute": true,
+            "sql": "ALTER TABLE sales ADD CONSTRAINT f1c_sale_contract CHECK ((cash_refund_version IS NULL AND refund_cash_session_id IS NULL) OR (cash_refund_version IS NOT NULL AND cash_refund_version = 1 AND unit_inventory_version = 1 AND unit_inventory_version IS NOT NULL AND refund_cash_session_id IS NOT NULL))",
+            "sql_sha256": "b74a9aca029ffcc1d295e90d1255e6b8f11ca73aa367d37314256a4d2b7da474",
+            "object": "f1c_sale_contract",
+            "classification": {
+                "verb": "ALTER TABLE",
+                "object_type": "TABLE",
+                "table": "sales",
+                "operation": "check",
+                "requirements": [
+                    {
+                        "table": "sales",
+                        "privilege": "ALTER",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "sales",
+                        "privilege": "CREATE",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "sales",
+                        "privilege": "INSERT",
+                        "reason": "ALTER TABLE"
+                    }
+                ],
+                "referenced_table": null,
+                "expected_definition": {
+                    "table": "sales",
+                    "kind": "check",
+                    "name": "f1c_sale_contract",
+                    "expression": "(cash_refund_version IS NULL AND refund_cash_session_id IS NULL) OR (cash_refund_version IS NOT NULL AND cash_refund_version = 1 AND unit_inventory_version = 1 AND unit_inventory_version IS NOT NULL AND refund_cash_session_id IS NOT NULL)"
+                }
+            },
+            "account": "lab_w01_provision@127.0.0.1",
+            "target_exists_initially": true,
+            "target_exists_before_statement": true,
+            "existing_privileges": [
+                {
+                    "table": "sales",
+                    "privilege": "CREATE",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "sales",
+                    "privilege": "INSERT",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "temporary_required": [
+                {
+                    "table": "sales",
+                    "privilege": "ALTER",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "grant_timing": "Only after verified CREATE/existence, immediately before first required statement",
+            "revoke_condition": "Every success/error exit; exactly the privileges added; compare original complete grants",
+            "requires_original_prefix": 13,
+            "index_dependencies": [],
+            "expected_before": "Exact prefix; target object absent",
+            "expected_after": {
+                "table": "sales",
+                "kind": "check",
+                "name": "f1c_sale_contract",
+                "expression": "(cash_refund_version IS NULL AND refund_cash_session_id IS NULL) OR (cash_refund_version IS NOT NULL AND cash_refund_version = 1 AND unit_inventory_version = 1 AND unit_inventory_version IS NOT NULL AND refund_cash_session_id IS NOT NULL)"
+            },
+            "offline_validation": "passed"
+        },
+        {
+            "original_position": 15,
+            "execute": true,
+            "sql": "create table `cash_refunds` (`id` bigint unsigned not null auto_increment primary key, `operation_id` char(36) not null, `fingerprint` char(64) not null, `sale_id` bigint unsigned not null, `cash_session_id` bigint unsigned not null, `amount` decimal(15, 2) not null, `currency` char(3) not null, `fund_delta` decimal(15, 2) null, `state` varchar(16) not null, `actor_id` bigint unsigned not null, `supervisor_id` bigint unsigned not null, `reference` varchar(160) not null, `reason` varchar(255) not null, `income_reversal_id` bigint unsigned not null, `disbursed_at` timestamp null, `delivery_evidence` json null, `created_at` timestamp null, `updated_at` timestamp null) engine = InnoDB",
+            "sql_sha256": "f509f0b6f5ca53d66fb636b3d3f790f5f8cacd0421e39300932c5c4f161dabd7",
+            "object": "cash_refunds",
+            "classification": {
+                "verb": "CREATE TABLE",
+                "object_type": "TABLE",
+                "table": "cash_refunds",
+                "operation": "create",
+                "requirements": [
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "CREATE",
+                        "reason": "CREATE TABLE"
+                    }
+                ],
+                "referenced_table": null,
+                "expected_definition": {
+                    "table": "cash_refunds",
+                    "kind": "create",
+                    "name": "cash_refunds"
+                }
+            },
+            "account": "lab_w01_provision@127.0.0.1",
+            "target_exists_initially": false,
+            "target_exists_before_statement": false,
+            "existing_privileges": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "CREATE",
+                    "reason": "CREATE TABLE"
+                }
+            ],
+            "temporary_required": [],
+            "grant_timing": "Only after verified CREATE/existence, immediately before first required statement",
+            "revoke_condition": "Every success/error exit; exactly the privileges added; compare original complete grants",
+            "requires_original_prefix": 14,
+            "index_dependencies": [],
+            "expected_before": "Exact prefix; target object absent",
+            "expected_after": {
+                "table": "cash_refunds",
+                "kind": "create",
+                "name": "cash_refunds"
+            },
+            "offline_validation": "passed"
+        },
+        {
+            "original_position": 16,
+            "execute": true,
+            "sql": "alter table `cash_refunds` add constraint `cash_refunds_cash_session_id_foreign` foreign key (`cash_session_id`) references `cash_sessions` (`id`) on delete restrict on update restrict",
+            "sql_sha256": "e2cf4ce5fbb46d256b2e623a375db7971f134da43c4406acbb9c32ad72106edd",
+            "object": "cash_refunds_cash_session_id_foreign",
+            "classification": {
+                "verb": "ALTER TABLE",
+                "object_type": "TABLE",
+                "table": "cash_refunds",
+                "operation": "foreign",
+                "requirements": [
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "ALTER",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "CREATE",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "INSERT",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_sessions",
+                        "privilege": "REFERENCES",
+                        "reason": "referenced parent"
+                    }
+                ],
+                "referenced_table": "cash_sessions",
+                "expected_definition": {
+                    "table": "cash_refunds",
+                    "kind": "foreign",
+                    "name": "cash_refunds_cash_session_id_foreign",
+                    "columns": [
+                        "cash_session_id"
+                    ],
+                    "target": "cash_sessions",
+                    "target_columns": [
+                        "id"
+                    ]
+                }
+            },
+            "account": "lab_w01_provision@127.0.0.1",
+            "target_exists_initially": false,
+            "target_exists_before_statement": true,
+            "existing_privileges": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "CREATE",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refunds",
+                    "privilege": "INSERT",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_sessions",
+                    "privilege": "REFERENCES",
+                    "reason": "referenced parent"
+                }
+            ],
+            "temporary_required": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "ALTER",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "grant_timing": "Only after verified CREATE/existence, immediately before first required statement",
+            "revoke_condition": "Every success/error exit; exactly the privileges added; compare original complete grants",
+            "requires_original_prefix": 15,
+            "index_dependencies": [],
+            "expected_before": "Exact prefix; target object absent",
+            "expected_after": {
+                "table": "cash_refunds",
+                "kind": "foreign",
+                "name": "cash_refunds_cash_session_id_foreign",
+                "columns": [
+                    "cash_session_id"
+                ],
+                "target": "cash_sessions",
+                "target_columns": [
+                    "id"
+                ]
+            },
+            "offline_validation": "passed"
+        },
+        {
+            "original_position": 17,
+            "execute": true,
+            "sql": "alter table `cash_refunds` add constraint `cash_refunds_actor_id_foreign` foreign key (`actor_id`) references `users` (`id`) on delete restrict on update restrict",
+            "sql_sha256": "68dc98a508761a60ec07f68901a6e1e5d8c23abb6ede297ba2ed9c525aadc896",
+            "object": "cash_refunds_actor_id_foreign",
+            "classification": {
+                "verb": "ALTER TABLE",
+                "object_type": "TABLE",
+                "table": "cash_refunds",
+                "operation": "foreign",
+                "requirements": [
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "ALTER",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "CREATE",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "INSERT",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "users",
+                        "privilege": "REFERENCES",
+                        "reason": "referenced parent"
+                    }
+                ],
+                "referenced_table": "users",
+                "expected_definition": {
+                    "table": "cash_refunds",
+                    "kind": "foreign",
+                    "name": "cash_refunds_actor_id_foreign",
+                    "columns": [
+                        "actor_id"
+                    ],
+                    "target": "users",
+                    "target_columns": [
+                        "id"
+                    ]
+                }
+            },
+            "account": "lab_w01_provision@127.0.0.1",
+            "target_exists_initially": false,
+            "target_exists_before_statement": true,
+            "existing_privileges": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "CREATE",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refunds",
+                    "privilege": "INSERT",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "users",
+                    "privilege": "REFERENCES",
+                    "reason": "referenced parent"
+                }
+            ],
+            "temporary_required": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "ALTER",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "grant_timing": "Only after verified CREATE/existence, immediately before first required statement",
+            "revoke_condition": "Every success/error exit; exactly the privileges added; compare original complete grants",
+            "requires_original_prefix": 16,
+            "index_dependencies": [],
+            "expected_before": "Exact prefix; target object absent",
+            "expected_after": {
+                "table": "cash_refunds",
+                "kind": "foreign",
+                "name": "cash_refunds_actor_id_foreign",
+                "columns": [
+                    "actor_id"
+                ],
+                "target": "users",
+                "target_columns": [
+                    "id"
+                ]
+            },
+            "offline_validation": "passed"
+        },
+        {
+            "original_position": 18,
+            "execute": true,
+            "sql": "alter table `cash_refunds` add constraint `cash_refunds_supervisor_id_foreign` foreign key (`supervisor_id`) references `users` (`id`) on delete restrict on update restrict",
+            "sql_sha256": "d4259c3b27f750d6e080b1941df602cdc1fa3dc16e47515a51f7a521e5c46a1a",
+            "object": "cash_refunds_supervisor_id_foreign",
+            "classification": {
+                "verb": "ALTER TABLE",
+                "object_type": "TABLE",
+                "table": "cash_refunds",
+                "operation": "foreign",
+                "requirements": [
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "ALTER",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "CREATE",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "INSERT",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "users",
+                        "privilege": "REFERENCES",
+                        "reason": "referenced parent"
+                    }
+                ],
+                "referenced_table": "users",
+                "expected_definition": {
+                    "table": "cash_refunds",
+                    "kind": "foreign",
+                    "name": "cash_refunds_supervisor_id_foreign",
+                    "columns": [
+                        "supervisor_id"
+                    ],
+                    "target": "users",
+                    "target_columns": [
+                        "id"
+                    ]
+                }
+            },
+            "account": "lab_w01_provision@127.0.0.1",
+            "target_exists_initially": false,
+            "target_exists_before_statement": true,
+            "existing_privileges": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "CREATE",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refunds",
+                    "privilege": "INSERT",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "users",
+                    "privilege": "REFERENCES",
+                    "reason": "referenced parent"
+                }
+            ],
+            "temporary_required": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "ALTER",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "grant_timing": "Only after verified CREATE/existence, immediately before first required statement",
+            "revoke_condition": "Every success/error exit; exactly the privileges added; compare original complete grants",
+            "requires_original_prefix": 17,
+            "index_dependencies": [],
+            "expected_before": "Exact prefix; target object absent",
+            "expected_after": {
+                "table": "cash_refunds",
+                "kind": "foreign",
+                "name": "cash_refunds_supervisor_id_foreign",
+                "columns": [
+                    "supervisor_id"
+                ],
+                "target": "users",
+                "target_columns": [
+                    "id"
+                ]
+            },
+            "offline_validation": "passed"
+        },
+        {
+            "original_position": 19,
+            "execute": true,
+            "sql": "alter table `cash_refunds` add unique `f1c_refund_identity`(`id`, `sale_id`, `cash_session_id`)",
+            "sql_sha256": "400c482020b97253955cb9ae45e3939026acf4f5ff470bd0ef9922c5adfe0eda",
+            "object": "f1c_refund_identity",
+            "classification": {
+                "verb": "ALTER TABLE",
+                "object_type": "TABLE",
+                "table": "cash_refunds",
+                "operation": "unique",
+                "requirements": [
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "ALTER",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "CREATE",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "INSERT",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "INDEX",
+                        "reason": "ALTER TABLE"
+                    }
+                ],
+                "referenced_table": null,
+                "expected_definition": {
+                    "table": "cash_refunds",
+                    "kind": "unique",
+                    "name": "f1c_refund_identity",
+                    "columns": [
+                        "id",
+                        "sale_id",
+                        "cash_session_id"
+                    ]
+                }
+            },
+            "account": "lab_w01_provision@127.0.0.1",
+            "target_exists_initially": false,
+            "target_exists_before_statement": true,
+            "existing_privileges": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "CREATE",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refunds",
+                    "privilege": "INSERT",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "temporary_required": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "ALTER",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refunds",
+                    "privilege": "INDEX",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "grant_timing": "Only after verified CREATE/existence, immediately before first required statement",
+            "revoke_condition": "Every success/error exit; exactly the privileges added; compare original complete grants",
+            "requires_original_prefix": 18,
+            "index_dependencies": [],
+            "expected_before": "Exact prefix; target object absent",
+            "expected_after": {
+                "table": "cash_refunds",
+                "kind": "unique",
+                "name": "f1c_refund_identity",
+                "columns": [
+                    "id",
+                    "sale_id",
+                    "cash_session_id"
+                ]
+            },
+            "offline_validation": "passed"
+        },
+        {
+            "original_position": 20,
+            "execute": true,
+            "sql": "alter table `cash_refunds` add constraint `f1c_sale_fund_fk` foreign key (`sale_id`, `cash_session_id`) references `sales` (`id`, `refund_cash_session_id`) on delete restrict on update restrict",
+            "sql_sha256": "1da0354a9ce3ff73c4252c92837514b696b17a5b3221507f040339f14683ca55",
+            "object": "f1c_sale_fund_fk",
+            "classification": {
+                "verb": "ALTER TABLE",
+                "object_type": "TABLE",
+                "table": "cash_refunds",
+                "operation": "foreign",
+                "requirements": [
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "ALTER",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "CREATE",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "INSERT",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "sales",
+                        "privilege": "REFERENCES",
+                        "reason": "referenced parent"
+                    }
+                ],
+                "referenced_table": "sales",
+                "expected_definition": {
+                    "table": "cash_refunds",
+                    "kind": "foreign",
+                    "name": "f1c_sale_fund_fk",
+                    "columns": [
+                        "sale_id",
+                        "cash_session_id"
+                    ],
+                    "target": "sales",
+                    "target_columns": [
+                        "id",
+                        "refund_cash_session_id"
+                    ]
+                }
+            },
+            "account": "lab_w01_provision@127.0.0.1",
+            "target_exists_initially": false,
+            "target_exists_before_statement": true,
+            "existing_privileges": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "CREATE",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refunds",
+                    "privilege": "INSERT",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "sales",
+                    "privilege": "REFERENCES",
+                    "reason": "referenced parent"
+                }
+            ],
+            "temporary_required": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "ALTER",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "grant_timing": "Only after verified CREATE/existence, immediately before first required statement",
+            "revoke_condition": "Every success/error exit; exactly the privileges added; compare original complete grants",
+            "requires_original_prefix": 19,
+            "index_dependencies": [
+                11
+            ],
+            "expected_before": "Exact prefix; target object absent",
+            "expected_after": {
+                "table": "cash_refunds",
+                "kind": "foreign",
+                "name": "f1c_sale_fund_fk",
+                "columns": [
+                    "sale_id",
+                    "cash_session_id"
+                ],
+                "target": "sales",
+                "target_columns": [
+                    "id",
+                    "refund_cash_session_id"
+                ]
+            },
+            "offline_validation": "passed"
+        },
+        {
+            "original_position": 21,
+            "execute": true,
+            "sql": "alter table `cash_refunds` add constraint `f1c_income_reversal_fk` foreign key (`income_reversal_id`, `sale_id`) references `asientos_contables` (`id`, `referencia_id`) on delete restrict on update restrict",
+            "sql_sha256": "b4ea2010eea3bebf244f097ba6fe545e50b64100fdd6c8e37dfb8308dc5bbe4b",
+            "object": "f1c_income_reversal_fk",
+            "classification": {
+                "verb": "ALTER TABLE",
+                "object_type": "TABLE",
+                "table": "cash_refunds",
+                "operation": "foreign",
+                "requirements": [
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "ALTER",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "CREATE",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "INSERT",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "asientos_contables",
+                        "privilege": "REFERENCES",
+                        "reason": "referenced parent"
+                    }
+                ],
+                "referenced_table": "asientos_contables",
+                "expected_definition": {
+                    "table": "cash_refunds",
+                    "kind": "foreign",
+                    "name": "f1c_income_reversal_fk",
+                    "columns": [
+                        "income_reversal_id",
+                        "sale_id"
+                    ],
+                    "target": "asientos_contables",
+                    "target_columns": [
+                        "id",
+                        "referencia_id"
+                    ]
+                }
+            },
+            "account": "lab_w01_provision@127.0.0.1",
+            "target_exists_initially": false,
+            "target_exists_before_statement": true,
+            "existing_privileges": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "CREATE",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refunds",
+                    "privilege": "INSERT",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "asientos_contables",
+                    "privilege": "REFERENCES",
+                    "reason": "referenced parent"
+                }
+            ],
+            "temporary_required": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "ALTER",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "grant_timing": "Only after verified CREATE/existence, immediately before first required statement",
+            "revoke_condition": "Every success/error exit; exactly the privileges added; compare original complete grants",
+            "requires_original_prefix": 20,
+            "index_dependencies": [
+                12
+            ],
+            "expected_before": "Exact prefix; target object absent",
+            "expected_after": {
+                "table": "cash_refunds",
+                "kind": "foreign",
+                "name": "f1c_income_reversal_fk",
+                "columns": [
+                    "income_reversal_id",
+                    "sale_id"
+                ],
+                "target": "asientos_contables",
+                "target_columns": [
+                    "id",
+                    "referencia_id"
+                ]
+            },
+            "offline_validation": "passed"
+        },
+        {
+            "original_position": 22,
+            "execute": true,
+            "sql": "alter table `cash_refunds` add unique `cash_refunds_operation_id_unique`(`operation_id`)",
+            "sql_sha256": "9d3abb9198f599de8e5f831303f0f53d0a72e4dd921a261e61769a592b69a5a8",
+            "object": "cash_refunds_operation_id_unique",
+            "classification": {
+                "verb": "ALTER TABLE",
+                "object_type": "TABLE",
+                "table": "cash_refunds",
+                "operation": "unique",
+                "requirements": [
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "ALTER",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "CREATE",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "INSERT",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "INDEX",
+                        "reason": "ALTER TABLE"
+                    }
+                ],
+                "referenced_table": null,
+                "expected_definition": {
+                    "table": "cash_refunds",
+                    "kind": "unique",
+                    "name": "cash_refunds_operation_id_unique",
+                    "columns": [
+                        "operation_id"
+                    ]
+                }
+            },
+            "account": "lab_w01_provision@127.0.0.1",
+            "target_exists_initially": false,
+            "target_exists_before_statement": true,
+            "existing_privileges": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "CREATE",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refunds",
+                    "privilege": "INSERT",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "temporary_required": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "ALTER",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refunds",
+                    "privilege": "INDEX",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "grant_timing": "Only after verified CREATE/existence, immediately before first required statement",
+            "revoke_condition": "Every success/error exit; exactly the privileges added; compare original complete grants",
+            "requires_original_prefix": 21,
+            "index_dependencies": [],
+            "expected_before": "Exact prefix; target object absent",
+            "expected_after": {
+                "table": "cash_refunds",
+                "kind": "unique",
+                "name": "cash_refunds_operation_id_unique",
+                "columns": [
+                    "operation_id"
+                ]
+            },
+            "offline_validation": "passed"
+        },
+        {
+            "original_position": 23,
+            "execute": true,
+            "sql": "alter table `cash_refunds` add unique `cash_refunds_sale_id_unique`(`sale_id`)",
+            "sql_sha256": "b494189467295de4e3eebea2470e827e8602ecdeb5c9b2401904d16e4af74ef9",
+            "object": "cash_refunds_sale_id_unique",
+            "classification": {
+                "verb": "ALTER TABLE",
+                "object_type": "TABLE",
+                "table": "cash_refunds",
+                "operation": "unique",
+                "requirements": [
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "ALTER",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "CREATE",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "INSERT",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "INDEX",
+                        "reason": "ALTER TABLE"
+                    }
+                ],
+                "referenced_table": null,
+                "expected_definition": {
+                    "table": "cash_refunds",
+                    "kind": "unique",
+                    "name": "cash_refunds_sale_id_unique",
+                    "columns": [
+                        "sale_id"
+                    ]
+                }
+            },
+            "account": "lab_w01_provision@127.0.0.1",
+            "target_exists_initially": false,
+            "target_exists_before_statement": true,
+            "existing_privileges": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "CREATE",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refunds",
+                    "privilege": "INSERT",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "temporary_required": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "ALTER",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refunds",
+                    "privilege": "INDEX",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "grant_timing": "Only after verified CREATE/existence, immediately before first required statement",
+            "revoke_condition": "Every success/error exit; exactly the privileges added; compare original complete grants",
+            "requires_original_prefix": 22,
+            "index_dependencies": [],
+            "expected_before": "Exact prefix; target object absent",
+            "expected_after": {
+                "table": "cash_refunds",
+                "kind": "unique",
+                "name": "cash_refunds_sale_id_unique",
+                "columns": [
+                    "sale_id"
+                ]
+            },
+            "offline_validation": "passed"
+        },
+        {
+            "original_position": 24,
+            "execute": true,
+            "sql": "alter table `cash_refunds` add unique `cash_refunds_income_reversal_id_unique`(`income_reversal_id`)",
+            "sql_sha256": "76170b49eb66399ac8790b195de2b0179183dbb692bdd6b9afa6b26a92f56c10",
+            "object": "cash_refunds_income_reversal_id_unique",
+            "classification": {
+                "verb": "ALTER TABLE",
+                "object_type": "TABLE",
+                "table": "cash_refunds",
+                "operation": "unique",
+                "requirements": [
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "ALTER",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "CREATE",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "INSERT",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "INDEX",
+                        "reason": "ALTER TABLE"
+                    }
+                ],
+                "referenced_table": null,
+                "expected_definition": {
+                    "table": "cash_refunds",
+                    "kind": "unique",
+                    "name": "cash_refunds_income_reversal_id_unique",
+                    "columns": [
+                        "income_reversal_id"
+                    ]
+                }
+            },
+            "account": "lab_w01_provision@127.0.0.1",
+            "target_exists_initially": false,
+            "target_exists_before_statement": true,
+            "existing_privileges": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "CREATE",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refunds",
+                    "privilege": "INSERT",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "temporary_required": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "ALTER",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refunds",
+                    "privilege": "INDEX",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "grant_timing": "Only after verified CREATE/existence, immediately before first required statement",
+            "revoke_condition": "Every success/error exit; exactly the privileges added; compare original complete grants",
+            "requires_original_prefix": 23,
+            "index_dependencies": [],
+            "expected_before": "Exact prefix; target object absent",
+            "expected_after": {
+                "table": "cash_refunds",
+                "kind": "unique",
+                "name": "cash_refunds_income_reversal_id_unique",
+                "columns": [
+                    "income_reversal_id"
+                ]
+            },
+            "offline_validation": "passed"
+        },
+        {
+            "original_position": 25,
+            "execute": true,
+            "sql": "ALTER TABLE cash_refunds ADD CONSTRAINT f1c_refund_contract CHECK (amount > 0 AND currency = 'nio' AND ((state = 'prepared' AND fund_delta IS NULL AND disbursed_at IS NULL AND delivery_evidence IS NULL) OR (state = 'recorded' AND fund_delta IS NOT NULL AND fund_delta = -amount AND disbursed_at IS NOT NULL AND delivery_evidence IS NOT NULL)))",
+            "sql_sha256": "c92cc47b9769bce7c4b0a964f6585117c64f681274bcd2e9ff124c8a90a71d64",
+            "object": "f1c_refund_contract",
+            "classification": {
+                "verb": "ALTER TABLE",
+                "object_type": "TABLE",
+                "table": "cash_refunds",
+                "operation": "check",
+                "requirements": [
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "ALTER",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "CREATE",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "INSERT",
+                        "reason": "ALTER TABLE"
+                    }
+                ],
+                "referenced_table": null,
+                "expected_definition": {
+                    "table": "cash_refunds",
+                    "kind": "check",
+                    "name": "f1c_refund_contract",
+                    "expression": "amount > 0 AND currency = 'nio' AND ((state = 'prepared' AND fund_delta IS NULL AND disbursed_at IS NULL AND delivery_evidence IS NULL) OR (state = 'recorded' AND fund_delta IS NOT NULL AND fund_delta = -amount AND disbursed_at IS NOT NULL AND delivery_evidence IS NOT NULL))"
+                }
+            },
+            "account": "lab_w01_provision@127.0.0.1",
+            "target_exists_initially": false,
+            "target_exists_before_statement": true,
+            "existing_privileges": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "CREATE",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refunds",
+                    "privilege": "INSERT",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "temporary_required": [
+                {
+                    "table": "cash_refunds",
+                    "privilege": "ALTER",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "grant_timing": "Only after verified CREATE/existence, immediately before first required statement",
+            "revoke_condition": "Every success/error exit; exactly the privileges added; compare original complete grants",
+            "requires_original_prefix": 24,
+            "index_dependencies": [],
+            "expected_before": "Exact prefix; target object absent",
+            "expected_after": {
+                "table": "cash_refunds",
+                "kind": "check",
+                "name": "f1c_refund_contract",
+                "expression": "amount > 0 AND currency = 'nio' AND ((state = 'prepared' AND fund_delta IS NULL AND disbursed_at IS NULL AND delivery_evidence IS NULL) OR (state = 'recorded' AND fund_delta IS NOT NULL AND fund_delta = -amount AND disbursed_at IS NOT NULL AND delivery_evidence IS NOT NULL))"
+            },
+            "offline_validation": "passed"
+        },
+        {
+            "original_position": 26,
+            "execute": true,
+            "sql": "create table `cash_refund_payments` (`id` bigint unsigned not null auto_increment primary key, `refund_id` bigint unsigned not null, `sale_id` bigint unsigned not null, `cash_session_id` bigint unsigned not null, `payment_id` bigint unsigned not null, `original_delta` decimal(15, 2) not null, `created_at` timestamp null, `updated_at` timestamp null) engine = InnoDB",
+            "sql_sha256": "10d3c8a7b13e39ffc6bbea8e0959044bea641921330e474d2e253405f463f702",
+            "object": "cash_refund_payments",
+            "classification": {
+                "verb": "CREATE TABLE",
+                "object_type": "TABLE",
+                "table": "cash_refund_payments",
+                "operation": "create",
+                "requirements": [
+                    {
+                        "table": "cash_refund_payments",
+                        "privilege": "CREATE",
+                        "reason": "CREATE TABLE"
+                    }
+                ],
+                "referenced_table": null,
+                "expected_definition": {
+                    "table": "cash_refund_payments",
+                    "kind": "create",
+                    "name": "cash_refund_payments"
+                }
+            },
+            "account": "lab_w01_provision@127.0.0.1",
+            "target_exists_initially": false,
+            "target_exists_before_statement": false,
+            "existing_privileges": [
+                {
+                    "table": "cash_refund_payments",
+                    "privilege": "CREATE",
+                    "reason": "CREATE TABLE"
+                }
+            ],
+            "temporary_required": [],
+            "grant_timing": "Only after verified CREATE/existence, immediately before first required statement",
+            "revoke_condition": "Every success/error exit; exactly the privileges added; compare original complete grants",
+            "requires_original_prefix": 25,
+            "index_dependencies": [],
+            "expected_before": "Exact prefix; target object absent",
+            "expected_after": {
+                "table": "cash_refund_payments",
+                "kind": "create",
+                "name": "cash_refund_payments"
+            },
+            "offline_validation": "passed"
+        },
+        {
+            "original_position": 27,
+            "execute": true,
+            "sql": "alter table `cash_refund_payments` add constraint `f1c_refund_payment_fk` foreign key (`refund_id`, `sale_id`, `cash_session_id`) references `cash_refunds` (`id`, `sale_id`, `cash_session_id`) on delete restrict on update restrict",
+            "sql_sha256": "660824c1808c1b2135fe1d71b7f87b3034196cd18f92810559b25f735e1d3e82",
+            "object": "f1c_refund_payment_fk",
+            "classification": {
+                "verb": "ALTER TABLE",
+                "object_type": "TABLE",
+                "table": "cash_refund_payments",
+                "operation": "foreign",
+                "requirements": [
+                    {
+                        "table": "cash_refund_payments",
+                        "privilege": "ALTER",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refund_payments",
+                        "privilege": "CREATE",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refund_payments",
+                        "privilege": "INSERT",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refunds",
+                        "privilege": "REFERENCES",
+                        "reason": "referenced parent"
+                    }
+                ],
+                "referenced_table": "cash_refunds",
+                "expected_definition": {
+                    "table": "cash_refund_payments",
+                    "kind": "foreign",
+                    "name": "f1c_refund_payment_fk",
+                    "columns": [
+                        "refund_id",
+                        "sale_id",
+                        "cash_session_id"
+                    ],
+                    "target": "cash_refunds",
+                    "target_columns": [
+                        "id",
+                        "sale_id",
+                        "cash_session_id"
+                    ]
+                }
+            },
+            "account": "lab_w01_provision@127.0.0.1",
+            "target_exists_initially": false,
+            "target_exists_before_statement": true,
+            "existing_privileges": [
+                {
+                    "table": "cash_refund_payments",
+                    "privilege": "CREATE",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refund_payments",
+                    "privilege": "INSERT",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refunds",
+                    "privilege": "REFERENCES",
+                    "reason": "referenced parent"
+                }
+            ],
+            "temporary_required": [
+                {
+                    "table": "cash_refund_payments",
+                    "privilege": "ALTER",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "grant_timing": "Only after verified CREATE/existence, immediately before first required statement",
+            "revoke_condition": "Every success/error exit; exactly the privileges added; compare original complete grants",
+            "requires_original_prefix": 26,
+            "index_dependencies": [
+                19
+            ],
+            "expected_before": "Exact prefix; target object absent",
+            "expected_after": {
+                "table": "cash_refund_payments",
+                "kind": "foreign",
+                "name": "f1c_refund_payment_fk",
+                "columns": [
+                    "refund_id",
+                    "sale_id",
+                    "cash_session_id"
+                ],
+                "target": "cash_refunds",
+                "target_columns": [
+                    "id",
+                    "sale_id",
+                    "cash_session_id"
+                ]
+            },
+            "offline_validation": "passed"
+        },
+        {
+            "original_position": 28,
+            "execute": true,
+            "sql": "alter table `cash_refund_payments` add constraint `f1c_original_payment_fk` foreign key (`payment_id`, `sale_id`, `cash_session_id`) references `pagos` (`id`, `venta_id`, `cash_session_id`) on delete restrict on update restrict",
+            "sql_sha256": "53238e4672564539ccb1a60dc65c6a6d68fa67796609627c2c96e7c9a2fd2f03",
+            "object": "f1c_original_payment_fk",
+            "classification": {
+                "verb": "ALTER TABLE",
+                "object_type": "TABLE",
+                "table": "cash_refund_payments",
+                "operation": "foreign",
+                "requirements": [
+                    {
+                        "table": "cash_refund_payments",
+                        "privilege": "ALTER",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refund_payments",
+                        "privilege": "CREATE",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refund_payments",
+                        "privilege": "INSERT",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "pagos",
+                        "privilege": "REFERENCES",
+                        "reason": "referenced parent"
+                    }
+                ],
+                "referenced_table": "pagos",
+                "expected_definition": {
+                    "table": "cash_refund_payments",
+                    "kind": "foreign",
+                    "name": "f1c_original_payment_fk",
+                    "columns": [
+                        "payment_id",
+                        "sale_id",
+                        "cash_session_id"
+                    ],
+                    "target": "pagos",
+                    "target_columns": [
+                        "id",
+                        "venta_id",
+                        "cash_session_id"
+                    ]
+                }
+            },
+            "account": "lab_w01_provision@127.0.0.1",
+            "target_exists_initially": false,
+            "target_exists_before_statement": true,
+            "existing_privileges": [
+                {
+                    "table": "cash_refund_payments",
+                    "privilege": "CREATE",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refund_payments",
+                    "privilege": "INSERT",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "pagos",
+                    "privilege": "REFERENCES",
+                    "reason": "referenced parent"
+                }
+            ],
+            "temporary_required": [
+                {
+                    "table": "cash_refund_payments",
+                    "privilege": "ALTER",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "grant_timing": "Only after verified CREATE/existence, immediately before first required statement",
+            "revoke_condition": "Every success/error exit; exactly the privileges added; compare original complete grants",
+            "requires_original_prefix": 27,
+            "index_dependencies": [
+                10
+            ],
+            "expected_before": "Exact prefix; target object absent",
+            "expected_after": {
+                "table": "cash_refund_payments",
+                "kind": "foreign",
+                "name": "f1c_original_payment_fk",
+                "columns": [
+                    "payment_id",
+                    "sale_id",
+                    "cash_session_id"
+                ],
+                "target": "pagos",
+                "target_columns": [
+                    "id",
+                    "venta_id",
+                    "cash_session_id"
+                ]
+            },
+            "offline_validation": "passed"
+        },
+        {
+            "original_position": 29,
+            "execute": true,
+            "sql": "alter table `cash_refund_payments` add unique `cash_refund_payments_payment_id_unique`(`payment_id`)",
+            "sql_sha256": "2ea6dbc5dc011761a95fdc584e42c74cf48fee863f5d849ad3b1f956a3dd11dd",
+            "object": "cash_refund_payments_payment_id_unique",
+            "classification": {
+                "verb": "ALTER TABLE",
+                "object_type": "TABLE",
+                "table": "cash_refund_payments",
+                "operation": "unique",
+                "requirements": [
+                    {
+                        "table": "cash_refund_payments",
+                        "privilege": "ALTER",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refund_payments",
+                        "privilege": "CREATE",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refund_payments",
+                        "privilege": "INSERT",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refund_payments",
+                        "privilege": "INDEX",
+                        "reason": "ALTER TABLE"
+                    }
+                ],
+                "referenced_table": null,
+                "expected_definition": {
+                    "table": "cash_refund_payments",
+                    "kind": "unique",
+                    "name": "cash_refund_payments_payment_id_unique",
+                    "columns": [
+                        "payment_id"
+                    ]
+                }
+            },
+            "account": "lab_w01_provision@127.0.0.1",
+            "target_exists_initially": false,
+            "target_exists_before_statement": true,
+            "existing_privileges": [
+                {
+                    "table": "cash_refund_payments",
+                    "privilege": "CREATE",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refund_payments",
+                    "privilege": "INSERT",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "temporary_required": [
+                {
+                    "table": "cash_refund_payments",
+                    "privilege": "ALTER",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refund_payments",
+                    "privilege": "INDEX",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "grant_timing": "Only after verified CREATE/existence, immediately before first required statement",
+            "revoke_condition": "Every success/error exit; exactly the privileges added; compare original complete grants",
+            "requires_original_prefix": 28,
+            "index_dependencies": [],
+            "expected_before": "Exact prefix; target object absent",
+            "expected_after": {
+                "table": "cash_refund_payments",
+                "kind": "unique",
+                "name": "cash_refund_payments_payment_id_unique",
+                "columns": [
+                    "payment_id"
+                ]
+            },
+            "offline_validation": "passed"
+        },
+        {
+            "original_position": 30,
+            "execute": true,
+            "sql": "ALTER TABLE cash_refund_payments ADD CONSTRAINT f1c_payment_delta CHECK (original_delta <> 0)",
+            "sql_sha256": "d005ed08c108d4b67cfc8203b98a3c1ab05b255c50cb5d8c4bbeead480256d13",
+            "object": "f1c_payment_delta",
+            "classification": {
+                "verb": "ALTER TABLE",
+                "object_type": "TABLE",
+                "table": "cash_refund_payments",
+                "operation": "check",
+                "requirements": [
+                    {
+                        "table": "cash_refund_payments",
+                        "privilege": "ALTER",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refund_payments",
+                        "privilege": "CREATE",
+                        "reason": "ALTER TABLE"
+                    },
+                    {
+                        "table": "cash_refund_payments",
+                        "privilege": "INSERT",
+                        "reason": "ALTER TABLE"
+                    }
+                ],
+                "referenced_table": null,
+                "expected_definition": {
+                    "table": "cash_refund_payments",
+                    "kind": "check",
+                    "name": "f1c_payment_delta",
+                    "expression": "original_delta <> 0"
+                }
+            },
+            "account": "lab_w01_provision@127.0.0.1",
+            "target_exists_initially": false,
+            "target_exists_before_statement": true,
+            "existing_privileges": [
+                {
+                    "table": "cash_refund_payments",
+                    "privilege": "CREATE",
+                    "reason": "ALTER TABLE"
+                },
+                {
+                    "table": "cash_refund_payments",
+                    "privilege": "INSERT",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "temporary_required": [
+                {
+                    "table": "cash_refund_payments",
+                    "privilege": "ALTER",
+                    "reason": "ALTER TABLE"
+                }
+            ],
+            "grant_timing": "Only after verified CREATE/existence, immediately before first required statement",
+            "revoke_condition": "Every success/error exit; exactly the privileges added; compare original complete grants",
+            "requires_original_prefix": 29,
+            "index_dependencies": [],
+            "expected_before": "Exact prefix; target object absent",
+            "expected_after": {
+                "table": "cash_refund_payments",
+                "kind": "check",
+                "name": "f1c_payment_delta",
+                "expression": "original_delta <> 0"
+            },
+            "offline_validation": "passed"
+        }
+    ],
+    "F1c_capability_enabled": false,
+    "business_executed": false,
+    "manifest_sha256": "d5b98bb9b6c2893a3a40e0a740ed31c3011a86c4f7ffe5f0742e07e4ff6bea20"
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Isolated\H04CashDemoI\TraditionalSessionTest" file="E:\laragon\www\salon-erp\tests\Isolated\H04CashDemoI\TraditionalSessionTest.php" tests="1" assertions="3" errors="0" failures="0" skipped="0" time="0.136562">
+    <testcase name="test_real_legacy_opening_selector_skips_prospective_closes_without_requiring_new_sql_columns" file="E:\laragon\www\salon-erp\tests\Isolated\H04CashDemoI\TraditionalSessionTest.php" line="11" class="Tests\Isolated\H04CashDemoI\TraditionalSessionTest" classname="Tests.Isolated.H04CashDemoI.TraditionalSessionTest" assertions="3" time="0.136562"/>
+  </testsuite>
+</testsuites>

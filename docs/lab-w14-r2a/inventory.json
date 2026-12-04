@@ -1,0 +1,1762 @@
+{
+    "format": "LAB-W14-R2A-SOURCE-INVENTORY/1",
+    "SQL_executed": false,
+    "application_bootstrapped": false,
+    "catalog_sha256": "8d778ed3bb100a937f94ea41d6564837871b0ea5488f0f45c97971a99179c91c",
+    "inspected_php_files": 190,
+    "candidate_files": 41,
+    "category_counts": {
+        "A": 4,
+        "B": 5,
+        "C": 19
+    },
+    "writers": [
+        {
+            "id": "A01",
+            "category": "A",
+            "writer": "Apertura F1c",
+            "entry": "POST /caja/abrir",
+            "file": "app/Services/CashRefundFunds.php",
+            "method": "open",
+            "document": "cash_sessions + fund_evidence",
+            "accounts_effect": "apertura; sin asiento de aporte",
+            "fund_identity": "sesi\u00f3n nueva y propietario autenticado",
+            "locks": "usuario X en controlador; consultas de turnos X; usuario S en servicio",
+            "availability": "apertura declarada en centavos",
+            "guards_permissions": "PIN; admin/contador; Gate tipado; sin conversi\u00f3n hist\u00f3rica",
+            "risk": "La atribuci\u00f3n existe; falta demostrar exclusi\u00f3n de escritores externos.",
+            "anchor": "app/Services/CashRefundFunds.php:29",
+            "file_sha256": "025d58658da378812269490ae498c1d02759bb346531ce7d4510a9f6dba399c3",
+            "method_sha256": "60961b93888aad56c5d8f7fcf58dcc1b3797a26c0ddd4f63759fb1bc2fb240e0"
+        },
+        {
+            "id": "A02",
+            "category": "A",
+            "writer": "Cobro y vuelto F1c",
+            "entry": "POST /sales -> VentaController::store -> LibroPagosService::registrar",
+            "file": "app/Services/LibroPagosService.php",
+            "method": "registrar",
+            "document": "sales F1b/F1c + pagos atribuidos",
+            "accounts_effect": "1.1.1 debe cobro / haber vuelto",
+            "fund_identity": "refund_cash_session_id y pagos.cash_session_id",
+            "locks": "usuarios S ordenados -> sesi\u00f3n X -> pagos X; controlador bloquea contexto de venta",
+            "availability": "M::payments valida neto; M::available calcula libro",
+            "guards_permissions": "testing; NIO efectivo; actor=propietario; sesi\u00f3n abierta; versiones",
+            "risk": "El c\u00e1lculo inicial de LibroPagos conserva floats normalizados; no valida exclusividad externa.",
+            "anchor": "app/Services/LibroPagosService.php:34",
+            "file_sha256": "25b85b0801f42a261ee5afb2503566f9d4790eb562f383e9d9b324bb4c3dc88e",
+            "method_sha256": "f46224ba2c6833f792c16b9f8d56ad7e75f72614c40e7b54f9f4faf78290e2e8"
+        },
+        {
+            "id": "A03",
+            "category": "A",
+            "writer": "Reembolso F1c",
+            "entry": "POST /ventas/{id}/anular con cash_refund_version",
+            "file": "app/Services/CashRefundService.php",
+            "method": "annul",
+            "document": "cash_refunds + cash_refund_payments + fuentes F1b",
+            "accounts_effect": "REV-ING acredita 1.1.1 una vez; fund_delta negativo",
+            "fund_identity": "sesi\u00f3n del cobro original; UUID/fingerprint; venta \u00fanica",
+            "locks": "usuarios S -> sesi\u00f3n X -> venta X -> recibo/pagos X -> art\u00edculos/lotes -> asientos",
+            "availability": "CashRefundFunds::position actual en centavos",
+            "guards_permissions": "PIN en controlador; supervisor activo en servicio; Gate; evidencia sint\u00e9tica; UNIQUE",
+            "risk": "El servicio recibe supervisor_id; PIN se valida fuera. Falta capacidad que demuestre exclusividad.",
+            "anchor": "app/Services/CashRefundService.php:76",
+            "file_sha256": "52fb733f29f03847bcef93cbc132afa46fe019e08bde7c1b439fa8819f23fc14",
+            "method_sha256": "23e30c691c1e2a4c1962a42963f65025e8a4a9e413afdd83bfa74a96c4c94916"
+        },
+        {
+            "id": "A04",
+            "category": "A",
+            "writer": "Consulta y cierre F1c",
+            "entry": "GET /caja/arqueo; POST /caja/cerrar",
+            "file": "app/Http/Controllers/CajaController.php",
+            "method": "close",
+            "document": "cash_sessions; arqueo",
+            "accounts_effect": "1.1.1 solo si diferencia de arqueo no cero",
+            "fund_identity": "sesi\u00f3n propia marcada",
+            "locks": "usuarios S -> sesi\u00f3n X -> libro S -> contabilidad si diferencia",
+            "availability": "misma position que reembolso",
+            "guards_permissions": "PIN; rol de montos; capacidad",
+            "risk": "Para demo propuesta exigir diferencia cero; el c\u00f3digo actual admite diferencias y ARQ.",
+            "anchor": "app/Http/Controllers/CajaController.php:138",
+            "file_sha256": "4c04f725b4e7a9e061d16ca1671c8170a8cd24cefcb0b754a37fbcefb6a430ca",
+            "method_sha256": "0d9b8df9b8c554c2a6f35c261ec4de6cb24900d905fc09ff54fef44c421c7de1"
+        },
+        {
+            "id": "C01",
+            "category": "C",
+            "writer": "Cobro POS tradicional",
+            "entry": "POST /sales; VentaController::facturarCita",
+            "file": "app/Http/Controllers/VentaController.php",
+            "method": "store",
+            "document": "sales + pagos o fallback heredado",
+            "accounts_effect": "1.1.1/1.1.1.2 seg\u00fan pago",
+            "fund_identity": "NIO tradicional no lleva sesi\u00f3n por l\u00ednea",
+            "locks": "agenda/usuarios -> art\u00edculos/venta; no mutex F1c",
+            "availability": "cobertura del total; no libro F1c",
+            "guards_permissions": "auth; recepcion/contador/admin; alvaro bypass; rejectLegacy si encuentra turno marcado",
+            "risk": "Otro usuario/turno y servicios directos no quedan excluidos globalmente.",
+            "anchor": "app/Http/Controllers/VentaController.php:207",
+            "file_sha256": "bded4dc1fe7bf0871397a3892f095f23255ad18798611677aba321315e580c0f",
+            "method_sha256": "63167942cc181a1e746ca21c92ffd8397f772551faf9c80fdb03b3f5ebe922a0"
+        },
+        {
+            "id": "C02",
+            "category": "C",
+            "writer": "Aprobaci\u00f3n de venta retenida",
+            "entry": "POST /aprobaciones/venta/{id}/aprobar",
+            "file": "app/Services/AprobacionService.php",
+            "method": "aprobarVenta",
+            "document": "sales.payload_aprobacion -> pagos y asientos",
+            "accounts_effect": "1.1.1 si efectivo",
+            "fund_identity": "turno descubierto del cajero/aprobador; fallback sin pagos",
+            "locks": "agenda -> venta -> inventario -> LibroPagos despu\u00e9s",
+            "availability": "validaci\u00f3n carrito/pagos; no proyecci\u00f3n F1c",
+            "guards_permissions": "supervisi\u00f3n de ruta; estado retenido; guardas H03/H06",
+            "risk": "Puede operar desde otra caja; fallback contable no acredita fondo.",
+            "anchor": "app/Services/AprobacionService.php:96",
+            "file_sha256": "7893686a739f7d3fa07cd3b156218cd6fac1b153387df058139c0b655ec5a227",
+            "method_sha256": "a6e50d1bf8fce9542d60eaadef1ee6ed3e521c62771ccee2e48ed4089a5e26e4"
+        },
+        {
+            "id": "C03",
+            "category": "C",
+            "writer": "Cobro de cr\u00e9dito",
+            "entry": "POST /ventas/{id}/cobrar",
+            "file": "app/Http/Controllers/VentaController.php",
+            "method": "cobrar",
+            "document": "sales emitida + pagos -> COB",
+            "accounts_effect": "1.1.1 si efectivo",
+            "fund_identity": "turno abierto del actor; no origen F1c nuevo",
+            "locks": "venta X antes de LibroPagos",
+            "availability": "cobertura de pago",
+            "guards_permissions": "auth/roles POS; estado emitida",
+            "risk": "Orden venta -> sesi\u00f3n potencial distinto; bloquear este camino durante demo.",
+            "anchor": "app/Http/Controllers/VentaController.php:675",
+            "file_sha256": "bded4dc1fe7bf0871397a3892f095f23255ad18798611677aba321315e580c0f",
+            "method_sha256": "8f8a030740dde828a2c96a3d6112740e568c8203f268363b5029801b80303200"
+        },
+        {
+            "id": "C04",
+            "category": "C",
+            "writer": "Anulaci\u00f3n heredada y F1b sin F1c",
+            "entry": "POST /ventas/{id}/anular sin cash_refund_version",
+            "file": "app/Http/Controllers/VentaController.php",
+            "method": "anular",
+            "document": "venta; originales; REV; evidencia F1b",
+            "accounts_effect": "REV de Caja sin desembolso NIO acreditado",
+            "fund_identity": "no sesi\u00f3n NIO en reversa",
+            "locks": "agenda/venta -> usuarios/art\u00edculos/lotes/pagos/asientos",
+            "availability": "sin disponibilidad NIO de sesi\u00f3n",
+            "guards_permissions": "PIN estricto; F1a; F1b; comisi\u00f3n pagada; V2 cerrado",
+            "risk": "Reversa contable no identifica salida operativa. No activar este camino durante demo exclusiva.",
+            "anchor": "app/Http/Controllers/VentaController.php:762",
+            "file_sha256": "bded4dc1fe7bf0871397a3892f095f23255ad18798611677aba321315e580c0f",
+            "method_sha256": "8d8f47ebc2bb14a25572ada73ada7612d695ccef3bd2807637de53e746d7dca9"
+        },
+        {
+            "id": "C05",
+            "category": "C",
+            "writer": "Abono proveedor",
+            "entry": "POST /cuentas-por-pagar/abonar",
+            "file": "app/Services/PagoProveedorService.php",
+            "method": "registrar",
+            "document": "CxP + pagos_proveedor + PXP-PAGO",
+            "accounts_effect": "haber 1.1.1 si efectivo",
+            "fund_identity": "ninguna",
+            "locks": "CxP X -> pagos X -> contabilidad/per\u00edodo",
+            "availability": "saldo CxP; no efectivo disponible",
+            "guards_permissions": "auth admin/contador; validaci\u00f3n en servicio; transacci\u00f3n propia",
+            "risk": "Entrada p\u00fablica directa sin mutex de sesi\u00f3n ni atribuci\u00f3n; prioridad de contenci\u00f3n.",
+            "anchor": "app/Services/PagoProveedorService.php:24",
+            "file_sha256": "56ef0fd19dabae3cf1c638dc640f578a5bf39cdbe47a55c988e4b4788ce20635",
+            "method_sha256": "61ee5ff9b9411fd2ee0b2d3fb03cee308a9d039931942addead9644c581c808b"
+        },
+        {
+            "id": "C06",
+            "category": "C",
+            "writer": "Retiro propietario",
+            "entry": "POST /retiros",
+            "file": "app/Http/Controllers/RetiroController.php",
+            "method": "store",
+            "document": "retiros_propietario + RET",
+            "accounts_effect": "debe 3.3 / haber 1.1.1 si efectivo",
+            "fund_identity": "ninguna",
+            "locks": "transacci\u00f3n; sin mutex de fondo",
+            "availability": "ninguna",
+            "guards_permissions": "auth admin/contador; alvaro bypass; validaci\u00f3n",
+            "risk": "Actor no identifica fondo f\u00edsico; no reescrito en R2A.",
+            "anchor": "app/Http/Controllers/RetiroController.php:19",
+            "file_sha256": "4cdf418358b0ecc40bd87244fdf10fae76ff0e9d667854754f4022f62e9a418f",
+            "method_sha256": "a20441e13091ffbc5f992100f5c6febe4a7093ba5e02893a133af2e307a7bc3f"
+        },
+        {
+            "id": "C07",
+            "category": "C",
+            "writer": "Gasto efectivo",
+            "entry": "POST /contabilidad/gasto",
+            "file": "app/Services/ContabilidadService.php",
+            "method": "contabilizarGasto",
+            "document": "GST; cuenta gasto/costo",
+            "accounts_effect": "haber 1.1.1 si efectivo",
+            "fund_identity": "ninguna",
+            "locks": "per\u00edodo contable; transacci\u00f3n; sin mutex de sesi\u00f3n",
+            "availability": "ninguna",
+            "guards_permissions": "ruta alvaro/contador; AccountIntegrityService; cuadre",
+            "risk": "M\u00e9todo p\u00fablico directamente invocable; contrapartida bancaria tampoco acredita sesi\u00f3n.",
+            "anchor": "app/Services/ContabilidadService.php:818",
+            "file_sha256": "d707e5e562ad7ac79110a944c5792731ed0988675aca7bb874e1b848c229d35e",
+            "method_sha256": "5f466bf6fa48a5df6000b03c9be4162400cc19397c23bab38b7a18ebe9e529cf"
+        },
+        {
+            "id": "C08",
+            "category": "C",
+            "writer": "Caja chica compartida",
+            "entry": "GET /caja-chica; POST /caja-chica/gasto",
+            "file": "app/Http/Controllers/CajaChicaController.php",
+            "method": "store",
+            "document": "cajas_chicas + movimientos_caja_chica + CCH",
+            "accounts_effect": "haber 1.1.1",
+            "fund_identity": "caja_chica_id; sin cash_session_id ni enlace f\u00edsico de segregaci\u00f3n",
+            "locks": "consulta find y suma; no lock de sesi\u00f3n/fondo",
+            "availability": "monto_fondo menos gastos de caja chica",
+            "guards_permissions": "auth admin/contador/alvaro; PIN",
+            "risk": "Nombre de caja chica no demuestra separaci\u00f3n de F1c; index crea fondo t\u00e9cnico legado.",
+            "anchor": "app/Http/Controllers/CajaChicaController.php:60",
+            "file_sha256": "160a28133331ff89f0d6e6c79242793dece14519ebeab0473674038b1489338a",
+            "method_sha256": "2da890c62a7a225d4ee3ece68cec04c0621642700f7bde765473bfc127e4c733"
+        },
+        {
+            "id": "C09",
+            "category": "C",
+            "writer": "Compra al contado y aprobaci\u00f3n",
+            "entry": "POST /inventario/comprar; /aprobaciones/compra/{id}/aprobar",
+            "file": "app/Services/CompraService.php",
+            "method": "registrarFactura",
+            "document": "purchase_invoices/lines + COM",
+            "accounts_effect": "haber 1.1.1 para contado efectivo",
+            "fund_identity": "ninguna",
+            "locks": "factura/l\u00edneas; usuarios S -> art\u00edculos/lotes -> contabilidad",
+            "availability": "sin fondos; landed cost s\u00ed validado",
+            "guards_permissions": "auth admin; aprobaci\u00f3n seg\u00fan contrato",
+            "risk": "Aprobaci\u00f3n puede realizar salida diferida sin sesi\u00f3n. Comprar a cr\u00e9dito es caso B01 separado.",
+            "anchor": "app/Services/CompraService.php:46",
+            "file_sha256": "70ae3ac62cc72de4545cf5dd83b149a393ddca2222093cfdb27c131ce41aa9ee",
+            "method_sha256": "00d621da34c8189eda9383f99136bacf86f04d6ce4c116545329465e22f616a2"
+        },
+        {
+            "id": "B01",
+            "category": "B",
+            "writer": "Compra exclusivamente a cr\u00e9dito",
+            "entry": "CompraService::registrarFactura/aprobarFactura, solo condicion_pago=credito",
+            "file": "app/Services/ContabilidadService.php",
+            "method": "contabilizarFacturaCompra",
+            "document": "factura cr\u00e9dito + CxP + COM",
+            "accounts_effect": "inventario/IVA contra 2.1.1; sin Caja",
+            "fund_identity": "no necesita fondo para la rama cr\u00e9dito",
+            "locks": "locks de compra e inventario, no sesi\u00f3n",
+            "availability": "no consume NIO de sesi\u00f3n",
+            "guards_permissions": "rama cr\u00e9dito verificada por factura del servidor",
+            "risk": "Exclusi\u00f3n l\u00f3gica solo si rama/payload/cuentas se fijan; no autoriza contado ni reembolso de compra.",
+            "anchor": "app/Services/ContabilidadService.php:938",
+            "file_sha256": "d707e5e562ad7ac79110a944c5792731ed0988675aca7bb874e1b848c229d35e",
+            "method_sha256": "cd2b05bd1753e3383b3b5116af2ba37b57c52b11a6e3bfb5756067b6cf431b88"
+        },
+        {
+            "id": "C10",
+            "category": "C",
+            "writer": "Anulaci\u00f3n de compra",
+            "entry": "POST /compras/{id}/anular",
+            "file": "app/Services/CompraService.php",
+            "method": "anularFactura",
+            "document": "factura/CxP/lotes + REINV-COM",
+            "accounts_effect": "debe 1.1.1 si compra contado efectivo",
+            "fund_identity": "ninguna",
+            "locks": "factura X -> CxP X/pagos -> usuarios S -> art\u00edculos/lotes -> asiento",
+            "availability": "consumo de lote/CxP; sin recepci\u00f3n monetaria acreditada",
+            "guards_permissions": "PIN en controlador; compra sin abonos/consumo",
+            "risk": "Entrada contable de Caja no demuestra devoluci\u00f3n efectiva del proveedor; cr\u00e9dito es rama sin fondos.",
+            "anchor": "app/Services/CompraService.php:245",
+            "file_sha256": "70ae3ac62cc72de4545cf5dd83b149a393ddca2222093cfdb27c131ce41aa9ee",
+            "method_sha256": "debeece6c8669bd884d7066b2fa788182146ee6a77fab9d866261226ccccdf36"
+        },
+        {
+            "id": "C11",
+            "category": "C",
+            "writer": "N\u00f3mina vigente",
+            "entry": "POST /nomina/procesar",
+            "file": "app/Services/NominaService.php",
+            "method": "procesar",
+            "document": "corrida + colillas/detalles + NOM",
+            "accounts_effect": "haber 1.1.1 si efectivo; debe 1.1.1 por absorci\u00f3n de custodia posible",
+            "fund_identity": "ninguna",
+            "locks": "empleados/colillas/fuentes/cuotas -> contabilidad",
+            "availability": "disponible laboral; no efectivo de turno",
+            "guards_permissions": "auth admin; H07/H08; cuadre",
+            "risk": "Incluso metodo=banco puede tener l\u00ednea de Caja por absorci\u00f3n; no excluir por m\u00e9todo solamente.",
+            "anchor": "app/Services/NominaService.php:78",
+            "file_sha256": "ddbbe4723d05b7f2d90f1d9896cd8156d65a7d005928d0f9349f718d8bfc7a2f",
+            "method_sha256": "daab5d877c5453357c3cd95e7ce210eff5241377ca89d5594b030e7aa9795a34"
+        },
+        {
+            "id": "C12",
+            "category": "C",
+            "writer": "Anulaci\u00f3n n\u00f3mina",
+            "entry": "POST /nomina/corrida/{id}/anular",
+            "file": "app/Services/NominaService.php",
+            "method": "anular",
+            "document": "corrida/colillas/fuentes + REV-NOM",
+            "accounts_effect": "espejo de Caja/custodia/banco original",
+            "fund_identity": "ninguna",
+            "locks": "corrida X -> colillas X -> fuentes/cuotas -> asientos",
+            "availability": "sin disponibilidad/entrega de efectivo",
+            "guards_permissions": "auth admin; motivo; estado",
+            "risk": "Reversa econ\u00f3mica no demuestra entrada/salida f\u00edsica; fuera del libro F1c.",
+            "anchor": "app/Services/NominaService.php:103",
+            "file_sha256": "ddbbe4723d05b7f2d90f1d9896cd8156d65a7d005928d0f9349f718d8bfc7a2f",
+            "method_sha256": "92d2bffc6fcc1c77dafcba47ce96eab986e74cdbc9b2c08dc74023b5d90c5b3e"
+        },
+        {
+            "id": "C13",
+            "category": "C",
+            "writer": "M\u00e9todo p\u00fablico n\u00f3mina legacy",
+            "entry": "ContabilidadService::contabilizarNomina, sin nueva ruta de escritura observada",
+            "file": "app/Services/ContabilidadService.php",
+            "method": "contabilizarNomina",
+            "document": "payroll legacy + asiento",
+            "accounts_effect": "1.1.1 si efectivo",
+            "fund_identity": "ninguna",
+            "locks": "per\u00edodo/transacci\u00f3n; sin mutex fondo",
+            "availability": "ninguna",
+            "guards_permissions": "vista hist\u00f3rica solo lectura; m\u00e9todo p\u00fablico permanece",
+            "risk": "No se encontr\u00f3 llamador de negocio actual; superficie directa que requiere rechazo en demo.",
+            "anchor": "app/Services/ContabilidadService.php:1412",
+            "file_sha256": "d707e5e562ad7ac79110a944c5792731ed0988675aca7bb874e1b848c229d35e",
+            "method_sha256": "78fa4120f1370eff56dd7a4447934fbc3b5541036fe2dc3e3c3affe437388018"
+        },
+        {
+            "id": "C14",
+            "category": "C",
+            "writer": "Adelantos y cobros/reversa",
+            "entry": "POST /adelantos; DELETE /adelantos/{id}",
+            "file": "app/Http/Controllers/AdelantoController.php",
+            "method": "store",
+            "document": "advances y movimiento contrario + CXC",
+            "accounts_effect": "1.1.1 entra/sale seg\u00fan debe/haber",
+            "fund_identity": "ninguna",
+            "locks": "transacci\u00f3n; sin mutex de fondo",
+            "availability": "ninguna de efectivo",
+            "guards_permissions": "auth roles POS; sujeto empleado/cliente",
+            "risk": "Cobrar deuda y desembolsar anticipo no pasan por pagos.cash_session_id.",
+            "anchor": "app/Http/Controllers/AdelantoController.php:28",
+            "file_sha256": "4f40f28432d2a8e4fa0827e09fc7b60c4d826db7362a2053363adcabd41c4718",
+            "method_sha256": "24272920b3ed4e965e3ecf18b042041c6c722e67d01a01043b730daa4d2112ce"
+        },
+        {
+            "id": "C15",
+            "category": "C",
+            "writer": "Custodia propinas",
+            "entry": "POST /rrhh/propinas",
+            "file": "app/Services/ContabilidadService.php",
+            "method": "contabilizarRegistroPropinas",
+            "document": "propinas + PRO",
+            "accounts_effect": "1.1.1.3 contra 2.1.6; no 1.1.1 directo",
+            "fund_identity": "ninguna de sesi\u00f3n",
+            "locks": "transacci\u00f3n/fuentes; sin mutex F1c",
+            "availability": "sin saldo de turno",
+            "guards_permissions": "auth admin",
+            "risk": "Cuenta distinta no demuestra billetes separados; exclusi\u00f3n f\u00edsica pendiente, no mezclar en demo.",
+            "anchor": "app/Services/ContabilidadService.php:1691",
+            "file_sha256": "d707e5e562ad7ac79110a944c5792731ed0988675aca7bb874e1b848c229d35e",
+            "method_sha256": "22e8dc7e0ccaa1b7596e9234cd87235d4eb2e493cd4df0304b59393fa03fe9bd"
+        },
+        {
+            "id": "B02",
+            "category": "B",
+            "writer": "Dep\u00f3sito y transferencia por controlador",
+            "entry": "POST /bancos/depositar; POST /bancos/transferir",
+            "file": "app/Http/Controllers/BancoController.php",
+            "method": "depositar",
+            "document": "transferencias + movimientos bancarios + DEP",
+            "accounts_effect": "Caja/banco seg\u00fan b\u00f3vedas",
+            "fund_identity": "origen/destino expl\u00edcitos por FondosService::resolver",
+            "locks": "bancos X primero; sesi\u00f3n tradicional no X en resolver",
+            "availability": "efectivoNioDisponible o saldo USD/banco",
+            "guards_permissions": "auth admin/contador; resolver/rejectLegacy excluye sesi\u00f3n F1c",
+            "risk": "B solo para selecci\u00f3n expl\u00edcita F1c por estas rutas; llamada directa a contabilidad es C17.",
+            "anchor": "app/Http/Controllers/BancoController.php:122",
+            "file_sha256": "048328d1a77f39caf4e98782db7166aeef4f40ac01b7b1a4e6004c6c0ce5b533",
+            "method_sha256": "706be07eaa8a7c072bffb189dc544b8ba47ac55836e42588bbce00fa0204c6ee"
+        },
+        {
+            "id": "B03",
+            "category": "B",
+            "writer": "Mesa de cambio por controlador",
+            "entry": "POST /mesa-cambio/operar",
+            "file": "app/Http/Controllers/MesaCambioController.php",
+            "method": "store",
+            "document": "operaciones_cambio + CAM/OC + diferencial",
+            "accounts_effect": "1.1.1 y USD/banco seg\u00fan b\u00f3vedas",
+            "fund_identity": "origen/destino expl\u00edcitos por resolver",
+            "locks": "bancos X -> saldo USD X; sin mutex F1c",
+            "availability": "FondosService para NIO; DivisaService para USD",
+            "guards_permissions": "auth roles POS; rejectLegacy en resolver",
+            "risk": "B para targeting expl\u00edcito F1c; no certifica billetera compartida ni entradas directas.",
+            "anchor": "app/Http/Controllers/MesaCambioController.php:81",
+            "file_sha256": "5e2bdffed290aa975aaf3d44d1b379b5402d97103b7928294e250ae13f23eae2",
+            "method_sha256": "ba3e9c42ca7e2db7a18fa17d1f5e19d105e59a8dfff81fd1772227061416f4d0"
+        },
+        {
+            "id": "B04",
+            "category": "B",
+            "writer": "Cargo/abono exclusivamente bancario",
+            "entry": "POST /bancos/cargo; POST /bancos/abono",
+            "file": "app/Services/ContabilidadService.php",
+            "method": "contabilizarMovimientoBancario",
+            "document": "movimiento_bancario + CBA",
+            "accounts_effect": "banco contra gasto/costo/ingreso, sin Caja bajo mapeo v\u00e1lido",
+            "fund_identity": "cuenta bancaria real; no sesi\u00f3n",
+            "locks": "BankBalanceService X; contabilidad/per\u00edodo",
+            "availability": "saldo/libro del banco",
+            "guards_permissions": "AccountIntegrityService restringe contrapartida; guardas AC04 conservadas",
+            "risk": "Condicional: verificar mapeo banco/cuenta no sea 1.1.1; nombre banco por s\u00ed solo no excluye.",
+            "anchor": "app/Services/ContabilidadService.php:1341",
+            "file_sha256": "d707e5e562ad7ac79110a944c5792731ed0988675aca7bb874e1b848c229d35e",
+            "method_sha256": "b73e41075856357dd0ca2fca88d1acb39724461c4efa6fb82acaa2e5a67f797a"
+        },
+        {
+            "id": "C16",
+            "category": "C",
+            "writer": "Asientos manuales y reversas",
+            "entry": "POST /asientos; POST /asientos/{id}/reversar",
+            "file": "app/Http/Controllers/AsientoManualController.php",
+            "method": "store",
+            "document": "MAN + REV manual",
+            "accounts_effect": "cuenta elegida por ID puede ser 1.1.1",
+            "fund_identity": "ninguna",
+            "locks": "original X para reversa; per\u00edodo; sin mutex sesi\u00f3n",
+            "availability": "ninguna de efectivo",
+            "guards_permissions": "auth alvaro/contador; cuadre y cuenta existente",
+            "risk": "Escritura directa DetalleAsiento evita cualquier guarda solo en ContabilidadService.",
+            "anchor": "app/Http/Controllers/AsientoManualController.php:40",
+            "file_sha256": "9f40da4002cced9b05fe19e87a1198024f4fa01268b850cfcbbd63f367c6fbfc",
+            "method_sha256": "a7590e6c90ec8c581d8480929533009d51c23d0ce920e7f1f6716df752773534"
+        },
+        {
+            "id": "C17",
+            "category": "C",
+            "writer": "Entradas directas contables de fondos",
+            "entry": "ContabilidadService::contabilizarTransferencia/contabilizarOperacionCambio/reversarVenta/contabilizarColillaNomina/contabilizarCobroVenta/contabilizarVenta",
+            "file": "app/Services/ContabilidadService.php",
+            "method": "contabilizarTransferencia",
+            "document": "transferencia/venta/colilla o contexto suministrado",
+            "accounts_effect": "pueden resolver 1.1.1 sin FondosService::resolver",
+            "fund_identity": "algunas fuentes tienen ubicaci\u00f3n, no prueba de capacidad F1c",
+            "locks": "locks del llamador; sink no exige frontera com\u00fan",
+            "availability": "seg\u00fan llamador; ninguna garant\u00eda global",
+            "guards_permissions": "cuadre/per\u00edodos/cuentas; no CashRefundAuthorization en sink",
+            "risk": "cuentaContableNio no rechaza marcado; relaciones polim\u00f3rficas pueden eludir resolver; prioridad del guard profundo.",
+            "anchor": "app/Services/ContabilidadService.php:1224",
+            "file_sha256": "d707e5e562ad7ac79110a944c5792731ed0988675aca7bb874e1b848c229d35e",
+            "method_sha256": "d04f3180075cc3454ed6034f49534c6dbb36f559534c47660880699ccf7be1a1"
+        },
+        {
+            "id": "C18",
+            "category": "C",
+            "writer": "Arqueo tradicional y apertura hist\u00f3rica",
+            "entry": "POST /caja/abrir; POST /caja/cerrar sin versi\u00f3n",
+            "file": "app/Services/ContabilidadService.php",
+            "method": "contabilizarArqueo",
+            "document": "cash_sessions + ARQ si diferencia",
+            "accounts_effect": "1.1.1 contra 7.3/7.4",
+            "fund_identity": "sesi\u00f3n propia; apertura puede heredar \u00faltimo cierre de cualquier usuario",
+            "locks": "usuario/cash_session X en controlador; no frontera global",
+            "availability": "apertura + ventas pagadas por cajero/fecha",
+            "guards_permissions": "PIN; gesti\u00f3n manual admin/contador; rechazo de turno F1c propio paralelo",
+            "risk": "Otro usuario y futura reapertura pueden heredar cierre F1c; falta exclusi\u00f3n en lectores legacy.",
+            "anchor": "app/Services/ContabilidadService.php:871",
+            "file_sha256": "d707e5e562ad7ac79110a944c5792731ed0988675aca7bb874e1b848c229d35e",
+            "method_sha256": "30638d2f9ba54e57425922fe7c902ea10baac3ed9ac605b70d5f9b98f6f9f535"
+        },
+        {
+            "id": "B05",
+            "category": "B",
+            "writer": "Cierre fiscal",
+            "entry": "POST /periodos/{periodo}/cierre",
+            "file": "app/Http/Controllers/PeriodoContableController.php",
+            "method": "cierreFiscal",
+            "document": "asiento cierre_fiscal",
+            "accounts_effect": "solo clases 4\u20137 y 3.2; no Caja",
+            "fund_identity": "no aplica",
+            "locks": "per\u00edodo/cuentas seg\u00fan cierre",
+            "availability": "no aplica efectivo",
+            "guards_permissions": "auth contable; centavos/cuadre",
+            "risk": "Exclusi\u00f3n del vector de Caja por c\u00f3digo inspeccionado; puede interferir en per\u00edodos, no autorizar concurrente con demo.",
+            "anchor": "app/Http/Controllers/PeriodoContableController.php:175",
+            "file_sha256": "1069f99ec9ed8079a809ae966797148d3e1c8ab0a862bbab7d6ee9e2e461f215",
+            "method_sha256": "a494fe88a92b3ef8784fe6d2425b2ccf9e0d7930733383e6f6b0734af9d75fad"
+        },
+        {
+            "id": "C19",
+            "category": "C",
+            "writer": "Escritura directa de modelos/SQL y divisas",
+            "entry": "API p\u00fablica PHP: DetalleAsiento::create; Pago::create; SesionCaja::create/update; DivisaService::ingresarDivisas/egresarDivisas",
+            "file": "app/Services/DivisaService.php",
+            "method": "egresarDivisas",
+            "document": "modelos operativos y saldos_moneda",
+            "accounts_effect": "cuenta arbitraria en DetalleAsiento; NIO/USD configurable en DivisaService",
+            "fund_identity": "campo nullable/polim\u00f3rfico no impone guard de servicio",
+            "locks": "saldo_moneda X; sin mutex F1c com\u00fan; ORM sin guarda de frontera",
+            "availability": "solo saldo de moneda al egresar; no libro F1c",
+            "guards_permissions": "fillable y FK/CHECK; sin interceptor de exclusividad",
+            "risk": "No debe quedar disponible a procesos ajenos del arn\u00e9s. PHP/SQL arbitrario no queda contenido por un permiso DML general.",
+            "anchor": "app/Services/DivisaService.php:60",
+            "file_sha256": "34b2fc7776fba45411dec4c310b98374435cd087d2d13934fd925719579f167c",
+            "method_sha256": "abf8deaaaa9337f99c0dba733c2bb4169e73ffec3ab63e7f0c624b543013db15"
+        }
+    ],
+    "bounded_source_hits": [
+        {
+            "file": "app/Http/Controllers/AdelantoController.php",
+            "sha256": "4f40f28432d2a8e4fa0827e09fc7b60c4d826db7362a2053363adcabd41c4718",
+            "hits": [
+                {
+                    "line": 56,
+                    "text": "$contabilidad->contabilizarAdelantoCXC($adelanto, 'efectivo');"
+                },
+                {
+                    "line": 95,
+                    "text": "$contabilidad->contabilizarAdelantoCXC($reversion, 'efectivo');"
+                }
+            ]
+        },
+        {
+            "file": "app/Http/Controllers/AsientoManualController.php",
+            "sha256": "9f40da4002cced9b05fe19e87a1198024f4fa01268b850cfcbbd63f367c6fbfc",
+            "hits": [
+                {
+                    "line": 20,
+                    "text": "$asientos = AsientoContable::where('modulo_origen', 'manual')"
+                },
+                {
+                    "line": 74,
+                    "text": "$asiento = AsientoContable::create(["
+                },
+                {
+                    "line": 85,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 116,
+                    "text": "$asiento = AsientoContable::with(['detalles.cuenta', 'detalles.centroCosto', 'usuario'])->findOrFail($id);"
+                },
+                {
+                    "line": 125,
+                    "text": "$asientoOriginal = AsientoContable::whereKey($id)->lockForUpdate()->firstOrFail();"
+                },
+                {
+                    "line": 129,
+                    "text": "if (AsientoContable::where('modulo_origen','reversion')->where('referencia_id',$asientoOriginal->id)->lockForUpdate()->first()) {"
+                },
+                {
+                    "line": 135,
+                    "text": "$asientoReversion = \\App\\Models\\AsientoContable::create(["
+                },
+                {
+                    "line": 146,
+                    "text": "\\App\\Models\\DetalleAsiento::create(["
+                }
+            ]
+        },
+        {
+            "file": "app/Http/Controllers/AutenticacionController.php",
+            "sha256": "03f2428e63f2508ddef10942ed33d458d6fb65f19c02abe43848fd9e4f28e99d",
+            "hits": [
+                {
+                    "line": 69,
+                    "text": "$cajaAbierta = \\App\\Models\\SesionCaja::where('user_id', $userId)"
+                }
+            ]
+        },
+        {
+            "file": "app/Http/Controllers/BancoController.php",
+            "sha256": "048328d1a77f39caf4e98782db7166aeef4f40ac01b7b1a4e6004c6c0ce5b533",
+            "hits": [
+                {
+                    "line": 51,
+                    "text": "$cajaActiva = SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->first();"
+                },
+                {
+                    "line": 67,
+                    "text": "$sesionesAbiertas = SesionCaja::with('usuario')->where('estado', 'abierta')->orderBy('fecha_apertura')->get();"
+                },
+                {
+                    "line": 190,
+                    "text": "$asientoId = $contabilidad->contabilizarTransferencia($transferencia, $tasaValoracion);"
+                },
+                {
+                    "line": 326,
+                    "text": "$asientoId = $contabilidad->contabilizarTransferencia($transferencia, $tasaValoracion);"
+                },
+                {
+                    "line": 455,
+                    "text": "$asientoId = $contabilidad->contabilizarMovimientoBancario($movimiento, (int) $request->cuenta_contable_id);"
+                }
+            ]
+        },
+        {
+            "file": "app/Http/Controllers/CajaChicaController.php",
+            "sha256": "160a28133331ff89f0d6e6c79242793dece14519ebeab0473674038b1489338a",
+            "hits": [
+                {
+                    "line": 98,
+                    "text": "$contabilidad->contabilizarGastoCajaChica($movimiento);"
+                }
+            ]
+        },
+        {
+            "file": "app/Http/Controllers/CajaController.php",
+            "sha256": "4c04f725b4e7a9e061d16ca1671c8170a8cd24cefcb0b754a37fbcefb6a430ca",
+            "hits": [
+                {
+                    "line": 33,
+                    "text": "$sesion = SesionCaja::with('usuario')"
+                },
+                {
+                    "line": 62,
+                    "text": "$ultimaCerrada = SesionCaja::where('estado', 'cerrada')"
+                },
+                {
+                    "line": 69,
+                    "text": "$historial = SesionCaja::with('usuario')"
+                },
+                {
+                    "line": 98,
+                    "text": "$openSessions = SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->lockForUpdate()->get();"
+                },
+                {
+                    "line": 110,
+                    "text": "$ultimaCerrada = SesionCaja::where('estado', 'cerrada')"
+                },
+                {
+                    "line": 116,
+                    "text": "SesionCaja::create(["
+                },
+                {
+                    "line": 154,
+                    "text": "$sesion = SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->lockForUpdate()->firstOrFail();"
+                },
+                {
+                    "line": 161,
+                    "text": "app(ContabilidadService::class)->contabilizarArqueo($sesion);"
+                },
+                {
+                    "line": 196,
+                    "text": "$contabilidad->contabilizarArqueo($sesion);"
+                }
+            ]
+        },
+        {
+            "file": "app/Http/Controllers/ContabilidadController.php",
+            "sha256": "86efd88b636d5c794102765765573813096c0ddbf028fe315df203e6a5f6040c",
+            "hits": [
+                {
+                    "line": 19,
+                    "text": "$asientos = AsientoContable::with(['detalles.cuenta'])"
+                },
+                {
+                    "line": 46,
+                    "text": "$contabilidad->contabilizarGasto("
+                },
+                {
+                    "line": 104,
+                    "text": "$query = DetalleAsiento::where('cuenta_id', $cuenta->id)"
+                }
+            ]
+        },
+        {
+            "file": "app/Http/Controllers/MermaController.php",
+            "sha256": "57b5d2ec6f5d9c8234581714f3e4d84f46f069746b15674c37ac387802ae43e8",
+            "hits": [
+                {
+                    "line": 72,
+                    "text": "$contabilidad->contabilizarMerma($merma->fresh(), $codigoInventario);"
+                }
+            ]
+        },
+        {
+            "file": "app/Http/Controllers/MesaCambioController.php",
+            "sha256": "5e2bdffed290aa975aaf3d44d1b379b5402d97103b7928294e250ae13f23eae2",
+            "hits": [
+                {
+                    "line": 62,
+                    "text": "? SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->first()"
+                },
+                {
+                    "line": 190,
+                    "text": "$asientoId = $contabilidad->contabilizarOperacionCambio($operacion, ["
+                }
+            ]
+        },
+        {
+            "file": "app/Http/Controllers/PanelController.php",
+            "sha256": "1f117a2008b5cdb7bfe93414cbfdffd0b790ca480833b3bb504c056ae23c5b86",
+            "hits": [
+                {
+                    "line": 145,
+                    "text": "$asientos = AsientoContable::where('modulo_origen', 'ventas')"
+                }
+            ]
+        },
+        {
+            "file": "app/Http/Controllers/PeriodoContableController.php",
+            "sha256": "1069f99ec9ed8079a809ae966797148d3e1c8ab0a862bbab7d6ee9e2e461f215",
+            "hits": [
+                {
+                    "line": 202,
+                    "text": "$asientoCierre = \\App\\Models\\AsientoContable::create(["
+                },
+                {
+                    "line": 246,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 262,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 278,
+                    "text": "DetalleAsiento::create(["
+                }
+            ]
+        },
+        {
+            "file": "app/Http/Controllers/RespaldoController.php",
+            "sha256": "434f9871d173f74eddf9131144201f20e6ba3a99801a7b29a652602f3af22ffa",
+            "hits": [
+                {
+                    "line": 99,
+                    "text": "\\Illuminate\\Support\\Facades\\DB::unprepared($sql);"
+                }
+            ]
+        },
+        {
+            "file": "app/Http/Controllers/RetiroController.php",
+            "sha256": "4cdf418358b0ecc40bd87244fdf10fae76ff0e9d667854754f4022f62e9a418f",
+            "hits": [
+                {
+                    "line": 42,
+                    "text": "$contabilidad->contabilizarRetiroPropietario($retiro, $validated['metodo_pago']);"
+                }
+            ]
+        },
+        {
+            "file": "app/Http/Controllers/RrhhController.php",
+            "sha256": "c0d45b16cf7f063c5c8dc8ca011f9fb43e9cee1f948e31b7a6825d11bfe9f3df",
+            "hits": [
+                {
+                    "line": 236,
+                    "text": "* (DEBE 1.1.1.3 Propinas en Custodia / HABER 2.1.6 Propinas por Pagar)."
+                },
+                {
+                    "line": 251,
+                    "text": "$asientoId = $this->contabilidad->contabilizarRegistroPropinas("
+                }
+            ]
+        },
+        {
+            "file": "app/Http/Controllers/VentaController.php",
+            "sha256": "bded4dc1fe7bf0871397a3892f095f23255ad18798611677aba321315e580c0f",
+            "hits": [
+                {
+                    "line": 41,
+                    "text": "$cajaAbierta = \\App\\Models\\SesionCaja::where('user_id', auth()->id())"
+                },
+                {
+                    "line": 181,
+                    "text": "$contabilidad->contabilizarVenta($venta);"
+                },
+                {
+                    "line": 221,
+                    "text": "$cajaAbierta = \\App\\Models\\SesionCaja::where('user_id', auth()->id())"
+                },
+                {
+                    "line": 489,
+                    "text": "$contabilidad->contabilizarVentaCredito($venta);"
+                },
+                {
+                    "line": 515,
+                    "text": "$contabilidad->contabilizarVenta($venta);"
+                },
+                {
+                    "line": 677,
+                    "text": "$cajaAbierta = SesionCaja::where('user_id', auth()->id())"
+                },
+                {
+                    "line": 729,
+                    "text": "$contabilidad->contabilizarCobroVenta($venta);"
+                },
+                {
+                    "line": 810,
+                    "text": "$asientosOriginales = \\App\\Models\\AsientoContable::where('referencia_id', $venta->id)"
+                },
+                {
+                    "line": 840,
+                    "text": "$sesionDivisas = SesionCaja::where('user_id', $venta->cashier_id)->where('estado', 'abierta')->first()"
+                },
+                {
+                    "line": 841,
+                    "text": "?? SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->first();"
+                },
+                {
+                    "line": 874,
+                    "text": "if ($asientosOriginales) $contabilidad->reversarVenta($venta, $motivo, $evidence !== null && $evidence['inventory_intent'] === 'sin_restitucion');"
+                }
+            ]
+        },
+        {
+            "file": "app/Models/AsientoContable.php",
+            "sha256": "af85c4094dd31d6679473cb23b3ef90006d19cb4a10589f8fc549bbdcca95519",
+            "hits": [
+                {
+                    "line": 19,
+                    "text": "return $this->hasMany(DetalleAsiento::class, 'asiento_id');"
+                }
+            ]
+        },
+        {
+            "file": "app/Models/ColillaNomina.php",
+            "sha256": "0aa25405e278ac2ebc641fbb963ea81b4f4516aeeaf3bf6c98884f9f3dd5aec1",
+            "hits": [
+                {
+                    "line": 62,
+                    "text": "return $this->belongsTo(AsientoContable::class, 'asiento_contable_id');"
+                }
+            ]
+        },
+        {
+            "file": "app/Models/CuentaContable.php",
+            "sha256": "7d3d0fd30ba20524512e26830ba0f3b5d6522d8c7d765768c49bf76a9ec4cf72",
+            "hits": [
+                {
+                    "line": 32,
+                    "text": "return $this->hasMany(DetalleAsiento::class, 'cuenta_id');"
+                }
+            ]
+        },
+        {
+            "file": "app/Models/DetalleAsiento.php",
+            "sha256": "fb8d6f94c17922c7d1011c454c36e1bcc183f4e3b0201fb1bb6daa08a3cf8120",
+            "hits": [
+                {
+                    "line": 19,
+                    "text": "return $this->belongsTo(AsientoContable::class, 'asiento_id');"
+                }
+            ]
+        },
+        {
+            "file": "app/Models/FacturaCompra.php",
+            "sha256": "fb77f9c2c61963131df441389f99e14a6890d300abcc19df56552bf6fa35d60a",
+            "hits": [
+                {
+                    "line": 74,
+                    "text": "return $this->belongsTo(AsientoContable::class, 'asiento_contable_id');"
+                }
+            ]
+        },
+        {
+            "file": "app/Models/MovimientoBancario.php",
+            "sha256": "11183c49c80b62cae5e81abe2b098820d2a7c76c8ec8e4650c6efcd0fdfe88d5",
+            "hits": [
+                {
+                    "line": 34,
+                    "text": "return $this->belongsTo(AsientoContable::class, 'asiento_contable_id');"
+                }
+            ]
+        },
+        {
+            "file": "app/Models/OperacionCambio.php",
+            "sha256": "42c8bfef13057f055d208556a1b016f051d7f7bb45341a4e2100b657ec0bfe0a",
+            "hits": [
+                {
+                    "line": 44,
+                    "text": "return $this->belongsTo(AsientoContable::class, 'asiento_contable_id');"
+                }
+            ]
+        },
+        {
+            "file": "app/Models/PeriodoContable.php",
+            "sha256": "32d92b4041f6399e299b76598921593fc91c6116eebb6a63066e8b0173440721",
+            "hits": [
+                {
+                    "line": 21,
+                    "text": "return $this->hasMany(AsientoContable::class, 'periodo_id');"
+                }
+            ]
+        },
+        {
+            "file": "app/Models/Propina.php",
+            "sha256": "f6f9924aecb38d987dcd860f3780acc8edfa67c4a962999263c01e1285026017",
+            "hits": [
+                {
+                    "line": 9,
+                    "text": "* El reconocimiento contable (custodia 1.1.1.3 vs pasivo 2.1.6) ocurre al"
+                }
+            ]
+        },
+        {
+            "file": "app/Models/Venta.php",
+            "sha256": "57a797a8d710528403060eda9a304d6abf8e925d687dcd1aa453322fbce82e35",
+            "hits": [
+                {
+                    "line": 100,
+                    "text": "return $this->hasMany(AsientoContable::class, 'referencia_id')"
+                }
+            ]
+        },
+        {
+            "file": "app/Providers/AppServiceProvider.php",
+            "sha256": "1b0e49a8ffa8db29f224f123bf76d890d97b89ca7594c55134f2d392f2a842ef",
+            "hits": [
+                {
+                    "line": 24,
+                    "text": "'App\\Models\\SesionCaja' => SesionCaja::class,"
+                },
+                {
+                    "line": 25,
+                    "text": "'App\\Models\\CashSession' => SesionCaja::class,  // Legacy: datos hist\u00f3ricos en BD"
+                }
+            ]
+        },
+        {
+            "file": "app/Services/AccountingBankChargeSimulation.php",
+            "sha256": "35774b466d98697c821b910f5ee8d4876eff239d166a896a81b6a4e712cea64c",
+            "hits": [
+                {
+                    "line": 65,
+                    "text": "$entry=app(ContabilidadService::class)->contabilizarMovimientoBancario($movement,$permit->expenseId,$permit);"
+                }
+            ]
+        },
+        {
+            "file": "app/Services/AccountingReportExtractor.php",
+            "sha256": "b8bbf53d7653d9f930cfbe7373763524cc535fcb32d7af3b9c3afc7663ed6d34",
+            "hits": [
+                {
+                    "line": 55,
+                    "text": "if (!$outer) $c->statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');"
+                }
+            ]
+        },
+        {
+            "file": "app/Services/AnulacionVentaService.php",
+            "sha256": "39e85e95ce31b52d82782205c4e600f3ce00994052d80c022fee127a01244545",
+            "hits": [
+                {
+                    "line": 104,
+                    "text": "$headers = AsientoContable::where('referencia_id', $venta->id)->whereIn('modulo_origen', ['ventas', 'inventario'])"
+                }
+            ]
+        },
+        {
+            "file": "app/Services/AprobacionService.php",
+            "sha256": "7893686a739f7d3fa07cd3b156218cd6fac1b153387df058139c0b655ec5a227",
+            "hits": [
+                {
+                    "line": 126,
+                    "text": "$sesionDivisas = SesionCaja::where('user_id', $venta->cashier_id)->where('estado', 'abierta')->first()"
+                },
+                {
+                    "line": 127,
+                    "text": "?? SesionCaja::where('user_id', $aprobadorId ?? auth()->id())->where('estado', 'abierta')->first();"
+                },
+                {
+                    "line": 154,
+                    "text": "$contabilidad->contabilizarVenta($venta);"
+                }
+            ]
+        },
+        {
+            "file": "app/Services/CashRefundFunds.php",
+            "sha256": "025d58658da378812269490ae498c1d02759bb346531ce7d4510a9f6dba399c3",
+            "hits": [
+                {
+                    "line": 23,
+                    "text": "$session = SesionCaja::whereKey($id)->lockForUpdate()->firstOrFail();"
+                },
+                {
+                    "line": 36,
+                    "text": "if (SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->lockForUpdate()->get()->isNotEmpty()) throw new ContabilidadException('Ya existe un turno abierto; no se transforma su historia.');"
+                },
+                {
+                    "line": 37,
+                    "text": "$session = SesionCaja::create(['user_id' => auth()->id(), 'monto_apertura' => D::text(M::cents($v['monto_apertura'])), 'estado' => 'abierta', 'fecha_apertura' => now(),"
+                }
+            ]
+        },
+        {
+            "file": "app/Services/CashRefundService.php",
+            "sha256": "52fb733f29f03847bcef93cbc132afa46fe019e08bde7c1b439fa8819f23fc14",
+            "hits": [
+                {
+                    "line": 56,
+                    "text": "$original = AsientoContable::where('numero_asiento', 'ING-'.$suffix)->lockForUpdate()->firstOrFail();"
+                },
+                {
+                    "line": 57,
+                    "text": "$reverse = AsientoContable::where('numero_asiento', 'REV-ING-'.$suffix)->lockForUpdate()->firstOrFail();"
+                },
+                {
+                    "line": 59,
+                    "text": "$o = DetalleAsiento::where('asiento_id', $original->id)->orderBy('id')->lockForUpdate()->get();"
+                },
+                {
+                    "line": 60,
+                    "text": "$r = DetalleAsiento::where('asiento_id', $reverse->id)->orderBy('id')->lockForUpdate()->get();"
+                }
+            ]
+        },
+        {
+            "file": "app/Services/CompraService.php",
+            "sha256": "70ae3ac62cc72de4545cf5dd83b149a393ddca2222093cfdb27c131ce41aa9ee",
+            "hits": [
+                {
+                    "line": 235,
+                    "text": "$asiento = (new ContabilidadService)->contabilizarFacturaCompra($factura);"
+                },
+                {
+                    "line": 342,
+                    "text": "(new ContabilidadService)->contabilizarAnulacionCompra($factura, $motivo, $usuarioId);"
+                }
+            ]
+        },
+        {
+            "file": "app/Services/ConciliacionNomina.php",
+            "sha256": "3f58e329cd586c933d825880cc3658f28e5fab28aa9485e99f575112fb987024",
+            "hits": [
+                {
+                    "line": 106,
+                    "text": "'1.1.1.3' => [0, $r['propinas']], '1.1.1' => [$r['absorcion'], 0], 'fondo' => [0, $r['fondo']],"
+                }
+            ]
+        },
+        {
+            "file": "app/Services/ContabilidadService.php",
+            "sha256": "d707e5e562ad7ac79110a944c5792731ed0988675aca7bb874e1b848c229d35e",
+            "hits": [
+                {
+                    "line": 192,
+                    "text": "public function contabilizarVenta($sale)"
+                },
+                {
+                    "line": 220,
+                    "text": "$asientoIngreso = AsientoContable::create(["
+                },
+                {
+                    "line": 240,
+                    "text": "$pago->moneda === 'usd' => $this->getCuentaIdByCodigo('1.1.1.2'),"
+                },
+                {
+                    "line": 241,
+                    "text": "default => $this->getCuentaIdByCodigo('1.1.1'),"
+                },
+                {
+                    "line": 244,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 261,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 264,
+                    "text": "? $this->getCuentaIdByCodigo('1.1.1.2')"
+                },
+                {
+                    "line": 265,
+                    "text": ": $this->getCuentaIdByCodigo('1.1.1'),"
+                },
+                {
+                    "line": 281,
+                    "text": ": $this->getCuentaIdByCodigo('1.1.1');"
+                },
+                {
+                    "line": 284,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 490,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 502,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 514,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 526,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 547,
+                    "text": "$asientoCosto = AsientoContable::create(["
+                },
+                {
+                    "line": 557,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 574,
+                    "text": "$asientoCostoMercaderia = AsientoContable::create(["
+                },
+                {
+                    "line": 584,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 616,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 626,
+                    "text": "* BAC 1.1.2.2 / LAFISE 1.1.2.1 / efectivo USD 1.1.1.2 / efectivo NIO 1.1.1."
+                },
+                {
+                    "line": 633,
+                    "text": "$pago->moneda === 'usd' => $this->getCuentaIdByCodigo('1.1.1.2'),"
+                },
+                {
+                    "line": 634,
+                    "text": "default => $this->getCuentaIdByCodigo('1.1.1'),"
+                },
+                {
+                    "line": 641,
+                    "text": "* al cliente (activo 1.1.3). El cobro posterior usa contabilizarCobroVenta()."
+                },
+                {
+                    "line": 643,
+                    "text": "public function contabilizarVentaCredito($sale)"
+                },
+                {
+                    "line": 654,
+                    "text": "$asientoIngreso = AsientoContable::create(["
+                },
+                {
+                    "line": 665,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 691,
+                    "text": "public function contabilizarCobroVenta($sale)"
+                },
+                {
+                    "line": 699,
+                    "text": "$asientoCobro = AsientoContable::create(["
+                },
+                {
+                    "line": 711,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 728,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 731,
+                    "text": "? $this->getCuentaIdByCodigo('1.1.1.2')"
+                },
+                {
+                    "line": 732,
+                    "text": ": $this->getCuentaIdByCodigo('1.1.1'),"
+                },
+                {
+                    "line": 740,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 765,
+                    "text": "public function reversarVenta($venta, string $motivo, bool $conservarCostos = false): int"
+                },
+                {
+                    "line": 770,
+                    "text": "$originales = AsientoContable::where('referencia_id', $venta->id)"
+                },
+                {
+                    "line": 785,
+                    "text": "$reversa = AsientoContable::create(["
+                },
+                {
+                    "line": 796,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 818,
+                    "text": "public function contabilizarGasto($descripcion, $monto, $cuentaGastoId, $metodoPago)"
+                },
+                {
+                    "line": 824,
+                    "text": "$cuentaCaja = $this->getCuentaIdByCodigo('1.1.1');"
+                },
+                {
+                    "line": 834,
+                    "text": "$asiento = AsientoContable::create(["
+                },
+                {
+                    "line": 844,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 854,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 871,
+                    "text": "public function contabilizarArqueo($cashSession)"
+                },
+                {
+                    "line": 879,
+                    "text": "$cuentaCaja = CuentaContable::where('codigo', '1.1.1')->first()->id;"
+                },
+                {
+                    "line": 884,
+                    "text": "$asiento = AsientoContable::create(["
+                },
+                {
+                    "line": 897,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 901,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 908,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 912,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 931,
+                    "text": "*   HABER 2.1.1          Proveedores (compra a cr\u00e9dito) \u2014 o 1.1.1 / 1.1.2.1"
+                },
+                {
+                    "line": 938,
+                    "text": "public function contabilizarFacturaCompra(FacturaCompra $factura, ?int $usuarioId = null): AsientoContable"
+                },
+                {
+                    "line": 946,
+                    "text": "$asiento = AsientoContable::create(["
+                },
+                {
+                    "line": 969,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 981,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 996,
+                    "text": "$codigoOrigen = ($factura->metodo_pago_contado === 'banco') ? '1.1.2.1' : '1.1.1';"
+                },
+                {
+                    "line": 1001,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1023,
+                    "text": "*   DEBE  2.1.1 (CxP revertida) o 1.1.1 / 1.1.2.1 (reembolso del contado)"
+                },
+                {
+                    "line": 1025,
+                    "text": "public function contabilizarAnulacionCompra(FacturaCompra $factura, string $motivo, ?int $usuarioId = null): AsientoContable"
+                },
+                {
+                    "line": 1033,
+                    "text": "$asiento = AsientoContable::create(["
+                },
+                {
+                    "line": 1054,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1065,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1080,
+                    "text": "$codigoOrigen = ($factura->metodo_pago_contado === 'banco') ? '1.1.2.1' : '1.1.1';"
+                },
+                {
+                    "line": 1085,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1094,
+                    "text": "$original = AsientoContable::where('modulo_origen','compras')->where('referencia_id',$factura->id)"
+                },
+                {
+                    "line": 1125,
+                    "text": "public function contabilizarPagoProveedor($monto, $referenciaId, $metodoPago = 'efectivo')"
+                },
+                {
+                    "line": 1132,
+                    "text": "$cuentaCaja = CuentaContable::where('codigo', '1.1.1')->first()->id;"
+                },
+                {
+                    "line": 1138,
+                    "text": "$asiento = AsientoContable::create(["
+                },
+                {
+                    "line": 1148,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1154,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1168,
+                    "text": "public function contabilizarGastoCajaChica($movimiento)"
+                },
+                {
+                    "line": 1173,
+                    "text": "$cuentaCaja = CuentaContable::where('codigo', '1.1.1')->first()->id;"
+                },
+                {
+                    "line": 1178,
+                    "text": "$asiento = AsientoContable::create(["
+                },
+                {
+                    "line": 1188,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1197,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1224,
+                    "text": "public function contabilizarTransferencia($transferencia, ?float $tasaValoracionUsd = null): int"
+                },
+                {
+                    "line": 1252,
+                    "text": ": $this->getCuentaIdByCodigo($esUsd ? '1.1.1.2' : '1.1.1');"
+                },
+                {
+                    "line": 1256,
+                    "text": ": $this->getCuentaIdByCodigo($esUsd ? '1.1.1.2' : '1.1.1');"
+                },
+                {
+                    "line": 1272,
+                    "text": "$asiento = AsientoContable::create(["
+                },
+                {
+                    "line": 1284,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1291,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1308,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1315,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1341,
+                    "text": "public function contabilizarMovimientoBancario($movimiento, int $cuentaContrapartidaId, ?\\App\\Support\\AccountingSimulationPosting $simulation = null): int"
+                },
+                {
+                    "line": 1359,
+                    "text": "$asiento = AsientoContable::create(["
+                },
+                {
+                    "line": 1379,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1384,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1390,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1395,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1412,
+                    "text": "public function contabilizarNomina($payroll, $metodoPago = 'efectivo')"
+                },
+                {
+                    "line": 1424,
+                    "text": "$cuentaCaja = $this->getCuentaIdByCodigo('1.1.1');"
+                },
+                {
+                    "line": 1429,
+                    "text": "$asiento = AsientoContable::create(["
+                },
+                {
+                    "line": 1443,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1453,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1463,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1472,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1481,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1505,
+                    "text": "*   HABER 1.1.1.3 Propinas en Custodia (sale el dinero custodiado)"
+                },
+                {
+                    "line": 1506,
+                    "text": "*   HABER 1.1.1 / 1.1.2.x  Neto pagado desde caja/banco"
+                },
+                {
+                    "line": 1514,
+                    "text": "public function contabilizarColillaNomina($colilla, string $metodoPago = 'banco'): int"
+                },
+                {
+                    "line": 1534,
+                    "text": "? $this->getCuentaIdByCodigo('1.1.1')"
+                },
+                {
+                    "line": 1541,
+                    "text": "$asiento = AsientoContable::create(["
+                },
+                {
+                    "line": 1552,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1560,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1568,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1576,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1584,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1592,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1593,
+                    "text": "'asiento_id' => $asiento->id, 'cuenta_id' => $this->getCuentaIdByCodigo('1.1.1.3'),"
+                },
+                {
+                    "line": 1601,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1602,
+                    "text": "'asiento_id' => $asiento->id, 'cuenta_id' => $this->getCuentaIdByCodigo('1.1.1'),"
+                },
+                {
+                    "line": 1609,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1640,
+                    "text": "$original = AsientoContable::where('modulo_origen', 'nomina')"
+                },
+                {
+                    "line": 1652,
+                    "text": "$reversa = AsientoContable::create(["
+                },
+                {
+                    "line": 1663,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1686,
+                    "text": "* 1.1.1.3 contra el pasivo 2.1.6 Propinas por Pagar. El pago posterior se"
+                },
+                {
+                    "line": 1691,
+                    "text": "public function contabilizarRegistroPropinas(float $monto, string $descripcion, $fecha = null): int"
+                },
+                {
+                    "line": 1698,
+                    "text": "$asiento = AsientoContable::create(["
+                },
+                {
+                    "line": 1708,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1709,
+                    "text": "'asiento_id' => $asiento->id, 'cuenta_id' => $this->getCuentaIdByCodigo('1.1.1.3'),"
+                },
+                {
+                    "line": 1714,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1730,
+                    "text": "public function contabilizarAdelantoCXC($advance, $metodoPago = 'efectivo')"
+                },
+                {
+                    "line": 1744,
+                    "text": "$cuentaCaja = $this->getCuentaIdByCodigo('1.1.1');"
+                },
+                {
+                    "line": 1751,
+                    "text": "$asiento = AsientoContable::create(["
+                },
+                {
+                    "line": 1762,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1767,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1773,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1778,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1802,
+                    "text": "$entry=AsientoContable::create(['numero_asiento'=>'RBC-SIM-'.$documentId,'fecha'=>$source['document']->recognition_date,"
+                },
+                {
+                    "line": 1805,
+                    "text": "foreach($source['lines'] as $line)DetalleAsiento::create(['asiento_id'=>$entry->id,'cuenta_id'=>$line->cuenta_id,'moneda_id'=>$line->moneda_id,"
+                },
+                {
+                    "line": 1842,
+                    "text": "* HABER -> Caja (1.1.1) o Banco (1.1.2.1) seg\u00fan el m\u00e9todo de pago"
+                },
+                {
+                    "line": 1844,
+                    "text": "public function contabilizarRetiroPropietario($retiro, $metodoPago = 'efectivo')"
+                },
+                {
+                    "line": 1850,
+                    "text": "$cuentaCaja = $this->getCuentaIdByCodigo('1.1.1');"
+                },
+                {
+                    "line": 1858,
+                    "text": "$asiento = AsientoContable::create(["
+                },
+                {
+                    "line": 1868,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1877,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1899,
+                    "text": "public function contabilizarMerma($merma, string $codigoInventario)"
+                },
+                {
+                    "line": 1910,
+                    "text": "$asiento = AsientoContable::create(["
+                },
+                {
+                    "line": 1920,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1929,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 1971,
+                    "text": "public function contabilizarOperacionCambio($operacion, array $contexto = []): int"
+                },
+                {
+                    "line": 2007,
+                    "text": "$asiento = AsientoContable::create(["
+                },
+                {
+                    "line": 2020,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 2025,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 2041,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 2046,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 2053,
+                    "text": "DetalleAsiento::create(["
+                },
+                {
+                    "line": 2060,
+                    "text": "DetalleAsiento::create(["
+                }
+            ]
+        },
+        {
+            "file": "app/Services/DashboardService.php",
+            "sha256": "f68a84b18be2ba744ee25adb4230e0d90e6e64abfe01067e47f32b5b8a17e13f",
+            "hits": [
+                {
+                    "line": 40,
+                    "text": "private const CUENTAS_FONDOS = ['1.1.1', '1.1.1.2', '1.1.2.1', '1.1.2.2'];"
+                },
+                {
+                    "line": 142,
+                    "text": "'efectivo' => round((float) ($filas['1.1.1'] ?? 0) + (float) ($filas['1.1.1.2'] ?? 0), 2),"
+                }
+            ]
+        },
+        {
+            "file": "app/Services/FondosService.php",
+            "sha256": "a16e3f14a7939a03275e6b1340f81b93b12690a6070e373013c0cecd897cf2d9",
+            "hits": [
+                {
+                    "line": 37,
+                    "text": "$sesiones = SesionCaja::with('usuario')"
+                },
+                {
+                    "line": 88,
+                    "text": "$sesion = SesionCaja::find($id);"
+                },
+                {
+                    "line": 148,
+                    "text": "// Caja General 1.1.1; los d\u00f3lares f\u00edsicos en la subcuenta 1.1.1.2."
+                },
+                {
+                    "line": 149,
+                    "text": "return $contabilidad->cuentaIdPorCodigo('1.1.1');"
+                },
+                {
+                    "line": 171,
+                    "text": "return $contabilidad->cuentaIdPorCodigo('1.1.1.2'); // Caja D\u00f3lares"
+                }
+            ]
+        },
+        {
+            "file": "app/Services/LibroPagosService.php",
+            "sha256": "25b85b0801f42a261ee5afb2503566f9d4790eb562f383e9d9b324bb4c3dc88e",
+            "hits": [
+                {
+                    "line": 44,
+                    "text": "$active = $cajaDivisas ?? SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->first();"
+                },
+                {
+                    "line": 99,
+                    "text": "Pago::create(['venta_id' => $venta->id] + ($refundSession ? ['cash_session_id' => $refundSession->id] : []) + $pp);"
+                },
+                {
+                    "line": 109,
+                    "text": "?? SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->first();"
+                }
+            ]
+        },
+        {
+            "file": "app/Services/NominaService.php",
+            "sha256": "ddbbe4723d05b7f2d90f1d9896cd8156d65a7d005928d0f9349f718d8bfc7a2f",
+            "hits": [
+                {
+                    "line": 306,
+                    "text": "$asientoId = $this->contabilidad->contabilizarColillaNomina($colilla, $metodoPago);"
+                }
+            ]
+        },
+        {
+            "file": "app/Services/PagoProveedorService.php",
+            "sha256": "56ef0fd19dabae3cf1c638dc640f578a5bf39cdbe47a55c988e4b4788ce20635",
+            "hits": [
+                {
+                    "line": 62,
+                    "text": "$this->contabilidad->contabilizarPagoProveedor($importe, $pago->id, $formaPago);"
+                }
+            ]
+        },
+        {
+            "file": "app/Services/UnitInventoryService.php",
+            "sha256": "569956a7bbf3af82f659824847e06be833d39c3c56b698e97d9f2b57dccc76d3",
+            "hits": [
+                {
+                    "line": 240,
+                    "text": "app(ContabilidadService::class)->reversarVenta($sale, trim($data['motivo']));"
+                },
+                {
+                    "line": 252,
+                    "text": "$headers = AsientoContable::where('referencia_id', $sale->id)->whereIn('modulo_origen', ['ventas', 'inventario'])->orderBy('id')->lockForUpdate()->get();"
+                },
+                {
+                    "line": 289,
+                    "text": "$mirrors = AsientoContable::where('numero_asiento', 'REV-'.$source['header']->numero_asiento)->lockForUpdate()->get();"
+                }
+            ]
+        }
+    ],
+    "current_fund_exclusivity_accredited": false,
+    "blocking_writers": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19"
+    ],
+    "limitations": [
+        "Static bounded inspection, not runtime reachability proof",
+        "Dynamic/container/polymorphic calls and direct SQL need independent containment",
+        "No physical cash segregation demonstrated"
+    ]
+}

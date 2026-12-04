@@ -20,6 +20,7 @@ class DivisaService
      */
     public function ingresarDivisas(string $codigoMoneda, string $ubicacionTipo, int $ubicacionId, float $montoMoneda, float $tasa): SaldoMoneda
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $monedaId = Moneda::idPorCodigo($codigoMoneda);
 
         // Candado de concurrencia: este método siempre se invoca dentro de una transacción
@@ -59,6 +60,7 @@ class DivisaService
      */
     public function egresarDivisas(string $codigoMoneda, string $ubicacionTipo, int $ubicacionId, float $montoMoneda, float $tasaVenta): float
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $monedaId = Moneda::idPorCodigo($codigoMoneda);
 
         // Candado de concurrencia: evita vender los mismos billetes dos veces

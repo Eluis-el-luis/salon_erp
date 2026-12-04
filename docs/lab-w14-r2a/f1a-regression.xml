@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Isolated\H04F1a\H04LegacyContainmentTest" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1a\H04LegacyContainmentTest.php" tests="6" assertions="46" errors="0" failures="0" skipped="0" time="2.876374">
+    <testsuite name="Tests\Isolated\H04F1a\H04LegacyContainmentTest::test_document_without_effects_still_annuls_without_restitution" tests="2" assertions="20" errors="0" failures="0" skipped="0" time="2.808448">
+      <testcase name="test_document_without_effects_still_annuls_without_restitution with data set #0" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1a\H04LegacyContainmentTest.php" line="19" class="Tests\Isolated\H04F1a\H04LegacyContainmentTest" classname="Tests.Isolated.H04F1a.H04LegacyContainmentTest" assertions="10" time="2.788907"/>
+      <testcase name="test_document_without_effects_still_annuls_without_restitution with data set #1" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1a\H04LegacyContainmentTest.php" line="19" class="Tests\Isolated\H04F1a\H04LegacyContainmentTest" classname="Tests.Isolated.H04F1a.H04LegacyContainmentTest" assertions="10" time="0.019541"/>
+    </testsuite>
+    <testcase name="test_paid_commission_keeps_original_rejection_before_containment" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1a\H04LegacyContainmentTest.php" line="82" class="Tests\Isolated\H04F1a\H04LegacyContainmentTest" classname="Tests.Isolated.H04F1a.H04LegacyContainmentTest" assertions="7" time="0.027725"/>
+    <testcase name="test_direct_public_service_call_cannot_bypass_controller_containment" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1a\H04LegacyContainmentTest.php" line="130" class="Tests\Isolated\H04F1a\H04LegacyContainmentTest" classname="Tests.Isolated.H04F1a.H04LegacyContainmentTest" assertions="9" time="0.019731"/>
+    <testcase name="test_direct_call_without_transaction_is_rejected_before_reads_or_writes" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1a\H04LegacyContainmentTest.php" line="150" class="Tests\Isolated\H04F1a\H04LegacyContainmentTest" classname="Tests.Isolated.H04F1a.H04LegacyContainmentTest" assertions="4" time="0.009085"/>
+    <testcase name="test_actual_capture_gate_remains_closed_without_historical_identity" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1a\H04LegacyContainmentTest.php" line="163" class="Tests\Isolated\H04F1a\H04LegacyContainmentTest" classname="Tests.Isolated.H04F1a.H04LegacyContainmentTest" assertions="6" time="0.011385"/>
+  </testsuite>
+</testsuites>

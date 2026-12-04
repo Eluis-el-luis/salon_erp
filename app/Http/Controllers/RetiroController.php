@@ -18,6 +18,7 @@ class RetiroController extends Controller
 
     public function store(Request $request)
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $validated = $request->validate([
             'fecha' => 'required|date',
             'monto' => 'required|numeric|min:0.01',

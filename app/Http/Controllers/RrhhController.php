@@ -237,6 +237,7 @@ class RrhhController extends Controller
      */
     public function propinasStore(Request $request)
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $datos = $request->validate([
             'employee_id' => 'required|exists:employees,id',
             'fecha' => 'required|date|before_or_equal:today',

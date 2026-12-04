@@ -1,0 +1,25 @@
+{
+  "phase": "LAB-W14-R2A-II",
+  "commercial_DML": 0,
+  "incidents": [
+    {
+      "id": "IPC-1",
+      "observed": "First coordinator attempt did not produce a final JSON. Parent PHP PID 1644 and own child PID 8984 remained alive. Child was identified by executable, parent and worker script, then explicitly stopped; parent exited with safe stderr suppressed by the existing launcher.",
+      "confirmed_harness_issue": "Anonymous stdout pipe was consumed with stream_get_contents while the worker waited for subsequent input. The protocol depended on nonblocking pipe behavior not established on this Windows transport.",
+      "not_claimed": "No business operation, successful timeout/handoff, or final preservation result is attributed to this first attempt.",
+      "correction": "New exclusive non-secret command/event files, bounded polling and newline events; secret supplied only through anonymous stdin with complete-write loop. No prior marker/evidence overwritten.",
+      "recovery_evidence": "coordinator.json records the later initially-free lock, real waits, timeout, handoff, empty final transactions, grants and schema/row preservation; source revisions are explicit."
+    },
+    {
+      "id": "UNIT-1",
+      "observed": "Combined PHPUnit execution returned one class setup error. 157 executed cases had zero assertion failures in isolated.xml; the four V2 cases were not executed there.",
+      "cause": "H04V2RoutingContainmentTest explicitly requires its own process because it aliases capture/accounting routing doubles and rejects classes already loaded by other tests.",
+      "correction": "Retained first JUnit. Reexecuted selected non-V2 files into isolated-final.xml and V2 alone into v2.xml. No functional code or original tests changed."
+    },
+    {
+      "id": "OS-1",
+      "observed": "PowerShell script execution policy rejected initial dot-sourcing even after escalation.",
+      "correction": "ExecutionPolicy Bypass was limited to explicitly approved child PowerShell processes; no persistent execution policy was changed. CIM process inspection requires escalated read access in this sandbox."
+    }
+  ]
+}

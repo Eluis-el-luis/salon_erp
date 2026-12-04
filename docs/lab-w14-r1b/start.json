@@ -1,0 +1,18 @@
+{
+    "status":  "started_existing_datadir",
+    "previous_pids":  [
+                          "3816",
+                          "6956"
+                      ],
+    "os":  {
+               "pid":  10156,
+               "launcher_pid":  7548,
+               "bind":  "127.0.0.1",
+               "port":  3317,
+               "uuid":  "9de8e5fd-ee9e-11f1-ad46-0250ee2ea75b",
+               "config_sha256":  "999140B0FA42C08BCB0BE00E941992AF964220B5CDCF114A7F2087183942D21E"
+           },
+    "initialized":  false,
+    "configuration_changed":  false,
+    "utc":  "2026-12-04T20:44:07.0687394Z"
+}

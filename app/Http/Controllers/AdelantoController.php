@@ -27,6 +27,7 @@ class AdelantoController extends Controller
 
     public function store(Request $request)
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $validator = Validator::make($request->all(), [
             'user_id' => 'nullable|exists:users,id',
             'client_id' => 'nullable|exists:clients,id',
@@ -72,6 +73,7 @@ class AdelantoController extends Controller
 
     public function destroy($id)
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $adelanto = Adelanto::findOrFail($id);
 
         \Illuminate\Support\Facades\DB::beginTransaction();

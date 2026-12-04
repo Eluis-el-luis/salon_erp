@@ -1,0 +1,432 @@
+{
+    "SQL_executed": false,
+    "lab_connected": false,
+    "capability_operational": false,
+    "protocol_version": 1,
+    "protocol_hash": "818427684645524a0b5045d48f800f4caef52d5dbe18a6d55ee2873a573f0c62",
+    "preserved_previous_files": 872,
+    "authorized_modified_files": {
+        "app/Http/Controllers/AdelantoController.php": {
+            "before": "4f40f28432d2a8e4fa0827e09fc7b60c4d826db7362a2053363adcabd41c4718",
+            "after": "b9bb7e6d2f1a0d1dc2d8359e21a9497b467d333058206286f4e38122ac5639ab"
+        },
+        "app/Http/Controllers/AsientoManualController.php": {
+            "before": "9f40da4002cced9b05fe19e87a1198024f4fa01268b850cfcbbd63f367c6fbfc",
+            "after": "9eb15cc056fb6eff895709aac9058d04b6c87e04f07ea180152db9c871086781"
+        },
+        "app/Http/Controllers/BancoController.php": {
+            "before": "048328d1a77f39caf4e98782db7166aeef4f40ac01b7b1a4e6004c6c0ce5b533",
+            "after": "dc7d5a1782de41dacc6a8088b1df4ebc75a948caf734f0d764b270849b7dcec6"
+        },
+        "app/Http/Controllers/CajaChicaController.php": {
+            "before": "160a28133331ff89f0d6e6c79242793dece14519ebeab0473674038b1489338a",
+            "after": "3463d375ecac38d43e917ca23004a80a22dfe957e4f653bb6dedcac6d1509055"
+        },
+        "app/Http/Controllers/CajaController.php": {
+            "before": "4c04f725b4e7a9e061d16ca1671c8170a8cd24cefcb0b754a37fbcefb6a430ca",
+            "after": "dab9525b82051dd9cd591452119ff7d6d0bdb3f87cb2366ceba53cfeb4911124"
+        },
+        "app/Http/Controllers/ContabilidadController.php": {
+            "before": "86efd88b636d5c794102765765573813096c0ddbf028fe315df203e6a5f6040c",
+            "after": "7c70b131934c7942425118bd3e3fcab0ee8c40afd35e2d4993257abb749c7145"
+        },
+        "app/Http/Controllers/MesaCambioController.php": {
+            "before": "5e2bdffed290aa975aaf3d44d1b379b5402d97103b7928294e250ae13f23eae2",
+            "after": "c7c3b30ae18e7304424caa8b27f643b1fa0fd56467196d9e8892f1986c9f0d5d"
+        },
+        "app/Http/Controllers/RetiroController.php": {
+            "before": "4cdf418358b0ecc40bd87244fdf10fae76ff0e9d667854754f4022f62e9a418f",
+            "after": "9f4f21752fa2700155b6af626203f177c96098d3c7f438af34fa532085b4ba46"
+        },
+        "app/Http/Controllers/RrhhController.php": {
+            "before": "c0d45b16cf7f063c5c8dc8ca011f9fb43e9cee1f948e31b7a6825d11bfe9f3df",
+            "after": "1fe03c1ba6de6a54cb0c4b546668fde004105d216c3d228217151897ee3f3d5a"
+        },
+        "app/Http/Controllers/VentaController.php": {
+            "before": "bded4dc1fe7bf0871397a3892f095f23255ad18798611677aba321315e580c0f",
+            "after": "3e137925bd4434cd2b129d1bdf536d784762c9e1bc690a0492b048f8fd1f7d11"
+        },
+        "app/Models/SesionCaja.php": {
+            "before": "bafa4aa0bb933a3f5f48454e9da35f81f95156b1310ca8650b55e3e38b2c57be",
+            "after": "82d41db4a6e0a684077495e0fa74c7b59d733df50294ca1c08b8d36b2fc61da5"
+        },
+        "app/Providers/AppServiceProvider.php": {
+            "before": "1b0e49a8ffa8db29f224f123bf76d890d97b89ca7594c55134f2d392f2a842ef",
+            "after": "2cec0c933b8473236b6b8d764e1c641e24ce916280341382fd90b50f7eab4985"
+        },
+        "app/Services/AprobacionService.php": {
+            "before": "7893686a739f7d3fa07cd3b156218cd6fac1b153387df058139c0b655ec5a227",
+            "after": "267cc2a6f1b9fe532f825ca6aa3b7b0cbb118247e0cdaaf8d87e6182487a809a"
+        },
+        "app/Services/CashRefundFunds.php": {
+            "before": "025d58658da378812269490ae498c1d02759bb346531ce7d4510a9f6dba399c3",
+            "after": "d07f2712a412a622acafa403fc14307cbe341b1322e3ef6ef2fac85a93c7357c"
+        },
+        "app/Services/CashRefundGate.php": {
+            "before": "0920f0a16640b4812ecd2e94b162ebf74244027f8bae29d9a2eb0fad3c0f969e",
+            "after": "b4d2118ae90720bf42b4dda5a3b5dd7785bca7160c56247e6a4e902007aff52b"
+        },
+        "app/Services/CashRefundService.php": {
+            "before": "52fb733f29f03847bcef93cbc132afa46fe019e08bde7c1b439fa8819f23fc14",
+            "after": "afff3d07a02e3aeb2a1ef9ce6c206752ff2b3ec93dc73e82bf2217eeb3ca8c7b"
+        },
+        "app/Services/CompraService.php": {
+            "before": "70ae3ac62cc72de4545cf5dd83b149a393ddca2222093cfdb27c131ce41aa9ee",
+            "after": "a4e0caf57ad1057881b079e0ad46af5fac8d101f36791b85c1a4069fe8f6930e"
+        },
+        "app/Services/ContabilidadService.php": {
+            "before": "d707e5e562ad7ac79110a944c5792731ed0988675aca7bb874e1b848c229d35e",
+            "after": "7b5fca30aea0e01007d31be35bd82a71271ea09190e0fd1c9c395595f1d7d4a2"
+        },
+        "app/Services/DivisaService.php": {
+            "before": "34b2fc7776fba45411dec4c310b98374435cd087d2d13934fd925719579f167c",
+            "after": "2ca470a3b097026c8a88edde38d6c09b459252c6b28dd498a332fa5615adb27e"
+        },
+        "app/Services/LibroPagosService.php": {
+            "before": "25b85b0801f42a261ee5afb2503566f9d4790eb562f383e9d9b324bb4c3dc88e",
+            "after": "4b0533a0d7fafbcca21c4cd75f4250b4d01586e1ad7712397b18dbe27607eb80"
+        },
+        "app/Services/NominaService.php": {
+            "before": "ddbbe4723d05b7f2d90f1d9896cd8156d65a7d005928d0f9349f718d8bfc7a2f",
+            "after": "6720b343cc9441299db9de604d81bb0e6ee06972ddca25c43ba91919c0427f43"
+        },
+        "app/Services/PagoProveedorService.php": {
+            "before": "56ef0fd19dabae3cf1c638dc640f578a5bf39cdbe47a55c988e4b4788ce20635",
+            "after": "1762001da1af6f19d3d54f9dfa5bb896426ba9d5c13bd07eed7dddf7dd3aac18"
+        }
+    },
+    "new_and_modified_artifact_hashes": {
+        "app/Http/Controllers/AdelantoController.php": "b9bb7e6d2f1a0d1dc2d8359e21a9497b467d333058206286f4e38122ac5639ab",
+        "app/Http/Controllers/AsientoManualController.php": "9eb15cc056fb6eff895709aac9058d04b6c87e04f07ea180152db9c871086781",
+        "app/Http/Controllers/BancoController.php": "dc7d5a1782de41dacc6a8088b1df4ebc75a948caf734f0d764b270849b7dcec6",
+        "app/Http/Controllers/CajaChicaController.php": "3463d375ecac38d43e917ca23004a80a22dfe957e4f653bb6dedcac6d1509055",
+        "app/Http/Controllers/CajaController.php": "dab9525b82051dd9cd591452119ff7d6d0bdb3f87cb2366ceba53cfeb4911124",
+        "app/Http/Controllers/ContabilidadController.php": "7c70b131934c7942425118bd3e3fcab0ee8c40afd35e2d4993257abb749c7145",
+        "app/Http/Controllers/MesaCambioController.php": "c7c3b30ae18e7304424caa8b27f643b1fa0fd56467196d9e8892f1986c9f0d5d",
+        "app/Http/Controllers/RetiroController.php": "9f4f21752fa2700155b6af626203f177c96098d3c7f438af34fa532085b4ba46",
+        "app/Http/Controllers/RrhhController.php": "1fe03c1ba6de6a54cb0c4b546668fde004105d216c3d228217151897ee3f3d5a",
+        "app/Http/Controllers/VentaController.php": "3e137925bd4434cd2b129d1bdf536d784762c9e1bc690a0492b048f8fd1f7d11",
+        "app/Models/SesionCaja.php": "82d41db4a6e0a684077495e0fa74c7b59d733df50294ca1c08b8d36b2fc61da5",
+        "app/Providers/AppServiceProvider.php": "2cec0c933b8473236b6b8d764e1c641e24ce916280341382fd90b50f7eab4985",
+        "app/Services/AprobacionService.php": "267cc2a6f1b9fe532f825ca6aa3b7b0cbb118247e0cdaaf8d87e6182487a809a",
+        "app/Services/CashRefundFunds.php": "d07f2712a412a622acafa403fc14307cbe341b1322e3ef6ef2fac85a93c7357c",
+        "app/Services/CashRefundGate.php": "b4d2118ae90720bf42b4dda5a3b5dd7785bca7160c56247e6a4e902007aff52b",
+        "app/Services/CashRefundService.php": "afff3d07a02e3aeb2a1ef9ce6c206752ff2b3ec93dc73e82bf2217eeb3ca8c7b",
+        "app/Services/CompraService.php": "a4e0caf57ad1057881b079e0ad46af5fac8d101f36791b85c1a4069fe8f6930e",
+        "app/Services/ContabilidadService.php": "7b5fca30aea0e01007d31be35bd82a71271ea09190e0fd1c9c395595f1d7d4a2",
+        "app/Services/DivisaService.php": "2ca470a3b097026c8a88edde38d6c09b459252c6b28dd498a332fa5615adb27e",
+        "app/Services/LibroPagosService.php": "4b0533a0d7fafbcca21c4cd75f4250b4d01586e1ad7712397b18dbe27607eb80",
+        "app/Services/NominaService.php": "6720b343cc9441299db9de604d81bb0e6ee06972ddca25c43ba91919c0427f43",
+        "app/Services/PagoProveedorService.php": "1762001da1af6f19d3d54f9dfa5bb896426ba9d5c13bd07eed7dddf7dd3aac18",
+        "app/Services/CashDemoBoundary.php": "1c8bf57ff88c29b4bccb07f8f2b3945b4c3c1ced7bfcbe28502451ef6dec9b08",
+        "app/Contracts/CashDemoAuthority.php": "bac6c96f9c7bc34cd65fd54ee055ab04bf6f8890000ac82167deccf62cc9e2f8",
+        "app/Support/CashDemoContext.php": "344652b3131709216e710cca0a34c3fcf491a727d2eae8ae28aaf8b4a5eb1034",
+        "app/Support/CashDemoScope.php": "73efc67b76b16b9d139ec6f3b954355b03bb7a542d0d5f452f7b7ddcaab29524",
+        "app/Support/CashDemoOperation.php": "a696f6016809145e39f4dc682e43f1f191b1fecb7425ac4d881d36cb539ef5ab",
+        "tests/Support/CashDemoDoubles.php": "5f0aef212c575298b287c6f706e2d95a0f0f2d35ea00143ea0faa84553c4e4d2",
+        "tests/Isolated/H04CashDemoI/BoundaryTest.php": "6736cd59ea677f4e0dcdad9dcf881352bdce71296a98a9a3387f231ba784d124",
+        "tests/Isolated/H04CashDemoI/CashRefundBoundaryFlowTest.php": "70f132c75bc5393fe3119350bcfdbbd63fca19bc88c039ae0357ef2754ffbc05",
+        "tests/Isolated/H04CashDemoI/MirrorTest.php": "c8e631881d9b5211f43c4853a36029ea1d282c8b3ad9034ce777070c18b3e791",
+        "tests/Isolated/H04CashDemoI/TraditionalSessionTest.php": "87d65a37118978a01990660857e00e08d0bf2157a8886ee3c4cfefb64c8c83d3"
+    },
+    "C_matrix": [
+        {
+            "id": "C01",
+            "entry": "POST /sales; VentaController::facturarCita",
+            "service": "app/Http/Controllers/VentaController.php::store",
+            "entry_guard": "CashDemoBoundary::entry(\\App\\Support\\CashDemoOperation::Sale);",
+            "business_source": "sales + pagos o fallback heredado",
+            "write_sink": "Eloquent saving/deleting/restoring + Connection.beforeExecuting on managed/attached connections",
+            "direct_service_call": "same early guard; tested without context and inside Sale context",
+            "connection_dependency": "captured Connection AND PDO; unknown managed connection drains",
+            "expected_during_demo": "rejected before queries/mutations",
+            "proof": "BoundaryTest::test_all_19_inspected_C_entries_reject_before_queries#C01",
+            "residual": "Raw PDO, standalone unattached connections and external processes unproven; no operational authority registered"
+        },
+        {
+            "id": "C02",
+            "entry": "POST /aprobaciones/venta/{id}/aprobar",
+            "service": "app/Services/AprobacionService.php::aprobarVenta",
+            "entry_guard": "CashDemoBoundary::rejectLegacy();",
+            "business_source": "sales.payload_aprobacion -> pagos y asientos",
+            "write_sink": "Eloquent saving/deleting/restoring + Connection.beforeExecuting on managed/attached connections",
+            "direct_service_call": "same early guard; tested without context and inside Sale context",
+            "connection_dependency": "captured Connection AND PDO; unknown managed connection drains",
+            "expected_during_demo": "rejected before queries/mutations",
+            "proof": "BoundaryTest::test_all_19_inspected_C_entries_reject_before_queries#C02",
+            "residual": "Raw PDO, standalone unattached connections and external processes unproven; no operational authority registered"
+        },
+        {
+            "id": "C03",
+            "entry": "POST /ventas/{id}/cobrar",
+            "service": "app/Http/Controllers/VentaController.php::cobrar",
+            "entry_guard": "CashDemoBoundary::rejectLegacy();",
+            "business_source": "sales emitida + pagos -> COB",
+            "write_sink": "Eloquent saving/deleting/restoring + Connection.beforeExecuting on managed/attached connections",
+            "direct_service_call": "same early guard; tested without context and inside Sale context",
+            "connection_dependency": "captured Connection AND PDO; unknown managed connection drains",
+            "expected_during_demo": "rejected before queries/mutations",
+            "proof": "BoundaryTest::test_all_19_inspected_C_entries_reject_before_queries#C03",
+            "residual": "Raw PDO, standalone unattached connections and external processes unproven; no operational authority registered"
+        },
+        {
+            "id": "C04",
+            "entry": "POST /ventas/{id}/anular sin cash_refund_version",
+            "service": "app/Http/Controllers/VentaController.php::anular",
+            "entry_guard": "CashDemoBoundary::entry(\\App\\Support\\CashDemoOperation::Refund);",
+            "business_source": "venta; originales; REV; evidencia F1b",
+            "write_sink": "Eloquent saving/deleting/restoring + Connection.beforeExecuting on managed/attached connections",
+            "direct_service_call": "same early guard; tested without context and inside Sale context",
+            "connection_dependency": "captured Connection AND PDO; unknown managed connection drains",
+            "expected_during_demo": "rejected before queries/mutations",
+            "proof": "BoundaryTest::test_all_19_inspected_C_entries_reject_before_queries#C04",
+            "residual": "Raw PDO, standalone unattached connections and external processes unproven; no operational authority registered"
+        },
+        {
+            "id": "C05",
+            "entry": "POST /cuentas-por-pagar/abonar",
+            "service": "app/Services/PagoProveedorService.php::registrar",
+            "entry_guard": "CashDemoBoundary::rejectLegacy();",
+            "business_source": "CxP + pagos_proveedor + PXP-PAGO",
+            "write_sink": "Eloquent saving/deleting/restoring + Connection.beforeExecuting on managed/attached connections",
+            "direct_service_call": "same early guard; tested without context and inside Sale context",
+            "connection_dependency": "captured Connection AND PDO; unknown managed connection drains",
+            "expected_during_demo": "rejected before queries/mutations",
+            "proof": "BoundaryTest::test_all_19_inspected_C_entries_reject_before_queries#C05",
+            "residual": "Raw PDO, standalone unattached connections and external processes unproven; no operational authority registered"
+        },
+        {
+            "id": "C06",
+            "entry": "POST /retiros",
+            "service": "app/Http/Controllers/RetiroController.php::store",
+            "entry_guard": "CashDemoBoundary::rejectLegacy();",
+            "business_source": "retiros_propietario + RET",
+            "write_sink": "Eloquent saving/deleting/restoring + Connection.beforeExecuting on managed/attached connections",
+            "direct_service_call": "same early guard; tested without context and inside Sale context",
+            "connection_dependency": "captured Connection AND PDO; unknown managed connection drains",
+            "expected_during_demo": "rejected before queries/mutations",
+            "proof": "BoundaryTest::test_all_19_inspected_C_entries_reject_before_queries#C06",
+            "residual": "Raw PDO, standalone unattached connections and external processes unproven; no operational authority registered"
+        },
+        {
+            "id": "C07",
+            "entry": "POST /contabilidad/gasto",
+            "service": "app/Services/ContabilidadService.php::contabilizarGasto",
+            "entry_guard": "CashDemoBoundary::rejectLegacy();",
+            "business_source": "GST; cuenta gasto/costo",
+            "write_sink": "Eloquent saving/deleting/restoring + Connection.beforeExecuting on managed/attached connections",
+            "direct_service_call": "same early guard; tested without context and inside Sale context",
+            "connection_dependency": "captured Connection AND PDO; unknown managed connection drains",
+            "expected_during_demo": "rejected before queries/mutations",
+            "proof": "BoundaryTest::test_all_19_inspected_C_entries_reject_before_queries#C07",
+            "residual": "Raw PDO, standalone unattached connections and external processes unproven; no operational authority registered"
+        },
+        {
+            "id": "C08",
+            "entry": "GET /caja-chica; POST /caja-chica/gasto",
+            "service": "app/Http/Controllers/CajaChicaController.php::store",
+            "entry_guard": "CashDemoBoundary::rejectLegacy();",
+            "business_source": "cajas_chicas + movimientos_caja_chica + CCH",
+            "write_sink": "Eloquent saving/deleting/restoring + Connection.beforeExecuting on managed/attached connections",
+            "direct_service_call": "same early guard; tested without context and inside Sale context",
+            "connection_dependency": "captured Connection AND PDO; unknown managed connection drains",
+            "expected_during_demo": "rejected before queries/mutations",
+            "proof": "BoundaryTest::test_all_19_inspected_C_entries_reject_before_queries#C08",
+            "residual": "Raw PDO, standalone unattached connections and external processes unproven; no operational authority registered"
+        },
+        {
+            "id": "C09",
+            "entry": "POST /inventario/comprar; /aprobaciones/compra/{id}/aprobar",
+            "service": "app/Services/CompraService.php::registrarFactura",
+            "entry_guard": "CashDemoBoundary::rejectLegacy();",
+            "business_source": "purchase_invoices/lines + COM",
+            "write_sink": "Eloquent saving/deleting/restoring + Connection.beforeExecuting on managed/attached connections",
+            "direct_service_call": "same early guard; tested without context and inside Sale context",
+            "connection_dependency": "captured Connection AND PDO; unknown managed connection drains",
+            "expected_during_demo": "rejected before queries/mutations",
+            "proof": "BoundaryTest::test_all_19_inspected_C_entries_reject_before_queries#C09",
+            "residual": "Raw PDO, standalone unattached connections and external processes unproven; no operational authority registered"
+        },
+        {
+            "id": "C10",
+            "entry": "POST /compras/{id}/anular",
+            "service": "app/Services/CompraService.php::anularFactura",
+            "entry_guard": "CashDemoBoundary::rejectLegacy();",
+            "business_source": "factura/CxP/lotes + REINV-COM",
+            "write_sink": "Eloquent saving/deleting/restoring + Connection.beforeExecuting on managed/attached connections",
+            "direct_service_call": "same early guard; tested without context and inside Sale context",
+            "connection_dependency": "captured Connection AND PDO; unknown managed connection drains",
+            "expected_during_demo": "rejected before queries/mutations",
+            "proof": "BoundaryTest::test_all_19_inspected_C_entries_reject_before_queries#C10",
+            "residual": "Raw PDO, standalone unattached connections and external processes unproven; no operational authority registered"
+        },
+        {
+            "id": "C11",
+            "entry": "POST /nomina/procesar",
+            "service": "app/Services/NominaService.php::procesar",
+            "entry_guard": "CashDemoBoundary::rejectLegacy();",
+            "business_source": "corrida + colillas/detalles + NOM",
+            "write_sink": "Eloquent saving/deleting/restoring + Connection.beforeExecuting on managed/attached connections",
+            "direct_service_call": "same early guard; tested without context and inside Sale context",
+            "connection_dependency": "captured Connection AND PDO; unknown managed connection drains",
+            "expected_during_demo": "rejected before queries/mutations",
+            "proof": "BoundaryTest::test_all_19_inspected_C_entries_reject_before_queries#C11",
+            "residual": "Raw PDO, standalone unattached connections and external processes unproven; no operational authority registered"
+        },
+        {
+            "id": "C12",
+            "entry": "POST /nomina/corrida/{id}/anular",
+            "service": "app/Services/NominaService.php::anular",
+            "entry_guard": "CashDemoBoundary::rejectLegacy();",
+            "business_source": "corrida/colillas/fuentes + REV-NOM",
+            "write_sink": "Eloquent saving/deleting/restoring + Connection.beforeExecuting on managed/attached connections",
+            "direct_service_call": "same early guard; tested without context and inside Sale context",
+            "connection_dependency": "captured Connection AND PDO; unknown managed connection drains",
+            "expected_during_demo": "rejected before queries/mutations",
+            "proof": "BoundaryTest::test_all_19_inspected_C_entries_reject_before_queries#C12",
+            "residual": "Raw PDO, standalone unattached connections and external processes unproven; no operational authority registered"
+        },
+        {
+            "id": "C13",
+            "entry": "ContabilidadService::contabilizarNomina, sin nueva ruta de escritura observada",
+            "service": "app/Services/ContabilidadService.php::contabilizarNomina",
+            "entry_guard": "CashDemoBoundary::rejectLegacy();",
+            "business_source": "payroll legacy + asiento",
+            "write_sink": "Eloquent saving/deleting/restoring + Connection.beforeExecuting on managed/attached connections",
+            "direct_service_call": "same early guard; tested without context and inside Sale context",
+            "connection_dependency": "captured Connection AND PDO; unknown managed connection drains",
+            "expected_during_demo": "rejected before queries/mutations",
+            "proof": "BoundaryTest::test_all_19_inspected_C_entries_reject_before_queries#C13",
+            "residual": "Raw PDO, standalone unattached connections and external processes unproven; no operational authority registered"
+        },
+        {
+            "id": "C14",
+            "entry": "POST /adelantos; DELETE /adelantos/{id}",
+            "service": "app/Http/Controllers/AdelantoController.php::store",
+            "entry_guard": "CashDemoBoundary::rejectLegacy();",
+            "business_source": "advances y movimiento contrario + CXC",
+            "write_sink": "Eloquent saving/deleting/restoring + Connection.beforeExecuting on managed/attached connections",
+            "direct_service_call": "same early guard; tested without context and inside Sale context",
+            "connection_dependency": "captured Connection AND PDO; unknown managed connection drains",
+            "expected_during_demo": "rejected before queries/mutations",
+            "proof": "BoundaryTest::test_all_19_inspected_C_entries_reject_before_queries#C14",
+            "residual": "Raw PDO, standalone unattached connections and external processes unproven; no operational authority registered"
+        },
+        {
+            "id": "C15",
+            "entry": "POST /rrhh/propinas",
+            "service": "app/Services/ContabilidadService.php::contabilizarRegistroPropinas",
+            "entry_guard": "CashDemoBoundary::rejectLegacy();",
+            "business_source": "propinas + PRO",
+            "write_sink": "Eloquent saving/deleting/restoring + Connection.beforeExecuting on managed/attached connections",
+            "direct_service_call": "same early guard; tested without context and inside Sale context",
+            "connection_dependency": "captured Connection AND PDO; unknown managed connection drains",
+            "expected_during_demo": "rejected before queries/mutations",
+            "proof": "BoundaryTest::test_all_19_inspected_C_entries_reject_before_queries#C15",
+            "residual": "Raw PDO, standalone unattached connections and external processes unproven; no operational authority registered"
+        },
+        {
+            "id": "C16",
+            "entry": "POST /asientos; POST /asientos/{id}/reversar",
+            "service": "app/Http/Controllers/AsientoManualController.php::store",
+            "entry_guard": "CashDemoBoundary::rejectLegacy();",
+            "business_source": "MAN + REV manual",
+            "write_sink": "Eloquent saving/deleting/restoring + Connection.beforeExecuting on managed/attached connections",
+            "direct_service_call": "same early guard; tested without context and inside Sale context",
+            "connection_dependency": "captured Connection AND PDO; unknown managed connection drains",
+            "expected_during_demo": "rejected before queries/mutations",
+            "proof": "BoundaryTest::test_all_19_inspected_C_entries_reject_before_queries#C16",
+            "residual": "Raw PDO, standalone unattached connections and external processes unproven; no operational authority registered"
+        },
+        {
+            "id": "C17",
+            "entry": "ContabilidadService::contabilizarTransferencia/contabilizarOperacionCambio/reversarVenta/contabilizarColillaNomina/contabilizarCobroVenta/contabilizarVenta",
+            "service": "app/Services/ContabilidadService.php::contabilizarTransferencia",
+            "entry_guard": "CashDemoBoundary::rejectLegacy();",
+            "business_source": "transferencia/venta/colilla o contexto suministrado",
+            "write_sink": "Eloquent saving/deleting/restoring + Connection.beforeExecuting on managed/attached connections",
+            "direct_service_call": "same early guard; tested without context and inside Sale context",
+            "connection_dependency": "captured Connection AND PDO; unknown managed connection drains",
+            "expected_during_demo": "rejected before queries/mutations",
+            "proof": "BoundaryTest::test_all_19_inspected_C_entries_reject_before_queries#C17",
+            "residual": "Raw PDO, standalone unattached connections and external processes unproven; no operational authority registered"
+        },
+        {
+            "id": "C18",
+            "entry": "POST /caja/abrir; POST /caja/cerrar sin versi\u00f3n",
+            "service": "app/Services/ContabilidadService.php::contabilizarArqueo",
+            "entry_guard": "CashDemoBoundary::entry(\\App\\Support\\CashDemoOperation::Close);",
+            "business_source": "cash_sessions + ARQ si diferencia",
+            "write_sink": "Eloquent saving/deleting/restoring + Connection.beforeExecuting on managed/attached connections",
+            "direct_service_call": "same early guard; tested without context and inside Sale context",
+            "connection_dependency": "captured Connection AND PDO; unknown managed connection drains",
+            "expected_during_demo": "rejected before queries/mutations",
+            "proof": "BoundaryTest::test_all_19_inspected_C_entries_reject_before_queries#C18",
+            "residual": "Raw PDO, standalone unattached connections and external processes unproven; no operational authority registered"
+        },
+        {
+            "id": "C19",
+            "entry": "API p\u00fablica PHP: DetalleAsiento::create; Pago::create; SesionCaja::create/update; DivisaService::ingresarDivisas/egresarDivisas",
+            "service": "app/Services/DivisaService.php::egresarDivisas",
+            "entry_guard": "CashDemoBoundary::rejectLegacy();",
+            "business_source": "modelos operativos y saldos_moneda",
+            "write_sink": "Eloquent saving/deleting/restoring + Connection.beforeExecuting on managed/attached connections",
+            "direct_service_call": "same early guard; tested without context and inside Sale context",
+            "connection_dependency": "captured Connection AND PDO; unknown managed connection drains",
+            "expected_during_demo": "rejected before queries/mutations",
+            "proof": "BoundaryTest::test_all_19_inspected_C_entries_reject_before_queries#C19",
+            "residual": "Raw PDO, standalone unattached connections and external processes unproven; no operational authority registered"
+        }
+    ],
+    "tests": {
+        "boundary-final": {
+            "tests": 35,
+            "assertions": 172,
+            "errors": 0,
+            "failures": 0
+        },
+        "mirror": {
+            "tests": 18,
+            "assertions": 56,
+            "errors": 0,
+            "failures": 0
+        },
+        "flow": {
+            "tests": 22,
+            "assertions": 93,
+            "errors": 0,
+            "failures": 0
+        },
+        "traditional": {
+            "tests": 1,
+            "assertions": 3,
+            "errors": 0,
+            "failures": 0
+        },
+        "f1b": {
+            "tests": 32,
+            "assertions": 154,
+            "errors": 0,
+            "failures": 0
+        },
+        "f1a": {
+            "tests": 22,
+            "assertions": 158,
+            "errors": 0,
+            "failures": 0
+        },
+        "v2": {
+            "tests": 4,
+            "assertions": 30,
+            "errors": 0,
+            "failures": 0
+        }
+    },
+    "total_tests": 134,
+    "total_assertions": 666,
+    "blockers": [
+        "No real identity/external perimeter/named-lock/durable-state/query-source adapter implemented",
+        "Raw PDO and standalone connections not intercepted by Laravel hooks",
+        "Real SQL/transaction/concurrency validation pending; CashRefundAuthorization unregistered"
+    ]
+}

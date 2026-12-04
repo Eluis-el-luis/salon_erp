@@ -33,6 +33,8 @@ class LibroPagosService
      */
     public function registrar(Venta $venta, float $total, array $pagosRaw, float $tasaReferencia, ?string $changeCurrency = null, ?SesionCaja $cajaDivisas = null): array
     {
+        \App\Services\CashDemoBoundary::entry(\App\Support\CashDemoOperation::Sale);
+        if (app(CashDemoBoundary::class)->active() && (int) $venta->getRawOriginal('cash_refund_version') !== 1) CashDemoBoundary::rejectLegacy();
         $refundSession = null;
         if ($venta->getRawOriginal('cash_refund_version') !== null) {
             app(CashRefundGate::class)->assertAvailable();

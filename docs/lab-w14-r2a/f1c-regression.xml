@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Isolated\H04F1c\CashRefundTest" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1c\CashRefundTest.php" tests="7" assertions="23" errors="0" failures="0" skipped="0" time="2.659169">
+    <testcase name="test_direct_f1b_call_cannot_omit_required_cash_refund" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1c\CashRefundTest.php" line="125" class="Tests\Isolated\H04F1c\CashRefundTest" classname="Tests.Isolated.H04F1c.CashRefundTest" assertions="3" time="2.429854"/>
+    <testcase name="test_legacy_containment_and_foreign_fund_writers_stay_closed" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1c\CashRefundTest.php" line="129" class="Tests\Isolated\H04F1c\CashRefundTest" classname="Tests.Isolated.H04F1c.CashRefundTest" assertions="3" time="0.079953"/>
+    <testcase name="test_closed_capability_and_missing_typed_provider_block_without_effects" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1c\CashRefundTest.php" line="135" class="Tests\Isolated\H04F1c\CashRefundTest" classname="Tests.Isolated.H04F1c.CashRefundTest" assertions="3" time="0.003392"/>
+    <testcase name="test_no_transaction_and_non_testing_environment_are_rejected" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1c\CashRefundTest.php" line="144" class="Tests\Isolated\H04F1c\CashRefundTest" classname="Tests.Isolated.H04F1c.CashRefundTest" assertions="2" time="0.003365"/>
+    <testcase name="test_external_V2_or_shared_capabilities_cannot_be_combined" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1c\CashRefundTest.php" line="149" class="Tests\Isolated\H04F1c\CashRefundTest" classname="Tests.Isolated.H04F1c.CashRefundTest" assertions="4" time="0.003390"/>
+    <testcase name="test_cash_book_handles_change_and_cents_without_binary_rounding" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1c\CashRefundTest.php" line="160" class="Tests\Isolated\H04F1c\CashRefundTest" classname="Tests.Isolated.H04F1c.CashRefundTest" assertions="5" time="0.005144"/>
+    <testcase name="test_fund_mutex_precedes_sale_payment_and_inventory_locks" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1c\CashRefundTest.php" line="165" class="Tests\Isolated\H04F1c\CashRefundTest" classname="Tests.Isolated.H04F1c.CashRefundTest" assertions="3" time="0.134070"/>
+  </testsuite>
+</testsuites>

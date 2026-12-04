@@ -1,0 +1,75 @@
+{
+    "phase":  "LAB-W14-R2A-II",
+    "status":  "technical_checks_passed_operational_authorization_denied",
+    "SQL_phases":  [
+                       {
+                           "phase":  "preflight",
+                           "failed":  0,
+                           "passed":  391
+                       },
+                       {
+                           "phase":  "coordinator",
+                           "failed":  0,
+                           "passed":  1446
+                       },
+                       {
+                           "phase":  "final",
+                           "failed":  0,
+                           "passed":  1429
+                       }
+                   ],
+    "isolated_final":  {
+                           "new_assertions":  57,
+                           "cases":  177,
+                           "new_cases":  42,
+                           "assertions":  728,
+                           "errors":  0,
+                           "failures":  0,
+                           "evidence":  [
+                                            "isolated-final.xml",
+                                            "v2.xml",
+                                            "identity-guards.xml"
+                                        ]
+                       },
+    "previous_R2AI_artifact_hashes_verified":  32,
+    "final_sealed_files":  1037,
+    "rows":  {
+                 "preserved":  true,
+                 "tables":  42,
+                 "rows":  742
+             },
+    "W11":  {
+                "ledger_cents":  38750,
+                "GL_cents":  35000,
+                "difference_cents":  3750
+            },
+    "coordinator":  {
+                        "executed":  true,
+                        "waits":  2,
+                        "business_DML":  0
+                    },
+    "commercial_DML":  0,
+    "DDL":  0,
+    "grants_changed":  false,
+    "normal_application_provider_registered":  false,
+    "operational":  false,
+    "blockers":  [
+                     "no accredited session/owner/fund",
+                     "no durable armed/draining/closed state",
+                     "commercial query/model contract not accredited",
+                     "runtime schema DML usable through direct PDO",
+                     "external/admin/provision writers not effectively excluded"
+                 ],
+    "new_source_and_report_hashes":  {
+                                         "tests/LabWindows/W14R2AIISupport.php":  "2ae62fdb6e49633fbc530e7558b6ce234d31936408d88caeeb596d2a692fa63b",
+                                         "tests/LabWindows/LabCashDemoAdapters.php":  "fed042914e6f7cff1b7fab2ecc05dc11b2860bd5d49d696fb5981d7f85ef32e3",
+                                         "tests/LabWindows/run-w14-r2aii.ps1":  "25a94ee290cf3d086bec225590812cb4e50f55df90c90dbd54f69297eddf9977",
+                                         "tests/LabWindows/w14-r2aii.php":  "0ebcdba6fb917f0cfca5e51d955a1704fedceba9ec5e31e6c7466d5fe301b698",
+                                         "tests/LabWindows/w14-r2aii-worker.php":  "a00dac1d80184e5c983344c7b40bd9fd43bc886b1b758ead12eb321f437dbfc5",
+                                         "tests/LabWindows/w14-r2aii-contract.php":  "67ee7d2d3bc41936c80a2a2be60de33ded662ea30039031e5dfa50d53cc0442e",
+                                         "tests/Isolated/H04CashDemoII/AdapterContractTest.php":  "f98bfec05b88d45f50b74c8d19be9fea0b63b7e7e0c278204336a163cff9b523",
+                                         "tests/Isolated/H04CashDemoII/IdentityGuardTest.php":  "2ca976d257e9db131a7b4fc3f95723437a2e9672d7a242b25f77e30141628dd8",
+                                         "docs/LAB_W14_R2A_II_ADAPTADORES_PERIMETRO.md":  "78b805366010ca375077e6ec5a8361dbd4eb541f7b7c0bd67eb13636acbe68b0"
+                                     },
+    "initial_incidents_preserved":  "incidents.json"
+}

@@ -39,6 +39,7 @@ class AsientoManualController extends Controller
 
     public function store(Request $request)
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $request->validate([
             'fecha' => 'required|date',
             'concepto' => 'required|string|max:255',
@@ -119,6 +120,7 @@ class AsientoManualController extends Controller
 
     public function reversar(Request $request, $id)
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         DB::beginTransaction();
 
         try {

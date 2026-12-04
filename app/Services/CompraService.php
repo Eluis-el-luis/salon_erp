@@ -45,6 +45,7 @@ class CompraService
      */
     public function registrarFactura(array $datos, ?int $usuarioId = null): FacturaCompra
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $proveedor = Proveedor::findOrFail($datos['provider_id']);
         $requiereAprobacion = (bool) ($datos['requiere_aprobacion'] ?? false);
 
@@ -148,6 +149,7 @@ class CompraService
      */
     public function aprobarFactura(int $facturaId, ?int $usuarioId = null): FacturaCompra
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         return DB::transaction(function () use ($facturaId, $usuarioId) {
             $factura = FacturaCompra::lockForUpdate()
                 ->with(['lineas'])
@@ -244,6 +246,7 @@ class CompraService
      */
     public function anularFactura(int $facturaId, string $motivo, ?int $usuarioId = null): FacturaCompra
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         return DB::transaction(function () use ($facturaId, $motivo, $usuarioId) {
             $factura = FacturaCompra::lockForUpdate()
                 ->with('lineas')

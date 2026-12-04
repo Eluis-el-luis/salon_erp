@@ -121,6 +121,7 @@ class BancoController extends Controller
     // =====================================================================
     public function depositar(Request $request)
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $request->validate([
             'cuenta_destino_id' => 'required|exists:cuentas_bancarias,id',
             'monto' => 'required|numeric|min:0.01',
@@ -229,6 +230,7 @@ class BancoController extends Controller
     // =====================================================================
     public function transferir(Request $request)
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         $request->validate([
             'origen_tipo' => 'required|in:sesion,banco',
             'origen_id' => 'required|integer|min:1',
@@ -399,11 +401,13 @@ class BancoController extends Controller
     // =====================================================================
     public function registrarCargo(Request $request)
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         return $this->registrarMovimientoDirecto($request, 'cargo');
     }
 
     public function registrarAbono(Request $request)
     {
+        \App\Services\CashDemoBoundary::rejectLegacy();
         return $this->registrarMovimientoDirecto($request, 'abono');
     }
 

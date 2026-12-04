@@ -1,0 +1,160 @@
+{
+    "version": 1,
+    "phase": "LAB-W14-R2A-II",
+    "commercial_permissions": [],
+    "reads_compiled_not_executed": [
+        {
+            "id": "fund_lock",
+            "operation": "lock",
+            "table": "cash_sessions",
+            "columns": [
+                "*"
+            ],
+            "SQL": "select * from `cash_sessions` where `cash_sessions`.`id` = ? for update",
+            "symbolic_bindings": [
+                901
+            ],
+            "binding_identity": "session_id",
+            "PHP_source": "app/Services/CashRefundFunds.php",
+            "method": "lock",
+            "source_sha256": "d07f2712a412a622acafa403fc14307cbe341b1322e3ef6ef2fac85a93c7357c",
+            "execute": false,
+            "status": "PENDING_ACREDITATION",
+            "requires": [
+                "registered source callsite",
+                "private active context",
+                "actor/session/sale source proof",
+                "nonempty transaction owner",
+                "Laravel transaction and effective PDO transaction",
+                "bound Connection/PDO/connection_id",
+                "coordinator owned",
+                "durable armed state"
+            ]
+        },
+        {
+            "id": "owner_open_sessions",
+            "operation": "open",
+            "table": "cash_sessions",
+            "columns": [
+                "*"
+            ],
+            "SQL": "select * from `cash_sessions` where `user_id` = ? and `estado` = ? for update",
+            "symbolic_bindings": [
+                701,
+                "abierta"
+            ],
+            "binding_identity": "actor_id",
+            "PHP_source": "app/Services/CashRefundFunds.php",
+            "method": "open",
+            "source_sha256": "d07f2712a412a622acafa403fc14307cbe341b1322e3ef6ef2fac85a93c7357c",
+            "execute": false,
+            "status": "PENDING_ACREDITATION",
+            "requires": [
+                "registered source callsite",
+                "private active context",
+                "actor/session/sale source proof",
+                "nonempty transaction owner",
+                "Laravel transaction and effective PDO transaction",
+                "bound Connection/PDO/connection_id",
+                "coordinator owned",
+                "durable armed state"
+            ]
+        },
+        {
+            "id": "payment_sources",
+            "operation": "position",
+            "table": "pagos",
+            "columns": [
+                "*"
+            ],
+            "SQL": "select * from `pagos` where `cash_session_id` = ? order by `id` asc lock in share mode",
+            "symbolic_bindings": [
+                901
+            ],
+            "binding_identity": "session_id",
+            "PHP_source": "app/Services/CashRefundFunds.php",
+            "method": "position",
+            "source_sha256": "d07f2712a412a622acafa403fc14307cbe341b1322e3ef6ef2fac85a93c7357c",
+            "execute": false,
+            "status": "PENDING_ACREDITATION",
+            "requires": [
+                "registered source callsite",
+                "private active context",
+                "actor/session/sale source proof",
+                "nonempty transaction owner",
+                "Laravel transaction and effective PDO transaction",
+                "bound Connection/PDO/connection_id",
+                "coordinator owned",
+                "durable armed state"
+            ]
+        },
+        {
+            "id": "refund_sources",
+            "operation": "position",
+            "table": "cash_refunds",
+            "columns": [
+                "*"
+            ],
+            "SQL": "select * from `cash_refunds` where `cash_session_id` = ? order by `id` asc lock in share mode",
+            "symbolic_bindings": [
+                901
+            ],
+            "binding_identity": "session_id",
+            "PHP_source": "app/Services/CashRefundFunds.php",
+            "method": "position",
+            "source_sha256": "d07f2712a412a622acafa403fc14307cbe341b1322e3ef6ef2fac85a93c7357c",
+            "execute": false,
+            "status": "PENDING_ACREDITATION",
+            "requires": [
+                "registered source callsite",
+                "private active context",
+                "actor/session/sale source proof",
+                "nonempty transaction owner",
+                "Laravel transaction and effective PDO transaction",
+                "bound Connection/PDO/connection_id",
+                "coordinator owned",
+                "durable armed state"
+            ]
+        },
+        {
+            "id": "source_sale",
+            "operation": "position",
+            "table": "sales",
+            "columns": [
+                "*"
+            ],
+            "SQL": "select * from `sales` where `sales`.`id` = ? limit 1 lock in share mode",
+            "symbolic_bindings": [
+                801
+            ],
+            "binding_identity": "sale_id_from_payment_source",
+            "PHP_source": "app/Services/CashRefundFunds.php",
+            "method": "position",
+            "source_sha256": "d07f2712a412a622acafa403fc14307cbe341b1322e3ef6ef2fac85a93c7357c",
+            "execute": false,
+            "status": "PENDING_ACREDITATION",
+            "requires": [
+                "registered source callsite",
+                "private active context",
+                "actor/session/sale source proof",
+                "nonempty transaction owner",
+                "Laravel transaction and effective PDO transaction",
+                "bound Connection/PDO/connection_id",
+                "coordinator owned",
+                "durable armed state"
+            ]
+        }
+    ],
+    "DML": "DENY ALL in assertQuery/assertModel",
+    "pending_model_graph": [
+        "SesionCaja:open/close and durable transitions",
+        "Venta:store/cancel/evidence",
+        "Pago:original/change",
+        "CashRefund:prepared/recorded",
+        "CashRefundPayment:links",
+        "F1b item/lot/ledger/movement/allocation writes",
+        "original/reverse accounting lines and periods"
+    ],
+    "reason": "Actual document identities, allowed attribute deltas, source callsites and entire business query graph are not accredited in this read-only phase. No table-wide allowlist.",
+    "logical_sha256": "cadaf606b7517e4bfb4e1e255a4dc8cb94e8f90bf5fb8240aabd28ce9ce8d0b7"
+}
