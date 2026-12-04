@@ -3,6 +3,8 @@
 return [
     // H06-P1: habilitación interna pendiente de SQL independiente. No se expone por .env.
     'shared_services' => ['enabled' => false, 'sql_verified' => false],
+    // F1b prospectivo: sin proveedor de capacidad ni habilitación empresarial.
+    'unit_inventory' => ['enabled' => false],
     /*
     |--------------------------------------------------------------------------
     | Configuración del negocio

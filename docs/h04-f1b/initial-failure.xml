@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Isolated\H04F1b\UnitInventoryTest" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1b\UnitInventoryTest.php" tests="1" assertions="1" errors="1" failures="0" skipped="0" time="0.265431">
+    <testcase name="test_single_lot_and_multiple_lines_have_complete_independent_sources" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1b\UnitInventoryTest.php" line="145" class="Tests\Isolated\H04F1b\UnitInventoryTest" classname="Tests.Isolated.H04F1b.UnitInventoryTest" assertions="1" time="0.265431">
+      <error type="App\Exceptions\ContabilidadException">Tests\Isolated\H04F1b\UnitInventoryTest::test_single_lot_and_multiple_lines_have_complete_independent_sources&#13;
+App\Exceptions\ContabilidadException: Cantidad inválida o con exceso de precisión (escala 2).
+&#13;
+E:\laragon\www\salon-erp\app\Support\InventoryDecimal.php:16
+E:\laragon\www\salon-erp\app\Support\InventoryDecimal.php:48
+E:\laragon\www\salon-erp\app\Support\InventoryDecimal.php:37
+E:\laragon\www\salon-erp\app\Services\UnitInventoryService.php:273
+E:\laragon\www\salon-erp\app\Services\CompraService.php:452
+E:\laragon\www\salon-erp\tests\Isolated\H04F1b\UnitInventoryTest.php:89
+E:\laragon\www\salon-erp\tests\Isolated\H04F1b\UnitInventoryTest.php:147</error>
+    </testcase>
+  </testsuite>
+</testsuites>

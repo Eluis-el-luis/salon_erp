@@ -328,6 +328,9 @@ class VentaController extends Controller
                 default => $requiereAprobacion ? Venta::ESTADO_PENDIENTE_APROBACION : Venta::ESTADO_PAGADA,
             };
 
+            $unitInventory = $request->exists('unit_inventory_version');
+            if ($unitInventory) app(\App\Services\UnitInventoryService::class)->validateCreation($request, $cart, $nuevoEstado, $compartida !== null);
+
             // REGLA DE CxC (Fase 1 Administración): una factura a crédito se
             // bloquea si el cliente excede su límite o tiene facturas vencidas.
             // Se evalúa con lockForUpdate DENTRO de la transacción para evitar
@@ -346,6 +349,8 @@ class VentaController extends Controller
                 // Transformar una cotización guardada: se reutiliza el MISMO documento
                 // para conservar la trazabilidad (la cotización se convierte en venta).
                 $venta = Venta::lockForUpdate()->findOrFail($request->draft_id);
+
+                if (\App\Services\UnitInventoryService::marked($venta)) throw new \App\Exceptions\ContabilidadException('La venta prospectiva de unidades no se convierte desde cotización.');
 
                 if ($venta->appointment_id && !in_array((int)$venta->appointment_id, $citasValidadas, true)) {
                     throw new \App\Exceptions\ContabilidadException('El vínculo de la cita cambió. Vuelva a consultar la venta.');
@@ -400,6 +405,7 @@ class VentaController extends Controller
                     'status' => $nuevoEstado
                 ]);
                 if ($compartida) { foreach (app(PrestacionCompartidaService::class)->metadatos($compartida) as $key => $value) $venta->$key = $value; $venta->save(); }
+                if ($unitInventory) app(\App\Services\UnitInventoryService::class)->markNew($venta);
             }
 
             $detallesCreados = [];
@@ -479,6 +485,7 @@ class VentaController extends Controller
             if ($accion === 'credito') {
                 $contabilidad = new \App\Services\ContabilidadService();
                 $contabilidad->contabilizarVentaCredito($venta);
+                if (\App\Services\UnitInventoryService::marked($venta)) app(\App\Services\UnitInventoryService::class)->verifyAppliedAccounting($venta);
                 app(ComisionService::class)->registrarPorVenta($venta);
                 $notificaciones = $contabilidad->notificaciones();
 
@@ -504,6 +511,7 @@ class VentaController extends Controller
 
             $contabilidad = new \App\Services\ContabilidadService();
             $contabilidad->contabilizarVenta($venta);
+            if (\App\Services\UnitInventoryService::marked($venta)) app(\App\Services\UnitInventoryService::class)->verifyAppliedAccounting($venta);
             app(ComisionService::class)->registrarPorVenta($venta);
             $notificaciones = $contabilidad->notificaciones();
 
@@ -799,6 +807,13 @@ class VentaController extends Controller
                 || ComisionGenerada::where('venta_id', $venta->id)->orderBy('id')->lockForUpdate()->get()->isNotEmpty()
                 || \App\Models\StockLedger::where('referencia_tipo', 'venta')->where('referencia_id', $venta->id)->orderBy('id')->lockForUpdate()->get()->isNotEmpty())) {
                 throw new \App\Exceptions\ContabilidadException('El documento retenido o borrador presenta efectos registrados. Requiere conciliación antes de anular.');
+            }
+
+            // Contrato prospectivo explícito: nunca cae a legado ni a fraccionables.
+            if (\App\Services\UnitInventoryService::marked($venta)) {
+                app(\App\Services\UnitInventoryService::class)->annul($venta, $request, $supervisor->id);
+                DB::commit();
+                return back()->with('success', 'Venta anulada con restitución documentada y reversa contable. No acredita desembolso de reembolso.');
             }
 
             // Las cotizaciones no generaron efectos: solo cambian de estado

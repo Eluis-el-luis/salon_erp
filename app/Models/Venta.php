@@ -54,6 +54,7 @@ class Venta extends Model
     ];
 
     protected $casts = [
+        'unit_return_evidence' => 'array',
         'annulment_evidence' => 'array',
         'payload_aprobacion' => 'array',
         'aprobada_at' => 'datetime',

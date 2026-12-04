@@ -448,5 +448,8 @@ class CompraService
             $factura->id,
             $usuarioId ?? auth()->id(),
         );
+        if (! $articulo->is_fractionable && $articulo->type === 'producto_venta' && app(UnitInventoryGate::class)->configured()) {
+            app(UnitInventoryService::class)->synchronizePurchase($articulo, $lineaDb);
+        }
     }
 }
