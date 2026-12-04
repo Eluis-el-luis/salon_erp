@@ -1,0 +1,263 @@
+{
+    "status":  "passed",
+    "runtime":  {
+                    "version":  "8.4.3",
+                    "port":  3317,
+                    "datadir":  "E:\\salon-lab-w01\\data\\",
+                    "uuid":  "9de8e5fd-ee9e-11f1-ad46-0250ee2ea75b",
+                    "db":  "salon_lab_core",
+                    "account":  "lab_w01_runtime@127.0.0.1",
+                    "engine":  "InnoDB",
+                    "sql_mode":  "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+                    "partial_revokes":  1,
+                    "bind_address":  "127.0.0.1",
+                    "active_role":  "NONE",
+                    "tmpdir":  "E:/salon-lab-w01/tmp",
+                    "log_error":  "E:\\salon-lab-w01\\logs\\mysql-error.log",
+                    "pid_file":  "E:/salon-lab-w01/run/mysqld.pid",
+                    "log_bin":  0,
+                    "local_infile":  0,
+                    "secure_file_priv":  "NULL",
+                    "named_pipe":  0,
+                    "shared_memory":  0,
+                    "grants":  [
+                                   "GRANT USAGE ON *.* TO `lab_w01_runtime`@`127.0.0.1`",
+                                   "GRANT SELECT, INSERT, UPDATE, DELETE ON `salon_lab_core`.* TO `lab_w01_runtime`@`127.0.0.1`"
+                               ]
+                },
+    "observer":  {
+                     "version":  "8.4.3",
+                     "port":  3317,
+                     "datadir":  "E:\\salon-lab-w01\\data\\",
+                     "uuid":  "9de8e5fd-ee9e-11f1-ad46-0250ee2ea75b",
+                     "db":  "salon_lab_core",
+                     "account":  "lab_w01_observer@127.0.0.1",
+                     "engine":  "InnoDB",
+                     "sql_mode":  "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+                     "partial_revokes":  1,
+                     "bind_address":  "127.0.0.1",
+                     "active_role":  "NONE",
+                     "tmpdir":  "E:/salon-lab-w01/tmp",
+                     "log_error":  "E:\\salon-lab-w01\\logs\\mysql-error.log",
+                     "pid_file":  "E:/salon-lab-w01/run/mysqld.pid",
+                     "log_bin":  0,
+                     "local_infile":  0,
+                     "secure_file_priv":  "NULL",
+                     "named_pipe":  0,
+                     "shared_memory":  0,
+                     "grants":  [
+                                    "GRANT USAGE ON *.* TO `lab_w01_observer`@`127.0.0.1`",
+                                    "GRANT SELECT ON `salon_lab_core`.* TO `lab_w01_observer`@`127.0.0.1`"
+                                ]
+                 },
+    "tables":  [
+                   {
+                       "TABLE_NAME":  "adelanto_cuotas",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "advances",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "appointments",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "asientos_contables",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "attendances",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "cash_sessions",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "centros_costo",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "clients",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "cuentas_contables",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "cuentas_por_pagar",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "detalle_asientos",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "employees",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "items",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "leave_applications",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "leave_types",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "lotes",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "mermas",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "monedas",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "notifications",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "pagos",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "pagos_proveedor",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "payroll_runs",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "payrolls",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "periodos_contables",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "providers",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "purchase_invoice_lines",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "purchase_invoices",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "salary_slip_details",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "salary_slips",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "salary_structure_details",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "salary_structures",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "sale_details",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "sales",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "service_variants",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "services",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "shifts",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "stock_ledger_entries",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "tipos_cambio",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "users",
+                       "ENGINE":  "InnoDB"
+                   }
+               ],
+    "foreign_keys":  59,
+    "historical_unchanged":  true,
+    "artifact_hashes":  {
+                            "LAB_W01_PRIMERA_INTEGRACION_WINDOWS.md":  "a30d520d64a3683ac0a8e63b8414101f69549fcdfd6e817538acb02245f5fa25",
+                            "LAB_W02_COMPRA_MERMA_INTEGRACION.md":  "6f087a695d9a2d596f5e891e6f2b158e692f2130404ffb9524ec14f27abffe42",
+                            "LAB_W03_CONCURRENCIA_INVENTARIO.md":  "8faffea3f2cccc788c4f2124d3d792db15d19b6df7e0da936e970edddb741c06",
+                            "LAB_W04_CONCURRENCIA_CRUZADA.md":  "52e4fc1171a91539ab7b2fb20d7bd8d23ca7855d1e92743894894c86f024deea",
+                            "LAB_W05_ABONOS_PROVEEDORES.md":  "2ad9df26d92934f04ba348036017ecab855d30ee94a95dccf7452b41e56553ab",
+                            "LAB_W06_CARRITO_VENTAS.md":  "8ffa685b4177d2f0ac40f822e06e5ffa8347ff4eca7d4622cb3f0be04586515b",
+                            "LAB_W07_NOMINA_INTEGRACION.md":  "3fa80b8e88170482828657be71dee5768dd57f39ebf3138cfd877b3755085d6b",
+                            "LAB_W08_ADELANTOS_CUOTAS.md":  "3501779a998c13b3414532d99c688411160d2d02eea6f1ce2e2ea8b68b06b250",
+                            "lab-w01/artifact-verification.json":  "ede7044b44db8b4f60b7793a1de4bec3070f3dd1c34aabc73a423944f1d9e01a",
+                            "lab-w01/h01-result.json":  "181c45037636c888aa528675ad43f06f3dd8db928c4624fd5e86643119b8429e",
+                            "lab-w02/preflight.json":  "4a8b3ff9ac8b6ed7a206ce6391f640d3a7b5020244514a68a677b47f80f0259c",
+                            "lab-w02/provider-dependency.json":  "07b4b4c2bd137481d61b283a34c482c9fb224052445013ec77510c30f9a49a11",
+                            "lab-w02/result.json":  "fea8b3dd5df2f8eda9cfd8a93997b1d76b8f10b73c2e702b14d15c182ed1ee15",
+                            "lab-w02/schema.json":  "194f9e03ecc0e4f781b1b8b99c0846eef12857bf70a7adec9798c53784605af3",
+                            "lab-w03/preflight.json":  "c79a4c2bf6ee1598a157e531f7212750ac177338bb58a0fa91f89811f53b737c",
+                            "lab-w03/prepared.json":  "e0cff98d1d397a38fdfb33765801b35de93472002c7097a5f832f121a363a7bb",
+                            "lab-w03/result.json":  "3871c2846c06e839d69d07a13770384cc904842e005b76c6794985bf02d0f057",
+                            "lab-w04/preflight.json":  "4bf2ed6f67e0a5ae87aafa84a18332e2208e8c641ceadc9c6fdf046815846763",
+                            "lab-w04/prepared.json":  "e7cbe376690e5a7e8457174d8e1c99f5c2bf9a0820bd17cc24f6cef4560cd75a",
+                            "lab-w04/result.json":  "8fdae9579f6940d46df407abf2387a458bdf9f67bb506775c2e3013c9ba6ec4a",
+                            "lab-w05/preflight.json":  "f873fca1313aeca631b00abd1e5adc7ba2b979a0547ae19858787f45939afeb8",
+                            "lab-w05/prepared.json":  "65f598f5c108908600cc5bbef3f24c7caa75c9bf8c780edccf406b9398da11e0",
+                            "lab-w05/result.json":  "f0c27a69548efc12eee6b3e8a5a09a0ff7a76d8ee26702d74defb606a6acc6d9",
+                            "lab-w05/schema.json":  "bb41932c9ae77df96e75bf2e88acaeb48cf8bea1ecf69356c3e2e86d51c93b1f",
+                            "lab-w05/sequential.json":  "9883844a493b991a3df1be51415f1a17510ded81fc7c69811ab3a93eb2fe52a5",
+                            "lab-w06/harness-initial-failure.json":  "6fa13bb79334bb2660d4056baa5fb5ff7df8c7ca80e350ea61e64eb67573f100",
+                            "lab-w06/initial-connections.json":  "8b94b8e06066cc89df7b18b0df29106d70ae54d8086abd0d75d55aa8a2fe5b40",
+                            "lab-w06/preflight.json":  "ab549df72c179f6e413741c16c006ce4dd8bf9baee285982ec50220ea1c87635",
+                            "lab-w06/prepared.json":  "45397b78d2c700fefa165d288386aba695a79985a00ad9ea6337be055ec82bfb",
+                            "lab-w06/result.json":  "90efdb4811cc9cd3fc5b45bd098d13b76287b874840d867ef7c6e59ee0c52317",
+                            "lab-w06/schema.json":  "d54c60be8e494cb21dc547c3022d2896e644a45e6538155577682e2b50e33e96",
+                            "lab-w07/preflight.json":  "b5b4450a93282ee2a074cba0e335e7203c6e7d4d665ca16bf698c4099ec5d365",
+                            "lab-w07/prepared.json":  "f31326b0cc2b3dc5500961409550408eba54ef2116ff5d1ce1c93830c296b307",
+                            "lab-w07/result.json":  "b78ffcc4fdc0dad673d67ff7f5b1e46b6aad79c0c835d328b96a9fb0f58bd6fe",
+                            "lab-w07/schema.json":  "dc34c04ce2442b24e991d3258e8752369eef0d74ad3515b77fd51821e9989e21",
+                            "lab-w08/preflight.json":  "5a596e403ae12a52d9ba3f6e1a3269eaec4313e0a15262686ecabcd604e4af2f",
+                            "lab-w08/prepared.json":  "1890a4843aa975283589228686e588ac0d99428d7c62c8f91824c71e8a902e32",
+                            "lab-w08/result.json":  "daf89ce1744b99e85a5bd25d4b0d224181027e2d23bbcf8f42b5d32853fef0d8",
+                            "lab-w08/schema.json":  "d0475b62e5d84108927c22363b2ad5dc8909387572728daf2c88c4d370798406"
+                        },
+    "DDL_required":  false,
+    "os":  {
+               "pid":  12468,
+               "launcher_pid":  12736,
+               "bind":  "127.0.0.1",
+               "port":  3317,
+               "uuid":  "9de8e5fd-ee9e-11f1-ad46-0250ee2ea75b",
+               "config_sha256":  "999140B0FA42C08BCB0BE00E941992AF964220B5CDCF114A7F2087183942D21E"
+           }
+}

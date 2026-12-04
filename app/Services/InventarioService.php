@@ -499,16 +499,7 @@ class InventarioService
         }
     }
 
-    /**
-     * ANULACIÓN DE FACTURA: devuelve al inventario todo lo consumido por una
-     * venta. Espejo de descontarPorVenta():
-     *  - Productos físicos: regresan las unidades.
-     *  - Insumos fraccionables: regresa el volumen (si el frasco abierto se
-     *    "llena", se reconstruye la unidad física).
-     * Los lotes se reponen sobre el lote MÁS RECIENTE (retorno LIFO): el sistema
-     * no guarda el lote exacto de cada consumo, por lo que la reposición es
-     * agregada y mantiene consistentes artículo y totales de lote.
-     */
+    /** Bloqueos de los efectos originales; no acredita elegibilidad para restituir. */
     public function bloquearEfectosVenta($venta): void
     {
         $this->bloquearUsuarios([auth()->id()]);
@@ -526,80 +517,21 @@ class InventarioService
             }
             return;
         }
-        // Los cálculos y el lote de devolución se conservan; solo sincronización.
+        // Solo sincronización; estos locks no autorizan una restitución heredada.
         $this->bloquearArticulos(array_map(fn ($op) => $op[0]->id, $this->operacionesVenta($venta)));
     }
 
     public function revertirPorVenta($venta): void
     {
         $this->bloquearEfectosVenta($venta);
-        foreach($this->operacionesVenta($venta) as [$item]) if((int)$item->inventory_representation_version===2)
-            throw new ContabilidadException('Devolución versión 2 bloqueada hasta H04-B; no se inventan lotes ni costos.');
-        // No devolver una receta/cantidad que carece de salida original documentada.
-        $esperado = [];
-        $volumenEsperado = [];
-        foreach ($this->operacionesVenta($venta) as [$item, $cantidad, $insumo]) {
-            $fraccionable = $item->is_fractionable && (float) $item->total_volume > 0;
-            $unidades = $fraccionable && $insumo ? $cantidad / (float) $item->total_volume : $cantidad;
-            // Un producto vendido directamente sale por envases, no por volumen BOM.
-            $esperado[$item->id] = ($esperado[$item->id] ?? 0) + round($unidades, 4);
-            if ($fraccionable) {
-                $volumenEsperado[$item->id] = ($volumenEsperado[$item->id] ?? 0)
-                    + round($insumo ? $cantidad : $cantidad * (float) $item->total_volume, 4);
-            }
-        }
-        $movimientos = StockLedger::where('referencia_tipo', 'venta')->where('referencia_id', $venta->id)
-            ->orderBy('id')->lockForUpdate()->get();
-        $original = [];
-        $volumenOriginal = [];
-        foreach ($movimientos as $movimiento) {
-            if ($movimiento->origen === StockLedger::ORIGEN_REVERSION_VENTA) {
-                throw new ContabilidadException('La venta ya tiene una devolución de inventario registrada.');
-            }
-            if ($movimiento->origen === StockLedger::ORIGEN_VENTA && $movimiento->movimiento === 'salida') {
-                $original[$movimiento->item_id] = ($original[$movimiento->item_id] ?? 0) - (float) $movimiento->cantidad;
-                if ($movimiento->volumen !== null) {
-                    $volumenOriginal[$movimiento->item_id] = ($volumenOriginal[$movimiento->item_id] ?? 0) - (float) $movimiento->volumen;
-                }
-            }
-        }
-        foreach (array_unique(array_merge(array_keys($esperado), array_keys($original))) as $id) {
-            if (! array_key_exists($id, $esperado) || ! array_key_exists($id, $original)
-                || abs($esperado[$id] - $original[$id]) > 0.00001
-                || (isset($volumenEsperado[$id]) && (! isset($volumenOriginal[$id]) || abs($volumenEsperado[$id] - $volumenOriginal[$id]) > 0.00001))) {
-                throw new ContabilidadException('La devolución no coincide con las salidas originales. Requiere conciliación de inventario.');
-            }
-        }
-        // Contexto de trazabilidad para el Kárdex inmutable
-        $contexto = [
-            'origen' => StockLedger::ORIGEN_REVERSION_VENTA,
-            'referencia_tipo' => 'venta',
-            'referencia_id' => $venta->id,
-        ];
 
-        foreach ($venta->detalles as $detalle) {
-            if ($detalle->item_id != null) {
-                $this->revertirProductoFisico($detalle->item_id, (float) $detalle->quantity, $contexto);
-            }
-
-            if ($detalle->service_id != null) {
-                // La reversión usa la MISMA fuente de verdad que el descuento
-                // (consumo real fotografiado o fórmula estándar), garantizando
-                // exactitud aunque la fórmula del catálogo cambie a posteriori.
-                foreach ($this->consumosDeDetalle($detalle) as $consumo) {
-                    $cantidadDevuelta = $consumo['cantidad'] * (float) $detalle->quantity;
-                    $articulo = $consumo['articulo'];
-
-                    // Espejo exacto del descuento: insumos fraccionables por
-                    // volumen; el resto por unidades.
-                    if ($articulo->is_fractionable && (float) $articulo->total_volume > 0) {
-                        $this->revertirVolumen($articulo, $cantidadDevuelta, $contexto);
-                    } else {
-                        $this->revertirProductoFisico($articulo->id, $cantidadDevuelta, $contexto);
-                    }
-                }
-            }
-        }
+        // F1a / DEC-03: el legado no conserva asignaciones históricas de lotes
+        // ni evidencia de recepción. Cantidades o costos coincidentes no bastan.
+        // V2 restituye por su servicio y contrato propios; no hay fallback aquí.
+        throw new ContabilidadException(
+            'La restitución de inventario de esta venta está bloqueada: el mecanismo heredado no acredita '
+            .'los lotes consumidos ni la recepción física. Requiere conciliación y una restitución documentada.'
+        );
     }
 
     protected function revertirProductoFisico(int $itemId, float $cantidad, ?array $contexto = null): void

@@ -1,0 +1,30 @@
+{
+  "run": "LAB-W11-0001",
+  "status": "hypothesis_recorded_before_cancellation",
+  "currency": "NIO",
+  "formula": "After purchases 5*20 and 5*50, sale 2*20, balance=(100-40+250)=310 over 8 units. Legacy return=2*38.75=77.50. Reverse CMV=40. Ledger=387.50; inventory GL=350; ledger minus GL=37.50.",
+  "initial_purchase": {"units": 5, "unit_cost": "20.000000", "value_cents": 10000},
+  "sale": {"units": 2, "unit_price": "100.00", "discount": "0.00", "payment_cents": 20000, "historical_COGS_cents": 4000},
+  "later_purchase": {"units": 5, "unit_cost": "50.000000", "value_cents": 25000},
+  "before_cancellation": {
+    "units": 8, "ledger_value_cents": 31000, "average": "38.750000", "inventory_GL_cents": 31000,
+    "first_lot_available": "3.0000", "recent_lot_available": "5.0000", "lot_cost_tags_cents": 31000
+  },
+  "expected_legacy_after": {
+    "units": 10, "returned_units": "2.0000", "return_unit_cost": "38.750000", "return_value_cents": 7750,
+    "ledger_value_cents": 38750, "ledger_average": "38.750000", "article_average": "38.750000",
+    "first_lot_available": "3.0000", "recent_lot_available": "7.0000", "lot_cost_tags_cents": 41000,
+    "reverse_CMV_cents": 4000, "inventory_GL_cents": 35000, "ledger_minus_GL_cents": 3750,
+    "lot_cost_tags_minus_ledger_cents": 2250, "lot_cost_tags_minus_GL_cents": 6000,
+    "hypothesized_classification": "B"
+  },
+  "rounding": {"unit_cost_scale": 6, "value_scale": 2, "quantity_scale": 4},
+  "physical_return_fixture": {
+    "reference": "LAB-W11-0001-SYNTHETIC-RETURN",
+    "units": 2, "declared_physically_returned": true, "synthetic_only": true,
+    "description": "Only for this laboratory fixture, the two sold units are declared returned. This is not proof of business receipt or historical lot identity.",
+    "historical_lot_identity_claimed": false
+  },
+  "correction_authorized": false,
+  "H04_B_enabled": false
+}

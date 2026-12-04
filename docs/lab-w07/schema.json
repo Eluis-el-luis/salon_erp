@@ -1,0 +1,186 @@
+{
+    "status":  "created",
+    "ddl_sha256":  "53b1641f0fe0ab6a01f794b86c8657b1893aa9e52c03b1ef913f6f8b68643cc8",
+    "tables":  [
+                   {
+                       "TABLE_NAME":  "appointments",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "asientos_contables",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "attendances",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "cash_sessions",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "centros_costo",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "clients",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "cuentas_contables",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "cuentas_por_pagar",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "detalle_asientos",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "employees",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "items",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "leave_applications",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "leave_types",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "lotes",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "mermas",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "monedas",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "notifications",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "pagos",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "pagos_proveedor",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "payroll_runs",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "payrolls",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "periodos_contables",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "providers",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "purchase_invoice_lines",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "purchase_invoices",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "salary_slip_details",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "salary_slips",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "salary_structure_details",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "salary_structures",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "sale_details",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "sales",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "service_variants",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "services",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "shifts",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "stock_ledger_entries",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "tipos_cambio",
+                       "ENGINE":  "InnoDB"
+                   },
+                   {
+                       "TABLE_NAME":  "users",
+                       "ENGINE":  "InnoDB"
+                   }
+               ],
+    "foreign_keys":  56,
+    "historical_unchanged":  true,
+    "provision":  {
+                      "version":  "8.4.3",
+                      "port":  3317,
+                      "datadir":  "E:\\salon-lab-w01\\data\\",
+                      "uuid":  "9de8e5fd-ee9e-11f1-ad46-0250ee2ea75b",
+                      "db":  "salon_lab_core",
+                      "account":  "lab_w01_provision@127.0.0.1",
+                      "engine":  "InnoDB",
+                      "sql_mode":  "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+                      "partial_revokes":  1,
+                      "bind_address":  "127.0.0.1",
+                      "active_role":  "NONE",
+                      "tmpdir":  "E:/salon-lab-w01/tmp",
+                      "log_error":  "E:\\salon-lab-w01\\logs\\mysql-error.log",
+                      "pid_file":  "E:/salon-lab-w01/run/mysqld.pid",
+                      "log_bin":  0,
+                      "local_infile":  0,
+                      "secure_file_priv":  "NULL",
+                      "named_pipe":  0,
+                      "shared_memory":  0,
+                      "grants":  [
+                                     "GRANT USAGE ON *.* TO `lab_w01_provision`@`127.0.0.1`",
+                                     "GRANT SELECT, INSERT, CREATE, REFERENCES ON `salon_lab_core`.* TO `lab_w01_provision`@`127.0.0.1`",
+                                     "GRANT ALTER ON `salon_lab_core`.`periodos_contables` TO `lab_w01_provision`@`127.0.0.1`",
+                                     "GRANT ALTER ON `salon_lab_core`.`providers` TO `lab_w01_provision`@`127.0.0.1`",
+                                     "GRANT ALTER ON `salon_lab_core`.`purchase_invoices` TO `lab_w01_provision`@`127.0.0.1`"
+                                 ]
+                  },
+    "existing_tables_altered":  false,
+    "grants_changed":  false
+}
