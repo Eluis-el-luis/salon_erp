@@ -1,0 +1,40 @@
+{
+    "sequence":  7,
+    "stage":  "SERVICE",
+    "status":  "OBSERVED",
+    "data":  {
+                 "command":  "SERVICE",
+                 "argv":  [
+                              "/usr/bin/timeout",
+                              "--signal=TERM",
+                              "3s",
+                              "/usr/bin/systemctl",
+                              "show",
+                              "w15-mysql.service",
+                              "-p",
+                              "MainPID",
+                              "-p",
+                              "ActiveState",
+                              "-p",
+                              "SubState",
+                              "-p",
+                              "Result",
+                              "-p",
+                              "User",
+                              "-p",
+                              "PrivateNetwork",
+                              "-p",
+                              "ExecMainStatus",
+                              "-p",
+                              "ExecStart",
+                              "-p",
+                              "TimeoutStopUSec"
+                          ],
+                 "exit":  0,
+                 "stdout":  "TimeoutStopUSec=1min 30s\nMainPID=380\nResult=success\nExecMainStatus=0\nExecStart={ path=/usr/sbin/mysqld ; argv[]=/usr/sbin/mysqld --defaults-file=/etc/w15/mysql.cnf ; ignore_errors=no ; start_time=[Sun 2026-12-06 10:05:59 UTC] ; stop_time=[n/a] ; pid=380 ; code=(null) ; status=0/0 }\nUser=mysql-w15\nPrivateNetwork=yes\nActiveState=active\nSubState=running\n",
+                 "stderr":  "",
+                 "bytes_seen":  353,
+                 "truncated":  false,
+                 "elapsed_seconds":  0.36693620681762695
+             }
+}

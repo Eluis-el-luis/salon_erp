@@ -1,0 +1,9 @@
+{
+    "run_id":  "P2R3-7816F10B10E04ABD9740D887962AC16C",
+    "status":  "BLOCKED",
+    "error":  {
+                  "class":  "Error",
+                  "message":  "Call to undefined function ctype_digit()"
+              },
+    "writes_executed":  0
+}

@@ -1,0 +1,9 @@
+{
+    "passed": true,
+    "test_assertions": 910,
+    "metadata_assertions_on_synthetic_fixtures": 471459,
+    "ddl_positions_tested": 178,
+    "SQL_executed": 0,
+    "PDO_drivers": 0,
+    "warning": "Metadata doubles and retained 8.4.3 expression fixture, not SQL acceptance on 8.4.13"
+}

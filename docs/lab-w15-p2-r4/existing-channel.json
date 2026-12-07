@@ -1,0 +1,18 @@
+{
+    "credentials_read":  false,
+    "backend_rebuilt":  false,
+    "bytes_sent":  1,
+    "guest_commands_sent":  0,
+    "SQL":  false,
+    "fresh_prompt_observed":  false,
+    "server_pid":  11600,
+    "client_closed":  true,
+    "utc":  "2026-12-06T09:10:43.0063848Z",
+    "sanitized_tail":  "",
+    "received_characters":  0,
+    "endpoint_accredited":  true,
+    "run_id":  "P2R4-6836A18116524600AADA826A1A188E47",
+    "status":  "NO_RELIABLE_FRESH_PROMPT_GUEST_READS_OMITTED",
+    "elapsed_seconds":  5.0911724,
+    "VM_action":  false
+}

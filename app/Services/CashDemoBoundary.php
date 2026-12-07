@@ -21,9 +21,9 @@ final class CashDemoBoundary
     private ?CashDemoContext $context = null;
     private \WeakMap $attached;
 
-    public function __construct() { $this->attached = new \WeakMap; }
-    public function state(): string { return $this->state; }
-    public function active(): bool { return $this->state !== 'closed'; }
+    public function __construct(private readonly ?\App\Services\CashDemoDurable\Bridge $durable = null) { $this->attached = new \WeakMap; }
+    public function state(): string { return $this->durable ? ($this->durable->active() ? 'durable' : 'closed') : $this->state; }
+    public function active(): bool { return $this->durable ? $this->durable->active() : $this->state !== 'closed'; }
     public static function contractHash(): string
     {
         return hash('sha256', 'F1C-DEMO/1:trusted-scope;bound-transport;early-coordinator;entry-and-sink;exact-query-manifest;no-external-proof-no-authority');
@@ -54,6 +54,7 @@ final class CashDemoBoundary
     }
     public function arm(Connection $connection, CashDemoAuthority $authority): void
     {
+        if ($this->durable) $this->reject('El protocolo durable no admite armado v1 ni sessionId=0.');
         if (! app()->environment('testing') || config('salon.cash_refund.demo_boundary_enabled', false) !== true
             || $this->active() || $connection->transactionLevel() !== 0) $this->reject('No se puede armar la frontera.');
         if (config('salon.inventory_fractional_v2', false) === true || config('salon.shared_services.enabled', false) === true
@@ -105,8 +106,9 @@ final class CashDemoBoundary
             else $this->state = 'draining';
         }
     }
-    public function requireContext(Connection $connection, ?CashDemoOperation $operation = null, ?int $session = null): CashDemoContext
+    public function requireContext(Connection $connection, ?CashDemoOperation $operation = null, ?int $session = null): CashDemoContext|\App\Services\CashDemoDurable\Context
     {
+        if ($this->durable) return $this->durable->context($connection, $operation, $session);
         if ($this->state !== 'armed' || ! $this->context) $this->reject('F1c exige contexto de demostración acreditado.');
         $this->sameConnection($connection);
         if (($operation && $this->context->operation !== $operation) || ($session !== null && $session !== $this->scope->sessionId)) $this->reject('Operación o fondo fuera del contexto.');
@@ -115,6 +117,7 @@ final class CashDemoBoundary
     }
     public function recordOpenedSession(SesionCaja $session): void
     {
+        if ($this->durable) { $this->durable->bindSession($session); return; }
         $context = $this->requireContext($session->getConnection(), CashDemoOperation::Open);
         if ($this->scope->sessionId !== 0 || ! $session->wasRecentlyCreated || (int) $session->user_id !== $context->actorId
             || (int) $session->getRawOriginal('cash_refund_version') !== 1) $this->reject('Apertura sin origen nuevo acreditado.');
@@ -127,6 +130,7 @@ final class CashDemoBoundary
     }
     public function query(Connection $connection, string $sql, array $bindings): void
     {
+        if ($this->durable) { $this->durable->query($connection, $sql, $bindings); return; }
         if (! $this->active()) return;
         $context = $this->requireContext($connection);
         if (preg_match('/(?:;|\/\*|--|#)|^\s*(?:drop|truncate|alter|create|grant|revoke|call|load|with)\b/i', $sql)) $this->reject('SQL fuera del contrato de demostración.');
@@ -137,6 +141,7 @@ final class CashDemoBoundary
     }
     public function model(Model $model, string $event): void
     {
+        if ($this->durable) { $this->durable->model($model, $event); return; }
         if (! $this->active()) return;
         $context = $this->requireContext($model->getConnection());
         if ($context->connection->transactionLevel() === 0) $this->reject('Modelo sin transacción exterior.');

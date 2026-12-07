@@ -1,0 +1,17 @@
+{
+    "run_id":  "P2R6-96112116DAF7436EBA4D3363B4AF3D9D",
+    "diagnostic":  {
+                       "raw_sha256":  "ea86ca47c95f8171d438d639849e92a35884871cb1d7a1a4d420bd0d8598acd7",
+                       "scope":  "bounded sanitized post-authentication only",
+                       "sanitized_tail":  "\u003cLONG_TOKEN_OR_BASE64_REDACTED\u003e\u003c0x0A\u003e\u003c0x0A\u003eW15R6|P2R6-96112116DAF7436EBA4D3363B4AF3D9D|FRAME6|\u003cLONG_TOKEN_OR_BASE64_REDACTED\u003e\u003c0x0A\u003e\u003c0x0A\u003eW15R6|P2R6-96112116DAF7436EBA4D3363B4AF3D9D|FRAME7|\u003cLONG_TOKEN_OR_BASE64_REDACTED\u003e\u003c0x0A\u003e\u003c0x0A\u003eW15R6|P2R6-96112116DAF7436EBA4D3363B4AF3D9D|FRAME8|\u003cLONG_TOKEN_OR_BASE64_REDACTED\u003e\u003c0x0A\u003e\u003c0x0A\u003eW15R6|P2R6-96112116DAF7436EBA4D3363B4AF3D9D|FRAME9|\u003cLONG_TOKEN_OR_BASE64_REDACTED\u003e\u003c0x0A\u003e",
+                       "recorded":  true,
+                       "redaction":  "Sensitive labelled values and long tokens/base64 redacted; control bytes shown as hex",
+                       "raw_character_count":  12052
+                   },
+    "utc":  "2026-12-06T10:08:04.7904500Z",
+    "type":  "System.Management.Automation.RuntimeException",
+    "operations_repeated":  false,
+    "directories_accepted":  false,
+    "error":  "R6 missing/incomplete acknowledgement HEALTH_ACK",
+    "channel_accepted":  true
+}

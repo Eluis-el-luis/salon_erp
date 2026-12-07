@@ -1,0 +1,12 @@
+{
+  "run_id": "P2R7-F56459E233E74544B47BE70020A412E2",
+  "utc": "2026-12-06T10:23:21.528078+00:00",
+  "VM_UUID": "54302c6b-b278-4411-aa44-07b6283e9a90",
+  "VDI_UUID": "a0b32a29-412d-4054-ab7f-725b0b3de13b",
+  "scope": "HOST_OBSERVATION_AND_EXISTING_CHANNEL_RECONCILIATION_ONLY_OFFLINE_SPLIT_PROBES",
+  "SQL": false,
+  "start_shutdown_reset_force_or_KILL": false,
+  "reconfigure_UART": false,
+  "repeat_R6_or_PROCESS_reads": false,
+  "prior_files_verified": 1221
+}

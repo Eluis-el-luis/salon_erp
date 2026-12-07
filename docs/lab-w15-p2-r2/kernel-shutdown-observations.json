@@ -1,0 +1,15 @@
+{
+  "source": "Manual inspection of real VGA screenshots captured during authorized orderly closure; not an inference about R1",
+  "observations": [
+    "rcu: INFO: rcu_preempt self-detected stall on CPU",
+    "watchdog: BUG: soft lockup - CPU#1 stuck for 213s",
+    "w15-mysql.service: State stop-sigterm timed out. Killing."
+  ],
+  "screenshots": {
+    "vga-close-check.tmp.png": "c947a2e5a9934be2edde38102e92ec7bbe92da95c76e685c474a4cad558b6dfc",
+    "vga-shutdown-progress-02.png": "adaa0d1f4adc82a474fb3055abbc1ef2ea4a7aab76252118806ebbd9abe1793b"
+  },
+  "cause": "Not determined; no kernel/Guest Additions/VirtualBox configuration changes made",
+  "hypervisor_force_used": false,
+  "guest_password_typed_on_VGA": false
+}

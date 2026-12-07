@@ -1,0 +1,180 @@
+00:00:01.960126 NEM: WHvCapabilityCodeFeatures             = 0x000000000000007f
+00:00:01.960135 NEM:                           PartialUnmap: 1
+00:00:01.960139 NEM:                     LocalApicEmulation: 1
+00:00:01.960146 NEM:                                  Xsave: 1
+00:00:01.960151 NEM:                      DirtyPageTracking: 1
+00:00:01.960156 NEM:                     SpeculationControl: 1
+00:00:01.960160 NEM:                         ApicRemoteRead: 1
+00:00:01.960165 NEM:                            IdleSuspend: 1
+00:00:01.960169 NEM:                VirtualPciDeviceSupport: 0
+00:00:01.960174 NEM:                           IommuSupport: 0
+00:00:01.960178 NEM:                         VpHotAddRemove: 0
+00:00:01.960189 NEM: Supported xsave features: 0x383f
+00:00:01.960194 NEM:                           XsaveSupport: 1
+00:00:01.960198 NEM:                        XsaveoptSupport: 1
+00:00:01.960203 NEM:                             AvxSupport: 1
+00:00:01.960208 NEM:                            Avx2Support: 1
+00:00:01.960212 NEM:                             FmaSupport: 1
+00:00:01.960217 NEM:                             MpxSupport: 1
+00:00:01.960221 NEM:                          Avx512Support: 0
+00:00:01.960226 NEM:                        Avx512DQSupport: 0
+00:00:01.960231 NEM:                        Avx512BWSupport: 0
+00:00:01.960235 NEM:                        Avx512VLSupport: 0
+00:00:01.960240 NEM:                       XsaveCompSupport: 1
+00:00:01.960244 NEM:                 XsaveSupervisorSupport: 1
+00:00:01.960249 NEM:                            Xcr1Support: 1
+00:00:01.960253 NEM:                    Avx512BitalgSupport: 0
+00:00:01.960258 NEM:                      Avx512IfmaSupport: 0
+00:00:01.960262 NEM:                      Avx512VBmiSupport: 0
+00:00:01.960267 NEM:                     Avx512VBmi2Support: 0
+00:00:01.960271 NEM:                      Avx512VnniSupport: 0
+00:00:01.960276 NEM:                            GfniSupport: 0
+00:00:01.960280 NEM:                            VaesSupport: 0
+00:00:01.960285 NEM:                 Avx512VPopcntdqSupport: 0
+00:00:01.960289 NEM:                      VpclmulqdqSupport: 0
+00:00:01.960294 NEM:                      Avx512Bf16Support: 0
+00:00:01.960298 NEM:              Avx512Vp2IntersectSupport: 0
+00:00:01.960303 NEM:                      Avx512Fp16Support: 0
+00:00:01.960307 NEM:                             XfdSupport: 0
+00:00:01.960312 NEM:                         AmxTileSupport: 0
+00:00:01.960316 NEM:                         AmxBf16Support: 0
+00:00:01.960321 NEM:                         AmxInt8Support: 0
+00:00:01.960325 NEM:                         AvxVnniSupport: 0
+00:00:01.960330 NEM: Supported exception exit bitmap: 0xf7dfb
+00:00:01.960338 NEM: WHvCapabilityCodeProcessorVendor      = 1 - Intel
+00:00:01.960349 NEM: WHvCapabilityCodeProcessorFeatures    = 0x100178cfe7f7859f
+00:00:01.960355 NEM:                            Sse3Support: 1
+00:00:01.960359 NEM:                        LahfSahfSupport: 1
+00:00:01.960364 NEM:                           Ssse3Support: 1
+00:00:01.960368 NEM:                          Sse4_1Support: 1
+00:00:01.960378 NEM:                          Sse4_2Support: 1
+00:00:01.960383 NEM:                           Sse4aSupport: 0
+00:00:01.960388 NEM:                             XopSupport: 0
+00:00:01.960392 NEM:                          PopCntSupport: 1
+00:00:01.960397 NEM:                      Cmpxchg16bSupport: 1
+00:00:01.960401 NEM:                       Altmovcr8Support: 0
+00:00:01.960406 NEM:                           LzcntSupport: 1
+00:00:01.960410 NEM:                     MisAlignSseSupport: 0
+00:00:01.960415 NEM:                          MmxExtSupport: 0
+00:00:01.960419 NEM:                        Amd3DNowSupport: 0
+00:00:01.960424 NEM:                ExtendedAmd3DNowSupport: 0
+00:00:01.960428 NEM:                         Page1GbSupport: 1
+00:00:01.960433 NEM:                             AesSupport: 1
+00:00:01.960438 NEM:                       PclmulqdqSupport: 1
+00:00:01.960442 NEM:                            PcidSupport: 1
+00:00:01.960447 NEM:                            Fma4Support: 0
+00:00:01.960451 NEM:                            F16CSupport: 1
+00:00:01.960456 NEM:                          RdRandSupport: 1
+00:00:01.960460 NEM:                        RdWrFsGsSupport: 1
+00:00:01.960465 NEM:                            SmepSupport: 1
+00:00:01.960469 NEM:              EnhancedFastStringSupport: 1
+00:00:01.960474 NEM:                            Bmi1Support: 1
+00:00:01.960478 NEM:                            Bmi2Support: 1
+00:00:01.960483 NEM:                              Reserved1: 0
+00:00:01.960488 NEM:                           MovbeSupport: 1
+00:00:01.960492 NEM:                          Npiep1Support: 1
+00:00:01.960497 NEM:                   DepX87FPUSaveSupport: 1
+00:00:01.960501 NEM:                          RdSeedSupport: 1
+00:00:01.960506 NEM:                             AdxSupport: 1
+00:00:01.960510 NEM:                   IntelPrefetchSupport: 1
+00:00:01.960515 NEM:                            SmapSupport: 1
+00:00:01.960519 NEM:                             HleSupport: 0
+00:00:01.960524 NEM:                             RtmSupport: 0
+00:00:01.960529 NEM:                          RdtscpSupport: 1
+00:00:01.960533 NEM:                      ClflushoptSupport: 1
+00:00:01.960538 NEM:                            ClwbSupport: 0
+00:00:01.960542 NEM:                             ShaSupport: 0
+00:00:01.960547 NEM:                X87PointersSavedSupport: 0
+00:00:01.960551 NEM:                         InvpcidSupport: 1
+00:00:01.960556 NEM:                            IbrsSupport: 1
+00:00:01.960560 NEM:                           StibpSupport: 1
+00:00:01.960565 NEM:                            IbpbSupport: 1
+00:00:01.960569 NEM:                              Reserved2: 0
+00:00:01.960574 NEM:                            SsbdSupport: 1
+00:00:01.960579 NEM:                 FastShortRepMovSupport: 0
+00:00:01.960583 NEM:                              Reserved3: 0
+00:00:01.960588 NEM:                                 RdclNo: 0
+00:00:01.960592 NEM:                         IbrsAllSupport: 0
+00:00:01.960597 NEM:                              Reserved4: 0
+00:00:01.960601 NEM:                                  SsbNo: 0
+00:00:01.960606 NEM:                                 RsbANo: 0
+00:00:01.960611 NEM:                              Reserved5: 0
+00:00:01.960615 NEM:                           RdPidSupport: 0
+00:00:01.960620 NEM:                            UmipSupport: 0
+00:00:01.960624 NEM:                           MdsNoSupport: 0
+00:00:01.960629 NEM:                         MdClearSupport: 1
+00:00:01.960634 NEM:                           TaaNoSupport: 0
+00:00:01.960638 NEM:                         TsxCtrlSupport: 0
+00:00:01.960643 NEM:                              Reserved6: 0
+00:00:01.960651 NEM: WHvCapabilityCodeProcessorClFlushSize = 2^8
+00:00:01.960657 NEM: Warning! Unknown capability 0x4 returning: 3f 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00:00:01.961371 NEM: Warning! Unknown capability 0x1003 returning: 3f 38 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00:00:01.961398 NEM: Warning! Unknown capability 0x1004 returning: f7 16 0d 8f 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00:00:01.961408 NEM: Warning! Unknown capability 0x1005 returning: 00 c2 eb 0b 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00:00:01.961415 NEM: Warning! Unknown capability 0x1006 returning: 02 00 00 00 00 00 00 00 9f 85 f7 e7 cf 78 01 10 00 00 00 00 00 00 00 00
+00:00:01.962569 NEM: Created partition 0000029070efa3d0. APIC emulation mode: VirtualBox
+00:00:01.962589 NEM: Adjusting APIC configuration from X2APIC to APIC max mode.  X2APIC is not supported by the WinHvPlatform API!
+00:00:01.962594 NEM: Disable Hyper-V if you need X2APIC for your guests!
+00:00:01.962869 NEM:
+00:00:01.962870 NEM: NEMR3Init: Snail execution mode is active!
+00:00:01.962870 NEM: Note! VirtualBox is not able to run at its full potential in this execution mode.
+00:00:01.962870 NEM:       To see VirtualBox run at max speed you need to disable all Windows features
+00:00:01.962871 NEM:       making use of Hyper-V.  That is a moving target, so google how and carefully
+00:00:01.962871 NEM:       consider the consequences of disabling these features.
+00:00:01.962871 NEM:
+00:00:01.971555 NEM: HvPartitionPropertyProcessorVendor=0x1 (1)
+00:00:01.971598 NEM: cbXSaveArea=960
+00:00:01.971622 NEM: Default XSAVE area returned by Hyper-V
+00:00:01.971825 NEM: Successfully set up partition (device handle 0000000000000afc, partition ID 0x5)
+00:00:02.015720 TM: GIP - CPU: iCpuSet=0x0 idCpu=0x0 idApic=0x0 iGipCpu=0x0 i64TSCDelta=0 enmState=3 u64CpuHz=2399999704(*) cErrors=0
+00:00:02.015727 TM: GIP - CPU: iCpuSet=0x1 idCpu=0x1 idApic=0x1 iGipCpu=0x1 i64TSCDelta=0 enmState=3 u64CpuHz=2399951638(*) cErrors=0
+00:00:02.015733 TM: GIP - CPU: iCpuSet=0x2 idCpu=0x2 idApic=0x2 iGipCpu=0x3 i64TSCDelta=0 enmState=3 u64CpuHz=2399999693(*) cErrors=0
+00:00:02.015738 TM: GIP - CPU: iCpuSet=0x3 idCpu=0x3 idApic=0x3 iGipCpu=0x2 i64TSCDelta=0 enmState=3 u64CpuHz=2400000481(*) cErrors=0
+00:00:02.017731 EMR3Init: fIemExecutesAll=false fGuruOnTripleFault=true
+00:00:03.305798   ACPI - Thermal Mon. & Soft. Clock Ctrl.                 = 0 (1)
+00:00:03.306598 Changing the VM state from 'CREATING' to 'CREATED'
+00:00:03.308943 Changing the VM state from 'CREATED' to 'POWERING_ON'
+00:00:03.309705 Changing the VM state from 'POWERING_ON' to 'RUNNING'
+00:00:03.315301 VMMDev: Guest Log: BIOS: VirtualBox 7.2.6
+00:00:03.427660 VMMDev: Guest Log: CPUID EDX: 0x178bfbff
+00:00:03.428584 VMMDev: Guest Log: BIOS: No PCI IDE controller, not probing IDE
+00:00:03.431173 VMMDev: Guest Log: BIOS: AHCI 0-P#0: PCHS=16383/16/63 LCHS=1024/255/63 0x0000000002800000 sectors
+00:00:06.319919 VMMDev: Guest Log: BIOS: Boot : bseqnr=1, bootseq=0002
+00:00:06.363944 VMMDev: Guest Log: BIOS: Booting from Hard Disk...
+00:00:17.520889 MsrExit/0: 0010:ffffffff8607e783/LM: RDMSR c0011029 -> 00000000 / VERR_CPUM_RAISE_GP_0
+00:00:32.450943 VMMDev: Guest Log: vboxguest: host-version: 7.2.6r172322 0x8000000f
+00:00:32.464103 VMMDev: Guest Log: vbg_heartbeat_init: Setting up heartbeat to trigger every 2000 milliseconds
+00:07:25.252165 Changing the VM state from 'RUNNING' to 'SUSPENDING'
+00:07:26.355837 Changing the VM state from 'SUSPENDING' to 'SUSPENDED'
+00:07:26.356649 Changing the VM state from 'SUSPENDED' to 'RESUMING'
+00:07:26.359055 Changing the VM state from 'RESUMING' to 'RUNNING'
+00:07:26.425585 Changing the VM state from 'RUNNING' to 'SUSPENDING'
+00:07:26.511382 Changing the VM state from 'SUSPENDING' to 'SUSPENDED'
+00:07:26.512503 Changing the VM state from 'SUSPENDED' to 'RESUMING'
+00:07:26.514849 Changing the VM state from 'RESUMING' to 'RUNNING'
+00:16:26.291030 ACPI: Entering S5 power state (power down)
+00:16:26.291183 Changing the VM state from 'RUNNING' to 'POWERING_OFF'
+00:16:26.291735 0000029135cf0380 ffffffff 00000005 ffffffff VrSy         57678335954       599932015941      0 2-ACTIVE                  ACPI PM
+00:16:26.326002 Changing the VM state from 'POWERING_OFF' to 'OFF'
+00:16:26.334657 Changing the VM state from 'OFF' to 'DESTROYING'
+00:16:26.335679 /Devices/vga/VMSVGA/FifoErrors                     0 times
+00:16:26.336176 /Devices/vga/VMSVGA/Reg/GmrDescriptorWrite/Errors         0 times
+00:16:26.340480 /PDM/CritSects/00-VERR_INTERRUPTED                 0 times
+00:16:26.340487 /PDM/CritSects/00-VERR_TIMEOUT                     0 times
+00:16:26.341452 /PDM/CritSects/acpi#0/ContentionR3                 0 times
+00:16:26.341459 /PDM/CritSects/acpi#0/ContentionR3Wait             0 ticks/time (           0 ticks,       0 times, max         0, min      -1)
+00:16:26.341467 /PDM/CritSects/acpi#0/ContentionRZLock             0 times
+00:16:26.341473 /PDM/CritSects/acpi#0/ContentionRZLockBusy         0 times
+00:16:26.341480 /PDM/CritSects/acpi#0/ContentionRZUnlock           0 times
+00:16:26.341488 /PDM/CritSects/acpi#0/ContentionRZWait             0 ticks/time (           0 ticks,       0 times, max         0, min      -1)
+00:16:26.341733 /PDM/CritSectsRw/00-Excl-VERR_INTERRUPTED          0 times
+00:16:26.341740 /PDM/CritSectsRw/00-Excl-VERR_TIMEOUT              0 times
+00:16:26.341755 /PDM/CritSectsRw/00-Shared-VERR_INTERRUPTED         0 times
+00:16:26.341762 /PDM/CritSectsRw/00-Shared-VERR_TIMEOUT            0 times
+00:16:26.342701 /PGM/PhysHandlerTree/ErrorsAllocatorR3             0 times
+00:16:26.342710 /PGM/PhysHandlerTree/ErrorsTree                    0 times
+00:16:26.343614 /SELM/LoadHidSel/GstReadErrors                     0 times
+00:16:26.348949 NEM: Destroying partition 0000029070efa3d0 with its 2 VCpus...
+00:16:26.512037 vmmR3LogFlusher: Terminating (VERR_OBJECT_DESTROYED)
+00:16:26.512222 Changing the VM state from 'DESTROYING' to 'TERMINATED'
+00:16:26.512419 VBoxHeadless: processEventQueue: VERR_INTERRUPTED, termination requested

@@ -1,0 +1,48 @@
+00:00:03.114583   ACPI - Thermal Mon. & Soft. Clock Ctrl.                 = 0 (1)
+00:00:03.114746   MONITOR_MITG_NO - No MONITOR/UMONITOR power issues      = 0 (0)
+00:00:03.114927   ProcPwrRep - Core power reporting interface support     = 0 (0)
+00:00:03.114929   RAPL - Running average power limit                      = 0 (0)
+00:00:03.115329 Changing the VM state from 'CREATING' to 'CREATED'
+00:00:03.117674 Changing the VM state from 'CREATED' to 'POWERING_ON'
+00:00:03.118261 Changing the VM state from 'POWERING_ON' to 'RUNNING'
+00:00:03.123952 VMMDev: Guest Log: BIOS: VirtualBox 7.2.6
+00:00:03.234471 VMMDev: Guest Log: CPUID EDX: 0x178bfbff
+00:00:03.236157 VMMDev: Guest Log: BIOS: No PCI IDE controller, not probing IDE
+00:00:03.241171 VMMDev: Guest Log: BIOS: AHCI 0-P#0: PCHS=16383/16/63 LCHS=1024/255/63 0x0000000002800000 sectors
+00:00:06.119865 VMMDev: Guest Log: BIOS: Boot : bseqnr=1, bootseq=0002
+00:00:06.163789 VMMDev: Guest Log: BIOS: Booting from Hard Disk...
+00:00:17.933271 MsrExit/0: 0010:ffffffffa267e783/LM: RDMSR c0011029 -> 00000000 / VERR_CPUM_RAISE_GP_0
+00:00:33.276926 VMMDev: Guest Log: vboxguest: host-version: 7.2.6r172322 0x8000000f
+00:00:33.292666 VMMDev: Guest Log: vbg_heartbeat_init: Setting up heartbeat to trigger every 2000 milliseconds
+00:52:54.750633 ACPI: Entering S5 power state (power down)
+00:52:54.750785 Changing the VM state from 'RUNNING' to 'POWERING_OFF'
+00:52:54.750817 ****************** Guest state at power off for VCpu 1 ******************
+00:52:54.751155 ************** End of Guest state at power off for VCpu 1 ***************
+00:52:54.751190 ****************** Guest state at power off for VCpu 0 ******************
+00:52:54.753781 000001d75d660380 ffffffff 00000005 ffffffff VrSy         86622462050       599932015941      0 2-ACTIVE                  ACPI PM
+00:52:54.754095 ************** End of Guest state at power off ***************
+00:52:54.761965 PDMR3PowerOff: 7 433 425 ns run time
+00:52:54.762014 Changing the VM state from 'POWERING_OFF' to 'OFF'
+00:52:54.764420 Console::powerDown(): A request to power off the VM has been issued (mMachineState=Stopping, InUninit=0)
+00:52:54.773266 Changing the VM state from 'OFF' to 'DESTROYING'
+00:52:54.775199 /Devices/vga/VMSVGA/FifoErrors                     0 times
+00:52:54.776586 /Devices/vga/VMSVGA/Reg/GmrDescriptorWrite/Errors         0 times
+00:52:54.797324 /PDM/CritSects/00-VERR_INTERRUPTED                 0 times
+00:52:54.797337 /PDM/CritSects/00-VERR_TIMEOUT                     0 times
+00:52:54.798081 /PDM/CritSects/acpi#0/ContentionR3                 0 times
+00:52:54.798088 /PDM/CritSects/acpi#0/ContentionR3Wait             0 ticks/time (           0 ticks,       0 times, max         0, min      -1)
+00:52:54.798096 /PDM/CritSects/acpi#0/ContentionRZLock             0 times
+00:52:54.798103 /PDM/CritSects/acpi#0/ContentionRZLockBusy         0 times
+00:52:54.798110 /PDM/CritSects/acpi#0/ContentionRZUnlock           0 times
+00:52:54.798117 /PDM/CritSects/acpi#0/ContentionRZWait             0 ticks/time (           0 ticks,       0 times, max         0, min      -1)
+00:52:54.798442 /PDM/CritSectsRw/00-Excl-VERR_INTERRUPTED          0 times
+00:52:54.798448 /PDM/CritSectsRw/00-Excl-VERR_TIMEOUT              0 times
+00:52:54.798462 /PDM/CritSectsRw/00-Shared-VERR_INTERRUPTED         0 times
+00:52:54.798470 /PDM/CritSectsRw/00-Shared-VERR_TIMEOUT            0 times
+00:52:54.799400 /PGM/PhysHandlerTree/ErrorsAllocatorR3             0 times
+00:52:54.799407 /PGM/PhysHandlerTree/ErrorsTree                    0 times
+00:52:54.800199 /SELM/LoadHidSel/GstReadErrors                     0 times
+00:52:55.013715 vmmR3LogFlusher: Terminating (VERR_OBJECT_DESTROYED)
+00:52:55.013879 Changing the VM state from 'DESTROYING' to 'TERMINATED'
+00:52:55.013908 Console: Machine state changed to 'PoweredOff'
+00:52:55.014091 VBoxHeadless: processEventQueue: VERR_INTERRUPTED, termination requested

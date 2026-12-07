@@ -1,0 +1,19 @@
+{
+  "status": "STOPPED_BEFORE_SQL",
+  "preserved_files": 938,
+  "changed_files": [],
+  "DDL_sent": 0,
+  "DDL_confirmed": 0,
+  "GRANT_REVOKE_sent": 0,
+  "ALTER_USER_sent": 0,
+  "fresh_SQL_preflight": false,
+  "payload_transfer_started": false,
+  "guest_directory_creation": "COMMAND_SENT_ACK_NOT_RECOGNIZED_EXISTENCE_UNCONFIRMED",
+  "VM_state": "poweroff",
+  "NICs": 0,
+  "UART": "off/disconnected",
+  "business_operations": 0,
+  "new_authorization_required_before_resume": true,
+  "profile_sha256": "7e727f26cb99545e11a83b96612131f709cf94e1c692bb82f6ac23903a44ac91",
+  "corrected_launcher_executed": false
+}

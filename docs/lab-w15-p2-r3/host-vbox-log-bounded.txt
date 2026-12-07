@@ -1,0 +1,10 @@
+00:00:03.118261 Changing the VM state from 'POWERING_ON' to 'RUNNING'
+00:00:03.123952 VMMDev: Guest Log: BIOS: VirtualBox 7.2.6
+00:00:03.234471 VMMDev: Guest Log: CPUID EDX: 0x178bfbff
+00:00:03.236157 VMMDev: Guest Log: BIOS: No PCI IDE controller, not probing IDE
+00:00:03.241171 VMMDev: Guest Log: BIOS: AHCI 0-P#0: PCHS=16383/16/63 LCHS=1024/255/63 0x0000000002800000 sectors
+00:00:06.119865 VMMDev: Guest Log: BIOS: Boot : bseqnr=1, bootseq=0002
+00:00:06.163789 VMMDev: Guest Log: BIOS: Booting from Hard Disk...
+00:00:17.933271 MsrExit/0: 0010:ffffffffa267e783/LM: RDMSR c0011029 -> 00000000 / VERR_CPUM_RAISE_GP_0
+00:00:33.276926 VMMDev: Guest Log: vboxguest: host-version: 7.2.6r172322 0x8000000f
+00:00:33.292666 VMMDev: Guest Log: vbg_heartbeat_init: Setting up heartbeat to trigger every 2000 milliseconds

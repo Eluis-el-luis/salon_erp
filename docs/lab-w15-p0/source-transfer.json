@@ -1,0 +1,8 @@
+{
+  "bundle_sha256": "e4b175af87a0098c14802ef7e349878d5807446ecf64184e0aa2a8b1cb02db81",
+  "manifest_sha256": "7308ad8e01452833aa269cde8629d0cba0b2ba6cbecbd848497deca1d929a309",
+  "files": 7238,
+  "runtime_packages": 86,
+  "bytes": 6246791,
+  "autoload_ready": false
+}

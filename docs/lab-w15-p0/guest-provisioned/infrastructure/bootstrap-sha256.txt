@@ -1,0 +1,15 @@
+4cb53580881e59e5389e1e3168bdfa1bdb7de25014b0511d9842ceee086dcdec  /opt/w15/bootstrap/w15-guest-accounts-reviewed.php
+0d83e561f4a696a67ff06548486fb79d3814d04a07c468ec6a17e3ab91be370c  /opt/w15/bootstrap/w15-guest-admin-r2.php
+a34e97060663a1c3ec2fd08c1515360cdfde71915a15e25f1572e16f119419da  /opt/w15/bootstrap/w15-guest-admin.php
+eb5bd8db3a5a711e6b4fd5e14768f05c4a06a6a7715ed9858918ff6a97cac336  /opt/w15/bootstrap/w15-guest-probe.php
+7e6159c23a329c35e0b912c8806eec798ae22dc865f6d3f297368daf254e2006  /opt/w15/bootstrap/w15-finalize-guest.sh
+94d6cb68ac118ca76915a9c6b2e5eda2607ea7638074582a4e2a30bdffaea434  /opt/w15/bootstrap/w15-finish-after-accounts.sh
+8a8210c184ad12718ca25583770215ec9b933a790e929c45ea940f98256eebde  /opt/w15/bootstrap/w15-finish-infrastructure.sh
+9349db739cc888a24004d5e6246b100d6cbba7f4877d2fcbbc5ded885cde70c1  /opt/w15/bootstrap/w15-guest-inventory.sh
+847606cd06f38ef4b750628407c48c0d3e5c77f9b366aaa6f821ab18578a2847  /opt/w15/bootstrap/w15-guest-provision.sh
+f05308a53ea30e7dd798cf4dbd61dd3f003c75c5a341616e50bc664d99701673  /opt/w15/bootstrap/w15-maintenance2.sh
+df8875d7db33091c827a652dbe596827387273178c609a6d52d219ce5f6c50a4  /opt/w15/bootstrap/w15-maintenance3.sh
+f101305128fe8fef4edc63724be99174ae23c19670735cd289dd06056b1b8b06  /opt/w15/bootstrap/w15-network-maintenance.sh
+d1bc6d1f7f697d24166e97b4072c13fe00075674250c37b16f70f137a7751fdb  /opt/w15/bootstrap/w15-offline-maintenance.sh
+dfa8356c8be89c18ecf8b7a166643d7f8be1329dffd71de0921bd46ad8d615f7  /opt/w15/bootstrap/w15-provision-resume.sh
+4d99dfcde754a42c6011aba2fec9bdf6e444a210e6f4882a7475b88059441b70  /opt/w15/bootstrap/w15-serial-attest.sh

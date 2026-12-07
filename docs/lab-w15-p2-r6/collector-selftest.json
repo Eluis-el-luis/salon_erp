@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "assertions": 94,
+  "PHP_host": "8.3.30",
+  "scope": "OFFLINE_REAL_READER_ORCHESTRATION_AND_CLOSED_COMMAND_CATALOGUE_WITH_EXPLICIT_PROBE_CLOCK_DOUBLES",
+  "VM_executed": false,
+  "SQL_connections": 0,
+  "native_ENV_missing_extension_fails_closed": true,
+  "hard_kernel_IO_deadline_not_proven": true,
+  "guest_command_pending": "/usr/bin/php8.3 -n -d extension=posix.so -d extension=mysqlnd.so -d extension=pdo.so -d extension=pdo_mysql.so"
+}

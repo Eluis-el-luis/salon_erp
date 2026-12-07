@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "assertions": 67,
+  "scope": "OFFLINE_REAL_SINGLE_PROBE_PROTOCOL_WITH_EXPLICIT_READER_DOUBLES",
+  "VM_executed": false,
+  "SQL_connections": 0,
+  "kernel_timeout_guarantee": false,
+  "native_adapter_armed": false,
+  "source_sha256": "0bc18c8613f23e187ae348ed42e1e9561967d963f4b7094f9c906ce75746cea6",
+  "test_sha256": "dde900c8c4c3994043b84922d9306e2b06112c29149a8f9e0d17812bc0f43d50"
+}

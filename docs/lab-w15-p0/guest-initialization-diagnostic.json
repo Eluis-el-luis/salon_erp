@@ -1,0 +1,13 @@
+[
+    "W15|PROCESS_DIAG|USER         PID    PPID STAT     ELAPSED %CPU COMMAND         WCHAN",
+    "W15|PROCESS_DIAG|root         534       1 Ss         10:05  0.0 cloud-init      do_wait",
+    "W15|PROCESS_DIAG|mysql-w+     603     540 Sl         09:50 91.3 mysqld          futex_wait_queue",
+    "W15|LOG_METADATA|/var/log/w15/mysql-initialize.private bytes=527 modified=2026-12-05 12:03:15.828870629 +0000",
+    "W15|MYSQL_EVENT_DIAG|2026-12-05T12:02:53.072209Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.",
+    "W15|MYSQL_EVENT_DIAG|2026-12-05T12:03:15.831960Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.",
+    "W15|LOG_METADATA|/var/log/w15/mysql-runtime.log bytes=0 modified=2026-12-05 12:02:52.261091837 +0000",
+    "W15|SERVICE_DIAG|Result=success",
+    "W15|SERVICE_DIAG|ActiveState=inactive",
+    "W15|SERVICE_DIAG|SubState=dead",
+    "W15|DIAGNOSTIC_COMPLETE|"
+]

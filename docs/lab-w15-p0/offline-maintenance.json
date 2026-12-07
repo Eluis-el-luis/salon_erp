@@ -1,0 +1,7 @@
+{
+    "network_cable":  "off",
+    "business_SQL":  false,
+    "datadir_initialized":  false,
+    "reason":  "Public DNS unavailable during approved provisioning; offline guest-control recovery",
+    "utc":  "2026-12-05T11:06:46.8998824Z"
+}

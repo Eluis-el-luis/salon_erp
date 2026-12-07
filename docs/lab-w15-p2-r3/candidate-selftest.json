@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "assertions": 31,
+  "scope": "REAL_PID_READER_WITH_EXPLICIT_FS_PROCESS_DOUBLES_NO_SQL_NO_VM",
+  "VM_executed": false,
+  "SQL_executed": 0,
+  "optional_function_absence_simulated_with": "disable_functions=ctype_digit",
+  "initial_Windows_n_only_run": "exit 1: environment prerequisite !function_exists(ctype_digit) false; Windows build includes this function even under -n",
+  "test_source_sha256": "a7e6392549a4f6f2a4b978d2aa3d92a0a69aeeb4570a9104341bf87a3d7a9f1e"
+}

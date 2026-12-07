@@ -1,0 +1,8 @@
+{
+  "inherited_final_host_power_actions_R6_field_scope": "Only the final read-only observer invocation, not the entire R6 phase",
+  "R6_total_VM_starts": 1,
+  "R6_total_shutdown_reset_force_requests": 0,
+  "secondary_finally_error": "Generic orderly shutdown unconfirmed text must not be interpreted as a sent poweroff; single_request_issued=false",
+  "partial_data_scope": "9 frames incl STARTED; 8 completed probes; PROCESS not observed; no final result",
+  "root_diagnostic_PHP_termination": "UNKNOWN_NO_ACK_NO_RETRY_NO_NEW_COMMANDS"
+}

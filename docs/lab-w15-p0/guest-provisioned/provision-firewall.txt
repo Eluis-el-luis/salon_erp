@@ -1,0 +1,8 @@
+table inet w15_provision {
+	chain output {
+		type filter hook output priority -20; policy accept;
+		ip daddr 10.0.2.3 udp dport 53 accept
+		ip daddr 10.0.2.3 tcp dport 53 accept
+		ip daddr { 10.0.0.0/8, 26.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16 } reject with icmp port-unreachable
+	}
+}

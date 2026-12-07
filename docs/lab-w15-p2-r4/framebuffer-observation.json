@@ -1,0 +1,13 @@
+{
+  "run_id": "P2R4-6836A18116524600AADA826A1A188E47",
+  "source": "Manual inspection of read-only VirtualBox screenshotpng capture using view_image; no guest input or Guest Control",
+  "file": "current-framebuffer.png",
+  "sha256": "8e941cf706d0f926b676a23404700b09959cf1432a955d7c58a524e102930742",
+  "visible_OS": "Debian GNU/Linux 12 salon-w15 tty1",
+  "visible_message_path_abbreviated": "File .../user-1000.journal corrupted or uncleanly shut down, renaming and replacing.",
+  "visible_boot_timestamp_approx_seconds": 35.74,
+  "corruption_or_unclean_shutdown_alternative_not_resolved": true,
+  "does_not_prove_InnoDB_corruption": true,
+  "does_not_prove_live_prompt": true,
+  "R4_repair_performed": false
+}

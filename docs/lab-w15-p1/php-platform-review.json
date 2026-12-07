@@ -1,0 +1,707 @@
+{
+  "source": "composer.lock runtime package require vs preserved P0 php -m (default CLI, not future -n launcher)",
+  "composer_lock_sha256": "00cd4d6dc0bc2dbd6161d195fdff58458539c14b7c3c392cea212e3f1526a9b0",
+  "php_modules_evidence_sha256": "d383e738a01bcc90a8397f11f0565b1d6d8b27fd4cd48391c95800704713d12d",
+  "php_observed_p0": "8.3.37",
+  "laravel_locked": "v13.23.0",
+  "laravel_php_requirement": "^8.3",
+  "runtime_platform_requirements": [
+    {
+      "package": "brick/math",
+      "version": "0.18.0",
+      "requirements": {
+        "php": "^8.2"
+      }
+    },
+    {
+      "package": "carbonphp/carbon-doctrine-types",
+      "version": "3.2.0",
+      "requirements": {
+        "php": "^8.1"
+      }
+    },
+    {
+      "package": "composer/pcre",
+      "version": "3.4.0",
+      "requirements": {
+        "php": "^7.4 || ^8.0"
+      }
+    },
+    {
+      "package": "composer/semver",
+      "version": "3.5.0",
+      "requirements": {
+        "php": "^5.3.2 || ^7.0 || ^8.0"
+      }
+    },
+    {
+      "package": "dflydev/dot-access-data",
+      "version": "v3.0.3",
+      "requirements": {
+        "php": "^7.1 || ^8.0"
+      }
+    },
+    {
+      "package": "doctrine/inflector",
+      "version": "2.1.0",
+      "requirements": {
+        "php": "^7.2 || ^8.0"
+      }
+    },
+    {
+      "package": "doctrine/lexer",
+      "version": "3.0.1",
+      "requirements": {
+        "php": "^8.1"
+      }
+    },
+    {
+      "package": "dragonmantank/cron-expression",
+      "version": "v3.6.0",
+      "requirements": {
+        "php": "^8.2|^8.3|^8.4|^8.5"
+      }
+    },
+    {
+      "package": "egulias/email-validator",
+      "version": "4.0.4",
+      "requirements": {
+        "php": ">=8.1"
+      }
+    },
+    {
+      "package": "fruitcake/php-cors",
+      "version": "v1.4.0",
+      "requirements": {
+        "php": "^8.1"
+      }
+    },
+    {
+      "package": "graham-campbell/result-type",
+      "version": "v1.1.4",
+      "requirements": {
+        "php": "^7.2.5 || ^8.0"
+      }
+    },
+    {
+      "package": "guzzlehttp/guzzle",
+      "version": "7.15.2",
+      "requirements": {
+        "ext-json": "*",
+        "php": "^7.2.5 || ^8.0"
+      }
+    },
+    {
+      "package": "guzzlehttp/promises",
+      "version": "2.5.1",
+      "requirements": {
+        "php": "^7.2.5 || ^8.0"
+      }
+    },
+    {
+      "package": "guzzlehttp/psr7",
+      "version": "2.13.0",
+      "requirements": {
+        "php": "^7.2.5 || ^8.0"
+      }
+    },
+    {
+      "package": "guzzlehttp/uri-template",
+      "version": "v1.0.10",
+      "requirements": {
+        "php": "^7.2.5 || ^8.0"
+      }
+    },
+    {
+      "package": "ifsnop/mysqldump-php",
+      "version": "v2.12",
+      "requirements": {
+        "php": ">=5.3.0"
+      }
+    },
+    {
+      "package": "laravel/framework",
+      "version": "v13.23.0",
+      "requirements": {
+        "ext-ctype": "*",
+        "ext-filter": "*",
+        "ext-hash": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-session": "*",
+        "ext-tokenizer": "*",
+        "php": "^8.3"
+      }
+    },
+    {
+      "package": "laravel/prompts",
+      "version": "v0.3.21",
+      "requirements": {
+        "ext-mbstring": "*",
+        "php": "^8.1"
+      }
+    },
+    {
+      "package": "laravel/sanctum",
+      "version": "v4.3.3",
+      "requirements": {
+        "ext-json": "*",
+        "php": "^8.2"
+      }
+    },
+    {
+      "package": "laravel/serializable-closure",
+      "version": "v2.0.15",
+      "requirements": {
+        "php": "^8.1"
+      }
+    },
+    {
+      "package": "laravel/tinker",
+      "version": "v3.0.2",
+      "requirements": {
+        "php": "^8.1"
+      }
+    },
+    {
+      "package": "league/commonmark",
+      "version": "2.8.3",
+      "requirements": {
+        "ext-mbstring": "*",
+        "php": "^7.4 || ^8.0"
+      }
+    },
+    {
+      "package": "league/config",
+      "version": "v1.2.0",
+      "requirements": {
+        "php": "^7.4 || ^8.0"
+      }
+    },
+    {
+      "package": "league/flysystem",
+      "version": "3.35.2",
+      "requirements": {
+        "php": "^8.0.2"
+      }
+    },
+    {
+      "package": "league/flysystem-local",
+      "version": "3.31.0",
+      "requirements": {
+        "ext-fileinfo": "*",
+        "php": "^8.0.2"
+      }
+    },
+    {
+      "package": "league/mime-type-detection",
+      "version": "1.17.0",
+      "requirements": {
+        "ext-fileinfo": "*",
+        "php": "^7.4 || ^8.0"
+      }
+    },
+    {
+      "package": "league/uri",
+      "version": "7.8.1",
+      "requirements": {
+        "php": "^8.1"
+      }
+    },
+    {
+      "package": "league/uri-interfaces",
+      "version": "7.8.1",
+      "requirements": {
+        "ext-filter": "*",
+        "php": "^8.1"
+      }
+    },
+    {
+      "package": "maatwebsite/excel",
+      "version": "4.0.3",
+      "requirements": {
+        "php": "^8.3"
+      }
+    },
+    {
+      "package": "maennchen/zipstream-php",
+      "version": "3.2.2",
+      "requirements": {
+        "ext-mbstring": "*",
+        "ext-zlib": "*"
+      }
+    },
+    {
+      "package": "markbaker/complex",
+      "version": "3.0.2",
+      "requirements": {
+        "php": "^7.2 || ^8.0"
+      }
+    },
+    {
+      "package": "markbaker/matrix",
+      "version": "3.0.1",
+      "requirements": {
+        "php": "^7.1 || ^8.0"
+      }
+    },
+    {
+      "package": "monolog/monolog",
+      "version": "3.10.0",
+      "requirements": {
+        "php": ">=8.1"
+      }
+    },
+    {
+      "package": "nesbot/carbon",
+      "version": "3.13.1",
+      "requirements": {
+        "ext-json": "*",
+        "php": "^8.1"
+      }
+    },
+    {
+      "package": "nette/schema",
+      "version": "v1.3.5",
+      "requirements": {
+        "php": "8.1 - 8.5"
+      }
+    },
+    {
+      "package": "nette/utils",
+      "version": "v4.1.5",
+      "requirements": {
+        "php": "8.2 - 8.5"
+      }
+    },
+    {
+      "package": "nikic/php-parser",
+      "version": "v5.8.0",
+      "requirements": {
+        "ext-json": "*",
+        "ext-tokenizer": "*",
+        "php": ">=7.4"
+      }
+    },
+    {
+      "package": "nunomaduro/termwind",
+      "version": "v2.4.0",
+      "requirements": {
+        "ext-mbstring": "*",
+        "php": "^8.2"
+      }
+    },
+    {
+      "package": "phpoffice/phpspreadsheet",
+      "version": "5.10.0",
+      "requirements": {
+        "ext-ctype": "*",
+        "ext-dom": "*",
+        "ext-fileinfo": "*",
+        "ext-filter": "*",
+        "ext-gd": "*",
+        "ext-iconv": "*",
+        "ext-libxml": "*",
+        "ext-mbstring": "*",
+        "ext-simplexml": "*",
+        "ext-xml": "*",
+        "ext-xmlreader": "*",
+        "ext-xmlwriter": "*",
+        "ext-zip": "*",
+        "ext-zlib": "*",
+        "php": "^8.2"
+      }
+    },
+    {
+      "package": "phpoption/phpoption",
+      "version": "1.9.5",
+      "requirements": {
+        "php": "^7.2.5 || ^8.0"
+      }
+    },
+    {
+      "package": "psr/clock",
+      "version": "1.0.0",
+      "requirements": {
+        "php": "^7.0 || ^8.0"
+      }
+    },
+    {
+      "package": "psr/container",
+      "version": "2.0.2",
+      "requirements": {
+        "php": ">=7.4.0"
+      }
+    },
+    {
+      "package": "psr/event-dispatcher",
+      "version": "1.0.0",
+      "requirements": {
+        "php": ">=7.2.0"
+      }
+    },
+    {
+      "package": "psr/http-client",
+      "version": "1.0.3",
+      "requirements": {
+        "php": "^7.0 || ^8.0"
+      }
+    },
+    {
+      "package": "psr/http-factory",
+      "version": "1.1.0",
+      "requirements": {
+        "php": ">=7.1"
+      }
+    },
+    {
+      "package": "psr/http-message",
+      "version": "2.0",
+      "requirements": {
+        "php": "^7.2 || ^8.0"
+      }
+    },
+    {
+      "package": "psr/log",
+      "version": "3.0.2",
+      "requirements": {
+        "php": ">=8.0.0"
+      }
+    },
+    {
+      "package": "psr/simple-cache",
+      "version": "3.0.0",
+      "requirements": {
+        "php": ">=8.0.0"
+      }
+    },
+    {
+      "package": "psy/psysh",
+      "version": "v0.12.24",
+      "requirements": {
+        "ext-json": "*",
+        "ext-tokenizer": "*",
+        "php": "^8.0 || ^7.4"
+      }
+    },
+    {
+      "package": "ralouphie/getallheaders",
+      "version": "3.0.3",
+      "requirements": {
+        "php": ">=5.6"
+      }
+    },
+    {
+      "package": "ramsey/collection",
+      "version": "2.1.1",
+      "requirements": {
+        "php": "^8.1"
+      }
+    },
+    {
+      "package": "ramsey/uuid",
+      "version": "4.9.3",
+      "requirements": {
+        "php": "^8.0"
+      }
+    },
+    {
+      "package": "symfony/clock",
+      "version": "v7.4.8",
+      "requirements": {
+        "php": ">=8.2"
+      }
+    },
+    {
+      "package": "symfony/console",
+      "version": "v7.4.14",
+      "requirements": {
+        "php": ">=8.2"
+      }
+    },
+    {
+      "package": "symfony/css-selector",
+      "version": "v7.4.9",
+      "requirements": {
+        "php": ">=8.2"
+      }
+    },
+    {
+      "package": "symfony/deprecation-contracts",
+      "version": "v3.7.1",
+      "requirements": {
+        "php": ">=8.1"
+      }
+    },
+    {
+      "package": "symfony/error-handler",
+      "version": "v7.4.14",
+      "requirements": {
+        "php": ">=8.2"
+      }
+    },
+    {
+      "package": "symfony/event-dispatcher",
+      "version": "v7.4.14",
+      "requirements": {
+        "php": ">=8.2"
+      }
+    },
+    {
+      "package": "symfony/event-dispatcher-contracts",
+      "version": "v3.7.1",
+      "requirements": {
+        "php": ">=8.1"
+      }
+    },
+    {
+      "package": "symfony/finder",
+      "version": "v7.4.14",
+      "requirements": {
+        "php": ">=8.2"
+      }
+    },
+    {
+      "package": "symfony/http-foundation",
+      "version": "v7.4.14",
+      "requirements": {
+        "php": ">=8.2"
+      }
+    },
+    {
+      "package": "symfony/http-kernel",
+      "version": "v7.4.14",
+      "requirements": {
+        "php": ">=8.2"
+      }
+    },
+    {
+      "package": "symfony/mailer",
+      "version": "v7.4.14",
+      "requirements": {
+        "php": ">=8.2"
+      }
+    },
+    {
+      "package": "symfony/mime",
+      "version": "v7.4.13",
+      "requirements": {
+        "php": ">=8.2"
+      }
+    },
+    {
+      "package": "symfony/polyfill-ctype",
+      "version": "v1.37.0",
+      "requirements": {
+        "php": ">=7.2"
+      }
+    },
+    {
+      "package": "symfony/polyfill-intl-grapheme",
+      "version": "v1.41.0",
+      "requirements": {
+        "php": ">=7.2"
+      }
+    },
+    {
+      "package": "symfony/polyfill-intl-idn",
+      "version": "v1.38.1",
+      "requirements": {
+        "php": ">=7.2"
+      }
+    },
+    {
+      "package": "symfony/polyfill-intl-normalizer",
+      "version": "v1.38.0",
+      "requirements": {
+        "php": ">=7.2"
+      }
+    },
+    {
+      "package": "symfony/polyfill-mbstring",
+      "version": "v1.38.2",
+      "requirements": {
+        "ext-iconv": "*",
+        "php": ">=7.2"
+      }
+    },
+    {
+      "package": "symfony/polyfill-php80",
+      "version": "v1.37.0",
+      "requirements": {
+        "php": ">=7.2"
+      }
+    },
+    {
+      "package": "symfony/polyfill-php83",
+      "version": "v1.41.0",
+      "requirements": {
+        "php": ">=7.2"
+      }
+    },
+    {
+      "package": "symfony/polyfill-php84",
+      "version": "v1.38.1",
+      "requirements": {
+        "php": ">=7.2"
+      }
+    },
+    {
+      "package": "symfony/polyfill-php85",
+      "version": "v1.41.0",
+      "requirements": {
+        "php": ">=7.2"
+      }
+    },
+    {
+      "package": "symfony/polyfill-php86",
+      "version": "v1.41.0",
+      "requirements": {
+        "php": ">=7.2"
+      }
+    },
+    {
+      "package": "symfony/polyfill-uuid",
+      "version": "v1.37.0",
+      "requirements": {
+        "php": ">=7.2"
+      }
+    },
+    {
+      "package": "symfony/process",
+      "version": "v7.4.13",
+      "requirements": {
+        "php": ">=8.2"
+      }
+    },
+    {
+      "package": "symfony/routing",
+      "version": "v7.4.13",
+      "requirements": {
+        "php": ">=8.2"
+      }
+    },
+    {
+      "package": "symfony/service-contracts",
+      "version": "v3.7.1",
+      "requirements": {
+        "php": ">=8.1"
+      }
+    },
+    {
+      "package": "symfony/string",
+      "version": "v7.4.13",
+      "requirements": {
+        "php": ">=8.2"
+      }
+    },
+    {
+      "package": "symfony/translation",
+      "version": "v7.4.14",
+      "requirements": {
+        "php": ">=8.2"
+      }
+    },
+    {
+      "package": "symfony/translation-contracts",
+      "version": "v3.7.1",
+      "requirements": {
+        "php": ">=8.1"
+      }
+    },
+    {
+      "package": "symfony/uid",
+      "version": "v7.4.9",
+      "requirements": {
+        "php": ">=8.2"
+      }
+    },
+    {
+      "package": "symfony/var-dumper",
+      "version": "v7.4.14",
+      "requirements": {
+        "php": ">=8.2"
+      }
+    },
+    {
+      "package": "tijsverkoyen/css-to-inline-styles",
+      "version": "v2.4.0",
+      "requirements": {
+        "ext-dom": "*",
+        "ext-libxml": "*",
+        "php": "^7.4 || ^8.0"
+      }
+    },
+    {
+      "package": "vlucas/phpdotenv",
+      "version": "v5.6.4",
+      "requirements": {
+        "ext-pcre": "*",
+        "php": "^7.2.5 || ^8.0"
+      }
+    },
+    {
+      "package": "voku/portable-ascii",
+      "version": "2.1.1",
+      "requirements": {
+        "php": ">=7.1.0"
+      }
+    }
+  ],
+  "required_extensions": [
+    "ctype",
+    "dom",
+    "fileinfo",
+    "filter",
+    "gd",
+    "hash",
+    "iconv",
+    "json",
+    "libxml",
+    "mbstring",
+    "openssl",
+    "pcre",
+    "session",
+    "simplexml",
+    "tokenizer",
+    "xml",
+    "xmlreader",
+    "xmlwriter",
+    "zip",
+    "zlib"
+  ],
+  "missing_in_p0_default_modules": [
+    "gd"
+  ],
+  "explicit_launcher_extensions_required": [
+    "mysqlnd",
+    "pdo",
+    "pdo_mysql",
+    "mbstring",
+    "bcmath",
+    "ctype",
+    "tokenizer",
+    "fileinfo",
+    "openssl",
+    "session",
+    "filter",
+    "dom",
+    "xml",
+    "xmlreader",
+    "xmlwriter",
+    "simplexml",
+    "iconv",
+    "zip",
+    "zlib",
+    "gd (locked spreadsheet dependency)"
+  ],
+  "autoload_generated": false,
+  "composer_scripts_forbidden": [
+    "setup",
+    "post-create-project-cmd",
+    "post-root-package-install",
+    "post-autoload-dump unless independently reviewed"
+  ],
+  "future_autoload": "Prepare allowlisted files and generate autoload offline with --no-scripts --no-plugins after separate approval; never composer setup/artisan/package discovery against enterprise config. Verify platform without installing now.",
+  "warning": "P0 fixed probe uses php -n and loads mysqlnd/PDO/pdo_mysql/posix only; global php -m is not evidence for a future Laravel launcher."
+}

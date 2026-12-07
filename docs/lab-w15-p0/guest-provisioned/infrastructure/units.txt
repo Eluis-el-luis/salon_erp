@@ -1,0 +1,75 @@
+# /etc/systemd/system/w15-mysql.service
+[Unit]
+Description=W15 independent MySQL private network namespace
+[Service]
+Type=simple
+User=mysql-w15
+Group=mysql-w15
+RuntimeDirectory=w15-mysql
+RuntimeDirectoryMode=0755
+ExecStart=/usr/sbin/mysqld --defaults-file=/etc/w15/mysql.cnf
+PrivateNetwork=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+ReadWritePaths=/var/lib/w15-mysql /var/lib/w15/mysql-tmp /var/log/w15 /run/w15-mysql
+UMask=0077
+Restart=no
+[Install]
+WantedBy=multi-user.target
+
+# /etc/systemd/system/w15-writer-probe.service
+[Unit]
+Description=W15 writer fixed technical probe
+Requires=w15-mysql.service
+After=w15-mysql.service
+JoinsNamespaceOf=w15-mysql.service
+[Service]
+Type=oneshot
+User=w15-writer
+Group=w15-writer
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_UNIX AF_INET
+SystemCallFilter=~clone clone3 fork vfork
+ReadWritePaths=/var/lib/w15-writer/evidence
+ExecStart=/usr/bin/php8.3 -n -d extension=mysqlnd.so -d extension=pdo.so -d extension=pdo_mysql.so -d extension=posix.so -d display_errors=0 -d log_errors=0 -d zend.exception_ignore_args=1 -d disable_functions=exec,shell_exec,system,passthru,proc_open,popen,pcntl_exec,dl /opt/w15/bootstrap/w15-guest-probe.php writer
+
+# /etc/systemd/system/w15-observer-probe.service
+[Unit]
+Description=W15 observer fixed technical probe
+Requires=w15-mysql.service
+After=w15-mysql.service
+JoinsNamespaceOf=w15-mysql.service
+[Service]
+Type=oneshot
+User=w15-observer
+Group=w15-observer
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_UNIX AF_INET
+SystemCallFilter=~clone clone3 fork vfork
+ReadWritePaths=/var/lib/w15-observer/evidence
+ExecStart=/usr/bin/php8.3 -n -d extension=mysqlnd.so -d extension=pdo.so -d extension=pdo_mysql.so -d extension=posix.so -d display_errors=0 -d log_errors=0 -d zend.exception_ignore_args=1 -d disable_functions=exec,shell_exec,system,passthru,proc_open,popen,pcntl_exec,dl /opt/w15/bootstrap/w15-guest-probe.php observer

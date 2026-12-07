@@ -1,0 +1,7 @@
+{
+  "phase": "offline post-stop regression",
+  "assertion_index": 10,
+  "cause_confirmed": "Regex dollar anchor accepted a trailing newline in decoded synthetic TTY state",
+  "correction": "Exact end anchor \\z; final 15 assertions passed",
+  "VM_or_SQL_actions": 0
+}

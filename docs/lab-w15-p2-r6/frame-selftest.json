@@ -1,0 +1,7 @@
+{
+    "assertions":  12,
+    "scope":  "ACTUAL_R6_INCREMENTAL_DECODER_WITH_FAKE_FRAMES_NO_VM_OR_SQL",
+    "partial_frame_preserved_after_later_failure":  true,
+    "VM_started":  false,
+    "passed":  true
+}

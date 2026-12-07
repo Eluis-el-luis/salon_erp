@@ -1,0 +1,21 @@
+{
+  "approved_profile_matches": true,
+  "approved_logical_manifest_matches": true,
+  "P1_delivery_hashes_preserved": true,
+  "source_hashes_preserved": true,
+  "all_prefixes_replayed_offline": 178,
+  "H13_parent": "services",
+  "DDL_executed": 0,
+  "archive_sha256": "ee7568bee390fdc5de423e1ac0c70a8cbd115d2af73ce61d7cd766afb44c83e3",
+  "archive_bytes": 104220,
+  "payload_files": {
+    "W15P2StructuralTarget.php": "001e60ff0c7738f37ffec30b58d8c66710049e0589bfb5ce5c24fe8d84afaaa4",
+    "W15P2Expression.php": "6f27c42dbd75175fa5b72861b12e3eb8d689f1865dbad2fb046211cc63300dbf",
+    "W15P2Inspector.php": "fce33afa13e1d6e3053a93d63f032c42fc94c06fb97ae7e51b043bc329b78646",
+    "w15-p2-install.php": "77e08885923a5ff90dd99b8248fbecaea1c50ea0d9e231c566c6946e45ff0168",
+    "w15-p2-environment.php": "530d09ecdb1797da7bae1fa2c94ababcea543efa03cc2c29afb7e1e0448dd2c6",
+    "w15-p2-guest.sh": "3af35f6f56ec20292c31384e241010b915c055b6a9093c555c832d6abc3ab48f",
+    "observed-profile.json": "7e727f26cb99545e11a83b96612131f709cf94e1c692bb82f6ac23903a44ac91",
+    "ddl-manifest.json": "c7c4c99ce0e611583cb97f018bb73351e9b9f6ee6ef172973c62d61dfc1cabb8"
+  }
+}

@@ -1,0 +1,18 @@
+{
+    "VDI_content_not_copied_or_hashed":  true,
+    "passed":  true,
+    "configuration_not_copied":  true,
+    "VM_state":  "poweroff",
+    "utc":  "2026-12-06T10:02:40.1054414Z",
+    "cold_copy_authorized":  false,
+    "UUID_bound_executors":  0,
+    "VDI_UUID":  "a0b32a29-412d-4054-ab7f-725b0b3de13b",
+    "cold_copy_performed":  false,
+    "VM_UUID":  "54302c6b-b278-4411-aa44-07b6283e9a90",
+    "VDI_size_bytes":  2459959296,
+    "NIC_none":  8,
+    "VM_started":  false,
+    "host_E_free_bytes":  49274331136,
+    "VBox_sha256":  "8877479703f77434e63985ecb8c76b9b963dcbd02f1dbb397f5ccd36e71f4456",
+    "configuration_sha256":  "4958800332c1bd633ecd4f1cdde6a65fdc5a66726ad3681fec030f78be111e14"
+}

@@ -1,0 +1,12 @@
+{
+    "VM_UUID":  "54302c6b-b278-4411-aa44-07b6283e9a90",
+    "run_id":  "P2R2-7BC2929B2A6B4F8786581C6E436C3315",
+    "utc":  "2026-12-06T08:27:53.2616414Z",
+    "scope":  "CHANNEL_AND_READ_ONLY_OBSERVATION",
+    "previous_VM_registrations":  [
+                                      "\"kali-linux-2025.4-virtualbox-amd64\" {30f61e0e-374a-4910-a0b9-b2a26519fa68}",
+                                      "\"PFSensexd\" {fa866d71-0c9f-4b30-a3b3-2b8cd36bc767}",
+                                      "\"eldebianxd(pc1)\" {b3bf8e3c-aa59-4fc7-b514-ad4236efd49f}",
+                                      "\"lab-debian\" {c96090ae-c39e-4601-b481-753ffe8364b5}"
+                                  ]
+}

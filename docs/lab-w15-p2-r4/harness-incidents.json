@@ -1,0 +1,7 @@
+{
+  "first_host_launcher_invocation": "PowerShell ParserError MissingEndCurlyBrace; no statement executed and no host-observation marker created",
+  "correction": "closed foreach/try block, validated PowerShell AST offline, then ran observation once",
+  "VM_mutation_or_SQL_result_from_parser_failure": false,
+  "source_hash_before_fix": "not retained; not invented",
+  "current_host_script_sha256": "e7bb86a7782c068987cd6546803d4c54d555905fb808d46ab8b331fc6052acc3"
+}

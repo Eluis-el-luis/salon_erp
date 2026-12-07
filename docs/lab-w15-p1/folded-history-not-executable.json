@@ -1,0 +1,47 @@
+[
+  {
+    "source": "database/migrations/2026_08_06_002355_remove_stylist_id_from_appointments_table.php",
+    "source_sha256": "2851bc14f7e1e56aa7612c752398181fab07a3a7d9f61e36717f4bc4e9501ceb",
+    "line": 11,
+    "declaration_sha256": "c95509cb900e0db9218d1055dd3c0a70c913415d70af291763256b390e22614e",
+    "table": "appointments",
+    "sql": "alter table `appointments` drop foreign key `appointments_stylist_id_foreign`",
+    "columns": []
+  },
+  {
+    "source": "database/migrations/2026_08_06_002355_remove_stylist_id_from_appointments_table.php",
+    "source_sha256": "2851bc14f7e1e56aa7612c752398181fab07a3a7d9f61e36717f4bc4e9501ceb",
+    "line": 11,
+    "declaration_sha256": "c95509cb900e0db9218d1055dd3c0a70c913415d70af291763256b390e22614e",
+    "table": "appointments",
+    "sql": "alter table `appointments` drop `stylist_id`",
+    "columns": []
+  },
+  {
+    "source": "database/migrations/2026_10_14_000001_scm_ap_corporativo.php",
+    "source_sha256": "cd96ea54662e79404b00685181bff7c900066b6dee31d0893adbcce35dec6197",
+    "line": 125,
+    "declaration_sha256": "9ba4785c9805ffb4e603a84c826ba3f4dcd296094ffe4295674fb7a225823c71",
+    "table": "cuentas_por_pagar",
+    "sql": "ALTER TABLE cuentas_por_pagar MODIFY estado ENUM('pendiente','parcial','pagada','anulada') NOT NULL DEFAULT 'pendiente'",
+    "columns": []
+  },
+  {
+    "source": "database/migrations/2026_10_26_000001_seguridad_rbac_aprobaciones.php",
+    "source_sha256": "b9624fe4a238b3ab42a4d6d08ada66d5cb3d35da751f182be0df8ffa43f5cb08",
+    "line": 43,
+    "declaration_sha256": "25340396f75c2edad7731f9f2e9ec82e9c9b0a004cb95b875508e438976ac0f6",
+    "table": "users",
+    "sql": "ALTER TABLE users MODIFY COLUMN role ENUM('alvaro','admin','estilista','recepcion','contador') NOT NULL DEFAULT 'estilista'",
+    "columns": []
+  },
+  {
+    "source": "database/migrations/2026_10_26_000001_seguridad_rbac_aprobaciones.php",
+    "source_sha256": "b9624fe4a238b3ab42a4d6d08ada66d5cb3d35da751f182be0df8ffa43f5cb08",
+    "line": 86,
+    "declaration_sha256": "4b5411ff39a0a9b3ea64f2184fd43b0df1204ee7dd635ae1b05db7711346773d",
+    "table": "purchase_invoices",
+    "sql": "ALTER TABLE purchase_invoices MODIFY estado ENUM('pendiente_aprobacion','registrada','anulada') NOT NULL DEFAULT 'registrada'",
+    "columns": []
+  }
+]

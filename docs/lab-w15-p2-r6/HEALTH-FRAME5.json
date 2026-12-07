@@ -1,0 +1,20 @@
+{
+    "sequence":  4,
+    "stage":  "VIRTUALIZATION",
+    "status":  "OBSERVED",
+    "data":  {
+                 "command":  "VIRTUALIZATION",
+                 "argv":  [
+                              "/usr/bin/timeout",
+                              "--signal=TERM",
+                              "3s",
+                              "/usr/bin/systemd-detect-virt"
+                          ],
+                 "exit":  0,
+                 "stdout":  "oracle\n",
+                 "stderr":  "",
+                 "bytes_seen":  7,
+                 "truncated":  false,
+                 "elapsed_seconds":  0.18567895889282227
+             }
+}

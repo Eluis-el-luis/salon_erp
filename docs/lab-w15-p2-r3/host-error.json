@@ -1,0 +1,17 @@
+{
+    "run_id":  "P2R3-7816F10B10E04ABD9740D887962AC16C",
+    "diagnostic":  {
+                       "raw_sha256":  "df2c39c343a2c1c15bef21a5129b245c9b615256532a19a6d10d4addc42a8470",
+                       "scope":  "bounded sanitized post-authentication only",
+                       "sanitized_tail":  "\u003c0x1B\u003e[?2004hw15prov@salon-w15:~$ \u003c0x1B\u003e[?2004l\u003c0x0D\u003e\u003c0x0A\u003e\u003c0x0A\u003eW15R1|P2R3-7816F10B10E04ABD9740D887962AC16C|HEALTH_DATA|\u003cLONG_TOKEN_OR_BASE64_REDACTED\u003e\u003c0x0A\u003e\u003c0x0A\u003eW15R1|P2R3-7816F10B10E04ABD9740D887962AC16C|HEALTH_ACK|3\u003c0x0A\u003e",
+                       "recorded":  true,
+                       "redaction":  "Sensitive labelled values and long tokens/base64 redacted; control bytes shown as hex",
+                       "raw_character_count":  379
+                   },
+    "utc":  "2026-12-06T08:51:40.2004926Z",
+    "type":  "System.Management.Automation.RuntimeException",
+    "operations_repeated":  false,
+    "directories_accepted":  false,
+    "error":  "R3 OS diagnostic blocked",
+    "channel_accepted":  true
+}

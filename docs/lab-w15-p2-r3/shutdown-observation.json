@@ -1,0 +1,18 @@
+{
+    "single_request_issued":  true,
+    "technical_post_authentication":  "\u001b[?2004hw15prov@salon-w15:~$ (set -o pipefail; sudo -n /bin/systemctl poweroff --no-block); w15_r3_rc=$?; printf \u0027\\nW15R1|P2R3-7816F10B10E04ABD9740D887962AC16C|CLEANUP_POWEROFF|%s\\n\u0027 \"$w15_r3_rc\"\r\n\u001b[?2004l\r\r\nBroadcast message from root@salon-w15 on pts/0 (Sun 2026-12-06 08:51:38 UTC):\r\n\r\nThe system will power off now!\r\n\r\n\r\nW15R1|P2R3-7816F10B10E04ABD9740D887962AC16C|CLEANUP_POWEROFF|0\r\n\u001b[?2004hw15prov@salon-w15:~$ ",
+    "repeat_request":  false,
+    "force_used":  false,
+    "poweroff":  false,
+    "diagnostic":  {
+                       "raw_sha256":  "351ea0b68f666d6ab5b97a60dcc5dd0376b6cb0fe8d0b7915c1f7b553bbf880d",
+                       "scope":  "bounded sanitized post-authentication only",
+                       "sanitized_tail":  "\u003c0x1B\u003e[?2004hw15prov@salon-w15:~$ (set -o pipefail; sudo -n /bin/systemctl poweroff --no-block); w15_r3_rc=$?; printf \u0027\\nW15R1|P2R3-7816F10B10E04ABD9740D887962AC16C|CLEANUP_POWEROFF|%s\\n\u0027 \"$w15_r3_rc\"\u003c0x0D\u003e\u003c0x0A\u003e\u003c0x1B\u003e[?2004l\u003c0x0D\u003e\u003c0x0D\u003e\u003c0x0A\u003eBroadcast message from root@salon-w15 on pts/0 (Sun 2026-12-06 08:51:38 UTC):\u003c0x0D\u003e\u003c0x0A\u003e\u003c0x0D\u003e\u003c0x0A\u003eThe system will power off now!\u003c0x0D\u003e\u003c0x0A\u003e\u003c0x0D\u003e\u003c0x0A\u003e\u003c0x0D\u003e\u003c0x0A\u003eW15R1|P2R3-7816F10B10E04ABD9740D887962AC16C|CLEANUP_POWEROFF|0\u003c0x0D\u003e\u003c0x0A\u003e\u003c0x1B\u003e[?2004hw15prov@salon-w15:~$ ",
+                       "recorded":  true,
+                       "redaction":  "Sensitive labelled values and long tokens/base64 redacted; control bytes shown as hex",
+                       "raw_character_count":  418
+                   },
+    "run_id":  "P2R3-7816F10B10E04ABD9740D887962AC16C",
+    "wait_seconds":  600.0377222,
+    "serial_error":  null
+}

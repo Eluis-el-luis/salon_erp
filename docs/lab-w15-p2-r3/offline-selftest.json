@@ -1,0 +1,8 @@
+{
+    "passed":  true,
+    "extractor":  "Exact corrected W15P2R1Channel.ps1; source hash sealed separately",
+    "VM_started":  false,
+    "assertions":  71,
+    "SQL_executed":  0,
+    "diagnostics":  "Real launcher diagnostic functions tested in isolation, fake secrets only"
+}

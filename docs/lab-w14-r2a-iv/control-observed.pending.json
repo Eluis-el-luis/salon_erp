@@ -1,0 +1,608 @@
+{
+    "protocol": 2,
+    "entries": [
+        {
+            "id": "server-uuid",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "SELECT UUID() AS issued",
+            "normalized": "SELECT UUID() AS issued",
+            "bindings": [],
+            "binding_types": [],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "serverUuid",
+            "classification": {
+                "verb": "SERVER_UUID",
+                "table": "control",
+                "value_columns": [],
+                "predicate_columns": []
+            },
+            "Laravel_level": 1,
+            "PDO_transaction": true,
+            "transport_executed": false,
+            "warning": "Observed actual LaravelStore emission with explicit synthetic IDs/values; no real target or permission."
+        },
+        {
+            "id": "run-read",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "select * from `cash_demo_runs` where `id` = ? limit 1",
+            "normalized": "select * from `cash_demo_runs` where `id` = ? limit 1",
+            "bindings": [
+                101
+            ],
+            "binding_types": [
+                "int"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "read",
+            "classification": {
+                "verb": "SELECT",
+                "table": "cash_demo_runs",
+                "value_columns": [],
+                "predicate_columns": [
+                    "id"
+                ]
+            },
+            "Laravel_level": 1,
+            "PDO_transaction": true,
+            "transport_executed": false,
+            "warning": "Observed actual LaravelStore emission with explicit synthetic IDs/values; no real target or permission."
+        },
+        {
+            "id": "run-lock",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "select * from `cash_demo_runs` where `id` = ? limit 1 for update",
+            "normalized": "select * from `cash_demo_runs` where `id` = ? limit 1 for update",
+            "bindings": [
+                101
+            ],
+            "binding_types": [
+                "int"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "read",
+            "classification": {
+                "verb": "SELECT_FOR_UPDATE",
+                "table": "cash_demo_runs",
+                "value_columns": [],
+                "predicate_columns": [
+                    "id"
+                ]
+            },
+            "Laravel_level": 1,
+            "PDO_transaction": true,
+            "transport_executed": false,
+            "warning": "Observed actual LaravelStore emission with explicit synthetic IDs/values; no real target or permission."
+        },
+        {
+            "id": "run-PREPARE-insert",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "insert into `cash_demo_runs` (`run_uuid`, `instance_uuid`, `owner_id`, `target_hash`, `contract_hash`, `protocol_version`, `state`, `generation`, `cash_session_id`, `pending_operation_id`, `close_result`, `created_at`, `updated_at`) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "normalized": "insert into `cash_demo_runs` (`run_uuid`, `instance_uuid`, `owner_id`, `target_hash`, `contract_hash`, `protocol_version`, `state`, `generation`, `cash_session_id`, `pending_operation_id`, `close_result`, `created_at`, `updated_at`) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "bindings": [
+                "00000000-0000-4000-8000-000000000001",
+                "00000000-0000-4000-8000-000000000099",
+                7,
+                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                2,
+                "PREPARED",
+                0,
+                null,
+                null,
+                null,
+                "2026-12-05 09:03:44",
+                "2026-12-05 09:03:44"
+            ],
+            "binding_types": [
+                "string",
+                "string",
+                "int",
+                "string",
+                "string",
+                "int",
+                "string",
+                "int",
+                "null",
+                "null",
+                "null",
+                "string",
+                "string"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "insert",
+            "classification": {
+                "verb": "INSERT",
+                "table": "cash_demo_runs",
+                "value_columns": [
+                    "run_uuid",
+                    "instance_uuid",
+                    "owner_id",
+                    "target_hash",
+                    "contract_hash",
+                    "protocol_version",
+                    "state",
+                    "generation",
+                    "cash_session_id",
+                    "pending_operation_id",
+                    "close_result",
+                    "created_at",
+                    "updated_at"
+                ],
+                "predicate_columns": []
+            },
+            "Laravel_level": 1,
+            "PDO_transaction": true,
+            "transport_executed": false,
+            "warning": "Observed actual LaravelStore emission with explicit synthetic IDs/values; no real target or permission."
+        },
+        {
+            "id": "run-CLAIM-CAS",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "update `cash_demo_runs` set `generation` = ?, `pending_operation_id` = ?, `updated_at` = ? where `id` = ? and `run_uuid` = ? and `instance_uuid` = ? and `owner_id` = ? and `target_hash` = ? and `contract_hash` = ? and `protocol_version` = ? and `state` = ? and `generation` = ? and `cash_session_id` is null and `pending_operation_id` is null",
+            "normalized": "update `cash_demo_runs` set `generation` = ?, `pending_operation_id` = ?, `updated_at` = ? where `id` = ? and `run_uuid` = ? and `instance_uuid` = ? and `owner_id` = ? and `target_hash` = ? and `contract_hash` = ? and `protocol_version` = ? and `state` = ? and `generation` = ? and `cash_session_id` is null and `pending_operation_id` is null",
+            "bindings": [
+                1,
+                202,
+                "2026-12-05 09:03:44",
+                101,
+                "00000000-0000-4000-8000-000000000001",
+                "00000000-0000-4000-8000-000000000099",
+                7,
+                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                2,
+                "PREPARED",
+                0
+            ],
+            "binding_types": [
+                "int",
+                "int",
+                "string",
+                "int",
+                "string",
+                "string",
+                "int",
+                "string",
+                "string",
+                "int",
+                "string",
+                "int"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "cas",
+            "classification": {
+                "verb": "CAS",
+                "table": "cash_demo_runs",
+                "value_columns": [
+                    "generation",
+                    "pending_operation_id",
+                    "updated_at"
+                ],
+                "predicate_columns": [
+                    "id",
+                    "run_uuid",
+                    "instance_uuid",
+                    "owner_id",
+                    "target_hash",
+                    "contract_hash",
+                    "protocol_version",
+                    "state",
+                    "generation",
+                    "cash_session_id",
+                    "pending_operation_id"
+                ]
+            },
+            "Laravel_level": 1,
+            "PDO_transaction": true,
+            "transport_executed": false,
+            "warning": "Observed actual LaravelStore emission with explicit synthetic IDs/values; no real target or permission."
+        },
+        {
+            "id": "run-OPEN-CAS",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "update `cash_demo_runs` set `state` = ?, `cash_session_id` = ?, `generation` = ?, `pending_operation_id` = ?, `updated_at` = ? where `id` = ? and `run_uuid` = ? and `instance_uuid` = ? and `owner_id` = ? and `target_hash` = ? and `contract_hash` = ? and `protocol_version` = ? and `state` = ? and `generation` = ? and `cash_session_id` is null and `pending_operation_id` = ?",
+            "normalized": "update `cash_demo_runs` set `state` = ?, `cash_session_id` = ?, `generation` = ?, `pending_operation_id` = ?, `updated_at` = ? where `id` = ? and `run_uuid` = ? and `instance_uuid` = ? and `owner_id` = ? and `target_hash` = ? and `contract_hash` = ? and `protocol_version` = ? and `state` = ? and `generation` = ? and `cash_session_id` is null and `pending_operation_id` = ?",
+            "bindings": [
+                "ARMED",
+                303,
+                2,
+                null,
+                "2026-12-05 09:03:44",
+                101,
+                "00000000-0000-4000-8000-000000000001",
+                "00000000-0000-4000-8000-000000000099",
+                7,
+                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                2,
+                "PREPARED",
+                1,
+                202
+            ],
+            "binding_types": [
+                "string",
+                "int",
+                "int",
+                "null",
+                "string",
+                "int",
+                "string",
+                "string",
+                "int",
+                "string",
+                "string",
+                "int",
+                "string",
+                "int",
+                "int"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "cas",
+            "classification": {
+                "verb": "CAS",
+                "table": "cash_demo_runs",
+                "value_columns": [
+                    "state",
+                    "cash_session_id",
+                    "generation",
+                    "pending_operation_id",
+                    "updated_at"
+                ],
+                "predicate_columns": [
+                    "id",
+                    "run_uuid",
+                    "instance_uuid",
+                    "owner_id",
+                    "target_hash",
+                    "contract_hash",
+                    "protocol_version",
+                    "state",
+                    "generation",
+                    "cash_session_id",
+                    "pending_operation_id"
+                ]
+            },
+            "Laravel_level": 1,
+            "PDO_transaction": true,
+            "transport_executed": false,
+            "warning": "Observed actual LaravelStore emission with explicit synthetic IDs/values; no real target or permission."
+        },
+        {
+            "id": "run-DRAIN-CAS",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "update `cash_demo_runs` set `state` = ?, `generation` = ?, `updated_at` = ? where `id` = ? and `run_uuid` = ? and `instance_uuid` = ? and `owner_id` = ? and `target_hash` = ? and `contract_hash` = ? and `protocol_version` = ? and `state` = ? and `generation` = ? and `cash_session_id` = ? and `pending_operation_id` is null",
+            "normalized": "update `cash_demo_runs` set `state` = ?, `generation` = ?, `updated_at` = ? where `id` = ? and `run_uuid` = ? and `instance_uuid` = ? and `owner_id` = ? and `target_hash` = ? and `contract_hash` = ? and `protocol_version` = ? and `state` = ? and `generation` = ? and `cash_session_id` = ? and `pending_operation_id` is null",
+            "bindings": [
+                "DRAINING",
+                3,
+                "2026-12-05 09:03:44",
+                101,
+                "00000000-0000-4000-8000-000000000001",
+                "00000000-0000-4000-8000-000000000099",
+                7,
+                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                2,
+                "ARMED",
+                2,
+                303
+            ],
+            "binding_types": [
+                "string",
+                "int",
+                "string",
+                "int",
+                "string",
+                "string",
+                "int",
+                "string",
+                "string",
+                "int",
+                "string",
+                "int",
+                "int"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "cas",
+            "classification": {
+                "verb": "CAS",
+                "table": "cash_demo_runs",
+                "value_columns": [
+                    "state",
+                    "generation",
+                    "updated_at"
+                ],
+                "predicate_columns": [
+                    "id",
+                    "run_uuid",
+                    "instance_uuid",
+                    "owner_id",
+                    "target_hash",
+                    "contract_hash",
+                    "protocol_version",
+                    "state",
+                    "generation",
+                    "cash_session_id",
+                    "pending_operation_id"
+                ]
+            },
+            "Laravel_level": 1,
+            "PDO_transaction": true,
+            "transport_executed": false,
+            "warning": "Observed actual LaravelStore emission with explicit synthetic IDs/values; no real target or permission."
+        },
+        {
+            "id": "operation-read",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "select * from `cash_demo_operations` where `id` = ? limit 1",
+            "normalized": "select * from `cash_demo_operations` where `id` = ? limit 1",
+            "bindings": [
+                202
+            ],
+            "binding_types": [
+                "int"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "read",
+            "classification": {
+                "verb": "SELECT",
+                "table": "cash_demo_operations",
+                "value_columns": [],
+                "predicate_columns": [
+                    "id"
+                ]
+            },
+            "Laravel_level": 1,
+            "PDO_transaction": true,
+            "transport_executed": false,
+            "warning": "Observed actual LaravelStore emission with explicit synthetic IDs/values; no real target or permission."
+        },
+        {
+            "id": "operation-lock",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "select * from `cash_demo_operations` where `id` = ? limit 1 for update",
+            "normalized": "select * from `cash_demo_operations` where `id` = ? limit 1 for update",
+            "bindings": [
+                202
+            ],
+            "binding_types": [
+                "int"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "read",
+            "classification": {
+                "verb": "SELECT_FOR_UPDATE",
+                "table": "cash_demo_operations",
+                "value_columns": [],
+                "predicate_columns": [
+                    "id"
+                ]
+            },
+            "Laravel_level": 1,
+            "PDO_transaction": true,
+            "transport_executed": false,
+            "warning": "Observed actual LaravelStore emission with explicit synthetic IDs/values; no real target or permission."
+        },
+        {
+            "id": "operation-CLAIM-insert",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "insert into `cash_demo_operations` (`operation_uuid`, `run_id`, `owner_id`, `cash_session_id`, `kind`, `claim_generation`, `intent_hash`, `target_hash`, `contract_hash`, `state`, `result`, `postconditions`, `created_at`, `updated_at`) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "normalized": "insert into `cash_demo_operations` (`operation_uuid`, `run_id`, `owner_id`, `cash_session_id`, `kind`, `claim_generation`, `intent_hash`, `target_hash`, `contract_hash`, `state`, `result`, `postconditions`, `created_at`, `updated_at`) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "bindings": [
+                "00000000-0000-4000-8000-000000000002",
+                101,
+                7,
+                null,
+                "OPEN",
+                1,
+                "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "CLAIMED",
+                null,
+                null,
+                "2026-12-05 09:03:44",
+                "2026-12-05 09:03:44"
+            ],
+            "binding_types": [
+                "string",
+                "int",
+                "int",
+                "null",
+                "string",
+                "int",
+                "string",
+                "string",
+                "string",
+                "string",
+                "null",
+                "null",
+                "string",
+                "string"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "insert",
+            "classification": {
+                "verb": "INSERT",
+                "table": "cash_demo_operations",
+                "value_columns": [
+                    "operation_uuid",
+                    "run_id",
+                    "owner_id",
+                    "cash_session_id",
+                    "kind",
+                    "claim_generation",
+                    "intent_hash",
+                    "target_hash",
+                    "contract_hash",
+                    "state",
+                    "result",
+                    "postconditions",
+                    "created_at",
+                    "updated_at"
+                ],
+                "predicate_columns": []
+            },
+            "Laravel_level": 1,
+            "PDO_transaction": true,
+            "transport_executed": false,
+            "warning": "Observed actual LaravelStore emission with explicit synthetic IDs/values; no real target or permission."
+        },
+        {
+            "id": "operation-COMMITTED-CAS",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "update `cash_demo_operations` set `state` = ?, `cash_session_id` = ?, `sale_id` = ?, `refund_id` = ?, `result` = ?, `postconditions` = ?, `updated_at` = ? where `id` = ? and `operation_uuid` = ? and `run_id` = ? and `owner_id` = ? and `claim_generation` = ? and `intent_hash` = ? and `target_hash` = ? and `contract_hash` = ? and `state` = ?",
+            "normalized": "update `cash_demo_operations` set `state` = ?, `cash_session_id` = ?, `sale_id` = ?, `refund_id` = ?, `result` = ?, `postconditions` = ?, `updated_at` = ? where `id` = ? and `operation_uuid` = ? and `run_id` = ? and `owner_id` = ? and `claim_generation` = ? and `intent_hash` = ? and `target_hash` = ? and `contract_hash` = ? and `state` = ?",
+            "bindings": [
+                "COMMITTED",
+                303,
+                null,
+                null,
+                "{\"session_id\":303}",
+                "{\"version\":2,\"verified\":true}",
+                "2026-12-05 09:03:44",
+                202,
+                "00000000-0000-4000-8000-000000000002",
+                101,
+                7,
+                1,
+                "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "CLAIMED"
+            ],
+            "binding_types": [
+                "string",
+                "int",
+                "null",
+                "null",
+                "string",
+                "string",
+                "string",
+                "int",
+                "string",
+                "int",
+                "int",
+                "int",
+                "string",
+                "string",
+                "string",
+                "string"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "cas",
+            "classification": {
+                "verb": "CAS",
+                "table": "cash_demo_operations",
+                "value_columns": [
+                    "state",
+                    "cash_session_id",
+                    "sale_id",
+                    "refund_id",
+                    "result",
+                    "postconditions",
+                    "updated_at"
+                ],
+                "predicate_columns": [
+                    "id",
+                    "operation_uuid",
+                    "run_id",
+                    "owner_id",
+                    "claim_generation",
+                    "intent_hash",
+                    "target_hash",
+                    "contract_hash",
+                    "state"
+                ]
+            },
+            "Laravel_level": 1,
+            "PDO_transaction": true,
+            "transport_executed": false,
+            "warning": "Observed actual LaravelStore emission with explicit synthetic IDs/values; no real target or permission."
+        },
+        {
+            "id": "operation-recovery-CAS",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "update `cash_demo_operations` set `state` = ?, `updated_at` = ? where `id` = ? and `state` = ? and `run_id` = ? and `operation_uuid` = ?",
+            "normalized": "update `cash_demo_operations` set `state` = ?, `updated_at` = ? where `id` = ? and `state` = ? and `run_id` = ? and `operation_uuid` = ?",
+            "bindings": [
+                "ROLLED_BACK",
+                "2026-12-05 09:03:44",
+                202,
+                "CLAIMED",
+                101,
+                "00000000-0000-4000-8000-000000000002"
+            ],
+            "binding_types": [
+                "string",
+                "string",
+                "int",
+                "string",
+                "int",
+                "string"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "cas",
+            "classification": {
+                "verb": "CAS",
+                "table": "cash_demo_operations",
+                "value_columns": [
+                    "state",
+                    "updated_at"
+                ],
+                "predicate_columns": [
+                    "id",
+                    "state",
+                    "run_id",
+                    "operation_uuid"
+                ]
+            },
+            "Laravel_level": 1,
+            "PDO_transaction": true,
+            "transport_executed": false,
+            "warning": "Observed actual LaravelStore emission with explicit synthetic IDs/values; no real target or permission."
+        }
+    ],
+    "actual_backend_exercised": "App\\Services\\CashDemoDurable\\LaravelStore",
+    "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+    "executed_SQL": 0,
+    "statement_capture": "Connection::beforeExecuting throws before query transport",
+    "authorized_entries": 0,
+    "not_covered": "Other control event field combinations, all commercial branches, live binds/constraints/perimeter remain pending."
+}

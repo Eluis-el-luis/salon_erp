@@ -1,0 +1,27 @@
+{
+    "vm_uuid":  "54302c6b-b278-4411-aa44-07b6283e9a90",
+    "credential_transport":  "anonymous private pipe; never argv, output or transcript",
+    "pipe_server_id":  7876,
+    "chain":  [
+                  {
+                      "pid":  7876,
+                      "ppid":  17036,
+                      "executable":  "C:\\Program Files\\Oracle\\VirtualBox\\VBoxHeadless.exe"
+                  },
+                  {
+                      "pid":  17036,
+                      "ppid":  13264,
+                      "executable":  "C:\\Program Files\\Oracle\\VirtualBox\\VBoxHeadless.exe"
+                  },
+                  {
+                      "pid":  13264,
+                      "ppid":  11168,
+                      "executable":  "C:\\Program Files\\Oracle\\VirtualBox\\VBoxHeadless.exe"
+                  },
+                  {
+                      "pid":  11168,
+                      "ppid":  504,
+                      "executable":  "C:\\Program Files\\Oracle\\VirtualBox\\VBoxSVC.exe"
+                  }
+              ]
+}

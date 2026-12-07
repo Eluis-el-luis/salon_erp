@@ -1,0 +1,18 @@
+{
+    "sequence":  8,
+    "stage":  "PIDFILE",
+    "status":  "OBSERVED",
+    "data":  {
+                 "file":  {
+                              "path":  "/run/w15-mysql/mysqld.pid",
+                              "status":  "READ_FAILED",
+                              "error":  "file_get_contents(/run/w15-mysql/mysqld.pid): Failed to open stream: No such file or directory",
+                              "value":  null,
+                              "pid":  null,
+                              "authority":  false
+                          },
+                 "MainPID":  380,
+                 "comparison":  "FILE_NOT_USABLE",
+                 "file_does_not_authorize_endpoint":  true
+             }
+}

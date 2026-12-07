@@ -1,0 +1,56 @@
+{
+    "accepted":  true,
+    "run_id":  "P2R3-7816F10B10E04ABD9740D887962AC16C",
+    "SQL_writes":  0,
+    "tests":  [
+                  {
+                      "passed":  true,
+                      "exit_code":  0,
+                      "test":  "true"
+                  },
+                  {
+                      "passed":  true,
+                      "state_sha256":  "639d8a69cf74b2066a246d41b7ca70ee9420216cb66ec68a698ddaf4be1070ac",
+                      "test":  "real_tty_base64_strict"
+                  },
+                  {
+                      "passed":  true,
+                      "ending":  "LF",
+                      "test":  "LF"
+                  },
+                  {
+                      "passed":  true,
+                      "ending":  "CRLF",
+                      "test":  "CRLF"
+                  },
+                  {
+                      "passed":  true,
+                      "exit_code":  1,
+                      "test":  "effective_exit_one"
+                  },
+                  {
+                      "test":  "echo_rejected",
+                      "passed":  true
+                  },
+                  {
+                      "test":  "other_run_rejected",
+                      "passed":  true
+                  },
+                  {
+                      "test":  "duplicate_rejected_after_barrier",
+                      "passed":  true
+                  },
+                  {
+                      "test":  "invalid_base64_rejected",
+                      "passed":  true
+                  },
+                  {
+                      "test":  "incomplete_rejected_bounded",
+                      "passed":  true
+                  },
+                  {
+                      "test":  "timeout_rejected_bounded",
+                      "passed":  true
+                  }
+              ]
+}

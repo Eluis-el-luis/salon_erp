@@ -1,0 +1,18 @@
+{
+  "run_id": "P2R3-7816F10B10E04ABD9740D887962AC16C",
+  "files": {
+    "tests/LabWindows/w15-p2-r3-run.ps1": "cc614c5966dae781914f7ecaf21ea7c08e96cbfdd7bc115299c4cd61801c4652",
+    "tests/LabWindows/w15-p2-r3-health.php": "b3f87f22cb3abf91bb663a59e55fbef48cab65ec4f640bfaf6697fe42665e0d8",
+    "tests/LabWindows/w15-p2-r3-observe.php": "65caa8eee555b13a9f873d4abca930edfab6e6d9d61892b838b644d8bb566edd",
+    "tests/LabWindows/w15-p2-r3-reader-test.php": "58f9b41608adb0a5b1446d5a707433f060f6535ddd3eee6658d00ccf254c162a",
+    "tests/LabWindows/w15-p2-r3-selftest.ps1": "23265bb8dc63b231db9b816bc59f930ded6a11ec903e7c452fa3b97f105e6bb4",
+    "tests/LabWindows/w15-p2-r3-build.py": "489df340f6c7b4fdcc70bd39e72b288045b7317adbfed91a647cfd4df2e1df4c",
+    "tests/LabWindows/w15-p2-r3-prepare.py": "1dd9a252862303f9c30f0a70474ca3686410f3af13c826da14e1ef59eaf3e9ad",
+    "tests/LabWindows/W15P2R1Channel.ps1": "453bfeb6932f442c6baf72fabeff64bd279b1e7722982e6c37c0a8f2481683dc",
+    "tests/LabWindows/w15-p2-r2-run.ps1": "07f9978cfc54000399b7c9030e1d10b610a60276a3e4c5ef717b13f04da1b871",
+    "tests/LabWindows/w15-p2-r2-observe.php": "cb67db991e8c1e3e872d936db5f8af02c680c24c01de0426b20538623d9dff7c",
+    "tests/LabWindows/f1c-segregated-target.w15-p0.observed.json": "7e727f26cb99545e11a83b96612131f709cf94e1c692bb82f6ac23903a44ac91",
+    "docs/lab-w15-p1/ddl-manifest.json": "c7c4c99ce0e611583cb97f018bb73351e9b9f6ee6ef172973c62d61dfc1cabb8"
+  },
+  "commercial_authority": false
+}

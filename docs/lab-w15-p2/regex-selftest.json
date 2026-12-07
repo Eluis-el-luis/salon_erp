@@ -1,0 +1,8 @@
+{
+    "passed":  true,
+    "VM_started":  false,
+    "assertions":  36,
+    "reproduces_original_failure":  true,
+    "launcher_executed":  false,
+    "SQL_executed":  0
+}

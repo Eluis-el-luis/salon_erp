@@ -1,0 +1,10 @@
+{
+  "run_id": "P2R5-88DA324DBC5C431BAE9DDE9CEDFE9EF4",
+  "file": "screen-for-review.png",
+  "SHA256": "390ba68ca0aee8eaf0e1422b421880974924934d495c4403af69974fcd6acba2",
+  "observation": "Black screen with cursor, no live prompt accredited",
+  "no_interactive_recovery_claim": true,
+  "planned_Shift_probe_not_sent": "Guard detected VM no longer running before keyboard branch",
+  "authentication_attempts": 0,
+  "credentials_read": false
+}

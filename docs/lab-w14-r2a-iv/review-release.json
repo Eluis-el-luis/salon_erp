@@ -1,0 +1,75 @@
+{
+    "phase":  "LAB-W14-R2A-IV",
+    "SQL_executed":  false,
+    "migrations_executed":  false,
+    "VM_created":  false,
+    "normal_flags_enabled":  false,
+    "operational_authorization":  false,
+    "profile":  "PENDING_PROVISIONING",
+    "protocol":  2,
+    "cases":  190,
+    "assertions":  803,
+    "failures":  0,
+    "new_cases":  55,
+    "new_assertions":  132,
+    "old_cases":  135,
+    "old_assertions":  671,
+    "preserved_previous_files":  963,
+    "authorized_previous_changes":  {
+                                        "E:\\laragon\\www\\salon-erp\\app\\Services\\CashDemoBoundary.php":  {
+                                                                                                                 "before":  "2e005de2a5dbb325d011a5511a7a58ec432199ecb9f0059046581be11bd4d641",
+                                                                                                                 "after":  "aee2d03cafa56ed06bbf236ac87559d58f13b4e2f643f89037838da5cf60f5f9"
+                                                                                                             }
+                                    },
+    "source_and_report_hashes":  {
+                                     "E:\\laragon\\www\\salon-erp\\app\\Services\\CashDemoDurable\\ArmedFund.php":  "9bb01b4dc387a3e919d141f1d41da3e30f6ac4d95d75f1614c8ed8b5fc7a27e6",
+                                     "E:\\laragon\\www\\salon-erp\\app\\Services\\CashDemoDurable\\BootstrapOpen.php":  "f12021a12301de1696f7820a89454d7760e2a2cdfb6a06749c6abbd666eb0c11",
+                                     "E:\\laragon\\www\\salon-erp\\app\\Services\\CashDemoDurable\\Bridge.php":  "d595796f23d5c85f54ae1c86185b74180f18feece2217e67707ee62804065a7c",
+                                     "E:\\laragon\\www\\salon-erp\\app\\Services\\CashDemoDurable\\Claim.php":  "2ed5659ed724fb2431194060a4e3821c906a57e494e7136f24bdc59eb5127a25",
+                                     "E:\\laragon\\www\\salon-erp\\app\\Services\\CashDemoDurable\\ClosedContract.php":  "0b426f58ef0df195b6c636984f84470a7a0967d5bef28802b67868cc0a20f92c",
+                                     "E:\\laragon\\www\\salon-erp\\app\\Services\\CashDemoDurable\\Context.php":  "51207e51afa8eac27bb472d545da31c9c39eed5582ed40419a087bb12097993c",
+                                     "E:\\laragon\\www\\salon-erp\\app\\Services\\CashDemoDurable\\Environment.php":  "48e40ab41e55c1070239cc6322dcc106644d974aa9f62274ddff1a559a71b36d",
+                                     "E:\\laragon\\www\\salon-erp\\app\\Services\\CashDemoDurable\\Journal.php":  "173b3a1dc0c45a1d23ef49e96fc3bbb72d0820a037ce4187b528bdb49fa217d2",
+                                     "E:\\laragon\\www\\salon-erp\\app\\Services\\CashDemoDurable\\LaravelStore.php":  "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+                                     "E:\\laragon\\www\\salon-erp\\app\\Services\\CashDemoDurable\\Protocol.php":  "1b1e57ee1a0195f00ba6f854629a808c36604c79777f3d098d97e6d3936fd951",
+                                     "E:\\laragon\\www\\salon-erp\\app\\Services\\CashDemoDurable\\Store.php":  "87573361e92ba5df76e33607d33bfd2e62babe67dc4a288605569bbce1083fe1",
+                                     "E:\\laragon\\www\\salon-erp\\app\\Services\\CashDemoDurable\\TargetProfile.php":  "1378c269a67859a882381b8a6870de9c5fb5fa988d712f50ca6b9cd0441d553c",
+                                     "E:\\laragon\\www\\salon-erp\\app\\Models\\CashDemoRun.php":  "c7099679c02e855d76ec05d7a5a9828d1fea95709561e852a7a71c06b511c5bd",
+                                     "E:\\laragon\\www\\salon-erp\\app\\Models\\CashDemoOperation.php":  "0bee60358a7a27609525426011865b1a9b7a8ee3f80510b8b78ffec704a7afee",
+                                     "E:\\laragon\\www\\salon-erp\\app\\Services\\CashDemoBoundary.php":  "aee2d03cafa56ed06bbf236ac87559d58f13b4e2f643f89037838da5cf60f5f9",
+                                     "E:\\laragon\\www\\salon-erp\\database\\migrations\\lab\\2026_12_05_000001_create_cash_demo_durable_control.php":  "a72f8970fd8d8200278e5cae7e7bd5e2aba125832acce6da20aa45ebe6d8c9bc",
+                                     "E:\\laragon\\www\\salon-erp\\tests\\LabWindows\\DurableDemoConnection.php":  "72a1942c26a351fb3cc42c64748c4b3e32e452c311fb53980c9d645fa638a448",
+                                     "E:\\laragon\\www\\salon-erp\\tests\\LabWindows\\f1c-segregated-target.pending.json":  "7b76154be815d54e56d87fe434fbf995a1c90d80efeedf46b9f5749365be251b",
+                                     "E:\\laragon\\www\\salon-erp\\tests\\LabWindows\\w14-r2aiv-compile.php":  "21dcd32d82dec99146ad82ff8226bd1e22454e4ea0652a0a61c8f5d9094190e2",
+                                     "E:\\laragon\\www\\salon-erp\\tests\\LabWindows\\w14-r2aiv-observe.php":  "a2b6a47f51f17baf73f04891b369000938ac836323f0ad490db261c8b6450739",
+                                     "E:\\laragon\\www\\salon-erp\\tests\\Support\\CashDemoDurableMemory.php":  "cd4059955fee50d8fccfd817cdc76e7d7f61eb809329586cccc627b739ea1a39",
+                                     "E:\\laragon\\www\\salon-erp\\tests\\Isolated\\H04CashDemoIV\\DurableProtocolTest.php":  "f8eeed3264ea3cde34625dc83adc5c8e9c2540f6e1b898ac7c76f1d05253de82",
+                                     "E:\\laragon\\www\\salon-erp\\tests\\Isolated\\H04CashDemoIV\\ContractTest.php":  "f65dd1c403e2157e6b0567b547d2f68dd3923299000aa7f6716538f8cebd2050",
+                                     "E:\\laragon\\www\\salon-erp\\docs\\LAB_W14_R2A_IV_ESTADO_DURABLE_IMPLEMENTADO.md":  "937f23085d72c261e9693e6f23a03f14ff6245dd3e4634a9b6f73c9709028954"
+                                 },
+    "lint_files":  17,
+    "lint_errors":  0,
+    "compiled_pending_entries":  12,
+    "actual_backend_observed_pending_entries":  12,
+    "authorized_entries":  0,
+    "proposed_schema":  {
+                            "unique_including_parent":  11,
+                            "tables":  2,
+                            "primary_keys":  2,
+                            "foreign_keys":  7,
+                            "CHECK":  2
+                        },
+    "pending":  [
+                    "real segregated target/perimeter Environment",
+                    "DDL and SQL constraints validation",
+                    "full query/model contracts",
+                    "commercial postcondition/result collector",
+                    "real MySQL atomicity/recovery/concurrency"
+                ],
+    "final_test_evidence":  [
+                                "durable-release.xml",
+                                "regression.xml",
+                                "v2.xml"
+                            ],
+    "intermediate_review_preserved":  "review-final.json"
+}

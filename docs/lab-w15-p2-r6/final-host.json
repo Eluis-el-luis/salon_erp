@@ -1,0 +1,32 @@
+{
+    "UART_unchanged_not_removed":  true,
+    "VM_UUID":  "54302c6b-b278-4411-aa44-07b6283e9a90",
+    "SQL_connections":  0,
+    "utc":  "2026-12-06T10:09:49.1838701Z",
+    "state_changed":  "2026-12-06T10:04:27.056000000",
+    "state":  "running",
+    "NIC_none_count":  8,
+    "power_actions_R6":  0,
+    "no_restart":  true,
+    "keyboard_input_sent":  false,
+    "remaining_UUID_bound_processes":  [
+                                           {
+                                               "UUID_bound":  true,
+                                               "exe":  "C:\\Program Files\\Oracle\\VirtualBox\\VBoxHeadless.exe",
+                                               "pid":  2716,
+                                               "ppid":  9652
+                                           },
+                                           {
+                                               "UUID_bound":  true,
+                                               "exe":  "C:\\Program Files\\Oracle\\VirtualBox\\VBoxHeadless.exe",
+                                               "pid":  11776,
+                                               "ppid":  2716
+                                           },
+                                           {
+                                               "UUID_bound":  true,
+                                               "exe":  "C:\\Program Files\\Oracle\\VirtualBox\\VBoxHeadless.exe",
+                                               "pid":  11276,
+                                               "ppid":  11776
+                                           }
+                                       ]
+}

@@ -1,0 +1,32 @@
+{
+  "run_id": "P2R5-88DA324DBC5C431BAE9DDE9CEDFE9EF4",
+  "files": {
+    "docs/lab-w15-p2-r5/authorization.json": "942d31effdb630054f4310f8af4ffbfaa93776a95aae44835101193fc95f2120",
+    "docs/lab-w15-p2-r5/console-result.json": "44527be4f0e608294abc91a3eece591d2d84b0d36afa5c9611fa83125859f67a",
+    "docs/lab-w15-p2-r5/final-host.json": "b7bc3dbf50b0403acbf4d4e1a9a6542cb968cf9ce8e15ce9a75dbc05a54df9d8",
+    "docs/lab-w15-p2-r5/host-observation-started.json": "449ff47febd0252ce2e0b1a48cf29d3d38796464b667e2e40138b7cf008a8c5c",
+    "docs/lab-w15-p2-r5/host-resources.json": "51fef8155b59c1b9bd7294cabd98d71a8fc7fe6423f2704f791c796e296a06bd",
+    "docs/lab-w15-p2-r5/host-result.json": "47690788a6c1f07fb0ef038ec0056f352a4aac2c36e203204b71736987d11bdd",
+    "docs/lab-w15-p2-r5/host-virtualization-events.json": "a202f1369d92b66f47dd503819e39cfd717c2cfa959a2e5e01c46c1ea1ea3c36",
+    "docs/lab-w15-p2-r5/log-inventory.json": "e937f26cc646ff6aa482b6cfb413ea7db169895d091e10e8065ff6f96465708c",
+    "docs/lab-w15-p2-r5/preservation-before.json": "076a297971541a572fe388fca316fee694e62da85c2b76b82e28f97b2a3011da",
+    "docs/lab-w15-p2-r5/processes.json": "b973fa2fb28c1e06a342cb361d4469fac41bc34fba7f1865a6bcdad3dcedfe32",
+    "docs/lab-w15-p2-r5/screen-for-review.png": "390ba68ca0aee8eaf0e1422b421880974924934d495c4403af69974fcd6acba2",
+    "docs/lab-w15-p2-r5/screen-review.json": "6b3db4768dfecaa3916aa0bd5e1331940f40e6c26a95ee021b97f9dfd9416283",
+    "docs/lab-w15-p2-r5/VBox.log.1.bounded.txt": "1c45b0754f4f116e7f5fdb9e34a35dedec3a4dbec07e4131b4e33d0b92b95cda",
+    "docs/lab-w15-p2-r5/VBox.log.2.bounded.txt": "955f4c2a7ee362e611bc03a4abc6ea6038ecffcfa070c52ca3809efb8df0f77b",
+    "docs/lab-w15-p2-r5/VBox.log.3.bounded.txt": "a81aeb0e3e75e5b3f09750a5dac28a04c472b1672579d72e7c5a5b32ec55748c",
+    "docs/lab-w15-p2-r5/VBox.log.bounded.txt": "a1da74e48e2a07f09dad217d386cc1afe4ee577a401fa819810c6982d07ec87b",
+    "docs/lab-w15-p2-r5/VBox.log.final-bounded.txt": "60f8392f0aa49767144be154a566621a913fddbe518d01929ac139984e6d08a7",
+    "docs/lab-w15-p2-r5/verification.json": "2e29eea33f2a4c0e2ada59b14a0b7007a34c0ae3afe5d2aa16564aef51a67eca",
+    "docs/lab-w15-p2-r5/vm-after-host.txt": "ca0515f563fa396648b947fbae7199ab154d2b9d88419e0f8e7f81186ba5e564",
+    "docs/lab-w15-p2-r5/vm-before.txt": "ca0515f563fa396648b947fbae7199ab154d2b9d88419e0f8e7f81186ba5e564",
+    "docs/lab-w15-p2-r5/vm-final.txt": "f32da03677e4e3c3819ca31d6dbf63b4c206ef3fe4c8112c3a5f9af86c606da1",
+    "docs/LAB_W15_P2_R5_RESPUESTA_Y_DECISION_RECUPERACION.md": "0720f17507c0b106379e34e7995b2c8d4f75a719f0806c30ec21dae74ed468a3",
+    "tests/LabWindows/w15-p2-r5-console.ps1": "2b0acd0cdd79eb071a3a5651a1e39cb5a897ce91115d4bcb69a3911f2f4617e1",
+    "tests/LabWindows/w15-p2-r5-final-host.ps1": "0aae52e767e776adbf769e8d532f6d2a4088d7daa42db5d47d26d2038704f778",
+    "tests/LabWindows/w15-p2-r5-host.ps1": "7a733b6482dd33730e062fcdc8328cc344a3475a03378b9bb0e3c73bd2dcbf32",
+    "tests/LabWindows/w15-p2-r5-prepare.py": "16ea8fd9fea56e828fdc1406ca328e3c71781dedda2595b7a3c769d4a45ff142",
+    "tests/LabWindows/w15-p2-r5-verify.py": "1e07cc22d075cb0156e74d37dc30ca35e5ff441e24cdfbc29e5d3e115b18a1f5"
+  }
+}

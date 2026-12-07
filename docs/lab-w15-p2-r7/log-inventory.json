@@ -1,0 +1,38 @@
+[
+    {
+        "last_write_utc":  "2026-12-06T10:06:03.4297494Z",
+        "name":  "VBox.log",
+        "source":  "Only this VM log; live log may continue appending",
+        "truncated":  false,
+        "length_at_open":  99739,
+        "bytes_read":  99739,
+        "selected_lines":  180
+    },
+    {
+        "last_write_utc":  "2026-12-06T09:43:36.6529768Z",
+        "name":  "VBox.log.1",
+        "source":  "Only this VM log; live log may continue appending",
+        "truncated":  false,
+        "length_at_open":  204451,
+        "bytes_read":  204451,
+        "selected_lines":  180
+    },
+    {
+        "last_write_utc":  "2026-12-06T08:33:08.2256627Z",
+        "name":  "VBox.log.2",
+        "source":  "Only this VM log; live log may continue appending",
+        "truncated":  false,
+        "length_at_open":  204396,
+        "bytes_read":  204396,
+        "selected_lines":  180
+    },
+    {
+        "last_write_utc":  "2026-12-06T08:25:14.3017680Z",
+        "name":  "VBox.log.3",
+        "source":  "Only this VM log; live log may continue appending",
+        "truncated":  false,
+        "length_at_open":  208095,
+        "bytes_read":  208095,
+        "selected_lines":  180
+    }
+]

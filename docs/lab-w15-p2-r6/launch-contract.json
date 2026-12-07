@@ -1,0 +1,25 @@
+{
+  "run_id": "P2R6-96112116DAF7436EBA4D3363B4AF3D9D",
+  "files": {
+    "tests/LabWindows/w15-p2-r6-build.py": "c36850c4382456f90581502297209b647b11271e4320dd01aad478fc6c971013",
+    "tests/LabWindows/w15-p2-r6-channel-test.ps1": "0f1c7e8abc113d566e91bd93289f81884d3b5255012b5eb66eb9a8b855a6acd8",
+    "tests/LabWindows/w15-p2-r6-collector-test.php": "59d5f0790fb305d9dc7b1f39475c8e339bf7a679b5bed3c1a8b91a9bbeba6302",
+    "tests/LabWindows/w15-p2-r6-frame-test.ps1": "09fdab7cb214c00ea97677516c2e48c393a6684672747f85970519d95c44dfd9",
+    "tests/LabWindows/w15-p2-r6-health.php": "d5d5f066e6c1e3a17fa65dc14f9cdc7bd5de76a20e21eeac9b09732941ec82c1",
+    "tests/LabWindows/w15-p2-r6-host-preflight.ps1": "e89e63722add407968ab112eecf2a49b8a88508294ec28d8983d688586b2f881",
+    "tests/LabWindows/w15-p2-r6-observe.php": "036ae7b50ef3f7c533664c383a491c449ada1d1cc4a448dc7291e6bcd6fc0eff",
+    "tests/LabWindows/w15-p2-r6-prepare.py": "a3adc50627646b09703af927f10627a4ddd4e9acc4b646d462d7165a3481abf0",
+    "tests/LabWindows/w15-p2-r6-run.ps1": "2bfdf6f8095ffdf3c1f574c7107f9d905f5db0bea7d968767f67649c04b982ac",
+    "tests/LabWindows/w15-p2-r6-seal.py": "986cb5f7db7767413a78c2e0ae507d2f2f79a97c56578a5ad1c0b183501da178",
+    "tests/LabWindows/W15P2R1Channel.ps1": "453bfeb6932f442c6baf72fabeff64bd279b1e7722982e6c37c0a8f2481683dc",
+    "tests/LabWindows/f1c-segregated-target.w15-p0.observed.json": "7e727f26cb99545e11a83b96612131f709cf94e1c692bb82f6ac23903a44ac91",
+    "docs/lab-w15-p1/ddl-manifest.json": "c7c4c99ce0e611583cb97f018bb73351e9b9f6ee6ef172973c62d61dfc1cabb8",
+    "docs/lab-w15-p2-r6/authorization.json": "cbe5327e7d8ff3dbaf0ec7a448da3f6cd26f73cd9b216c40d4f45bf83841e44f",
+    "docs/lab-w15-p2-r6/host-preflight.json": "2e5d72099ba1e302905d448b7129342e5a87abd66f4ed100d535a4175a24368a"
+  },
+  "guest_health_PHP_command": "/usr/bin/php8.3 -n -d extension=posix.so -d extension=mysqlnd.so -d extension=pdo.so -d extension=pdo_mysql.so",
+  "scope": "READ_ONLY_HEALTH_THEN_CONDITIONAL_SELECT_SHOW_NO_ERP_INSTALLER",
+  "cold_copy_omitted_no_specific_authorization": true,
+  "profile_sha256": "7e727f26cb99545e11a83b96612131f709cf94e1c692bb82f6ac23903a44ac91",
+  "manifest_logical_sha256": "f20c19ac60b7314ccb9f16774d89dacba33a1806548a221a2dbfcc8b6808b3f3"
+}

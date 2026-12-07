@@ -1,0 +1,1 @@
+nsenter: cannot open /proc/381/ns/net: Permission denied

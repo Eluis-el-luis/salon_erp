@@ -1,0 +1,94 @@
+{
+    "ancestors":  [
+                      {
+                          "exe":  "C:\\Program Files\\Oracle\\VirtualBox\\VBoxSVC.exe",
+                          "pid":  700,
+                          "ppid":  516,
+                          "relation":  "ancestor; may be shared host control service, not exclusive ownership"
+                      },
+                      {
+                          "exe":  "C:\\Program Files\\Oracle\\VirtualBox\\VBoxHeadless.exe",
+                          "pid":  5448,
+                          "ppid":  700,
+                          "relation":  "ancestor; may be shared host control service, not exclusive ownership"
+                      },
+                      {
+                          "exe":  "C:\\Program Files\\Oracle\\VirtualBox\\VBoxHeadless.exe",
+                          "pid":  11200,
+                          "ppid":  5448,
+                          "relation":  "ancestor; may be shared host control service, not exclusive ownership"
+                      }
+                  ],
+    "utc":  "2026-12-06T09:08:46.7932322Z",
+    "samples":  [
+                    {
+                        "working_set_bytes":  8355840,
+                        "Responding_is_not_guest_liveness":  true,
+                        "Responding_property":  true,
+                        "elapsed_seconds":  3.0664708,
+                        "thread_count":  1,
+                        "cpu_delta_seconds":  0,
+                        "CPU_percent_one_logical_CPU":  0,
+                        "private_memory_bytes":  1302528,
+                        "pid":  5448
+                    },
+                    {
+                        "working_set_bytes":  5410816,
+                        "Responding_is_not_guest_liveness":  true,
+                        "Responding_property":  true,
+                        "elapsed_seconds":  3.0866872,
+                        "thread_count":  1,
+                        "cpu_delta_seconds":  0,
+                        "CPU_percent_one_logical_CPU":  0,
+                        "private_memory_bytes":  2117632,
+                        "pid":  11200
+                    },
+                    {
+                        "working_set_bytes":  1010163712,
+                        "Responding_is_not_guest_liveness":  true,
+                        "Responding_property":  true,
+                        "elapsed_seconds":  3.0945658999999996,
+                        "thread_count":  25,
+                        "cpu_delta_seconds":  4.234375,
+                        "CPU_percent_one_logical_CPU":  136.83260065652505,
+                        "private_memory_bytes":  3337089024,
+                        "pid":  11600
+                    }
+                ],
+    "VM_bound_processes":  [
+                               {
+                                   "command_line_not_retained":  true,
+                                   "binding":  "VM UUID present in process command line",
+                                   "owner_user":  "huesi",
+                                   "creation":  "2026-12-06T08:50:38.3238340Z",
+                                   "ppid":  700,
+                                   "exe":  "C:\\Program Files\\Oracle\\VirtualBox\\VBoxHeadless.exe",
+                                   "owner_return":  0,
+                                   "owner_domain":  "DESKTOP-3SPGBQ9",
+                                   "pid":  5448
+                               },
+                               {
+                                   "command_line_not_retained":  true,
+                                   "binding":  "VM UUID present in process command line",
+                                   "owner_user":  "huesi",
+                                   "creation":  "2026-12-06T08:50:38.5356980Z",
+                                   "ppid":  5448,
+                                   "exe":  "C:\\Program Files\\Oracle\\VirtualBox\\VBoxHeadless.exe",
+                                   "owner_return":  0,
+                                   "owner_domain":  "DESKTOP-3SPGBQ9",
+                                   "pid":  11200
+                               },
+                               {
+                                   "command_line_not_retained":  true,
+                                   "binding":  "VM UUID present in process command line",
+                                   "owner_user":  "huesi",
+                                   "creation":  "2026-12-06T08:50:39.5367250Z",
+                                   "ppid":  11200,
+                                   "exe":  "C:\\Program Files\\Oracle\\VirtualBox\\VBoxHeadless.exe",
+                                   "owner_return":  0,
+                                   "owner_domain":  "DESKTOP-3SPGBQ9",
+                                   "pid":  11600
+                               }
+                           ],
+    "absence_of_process_does_not_prove_clean_MySQL_shutdown":  true
+}

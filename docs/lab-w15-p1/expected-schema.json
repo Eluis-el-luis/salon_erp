@@ -1,0 +1,3026 @@
+{
+  "roles": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "name": "varchar(255) not null",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "name",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      }
+    },
+    "foreign_keys": {},
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "users": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "name": "varchar(255) not null",
+      "email": "varchar(255) null",
+      "password": "varchar(255) not null",
+      "pin_seguridad": "varchar(255) null",
+      "role_id": "bigint unsigned not null",
+      "pin_code": "varchar(4) null",
+      "base_salary": "decimal(10, 2) not null default '0'",
+      "remember_token": "varchar(100) null",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null",
+      "role": "ENUM('alvaro','admin','estilista','recepcion','contador') NOT NULL DEFAULT 'estilista'",
+      "salario_fijo": "decimal(10, 2) not null default '0'",
+      "comision_servicio": "decimal(5, 2) not null default '0'",
+      "comision_producto": "decimal(5, 2) not null default '0'",
+      "phone": "varchar(255) null",
+      "is_active": "tinyint(1) not null default '1'"
+    },
+    "column_order": [
+      "id",
+      "name",
+      "email",
+      "password",
+      "pin_seguridad",
+      "role_id",
+      "pin_code",
+      "base_salary",
+      "remember_token",
+      "created_at",
+      "updated_at",
+      "role",
+      "salario_fijo",
+      "comision_servicio",
+      "comision_producto",
+      "phone",
+      "is_active"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "users_email_unique": {
+        "unique": true,
+        "columns": [
+          "email"
+        ],
+        "sql": "unique `users_email_unique`(`email`)"
+      }
+    },
+    "foreign_keys": {
+      "users_role_id_foreign": {
+        "columns": [
+          "role_id"
+        ],
+        "parent": "roles",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `users_role_id_foreign` foreign key (`role_id`) references `roles` (`id`)"
+      }
+    },
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "items": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "codigo": "varchar(255) null",
+      "ubicacion": "varchar(255) null",
+      "producto": "varchar(255) not null",
+      "categoria": "varchar(255) null",
+      "marca": "varchar(255) null",
+      "type": "enum('servicio', 'producto_venta', 'producto_interno') not null",
+      "precio_c": "decimal(10, 2) not null default '0'",
+      "precio_usd": "decimal(10, 2) not null default '0'",
+      "costo_promedio": "decimal(15, 6) not null default '0'",
+      "existencia_actual": "int not null default '0'",
+      "stock_min": "int not null default '5'",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null",
+      "provider_id": "bigint unsigned null",
+      "is_fractionable": "tinyint(1) not null default '0'",
+      "unit_measure": "varchar(10) not null default 'ml'",
+      "total_volume": "decimal(8, 2) not null default '0'",
+      "current_volume": "decimal(8, 2) not null default '0'",
+      "deleted_at": "timestamp null",
+      "inventory_representation_version": "tinyint unsigned null"
+    },
+    "column_order": [
+      "id",
+      "codigo",
+      "ubicacion",
+      "producto",
+      "categoria",
+      "marca",
+      "type",
+      "precio_c",
+      "precio_usd",
+      "costo_promedio",
+      "existencia_actual",
+      "stock_min",
+      "created_at",
+      "updated_at",
+      "provider_id",
+      "is_fractionable",
+      "unit_measure",
+      "total_volume",
+      "current_volume",
+      "deleted_at",
+      "inventory_representation_version"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "items_codigo_unique": {
+        "unique": true,
+        "columns": [
+          "codigo"
+        ],
+        "sql": "unique `items_codigo_unique`(`codigo`)"
+      }
+    },
+    "foreign_keys": {
+      "items_provider_id_foreign": {
+        "columns": [
+          "provider_id"
+        ],
+        "parent": "providers",
+        "references": [
+          "id"
+        ],
+        "delete": "SET NULL",
+        "update": "NO ACTION",
+        "sql": "constraint `items_provider_id_foreign` foreign key (`provider_id`) references `providers` (`id`) on delete set null"
+      }
+    },
+    "checks": {
+      "items_representation_check": {
+        "expression": "inventory_representation_version IS NULL OR (inventory_representation_version = 2 AND is_fractionable = 1 AND existencia_actual >= 0 AND total_volume > 0 AND current_volume BETWEEN 0 AND total_volume AND existencia_actual * total_volume + current_volume <= 99999999999.99)",
+        "enforced": true,
+        "sql": "CONSTRAINT items_representation_check CHECK (inventory_representation_version IS NULL OR (inventory_representation_version = 2 AND is_fractionable = 1 AND existencia_actual >= 0 AND total_volume > 0 AND current_volume BETWEEN 0 AND total_volume AND existencia_actual * total_volume + current_volume <= 99999999999.99))"
+      }
+    },
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "clients": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "name": "varchar(255) not null",
+      "phone": "varchar(255) null",
+      "email": "varchar(255) null",
+      "address": "varchar(255) null",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null",
+      "deleted_at": "timestamp null",
+      "customer_group_id": "bigint unsigned null",
+      "credit_limit": "decimal(12, 2) null",
+      "credit_days": "int unsigned not null default '0'",
+      "birthday": "date null",
+      "notes": "text null"
+    },
+    "column_order": [
+      "id",
+      "name",
+      "phone",
+      "email",
+      "address",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "customer_group_id",
+      "credit_limit",
+      "credit_days",
+      "birthday",
+      "notes"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      }
+    },
+    "foreign_keys": {
+      "clients_customer_group_id_foreign": {
+        "columns": [
+          "customer_group_id"
+        ],
+        "parent": "customer_groups",
+        "references": [
+          "id"
+        ],
+        "delete": "SET NULL",
+        "update": "NO ACTION",
+        "sql": "constraint `clients_customer_group_id_foreign` foreign key (`customer_group_id`) references `customer_groups` (`id`) on delete set null"
+      }
+    },
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "appointments": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "client_id": "bigint unsigned not null",
+      "service_id": "bigint unsigned not null",
+      "appointment_date": "datetime not null",
+      "duration_minutes": "int not null default '30'",
+      "status": "enum('pendiente', 'completada', 'cancelada', 'no_asistio') not null default 'pendiente'",
+      "notes": "text null",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "client_id",
+      "service_id",
+      "appointment_date",
+      "duration_minutes",
+      "status",
+      "notes",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      }
+    },
+    "foreign_keys": {
+      "appointments_client_id_foreign": {
+        "columns": [
+          "client_id"
+        ],
+        "parent": "clients",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `appointments_client_id_foreign` foreign key (`client_id`) references `clients` (`id`)"
+      },
+      "appointments_service_id_services_foreign": {
+        "columns": [
+          "service_id"
+        ],
+        "parent": "services",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `appointments_service_id_services_foreign` foreign key (`service_id`) references `services` (`id`) on delete NO ACTION on update NO ACTION"
+      }
+    },
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "services": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "name": "varchar(255) not null",
+      "price": "decimal(10, 2) not null",
+      "duration": "int not null default '30'",
+      "description": "varchar(255) null",
+      "is_active": "tinyint(1) not null default '1'",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null",
+      "service_category_id": "bigint unsigned null",
+      "tax_template_id": "bigint unsigned null",
+      "cleanup_minutes": "int unsigned not null default '0'"
+    },
+    "column_order": [
+      "id",
+      "name",
+      "price",
+      "duration",
+      "description",
+      "is_active",
+      "created_at",
+      "updated_at",
+      "service_category_id",
+      "tax_template_id",
+      "cleanup_minutes"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      }
+    },
+    "foreign_keys": {
+      "services_service_category_id_foreign": {
+        "columns": [
+          "service_category_id"
+        ],
+        "parent": "service_categories",
+        "references": [
+          "id"
+        ],
+        "delete": "SET NULL",
+        "update": "NO ACTION",
+        "sql": "constraint `services_service_category_id_foreign` foreign key (`service_category_id`) references `service_categories` (`id`) on delete set null"
+      },
+      "services_tax_template_id_foreign": {
+        "columns": [
+          "tax_template_id"
+        ],
+        "parent": "tax_templates",
+        "references": [
+          "id"
+        ],
+        "delete": "SET NULL",
+        "update": "NO ACTION",
+        "sql": "constraint `services_tax_template_id_foreign` foreign key (`tax_template_id`) references `tax_templates` (`id`) on delete set null"
+      }
+    },
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "sales": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "cashier_id": "bigint unsigned null",
+      "client_id": "bigint unsigned null",
+      "appointment_id": "bigint unsigned null",
+      "subtotal": "decimal(10, 2) not null default '0'",
+      "discount": "decimal(10, 2) not null default '0'",
+      "total": "decimal(10, 2) not null default '0'",
+      "currency": "varchar(255) not null default 'cordoba'",
+      "exchange_rate": "decimal(10, 2) not null default '36.8'",
+      "payment_method": "varchar(255) not null default 'efectivo'",
+      "observations": "text null",
+      "status": "varchar(255) not null default 'completada'",
+      "anulada_at": "timestamp null",
+      "anulada_por": "bigint unsigned null",
+      "motivo_anulacion": "varchar(255) null",
+      "aprobada_at": "timestamp null",
+      "aprobada_por": "bigint unsigned null",
+      "payload_aprobacion": "json null",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null",
+      "annulment_evidence": "json null",
+      "unit_inventory_version": "tinyint unsigned null",
+      "unit_return_evidence": "json null",
+      "cash_refund_version": "tinyint unsigned null",
+      "refund_cash_session_id": "bigint unsigned null"
+    },
+    "column_order": [
+      "id",
+      "cashier_id",
+      "client_id",
+      "appointment_id",
+      "subtotal",
+      "discount",
+      "total",
+      "currency",
+      "exchange_rate",
+      "payment_method",
+      "observations",
+      "status",
+      "anulada_at",
+      "anulada_por",
+      "motivo_anulacion",
+      "aprobada_at",
+      "aprobada_por",
+      "payload_aprobacion",
+      "created_at",
+      "updated_at",
+      "annulment_evidence",
+      "unit_inventory_version",
+      "unit_return_evidence",
+      "cash_refund_version",
+      "refund_cash_session_id"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "f1c_sale_fund_identity": {
+        "unique": true,
+        "columns": [
+          "id",
+          "refund_cash_session_id"
+        ],
+        "sql": "unique `f1c_sale_fund_identity`(`id`, `refund_cash_session_id`)"
+      }
+    },
+    "foreign_keys": {
+      "sales_cashier_id_foreign": {
+        "columns": [
+          "cashier_id"
+        ],
+        "parent": "users",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `sales_cashier_id_foreign` foreign key (`cashier_id`) references `users` (`id`)"
+      },
+      "sales_client_id_foreign": {
+        "columns": [
+          "client_id"
+        ],
+        "parent": "clients",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `sales_client_id_foreign` foreign key (`client_id`) references `clients` (`id`)"
+      },
+      "sales_appointment_id_foreign": {
+        "columns": [
+          "appointment_id"
+        ],
+        "parent": "appointments",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `sales_appointment_id_foreign` foreign key (`appointment_id`) references `appointments` (`id`)"
+      },
+      "sales_anulada_por_foreign": {
+        "columns": [
+          "anulada_por"
+        ],
+        "parent": "users",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `sales_anulada_por_foreign` foreign key (`anulada_por`) references `users` (`id`)"
+      },
+      "sales_aprobada_por_foreign": {
+        "columns": [
+          "aprobada_por"
+        ],
+        "parent": "users",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `sales_aprobada_por_foreign` foreign key (`aprobada_por`) references `users` (`id`)"
+      },
+      "sales_refund_cash_session_id_foreign": {
+        "columns": [
+          "refund_cash_session_id"
+        ],
+        "parent": "cash_sessions",
+        "references": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `sales_refund_cash_session_id_foreign` foreign key (`refund_cash_session_id`) references `cash_sessions` (`id`) on delete restrict on update restrict"
+      }
+    },
+    "checks": {
+      "f1b_sale_version": {
+        "expression": "(unit_inventory_version IS NULL AND unit_return_evidence IS NULL) OR (unit_inventory_version IS NOT NULL AND unit_inventory_version = 1)",
+        "enforced": true,
+        "sql": "CONSTRAINT f1b_sale_version CHECK ((unit_inventory_version IS NULL AND unit_return_evidence IS NULL) OR (unit_inventory_version IS NOT NULL AND unit_inventory_version = 1))"
+      },
+      "f1c_sale_contract": {
+        "expression": "(cash_refund_version IS NULL AND refund_cash_session_id IS NULL) OR (cash_refund_version IS NOT NULL AND cash_refund_version = 1 AND unit_inventory_version = 1 AND unit_inventory_version IS NOT NULL AND refund_cash_session_id IS NOT NULL)",
+        "enforced": true,
+        "sql": "CONSTRAINT f1c_sale_contract CHECK ((cash_refund_version IS NULL AND refund_cash_session_id IS NULL) OR (cash_refund_version IS NOT NULL AND cash_refund_version = 1 AND unit_inventory_version = 1 AND unit_inventory_version IS NOT NULL AND refund_cash_session_id IS NOT NULL))"
+      }
+    },
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "sale_details": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "sale_id": "bigint unsigned not null",
+      "item_id": "bigint unsigned null",
+      "service_id": "bigint unsigned null",
+      "stylist_id": "bigint unsigned null",
+      "quantity": "int not null default '1'",
+      "unit_price": "decimal(10, 2) not null default '0'",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null",
+      "service_variant_id": "bigint unsigned null",
+      "consumption_snapshot": "json null"
+    },
+    "column_order": [
+      "id",
+      "sale_id",
+      "item_id",
+      "service_id",
+      "stylist_id",
+      "quantity",
+      "unit_price",
+      "created_at",
+      "updated_at",
+      "service_variant_id",
+      "consumption_snapshot"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "f1b_detail_identity": {
+        "unique": true,
+        "columns": [
+          "id",
+          "sale_id",
+          "item_id"
+        ],
+        "sql": "unique `f1b_detail_identity`(`id`, `sale_id`, `item_id`)"
+      }
+    },
+    "foreign_keys": {
+      "sale_details_sale_id_foreign": {
+        "columns": [
+          "sale_id"
+        ],
+        "parent": "sales",
+        "references": [
+          "id"
+        ],
+        "delete": "CASCADE",
+        "update": "NO ACTION",
+        "sql": "constraint `sale_details_sale_id_foreign` foreign key (`sale_id`) references `sales` (`id`) on delete cascade"
+      },
+      "sale_details_item_id_foreign": {
+        "columns": [
+          "item_id"
+        ],
+        "parent": "items",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `sale_details_item_id_foreign` foreign key (`item_id`) references `items` (`id`)"
+      },
+      "sale_details_service_id_foreign": {
+        "columns": [
+          "service_id"
+        ],
+        "parent": "services",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `sale_details_service_id_foreign` foreign key (`service_id`) references `services` (`id`)"
+      },
+      "sale_details_stylist_id_foreign": {
+        "columns": [
+          "stylist_id"
+        ],
+        "parent": "users",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `sale_details_stylist_id_foreign` foreign key (`stylist_id`) references `users` (`id`)"
+      },
+      "sale_details_service_variant_id_foreign": {
+        "columns": [
+          "service_variant_id"
+        ],
+        "parent": "service_variants",
+        "references": [
+          "id"
+        ],
+        "delete": "SET NULL",
+        "update": "NO ACTION",
+        "sql": "constraint `sale_details_service_variant_id_foreign` foreign key (`service_variant_id`) references `service_variants` (`id`) on delete set null"
+      }
+    },
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "providers": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "name": "varchar(255) not null",
+      "tax_id": "varchar(30) null",
+      "contact_name": "varchar(255) null",
+      "phone": "varchar(255) null",
+      "email": "varchar(255) null",
+      "address": "varchar(255) null",
+      "notes": "text null",
+      "credit_days": "int unsigned not null default '30'",
+      "is_active": "tinyint(1) not null default '1'",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null",
+      "deleted_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "name",
+      "tax_id",
+      "contact_name",
+      "phone",
+      "email",
+      "address",
+      "notes",
+      "credit_days",
+      "is_active",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      }
+    },
+    "foreign_keys": {},
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "monedas": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "codigo": "varchar(3) not null",
+      "nombre": "varchar(255) not null",
+      "es_base": "tinyint(1) not null default '0'",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "codigo",
+      "nombre",
+      "es_base",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "monedas_codigo_unique": {
+        "unique": true,
+        "columns": [
+          "codigo"
+        ],
+        "sql": "unique `monedas_codigo_unique`(`codigo`)"
+      }
+    },
+    "foreign_keys": {},
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "tipos_cambio": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "fecha": "date not null",
+      "moneda_origen_id": "bigint unsigned not null",
+      "moneda_destino_id": "bigint unsigned not null",
+      "tasa_compra": "decimal(15, 6) not null",
+      "tasa_venta": "decimal(15, 6) not null",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "fecha",
+      "moneda_origen_id",
+      "moneda_destino_id",
+      "tasa_compra",
+      "tasa_venta",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      }
+    },
+    "foreign_keys": {
+      "tipos_cambio_moneda_origen_id_foreign": {
+        "columns": [
+          "moneda_origen_id"
+        ],
+        "parent": "monedas",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `tipos_cambio_moneda_origen_id_foreign` foreign key (`moneda_origen_id`) references `monedas` (`id`)"
+      },
+      "tipos_cambio_moneda_destino_id_foreign": {
+        "columns": [
+          "moneda_destino_id"
+        ],
+        "parent": "monedas",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `tipos_cambio_moneda_destino_id_foreign` foreign key (`moneda_destino_id`) references `monedas` (`id`)"
+      }
+    },
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "centros_costo": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "codigo": "varchar(255) not null",
+      "nombre": "varchar(255) not null",
+      "activo": "tinyint(1) not null default '1'",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "codigo",
+      "nombre",
+      "activo",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "centros_costo_codigo_unique": {
+        "unique": true,
+        "columns": [
+          "codigo"
+        ],
+        "sql": "unique `centros_costo_codigo_unique`(`codigo`)"
+      }
+    },
+    "foreign_keys": {},
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "periodos_contables": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "nombre": "varchar(255) not null",
+      "fecha_inicio": "date not null",
+      "fecha_fin": "date not null",
+      "estado": "enum('abierto', 'cerrado') not null default 'abierto'",
+      "generado_automaticamente": "tinyint(1) not null default '0'",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "nombre",
+      "fecha_inicio",
+      "fecha_fin",
+      "estado",
+      "generado_automaticamente",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      }
+    },
+    "foreign_keys": {},
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "cuentas_contables": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "codigo": "varchar(255) not null",
+      "nombre": "varchar(255) not null",
+      "tipo": "enum('activo', 'pasivo', 'patrimonio', 'ingreso', 'gasto', 'costo') not null",
+      "naturaleza": "enum('deudora', 'acreedora') not null",
+      "cuenta_padre_id": "bigint unsigned null",
+      "nivel": "int not null default '1'",
+      "permite_movimiento": "tinyint(1) not null default '1'",
+      "activa": "tinyint(1) not null default '1'",
+      "is_system_account": "tinyint(1) not null default '0'",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "codigo",
+      "nombre",
+      "tipo",
+      "naturaleza",
+      "cuenta_padre_id",
+      "nivel",
+      "permite_movimiento",
+      "activa",
+      "is_system_account",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "cuentas_contables_codigo_unique": {
+        "unique": true,
+        "columns": [
+          "codigo"
+        ],
+        "sql": "unique `cuentas_contables_codigo_unique`(`codigo`)"
+      }
+    },
+    "foreign_keys": {
+      "cuentas_contables_cuenta_padre_id_foreign": {
+        "columns": [
+          "cuenta_padre_id"
+        ],
+        "parent": "cuentas_contables",
+        "references": [
+          "id"
+        ],
+        "delete": "CASCADE",
+        "update": "NO ACTION",
+        "sql": "constraint `cuentas_contables_cuenta_padre_id_foreign` foreign key (`cuenta_padre_id`) references `cuentas_contables` (`id`) on delete cascade"
+      }
+    },
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "asientos_contables": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "numero_asiento": "varchar(255) not null",
+      "fecha": "date not null",
+      "concepto": "varchar(255) not null",
+      "modulo_origen": "varchar(255) null",
+      "referencia_id": "bigint unsigned null",
+      "tipo_asiento": "varchar(255) not null default 'diario'",
+      "periodo_id": "bigint unsigned not null",
+      "usuario_id": "bigint unsigned not null",
+      "estado": "enum('borrador', 'contabilizado', 'anulado') not null default 'contabilizado'",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "numero_asiento",
+      "fecha",
+      "concepto",
+      "modulo_origen",
+      "referencia_id",
+      "tipo_asiento",
+      "periodo_id",
+      "usuario_id",
+      "estado",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "asientos_contables_numero_asiento_unique": {
+        "unique": true,
+        "columns": [
+          "numero_asiento"
+        ],
+        "sql": "unique `asientos_contables_numero_asiento_unique`(`numero_asiento`)"
+      },
+      "f1c_income_identity": {
+        "unique": true,
+        "columns": [
+          "id",
+          "referencia_id"
+        ],
+        "sql": "unique `f1c_income_identity`(`id`, `referencia_id`)"
+      }
+    },
+    "foreign_keys": {
+      "asientos_contables_periodo_id_foreign": {
+        "columns": [
+          "periodo_id"
+        ],
+        "parent": "periodos_contables",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `asientos_contables_periodo_id_foreign` foreign key (`periodo_id`) references `periodos_contables` (`id`)"
+      },
+      "asientos_contables_usuario_id_foreign": {
+        "columns": [
+          "usuario_id"
+        ],
+        "parent": "users",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `asientos_contables_usuario_id_foreign` foreign key (`usuario_id`) references `users` (`id`)"
+      }
+    },
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "detalle_asientos": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "asiento_id": "bigint unsigned not null",
+      "cuenta_id": "bigint unsigned not null",
+      "centro_costo_id": "bigint unsigned null",
+      "moneda_id": "bigint unsigned not null",
+      "tasa_cambio_id": "bigint unsigned null",
+      "debe": "decimal(15, 2) not null default '0'",
+      "haber": "decimal(15, 2) not null default '0'",
+      "descripcion": "varchar(255) null",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "asiento_id",
+      "cuenta_id",
+      "centro_costo_id",
+      "moneda_id",
+      "tasa_cambio_id",
+      "debe",
+      "haber",
+      "descripcion",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      }
+    },
+    "foreign_keys": {
+      "detalle_asientos_asiento_id_foreign": {
+        "columns": [
+          "asiento_id"
+        ],
+        "parent": "asientos_contables",
+        "references": [
+          "id"
+        ],
+        "delete": "CASCADE",
+        "update": "NO ACTION",
+        "sql": "constraint `detalle_asientos_asiento_id_foreign` foreign key (`asiento_id`) references `asientos_contables` (`id`) on delete cascade"
+      },
+      "detalle_asientos_cuenta_id_foreign": {
+        "columns": [
+          "cuenta_id"
+        ],
+        "parent": "cuentas_contables",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `detalle_asientos_cuenta_id_foreign` foreign key (`cuenta_id`) references `cuentas_contables` (`id`)"
+      },
+      "detalle_asientos_centro_costo_id_foreign": {
+        "columns": [
+          "centro_costo_id"
+        ],
+        "parent": "centros_costo",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `detalle_asientos_centro_costo_id_foreign` foreign key (`centro_costo_id`) references `centros_costo` (`id`)"
+      },
+      "detalle_asientos_moneda_id_foreign": {
+        "columns": [
+          "moneda_id"
+        ],
+        "parent": "monedas",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `detalle_asientos_moneda_id_foreign` foreign key (`moneda_id`) references `monedas` (`id`)"
+      },
+      "detalle_asientos_tasa_cambio_id_foreign": {
+        "columns": [
+          "tasa_cambio_id"
+        ],
+        "parent": "tipos_cambio",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `detalle_asientos_tasa_cambio_id_foreign` foreign key (`tasa_cambio_id`) references `tipos_cambio` (`id`)"
+      }
+    },
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "cash_sessions": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "user_id": "bigint unsigned not null",
+      "fecha_apertura": "timestamp not null default CURRENT_TIMESTAMP",
+      "fecha_cierre": "timestamp null",
+      "monto_apertura": "decimal(10, 2) not null default '0'",
+      "monto_teorico": "decimal(10, 2) null",
+      "monto_fisico": "decimal(10, 2) null",
+      "diferencia": "decimal(10, 2) null",
+      "estado": "enum('abierta', 'cerrada') not null default 'abierta'",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null",
+      "cash_refund_version": "tinyint unsigned null",
+      "fund_evidence": "json null",
+      "f1c_open_owner": "bigint unsigned as (CASE WHEN cash_refund_version = 1 AND estado = 'abierta' THEN user_id ELSE NULL END) stored"
+    },
+    "column_order": [
+      "id",
+      "user_id",
+      "fecha_apertura",
+      "fecha_cierre",
+      "monto_apertura",
+      "monto_teorico",
+      "monto_fisico",
+      "diferencia",
+      "estado",
+      "created_at",
+      "updated_at",
+      "cash_refund_version",
+      "fund_evidence",
+      "f1c_open_owner"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "cash_sessions_f1c_open_owner_unique": {
+        "unique": true,
+        "columns": [
+          "f1c_open_owner"
+        ],
+        "sql": "unique `cash_sessions_f1c_open_owner_unique`(`f1c_open_owner`)"
+      },
+      "demo_session_owner_identity": {
+        "unique": true,
+        "columns": [
+          "id",
+          "user_id"
+        ],
+        "sql": "unique `demo_session_owner_identity`(`id`, `user_id`)"
+      }
+    },
+    "foreign_keys": {
+      "cash_sessions_user_id_foreign": {
+        "columns": [
+          "user_id"
+        ],
+        "parent": "users",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `cash_sessions_user_id_foreign` foreign key (`user_id`) references `users` (`id`)"
+      }
+    },
+    "checks": {
+      "f1c_session_contract": {
+        "expression": "(cash_refund_version IS NULL AND fund_evidence IS NULL) OR (cash_refund_version = 1 AND cash_refund_version IS NOT NULL AND fund_evidence IS NOT NULL)",
+        "enforced": true,
+        "sql": "CONSTRAINT f1c_session_contract CHECK ((cash_refund_version IS NULL AND fund_evidence IS NULL) OR (cash_refund_version = 1 AND cash_refund_version IS NOT NULL AND fund_evidence IS NOT NULL))"
+      }
+    },
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "cuentas_por_pagar": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "provider_id": "bigint unsigned not null",
+      "numero_documento": "varchar(60) null",
+      "gasto_id": "bigint unsigned null",
+      "purchase_invoice_id": "bigint unsigned null",
+      "fecha_emision": "date not null",
+      "fecha_vencimiento": "date not null",
+      "monto_original": "decimal(15, 2) not null",
+      "saldo_pendiente": "decimal(15, 2) not null",
+      "estado": "ENUM('pendiente','parcial','pagada','anulada') NOT NULL DEFAULT 'pendiente'",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "provider_id",
+      "numero_documento",
+      "gasto_id",
+      "purchase_invoice_id",
+      "fecha_emision",
+      "fecha_vencimiento",
+      "monto_original",
+      "saldo_pendiente",
+      "estado",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      }
+    },
+    "foreign_keys": {
+      "cuentas_por_pagar_provider_id_foreign": {
+        "columns": [
+          "provider_id"
+        ],
+        "parent": "providers",
+        "references": [
+          "id"
+        ],
+        "delete": "CASCADE",
+        "update": "NO ACTION",
+        "sql": "constraint `cuentas_por_pagar_provider_id_foreign` foreign key (`provider_id`) references `providers` (`id`) on delete cascade"
+      },
+      "cuentas_por_pagar_purchase_invoice_id_foreign": {
+        "columns": [
+          "purchase_invoice_id"
+        ],
+        "parent": "purchase_invoices",
+        "references": [
+          "id"
+        ],
+        "delete": "SET NULL",
+        "update": "NO ACTION",
+        "sql": "constraint `cuentas_por_pagar_purchase_invoice_id_foreign` foreign key (`purchase_invoice_id`) references `purchase_invoices` (`id`) on delete set null"
+      }
+    },
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "comisiones_generadas": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "empleado_id": "bigint unsigned not null",
+      "venta_id": "bigint unsigned not null",
+      "monto_venta": "decimal(10, 2) not null",
+      "porcentaje_aplicado": "decimal(5, 2) not null",
+      "monto_comision": "decimal(10, 2) not null",
+      "fecha": "date not null",
+      "periodo_nomina_id": "bigint unsigned null",
+      "estado": "enum('pendiente', 'pagada', 'anulada') not null default 'pendiente'",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "empleado_id",
+      "venta_id",
+      "monto_venta",
+      "porcentaje_aplicado",
+      "monto_comision",
+      "fecha",
+      "periodo_nomina_id",
+      "estado",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      }
+    },
+    "foreign_keys": {
+      "comisiones_generadas_empleado_id_foreign": {
+        "columns": [
+          "empleado_id"
+        ],
+        "parent": "users",
+        "references": [
+          "id"
+        ],
+        "delete": "CASCADE",
+        "update": "NO ACTION",
+        "sql": "constraint `comisiones_generadas_empleado_id_foreign` foreign key (`empleado_id`) references `users` (`id`) on delete cascade"
+      },
+      "comisiones_generadas_venta_id_foreign": {
+        "columns": [
+          "venta_id"
+        ],
+        "parent": "sales",
+        "references": [
+          "id"
+        ],
+        "delete": "CASCADE",
+        "update": "NO ACTION",
+        "sql": "constraint `comisiones_generadas_venta_id_foreign` foreign key (`venta_id`) references `sales` (`id`) on delete cascade"
+      }
+    },
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "pagos": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "venta_id": "bigint unsigned not null",
+      "metodo": "enum('efectivo', 'bac', 'lafise') not null",
+      "moneda": "enum('nio', 'usd') not null default 'nio'",
+      "monto": "decimal(15, 2) not null",
+      "tasa": "decimal(15, 6) not null default '1'",
+      "valor_nio": "decimal(15, 2) not null",
+      "tipo": "enum('pago', 'vuelto') not null default 'pago'",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null",
+      "cash_session_id": "bigint unsigned null"
+    },
+    "column_order": [
+      "id",
+      "venta_id",
+      "metodo",
+      "moneda",
+      "monto",
+      "tasa",
+      "valor_nio",
+      "tipo",
+      "created_at",
+      "updated_at",
+      "cash_session_id"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "f1c_payment_identity": {
+        "unique": true,
+        "columns": [
+          "id",
+          "venta_id",
+          "cash_session_id"
+        ],
+        "sql": "unique `f1c_payment_identity`(`id`, `venta_id`, `cash_session_id`)"
+      }
+    },
+    "foreign_keys": {
+      "pagos_venta_id_foreign": {
+        "columns": [
+          "venta_id"
+        ],
+        "parent": "sales",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `pagos_venta_id_foreign` foreign key (`venta_id`) references `sales` (`id`)"
+      },
+      "pagos_cash_session_id_foreign": {
+        "columns": [
+          "cash_session_id"
+        ],
+        "parent": "cash_sessions",
+        "references": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `pagos_cash_session_id_foreign` foreign key (`cash_session_id`) references `cash_sessions` (`id`) on delete restrict on update restrict"
+      }
+    },
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "lotes": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "item_id": "bigint unsigned not null",
+      "purchase_invoice_line_id": "bigint unsigned null",
+      "lote": "varchar(100) not null",
+      "fecha_entrada": "date not null",
+      "fecha_vencimiento": "date null",
+      "cantidad_entrada": "decimal(12, 4) not null",
+      "cantidad_disponible": "decimal(12, 4) not null",
+      "costo_unitario": "decimal(15, 6) not null",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null",
+      "inventory_representation_version": "tinyint unsigned null",
+      "volumen_abierto": "decimal(8, 2) null",
+      "volumen_entrada": "decimal(15, 2) null",
+      "capacidad_envase": "decimal(8, 2) null",
+      "unidad_nativa": "varchar(10) null",
+      "open_item_guard": "bigint unsigned as (CASE WHEN inventory_representation_version = 2 AND volumen_abierto > 0 THEN item_id ELSE NULL END) stored"
+    },
+    "column_order": [
+      "id",
+      "item_id",
+      "purchase_invoice_line_id",
+      "lote",
+      "fecha_entrada",
+      "fecha_vencimiento",
+      "cantidad_entrada",
+      "cantidad_disponible",
+      "costo_unitario",
+      "created_at",
+      "updated_at",
+      "inventory_representation_version",
+      "volumen_abierto",
+      "volumen_entrada",
+      "capacidad_envase",
+      "unidad_nativa",
+      "open_item_guard"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "lotes_one_open_item_unique": {
+        "unique": true,
+        "columns": [
+          "open_item_guard"
+        ],
+        "sql": "unique `lotes_one_open_item_unique`(`open_item_guard`)"
+      },
+      "lotes_id_item_allocation_unique": {
+        "unique": true,
+        "columns": [
+          "id",
+          "item_id"
+        ],
+        "sql": "unique `lotes_id_item_allocation_unique`(`id`, `item_id`)"
+      },
+      "f1b_lot_identity": {
+        "unique": true,
+        "columns": [
+          "id",
+          "item_id"
+        ],
+        "sql": "unique `f1b_lot_identity`(`id`, `item_id`)"
+      }
+    },
+    "foreign_keys": {
+      "lotes_item_id_foreign": {
+        "columns": [
+          "item_id"
+        ],
+        "parent": "items",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `lotes_item_id_foreign` foreign key (`item_id`) references `items` (`id`)"
+      },
+      "lotes_purchase_invoice_line_id_foreign": {
+        "columns": [
+          "purchase_invoice_line_id"
+        ],
+        "parent": "purchase_invoice_lines",
+        "references": [
+          "id"
+        ],
+        "delete": "SET NULL",
+        "update": "NO ACTION",
+        "sql": "constraint `lotes_purchase_invoice_line_id_foreign` foreign key (`purchase_invoice_line_id`) references `purchase_invoice_lines` (`id`) on delete set null"
+      }
+    },
+    "checks": {
+      "lotes_representation_check": {
+        "expression": "\n            (inventory_representation_version IS NULL AND volumen_abierto IS NULL AND volumen_entrada IS NULL AND capacidad_envase IS NULL AND unidad_nativa IS NULL)\n            OR (inventory_representation_version IS NOT NULL AND inventory_representation_version = 2\n                AND volumen_abierto IS NOT NULL AND volumen_entrada IS NOT NULL AND capacidad_envase IS NOT NULL AND unidad_nativa IS NOT NULL\n                AND capacidad_envase > 0 AND unidad_nativa IN ('ml','gr','oz')\n                AND cantidad_entrada >= 0 AND cantidad_entrada = FLOOR(cantidad_entrada)\n                AND cantidad_disponible >= 0 AND cantidad_disponible = FLOOR(cantidad_disponible)\n                AND volumen_abierto BETWEEN 0 AND capacidad_envase\n                AND volumen_entrada BETWEEN 0 AND 99999999999.99\n                AND cantidad_entrada * capacidad_envase <= volumen_entrada\n                AND cantidad_disponible * capacidad_envase + volumen_abierto <= volumen_entrada)",
+        "enforced": true,
+        "sql": "CONSTRAINT lotes_representation_check CHECK (\n            (inventory_representation_version IS NULL AND volumen_abierto IS NULL AND volumen_entrada IS NULL AND capacidad_envase IS NULL AND unidad_nativa IS NULL)\n            OR (inventory_representation_version IS NOT NULL AND inventory_representation_version = 2\n                AND volumen_abierto IS NOT NULL AND volumen_entrada IS NOT NULL AND capacidad_envase IS NOT NULL AND unidad_nativa IS NOT NULL\n                AND capacidad_envase > 0 AND unidad_nativa IN ('ml','gr','oz')\n                AND cantidad_entrada >= 0 AND cantidad_entrada = FLOOR(cantidad_entrada)\n                AND cantidad_disponible >= 0 AND cantidad_disponible = FLOOR(cantidad_disponible)\n                AND volumen_abierto BETWEEN 0 AND capacidad_envase\n                AND volumen_entrada BETWEEN 0 AND 99999999999.99\n                AND cantidad_entrada * capacidad_envase <= volumen_entrada\n                AND cantidad_disponible * capacidad_envase + volumen_abierto <= volumen_entrada))"
+      }
+    },
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "customer_groups": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "name": "varchar(120) not null",
+      "description": "varchar(255) null",
+      "discount_percent": "decimal(5, 2) not null default '0'",
+      "is_default": "tinyint(1) not null default '0'",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "name",
+      "description",
+      "discount_percent",
+      "is_default",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "customer_groups_name_unique": {
+        "unique": true,
+        "columns": [
+          "name"
+        ],
+        "sql": "unique `customer_groups_name_unique`(`name`)"
+      }
+    },
+    "foreign_keys": {},
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "service_categories": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "name": "varchar(120) not null",
+      "description": "varchar(255) null",
+      "color": "varchar(20) null",
+      "is_active": "tinyint(1) not null default '1'",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "name",
+      "description",
+      "color",
+      "is_active",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "service_categories_name_unique": {
+        "unique": true,
+        "columns": [
+          "name"
+        ],
+        "sql": "unique `service_categories_name_unique`(`name`)"
+      }
+    },
+    "foreign_keys": {},
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "tax_templates": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "name": "varchar(120) not null",
+      "rate": "decimal(5, 2) not null default '0'",
+      "is_default": "tinyint(1) not null default '0'",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "name",
+      "rate",
+      "is_default",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "tax_templates_name_unique": {
+        "unique": true,
+        "columns": [
+          "name"
+        ],
+        "sql": "unique `tax_templates_name_unique`(`name`)"
+      }
+    },
+    "foreign_keys": {},
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "service_variants": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "service_id": "bigint unsigned not null",
+      "name": "varchar(100) not null",
+      "price": "decimal(10, 2) not null",
+      "duration": "int unsigned null",
+      "is_active": "tinyint(1) not null default '1'",
+      "sort_order": "int unsigned not null default '0'",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "service_id",
+      "name",
+      "price",
+      "duration",
+      "is_active",
+      "sort_order",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "service_variants_service_id_sort_order_index": {
+        "unique": false,
+        "columns": [
+          "service_id",
+          "sort_order"
+        ],
+        "sql": "index `service_variants_service_id_sort_order_index`(`service_id`, `sort_order`)"
+      }
+    },
+    "foreign_keys": {
+      "service_variants_service_id_foreign": {
+        "columns": [
+          "service_id"
+        ],
+        "parent": "services",
+        "references": [
+          "id"
+        ],
+        "delete": "CASCADE",
+        "update": "NO ACTION",
+        "sql": "constraint `service_variants_service_id_foreign` foreign key (`service_id`) references `services` (`id`) on delete cascade"
+      }
+    },
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "purchase_invoices": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "provider_id": "bigint unsigned not null",
+      "cuenta_por_pagar_id": "bigint unsigned null",
+      "numero_documento": "varchar(60) null",
+      "fecha_factura": "date not null",
+      "condicion_pago": "enum('credito', 'contado') not null default 'credito'",
+      "metodo_pago_contado": "varchar(20) null",
+      "subtotal": "decimal(15, 2) not null default '0'",
+      "descuento": "decimal(15, 2) not null default '0'",
+      "gastos_envio": "decimal(15, 2) not null default '0'",
+      "impuestos": "decimal(15, 2) not null default '0'",
+      "total": "decimal(15, 2) not null default '0'",
+      "estado": "ENUM('pendiente_aprobacion','registrada','anulada') NOT NULL DEFAULT 'registrada'",
+      "aprobada_at": "timestamp null",
+      "aprobada_por": "bigint unsigned null",
+      "asiento_contable_id": "bigint unsigned null",
+      "notas": "text null",
+      "usuario_id": "bigint unsigned null",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "provider_id",
+      "cuenta_por_pagar_id",
+      "numero_documento",
+      "fecha_factura",
+      "condicion_pago",
+      "metodo_pago_contado",
+      "subtotal",
+      "descuento",
+      "gastos_envio",
+      "impuestos",
+      "total",
+      "estado",
+      "aprobada_at",
+      "aprobada_por",
+      "asiento_contable_id",
+      "notas",
+      "usuario_id",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "purchase_invoices_provider_id_fecha_factura_index": {
+        "unique": false,
+        "columns": [
+          "provider_id",
+          "fecha_factura"
+        ],
+        "sql": "index `purchase_invoices_provider_id_fecha_factura_index`(`provider_id`, `fecha_factura`)"
+      },
+      "purchase_invoices_cuenta_por_pagar_id_index": {
+        "unique": false,
+        "columns": [
+          "cuenta_por_pagar_id"
+        ],
+        "sql": "index `purchase_invoices_cuenta_por_pagar_id_index`(`cuenta_por_pagar_id`)"
+      }
+    },
+    "foreign_keys": {
+      "purchase_invoices_provider_id_foreign": {
+        "columns": [
+          "provider_id"
+        ],
+        "parent": "providers",
+        "references": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "update": "NO ACTION",
+        "sql": "constraint `purchase_invoices_provider_id_foreign` foreign key (`provider_id`) references `providers` (`id`) on delete restrict"
+      },
+      "purchase_invoices_usuario_id_foreign": {
+        "columns": [
+          "usuario_id"
+        ],
+        "parent": "users",
+        "references": [
+          "id"
+        ],
+        "delete": "SET NULL",
+        "update": "NO ACTION",
+        "sql": "constraint `purchase_invoices_usuario_id_foreign` foreign key (`usuario_id`) references `users` (`id`) on delete set null"
+      },
+      "purchase_invoices_aprobada_por_foreign": {
+        "columns": [
+          "aprobada_por"
+        ],
+        "parent": "users",
+        "references": [
+          "id"
+        ],
+        "delete": "NO ACTION",
+        "update": "NO ACTION",
+        "sql": "constraint `purchase_invoices_aprobada_por_foreign` foreign key (`aprobada_por`) references `users` (`id`)"
+      }
+    },
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "purchase_invoice_lines": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "purchase_invoice_id": "bigint unsigned not null",
+      "item_id": "bigint unsigned null",
+      "descripcion": "varchar(255) not null",
+      "cantidad": "decimal(12, 4) not null",
+      "costo_unitario": "decimal(15, 6) not null",
+      "costo_unitario_final": "decimal(15, 6) not null",
+      "impuesto_porcentaje": "decimal(5, 2) not null default '0'",
+      "impuesto_monto": "decimal(15, 2) not null default '0'",
+      "valor_neto": "decimal(15, 2) not null default '0'",
+      "total_linea": "decimal(15, 2) not null default '0'",
+      "lote": "varchar(100) null",
+      "fecha_vencimiento": "date null",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "purchase_invoice_id",
+      "item_id",
+      "descripcion",
+      "cantidad",
+      "costo_unitario",
+      "costo_unitario_final",
+      "impuesto_porcentaje",
+      "impuesto_monto",
+      "valor_neto",
+      "total_linea",
+      "lote",
+      "fecha_vencimiento",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      }
+    },
+    "foreign_keys": {
+      "purchase_invoice_lines_purchase_invoice_id_foreign": {
+        "columns": [
+          "purchase_invoice_id"
+        ],
+        "parent": "purchase_invoices",
+        "references": [
+          "id"
+        ],
+        "delete": "CASCADE",
+        "update": "NO ACTION",
+        "sql": "constraint `purchase_invoice_lines_purchase_invoice_id_foreign` foreign key (`purchase_invoice_id`) references `purchase_invoices` (`id`) on delete cascade"
+      },
+      "purchase_invoice_lines_item_id_foreign": {
+        "columns": [
+          "item_id"
+        ],
+        "parent": "items",
+        "references": [
+          "id"
+        ],
+        "delete": "SET NULL",
+        "update": "NO ACTION",
+        "sql": "constraint `purchase_invoice_lines_item_id_foreign` foreign key (`item_id`) references `items` (`id`) on delete set null"
+      }
+    },
+    "checks": {},
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "stock_ledger_entries": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "item_id": "bigint unsigned null",
+      "fecha": "datetime not null",
+      "movimiento": "enum('entrada', 'salida', 'ajuste') not null",
+      "origen": "varchar(40) not null",
+      "referencia_tipo": "varchar(40) null",
+      "referencia_id": "bigint unsigned null",
+      "cantidad": "decimal(15, 4) not null",
+      "volumen": "decimal(15, 4) null",
+      "costo_unitario": "decimal(15, 6) not null default '0'",
+      "valor": "decimal(15, 2) not null default '0'",
+      "saldo_cantidad": "decimal(15, 4) not null default '0'",
+      "saldo_volumen": "decimal(15, 4) null",
+      "saldo_valor": "decimal(15, 2) not null default '0'",
+      "costo_promedio": "decimal(15, 6) not null default '0'",
+      "usuario_id": "bigint unsigned null",
+      "notas": "varchar(255) null",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null",
+      "inventory_representation_version": "tinyint unsigned null",
+      "sale_detail_id": "bigint unsigned null"
+    },
+    "column_order": [
+      "id",
+      "item_id",
+      "fecha",
+      "movimiento",
+      "origen",
+      "referencia_tipo",
+      "referencia_id",
+      "cantidad",
+      "volumen",
+      "costo_unitario",
+      "valor",
+      "saldo_cantidad",
+      "saldo_volumen",
+      "saldo_valor",
+      "costo_promedio",
+      "usuario_id",
+      "notas",
+      "created_at",
+      "updated_at",
+      "inventory_representation_version",
+      "sale_detail_id"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "stock_ledger_entries_item_id_fecha_index": {
+        "unique": false,
+        "columns": [
+          "item_id",
+          "fecha"
+        ],
+        "sql": "index `stock_ledger_entries_item_id_fecha_index`(`item_id`, `fecha`)"
+      },
+      "stock_ledger_entries_item_id_id_index": {
+        "unique": false,
+        "columns": [
+          "item_id",
+          "id"
+        ],
+        "sql": "index `stock_ledger_entries_item_id_id_index`(`item_id`, `id`)"
+      },
+      "stock_ledger_entries_referencia_tipo_referencia_id_index": {
+        "unique": false,
+        "columns": [
+          "referencia_tipo",
+          "referencia_id"
+        ],
+        "sql": "index `stock_ledger_entries_referencia_tipo_referencia_id_index`(`referencia_tipo`, `referencia_id`)"
+      },
+      "ledger_id_item_allocation_unique": {
+        "unique": true,
+        "columns": [
+          "id",
+          "item_id"
+        ],
+        "sql": "unique `ledger_id_item_allocation_unique`(`id`, `item_id`)"
+      },
+      "f1b_ledger_identity": {
+        "unique": true,
+        "columns": [
+          "id",
+          "item_id",
+          "referencia_id"
+        ],
+        "sql": "unique `f1b_ledger_identity`(`id`, `item_id`, `referencia_id`)"
+      }
+    },
+    "foreign_keys": {
+      "stock_ledger_entries_item_id_foreign": {
+        "columns": [
+          "item_id"
+        ],
+        "parent": "items",
+        "references": [
+          "id"
+        ],
+        "delete": "SET NULL",
+        "update": "NO ACTION",
+        "sql": "constraint `stock_ledger_entries_item_id_foreign` foreign key (`item_id`) references `items` (`id`) on delete set null"
+      },
+      "stock_ledger_entries_usuario_id_foreign": {
+        "columns": [
+          "usuario_id"
+        ],
+        "parent": "users",
+        "references": [
+          "id"
+        ],
+        "delete": "SET NULL",
+        "update": "NO ACTION",
+        "sql": "constraint `stock_ledger_entries_usuario_id_foreign` foreign key (`usuario_id`) references `users` (`id`) on delete set null"
+      },
+      "stock_ledger_entries_sale_detail_id_foreign": {
+        "columns": [
+          "sale_detail_id"
+        ],
+        "parent": "sale_details",
+        "references": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `stock_ledger_entries_sale_detail_id_foreign` foreign key (`sale_detail_id`) references `sale_details` (`id`) on delete restrict on update restrict"
+      }
+    },
+    "checks": {
+      "ledger_representation_check": {
+        "expression": "inventory_representation_version IS NULL OR (inventory_representation_version = 2 AND volumen IS NOT NULL AND saldo_volumen IS NOT NULL AND saldo_volumen >= 0 AND saldo_cantidad >= 0)",
+        "enforced": true,
+        "sql": "CONSTRAINT ledger_representation_check CHECK (inventory_representation_version IS NULL OR (inventory_representation_version = 2 AND volumen IS NOT NULL AND saldo_volumen IS NOT NULL AND saldo_volumen >= 0 AND saldo_cantidad >= 0))"
+      }
+    },
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "stock_ledger_lot_allocations": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "item_id": "bigint unsigned not null",
+      "stock_ledger_entry_id": "bigint unsigned not null",
+      "lote_id": "bigint unsigned not null",
+      "sale_detail_id": "bigint unsigned null",
+      "physical_delta": "decimal(15, 2) not null",
+      "native_unit": "varchar(10) not null",
+      "container_capacity": "decimal(8, 2) not null",
+      "closed_before": "int unsigned not null",
+      "closed_after": "int unsigned not null",
+      "open_before": "decimal(8, 2) not null",
+      "open_after": "decimal(8, 2) not null",
+      "value_delta": "decimal(15, 2) not null",
+      "reverses_allocation_id": "bigint unsigned null",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "item_id",
+      "stock_ledger_entry_id",
+      "lote_id",
+      "sale_detail_id",
+      "physical_delta",
+      "native_unit",
+      "container_capacity",
+      "closed_before",
+      "closed_after",
+      "open_before",
+      "open_after",
+      "value_delta",
+      "reverses_allocation_id",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "allocations_original_lot_unique": {
+        "unique": true,
+        "columns": [
+          "id",
+          "item_id",
+          "lote_id"
+        ],
+        "sql": "unique `allocations_original_lot_unique`(`id`, `item_id`, `lote_id`)"
+      },
+      "stock_ledger_lot_allocations_reverses_allocation_id_unique": {
+        "unique": true,
+        "columns": [
+          "reverses_allocation_id"
+        ],
+        "sql": "unique `stock_ledger_lot_allocations_reverses_allocation_id_unique`(`reverses_allocation_id`)"
+      }
+    },
+    "foreign_keys": {
+      "stock_ledger_lot_allocations_sale_detail_id_foreign": {
+        "columns": [
+          "sale_detail_id"
+        ],
+        "parent": "sale_details",
+        "references": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `stock_ledger_lot_allocations_sale_detail_id_foreign` foreign key (`sale_detail_id`) references `sale_details` (`id`) on delete restrict on update restrict"
+      },
+      "allocation_ledger_item_fk": {
+        "columns": [
+          "stock_ledger_entry_id",
+          "item_id"
+        ],
+        "parent": "stock_ledger_entries",
+        "references": [
+          "id",
+          "item_id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `allocation_ledger_item_fk` foreign key (`stock_ledger_entry_id`, `item_id`) references `stock_ledger_entries` (`id`, `item_id`) on delete restrict on update restrict"
+      },
+      "allocation_lot_item_fk": {
+        "columns": [
+          "lote_id",
+          "item_id"
+        ],
+        "parent": "lotes",
+        "references": [
+          "id",
+          "item_id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `allocation_lot_item_fk` foreign key (`lote_id`, `item_id`) references `lotes` (`id`, `item_id`) on delete restrict on update restrict"
+      },
+      "allocation_original_lot_fk": {
+        "columns": [
+          "reverses_allocation_id",
+          "item_id",
+          "lote_id"
+        ],
+        "parent": "stock_ledger_lot_allocations",
+        "references": [
+          "id",
+          "item_id",
+          "lote_id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `allocation_original_lot_fk` foreign key (`reverses_allocation_id`, `item_id`, `lote_id`) references `stock_ledger_lot_allocations` (`id`, `item_id`, `lote_id`) on delete restrict on update restrict"
+      }
+    },
+    "checks": {
+      "allocation_physical_check": {
+        "expression": "\n            container_capacity > 0 AND native_unit IN ('ml','gr','oz')\n            AND open_before BETWEEN 0 AND container_capacity AND open_after BETWEEN 0 AND container_capacity\n            AND closed_before * container_capacity + open_before <= 99999999999.99\n            AND closed_after * container_capacity + open_after <= 99999999999.99\n            AND physical_delta <> 0 AND ABS(physical_delta) <= 99999999999.99\n            AND physical_delta = (CAST(closed_after AS DECIMAL(15,0))-CAST(closed_before AS DECIMAL(15,0))) * container_capacity + open_after - open_before",
+        "enforced": true,
+        "sql": "CONSTRAINT allocation_physical_check CHECK (\n            container_capacity > 0 AND native_unit IN ('ml','gr','oz')\n            AND open_before BETWEEN 0 AND container_capacity AND open_after BETWEEN 0 AND container_capacity\n            AND closed_before * container_capacity + open_before <= 99999999999.99\n            AND closed_after * container_capacity + open_after <= 99999999999.99\n            AND physical_delta <> 0 AND ABS(physical_delta) <= 99999999999.99\n            AND physical_delta = (CAST(closed_after AS DECIMAL(15,0))-CAST(closed_before AS DECIMAL(15,0))) * container_capacity + open_after - open_before)"
+      }
+    },
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "stock_unit_movements": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "stock_ledger_entry_id": "bigint unsigned not null",
+      "sale_id": "bigint unsigned not null",
+      "sale_detail_id": "bigint unsigned not null",
+      "item_id": "bigint unsigned not null",
+      "quantity_delta": "bigint not null",
+      "value_delta": "decimal(15, 2) not null",
+      "inventory_account_id": "bigint unsigned not null",
+      "reverses_movement_id": "bigint unsigned null",
+      "source_detail_guard": "bigint unsigned as (CASE WHEN reverses_movement_id IS NULL THEN sale_detail_id ELSE NULL END) stored",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "stock_ledger_entry_id",
+      "sale_id",
+      "sale_detail_id",
+      "item_id",
+      "quantity_delta",
+      "value_delta",
+      "inventory_account_id",
+      "reverses_movement_id",
+      "source_detail_guard",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "f1b_one_source_per_detail": {
+        "unique": true,
+        "columns": [
+          "source_detail_guard"
+        ],
+        "sql": "unique `f1b_one_source_per_detail`(`source_detail_guard`)"
+      },
+      "f1b_movement_identity": {
+        "unique": true,
+        "columns": [
+          "id",
+          "item_id",
+          "sale_id",
+          "sale_detail_id"
+        ],
+        "sql": "unique `f1b_movement_identity`(`id`, `item_id`, `sale_id`, `sale_detail_id`)"
+      },
+      "stock_unit_movements_stock_ledger_entry_id_unique": {
+        "unique": true,
+        "columns": [
+          "stock_ledger_entry_id"
+        ],
+        "sql": "unique `stock_unit_movements_stock_ledger_entry_id_unique`(`stock_ledger_entry_id`)"
+      },
+      "stock_unit_movements_reverses_movement_id_unique": {
+        "unique": true,
+        "columns": [
+          "reverses_movement_id"
+        ],
+        "sql": "unique `stock_unit_movements_reverses_movement_id_unique`(`reverses_movement_id`)"
+      }
+    },
+    "foreign_keys": {
+      "stock_unit_movements_sale_id_foreign": {
+        "columns": [
+          "sale_id"
+        ],
+        "parent": "sales",
+        "references": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `stock_unit_movements_sale_id_foreign` foreign key (`sale_id`) references `sales` (`id`) on delete restrict on update restrict"
+      },
+      "stock_unit_movements_inventory_account_id_foreign": {
+        "columns": [
+          "inventory_account_id"
+        ],
+        "parent": "cuentas_contables",
+        "references": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `stock_unit_movements_inventory_account_id_foreign` foreign key (`inventory_account_id`) references `cuentas_contables` (`id`) on delete restrict on update restrict"
+      },
+      "f1b_movement_ledger_fk": {
+        "columns": [
+          "stock_ledger_entry_id",
+          "item_id",
+          "sale_id"
+        ],
+        "parent": "stock_ledger_entries",
+        "references": [
+          "id",
+          "item_id",
+          "referencia_id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `f1b_movement_ledger_fk` foreign key (`stock_ledger_entry_id`, `item_id`, `sale_id`) references `stock_ledger_entries` (`id`, `item_id`, `referencia_id`) on delete restrict on update restrict"
+      },
+      "f1b_movement_detail_fk": {
+        "columns": [
+          "sale_detail_id",
+          "sale_id",
+          "item_id"
+        ],
+        "parent": "sale_details",
+        "references": [
+          "id",
+          "sale_id",
+          "item_id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `f1b_movement_detail_fk` foreign key (`sale_detail_id`, `sale_id`, `item_id`) references `sale_details` (`id`, `sale_id`, `item_id`) on delete restrict on update restrict"
+      },
+      "f1b_movement_source_fk": {
+        "columns": [
+          "reverses_movement_id",
+          "item_id",
+          "sale_id",
+          "sale_detail_id"
+        ],
+        "parent": "stock_unit_movements",
+        "references": [
+          "id",
+          "item_id",
+          "sale_id",
+          "sale_detail_id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `f1b_movement_source_fk` foreign key (`reverses_movement_id`, `item_id`, `sale_id`, `sale_detail_id`) references `stock_unit_movements` (`id`, `item_id`, `sale_id`, `sale_detail_id`) on delete restrict on update restrict"
+      }
+    },
+    "checks": {
+      "f1b_movement_sign": {
+        "expression": "ABS(quantity_delta) BETWEEN 1 AND 2147483647 AND ((reverses_movement_id IS NULL AND quantity_delta < 0 AND value_delta <= 0) OR (reverses_movement_id IS NOT NULL AND quantity_delta > 0 AND value_delta >= 0))",
+        "enforced": true,
+        "sql": "CONSTRAINT f1b_movement_sign CHECK (ABS(quantity_delta) BETWEEN 1 AND 2147483647 AND ((reverses_movement_id IS NULL AND quantity_delta < 0 AND value_delta <= 0) OR (reverses_movement_id IS NOT NULL AND quantity_delta > 0 AND value_delta >= 0)))"
+      }
+    },
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "stock_unit_lot_allocations": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "unit_movement_id": "bigint unsigned not null",
+      "sale_id": "bigint unsigned not null",
+      "sale_detail_id": "bigint unsigned not null",
+      "item_id": "bigint unsigned not null",
+      "lote_id": "bigint unsigned not null",
+      "units_delta": "bigint not null",
+      "units_before": "int unsigned not null",
+      "units_after": "int unsigned not null",
+      "value_delta": "decimal(15, 2) not null",
+      "reverses_allocation_id": "bigint unsigned null",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "unit_movement_id",
+      "sale_id",
+      "sale_detail_id",
+      "item_id",
+      "lote_id",
+      "units_delta",
+      "units_before",
+      "units_after",
+      "value_delta",
+      "reverses_allocation_id",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "f1b_one_allocation_per_lot": {
+        "unique": true,
+        "columns": [
+          "unit_movement_id",
+          "lote_id"
+        ],
+        "sql": "unique `f1b_one_allocation_per_lot`(`unit_movement_id`, `lote_id`)"
+      },
+      "f1b_allocation_identity": {
+        "unique": true,
+        "columns": [
+          "id",
+          "item_id",
+          "lote_id",
+          "sale_id",
+          "sale_detail_id"
+        ],
+        "sql": "unique `f1b_allocation_identity`(`id`, `item_id`, `lote_id`, `sale_id`, `sale_detail_id`)"
+      },
+      "stock_unit_lot_allocations_reverses_allocation_id_unique": {
+        "unique": true,
+        "columns": [
+          "reverses_allocation_id"
+        ],
+        "sql": "unique `stock_unit_lot_allocations_reverses_allocation_id_unique`(`reverses_allocation_id`)"
+      }
+    },
+    "foreign_keys": {
+      "f1b_allocation_movement_fk": {
+        "columns": [
+          "unit_movement_id",
+          "item_id",
+          "sale_id",
+          "sale_detail_id"
+        ],
+        "parent": "stock_unit_movements",
+        "references": [
+          "id",
+          "item_id",
+          "sale_id",
+          "sale_detail_id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `f1b_allocation_movement_fk` foreign key (`unit_movement_id`, `item_id`, `sale_id`, `sale_detail_id`) references `stock_unit_movements` (`id`, `item_id`, `sale_id`, `sale_detail_id`) on delete restrict on update restrict"
+      },
+      "f1b_allocation_lot_fk": {
+        "columns": [
+          "lote_id",
+          "item_id"
+        ],
+        "parent": "lotes",
+        "references": [
+          "id",
+          "item_id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `f1b_allocation_lot_fk` foreign key (`lote_id`, `item_id`) references `lotes` (`id`, `item_id`) on delete restrict on update restrict"
+      },
+      "f1b_allocation_source_fk": {
+        "columns": [
+          "reverses_allocation_id",
+          "item_id",
+          "lote_id",
+          "sale_id",
+          "sale_detail_id"
+        ],
+        "parent": "stock_unit_lot_allocations",
+        "references": [
+          "id",
+          "item_id",
+          "lote_id",
+          "sale_id",
+          "sale_detail_id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `f1b_allocation_source_fk` foreign key (`reverses_allocation_id`, `item_id`, `lote_id`, `sale_id`, `sale_detail_id`) references `stock_unit_lot_allocations` (`id`, `item_id`, `lote_id`, `sale_id`, `sale_detail_id`) on delete restrict on update restrict"
+      }
+    },
+    "checks": {
+      "f1b_allocation_sign": {
+        "expression": "ABS(units_delta) BETWEEN 1 AND 2147483647 AND units_before <= 2147483647 AND units_after <= 2147483647 AND units_delta = CAST(units_after AS SIGNED) - CAST(units_before AS SIGNED) AND ((reverses_allocation_id IS NULL AND units_delta < 0 AND value_delta <= 0) OR (reverses_allocation_id IS NOT NULL AND units_delta > 0 AND value_delta >= 0))",
+        "enforced": true,
+        "sql": "CONSTRAINT f1b_allocation_sign CHECK (ABS(units_delta) BETWEEN 1 AND 2147483647 AND units_before <= 2147483647 AND units_after <= 2147483647 AND units_delta = CAST(units_after AS SIGNED) - CAST(units_before AS SIGNED) AND ((reverses_allocation_id IS NULL AND units_delta < 0 AND value_delta <= 0) OR (reverses_allocation_id IS NOT NULL AND units_delta > 0 AND value_delta >= 0)))"
+      }
+    },
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "cash_refunds": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "operation_id": "char(36) not null",
+      "fingerprint": "char(64) not null",
+      "sale_id": "bigint unsigned not null",
+      "cash_session_id": "bigint unsigned not null",
+      "amount": "decimal(15, 2) not null",
+      "currency": "char(3) not null",
+      "fund_delta": "decimal(15, 2) null",
+      "state": "varchar(16) not null",
+      "actor_id": "bigint unsigned not null",
+      "supervisor_id": "bigint unsigned not null",
+      "reference": "varchar(160) not null",
+      "reason": "varchar(255) not null",
+      "income_reversal_id": "bigint unsigned not null",
+      "disbursed_at": "timestamp null",
+      "delivery_evidence": "json null",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "operation_id",
+      "fingerprint",
+      "sale_id",
+      "cash_session_id",
+      "amount",
+      "currency",
+      "fund_delta",
+      "state",
+      "actor_id",
+      "supervisor_id",
+      "reference",
+      "reason",
+      "income_reversal_id",
+      "disbursed_at",
+      "delivery_evidence",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "f1c_refund_identity": {
+        "unique": true,
+        "columns": [
+          "id",
+          "sale_id",
+          "cash_session_id"
+        ],
+        "sql": "unique `f1c_refund_identity`(`id`, `sale_id`, `cash_session_id`)"
+      },
+      "cash_refunds_operation_id_unique": {
+        "unique": true,
+        "columns": [
+          "operation_id"
+        ],
+        "sql": "unique `cash_refunds_operation_id_unique`(`operation_id`)"
+      },
+      "cash_refunds_sale_id_unique": {
+        "unique": true,
+        "columns": [
+          "sale_id"
+        ],
+        "sql": "unique `cash_refunds_sale_id_unique`(`sale_id`)"
+      },
+      "cash_refunds_income_reversal_id_unique": {
+        "unique": true,
+        "columns": [
+          "income_reversal_id"
+        ],
+        "sql": "unique `cash_refunds_income_reversal_id_unique`(`income_reversal_id`)"
+      }
+    },
+    "foreign_keys": {
+      "cash_refunds_cash_session_id_foreign": {
+        "columns": [
+          "cash_session_id"
+        ],
+        "parent": "cash_sessions",
+        "references": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `cash_refunds_cash_session_id_foreign` foreign key (`cash_session_id`) references `cash_sessions` (`id`) on delete restrict on update restrict"
+      },
+      "cash_refunds_actor_id_foreign": {
+        "columns": [
+          "actor_id"
+        ],
+        "parent": "users",
+        "references": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `cash_refunds_actor_id_foreign` foreign key (`actor_id`) references `users` (`id`) on delete restrict on update restrict"
+      },
+      "cash_refunds_supervisor_id_foreign": {
+        "columns": [
+          "supervisor_id"
+        ],
+        "parent": "users",
+        "references": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `cash_refunds_supervisor_id_foreign` foreign key (`supervisor_id`) references `users` (`id`) on delete restrict on update restrict"
+      },
+      "f1c_sale_fund_fk": {
+        "columns": [
+          "sale_id",
+          "cash_session_id"
+        ],
+        "parent": "sales",
+        "references": [
+          "id",
+          "refund_cash_session_id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `f1c_sale_fund_fk` foreign key (`sale_id`, `cash_session_id`) references `sales` (`id`, `refund_cash_session_id`) on delete restrict on update restrict"
+      },
+      "f1c_income_reversal_fk": {
+        "columns": [
+          "income_reversal_id",
+          "sale_id"
+        ],
+        "parent": "asientos_contables",
+        "references": [
+          "id",
+          "referencia_id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `f1c_income_reversal_fk` foreign key (`income_reversal_id`, `sale_id`) references `asientos_contables` (`id`, `referencia_id`) on delete restrict on update restrict"
+      }
+    },
+    "checks": {
+      "f1c_refund_contract": {
+        "expression": "amount > 0 AND currency = 'nio' AND ((state = 'prepared' AND fund_delta IS NULL AND disbursed_at IS NULL AND delivery_evidence IS NULL) OR (state = 'recorded' AND fund_delta IS NOT NULL AND fund_delta = -amount AND disbursed_at IS NOT NULL AND delivery_evidence IS NOT NULL))",
+        "enforced": true,
+        "sql": "CONSTRAINT f1c_refund_contract CHECK (amount > 0 AND currency = 'nio' AND ((state = 'prepared' AND fund_delta IS NULL AND disbursed_at IS NULL AND delivery_evidence IS NULL) OR (state = 'recorded' AND fund_delta IS NOT NULL AND fund_delta = -amount AND disbursed_at IS NOT NULL AND delivery_evidence IS NOT NULL)))"
+      }
+    },
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "cash_refund_payments": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "refund_id": "bigint unsigned not null",
+      "sale_id": "bigint unsigned not null",
+      "cash_session_id": "bigint unsigned not null",
+      "payment_id": "bigint unsigned not null",
+      "original_delta": "decimal(15, 2) not null",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "refund_id",
+      "sale_id",
+      "cash_session_id",
+      "payment_id",
+      "original_delta",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "cash_refund_payments_payment_id_unique": {
+        "unique": true,
+        "columns": [
+          "payment_id"
+        ],
+        "sql": "unique `cash_refund_payments_payment_id_unique`(`payment_id`)"
+      }
+    },
+    "foreign_keys": {
+      "f1c_refund_payment_fk": {
+        "columns": [
+          "refund_id",
+          "sale_id",
+          "cash_session_id"
+        ],
+        "parent": "cash_refunds",
+        "references": [
+          "id",
+          "sale_id",
+          "cash_session_id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `f1c_refund_payment_fk` foreign key (`refund_id`, `sale_id`, `cash_session_id`) references `cash_refunds` (`id`, `sale_id`, `cash_session_id`) on delete restrict on update restrict"
+      },
+      "f1c_original_payment_fk": {
+        "columns": [
+          "payment_id",
+          "sale_id",
+          "cash_session_id"
+        ],
+        "parent": "pagos",
+        "references": [
+          "id",
+          "venta_id",
+          "cash_session_id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `f1c_original_payment_fk` foreign key (`payment_id`, `sale_id`, `cash_session_id`) references `pagos` (`id`, `venta_id`, `cash_session_id`) on delete restrict on update restrict"
+      }
+    },
+    "checks": {
+      "f1c_payment_delta": {
+        "expression": "original_delta <> 0",
+        "enforced": true,
+        "sql": "CONSTRAINT f1c_payment_delta CHECK (original_delta <> 0)"
+      }
+    },
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "cash_demo_runs": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "run_uuid": "char(36) not null",
+      "instance_uuid": "char(36) not null",
+      "target_hash": "char(64) not null",
+      "contract_hash": "char(64) not null",
+      "protocol_version": "tinyint unsigned not null",
+      "owner_id": "bigint unsigned not null",
+      "state": "varchar(24) not null",
+      "generation": "bigint unsigned not null",
+      "cash_session_id": "bigint unsigned null",
+      "pending_operation_id": "bigint unsigned null",
+      "close_result": "json null",
+      "active_slot": "tinyint unsigned as (CASE WHEN state IN ('PREPARED','ARMED','DRAINING','RECOVERY_REQUIRED') THEN 1 ELSE NULL END) stored",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "run_uuid",
+      "instance_uuid",
+      "target_hash",
+      "contract_hash",
+      "protocol_version",
+      "owner_id",
+      "state",
+      "generation",
+      "cash_session_id",
+      "pending_operation_id",
+      "close_result",
+      "active_slot",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "demo_one_active_target": {
+        "unique": true,
+        "columns": [
+          "active_slot"
+        ],
+        "sql": "unique `demo_one_active_target`(`active_slot`)"
+      },
+      "demo_run_owner_identity": {
+        "unique": true,
+        "columns": [
+          "id",
+          "owner_id"
+        ],
+        "sql": "unique `demo_run_owner_identity`(`id`, `owner_id`)"
+      },
+      "demo_run_fund_identity": {
+        "unique": true,
+        "columns": [
+          "id",
+          "cash_session_id",
+          "owner_id"
+        ],
+        "sql": "unique `demo_run_fund_identity`(`id`, `cash_session_id`, `owner_id`)"
+      },
+      "cash_demo_runs_run_uuid_unique": {
+        "unique": true,
+        "columns": [
+          "run_uuid"
+        ],
+        "sql": "unique `cash_demo_runs_run_uuid_unique`(`run_uuid`)"
+      },
+      "cash_demo_runs_cash_session_id_unique": {
+        "unique": true,
+        "columns": [
+          "cash_session_id"
+        ],
+        "sql": "unique `cash_demo_runs_cash_session_id_unique`(`cash_session_id`)"
+      },
+      "cash_demo_runs_pending_operation_id_unique": {
+        "unique": true,
+        "columns": [
+          "pending_operation_id"
+        ],
+        "sql": "unique `cash_demo_runs_pending_operation_id_unique`(`pending_operation_id`)"
+      }
+    },
+    "foreign_keys": {
+      "demo_run_owner_fk": {
+        "columns": [
+          "owner_id"
+        ],
+        "parent": "users",
+        "references": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `demo_run_owner_fk` foreign key (`owner_id`) references `users` (`id`) on delete restrict on update restrict"
+      },
+      "demo_run_session_fk": {
+        "columns": [
+          "cash_session_id",
+          "owner_id"
+        ],
+        "parent": "cash_sessions",
+        "references": [
+          "id",
+          "user_id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `demo_run_session_fk` foreign key (`cash_session_id`, `owner_id`) references `cash_sessions` (`id`, `user_id`) on delete restrict on update restrict"
+      },
+      "demo_run_pending_fk": {
+        "columns": [
+          "pending_operation_id",
+          "id",
+          "owner_id"
+        ],
+        "parent": "cash_demo_operations",
+        "references": [
+          "id",
+          "run_id",
+          "owner_id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `demo_run_pending_fk` foreign key (`pending_operation_id`, `id`, `owner_id`) references `cash_demo_operations` (`id`, `run_id`, `owner_id`) on delete restrict on update restrict"
+      }
+    },
+    "checks": {
+      "demo_run_state": {
+        "expression": "protocol_version=2 AND generation<=9223372036854775807 AND state IN ('PREPARED','ARMED','DRAINING','CLOSED','FAILED','RECOVERY_REQUIRED') AND ((state IN ('PREPARED','FAILED') AND cash_session_id IS NULL) OR (state IN ('ARMED','DRAINING','CLOSED') AND cash_session_id IS NOT NULL) OR state='RECOVERY_REQUIRED') AND (state<>'CLOSED' OR (close_result IS NOT NULL AND pending_operation_id IS NULL)) AND (state<>'FAILED' OR pending_operation_id IS NULL)",
+        "enforced": true,
+        "sql": "CONSTRAINT demo_run_state CHECK (protocol_version=2 AND generation<=9223372036854775807 AND state IN ('PREPARED','ARMED','DRAINING','CLOSED','FAILED','RECOVERY_REQUIRED') AND ((state IN ('PREPARED','FAILED') AND cash_session_id IS NULL) OR (state IN ('ARMED','DRAINING','CLOSED') AND cash_session_id IS NOT NULL) OR state='RECOVERY_REQUIRED') AND (state<>'CLOSED' OR (close_result IS NOT NULL AND pending_operation_id IS NULL)) AND (state<>'FAILED' OR pending_operation_id IS NULL))"
+      }
+    },
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  },
+  "cash_demo_operations": {
+    "columns": {
+      "id": "bigint unsigned not null auto_increment primary key",
+      "operation_uuid": "char(36) not null",
+      "run_id": "bigint unsigned not null",
+      "owner_id": "bigint unsigned not null",
+      "cash_session_id": "bigint unsigned null",
+      "kind": "varchar(16) not null",
+      "claim_generation": "bigint unsigned not null",
+      "intent_hash": "char(64) not null",
+      "target_hash": "char(64) not null",
+      "contract_hash": "char(64) not null",
+      "state": "varchar(16) not null",
+      "sale_id": "bigint unsigned null",
+      "refund_id": "bigint unsigned null",
+      "result": "json null",
+      "postconditions": "json null",
+      "active_claim_run": "bigint unsigned as (CASE WHEN state IN ('CLAIMED','UNCERTAIN') THEN run_id ELSE NULL END) stored",
+      "created_at": "timestamp null",
+      "updated_at": "timestamp null"
+    },
+    "column_order": [
+      "id",
+      "operation_uuid",
+      "run_id",
+      "owner_id",
+      "cash_session_id",
+      "kind",
+      "claim_generation",
+      "intent_hash",
+      "target_hash",
+      "contract_hash",
+      "state",
+      "sale_id",
+      "refund_id",
+      "result",
+      "postconditions",
+      "active_claim_run",
+      "created_at",
+      "updated_at"
+    ],
+    "indexes": {
+      "PRIMARY": {
+        "unique": true,
+        "columns": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY (`id`)",
+        "inline": true
+      },
+      "demo_one_pending_claim": {
+        "unique": true,
+        "columns": [
+          "active_claim_run"
+        ],
+        "sql": "unique `demo_one_pending_claim`(`active_claim_run`)"
+      },
+      "demo_operation_generation": {
+        "unique": true,
+        "columns": [
+          "run_id",
+          "claim_generation"
+        ],
+        "sql": "unique `demo_operation_generation`(`run_id`, `claim_generation`)"
+      },
+      "demo_operation_run_identity": {
+        "unique": true,
+        "columns": [
+          "id",
+          "run_id",
+          "owner_id"
+        ],
+        "sql": "unique `demo_operation_run_identity`(`id`, `run_id`, `owner_id`)"
+      },
+      "cash_demo_operations_operation_uuid_unique": {
+        "unique": true,
+        "columns": [
+          "operation_uuid"
+        ],
+        "sql": "unique `cash_demo_operations_operation_uuid_unique`(`operation_uuid`)"
+      }
+    },
+    "foreign_keys": {
+      "demo_operation_run_fk": {
+        "columns": [
+          "run_id",
+          "owner_id"
+        ],
+        "parent": "cash_demo_runs",
+        "references": [
+          "id",
+          "owner_id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `demo_operation_run_fk` foreign key (`run_id`, `owner_id`) references `cash_demo_runs` (`id`, `owner_id`) on delete restrict on update restrict"
+      },
+      "demo_operation_fund_fk": {
+        "columns": [
+          "run_id",
+          "cash_session_id",
+          "owner_id"
+        ],
+        "parent": "cash_demo_runs",
+        "references": [
+          "id",
+          "cash_session_id",
+          "owner_id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `demo_operation_fund_fk` foreign key (`run_id`, `cash_session_id`, `owner_id`) references `cash_demo_runs` (`id`, `cash_session_id`, `owner_id`) on delete restrict on update restrict"
+      },
+      "demo_operation_sale_fk": {
+        "columns": [
+          "sale_id"
+        ],
+        "parent": "sales",
+        "references": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `demo_operation_sale_fk` foreign key (`sale_id`) references `sales` (`id`) on delete restrict on update restrict"
+      },
+      "demo_operation_refund_fk": {
+        "columns": [
+          "refund_id"
+        ],
+        "parent": "cash_refunds",
+        "references": [
+          "id"
+        ],
+        "delete": "RESTRICT",
+        "update": "RESTRICT",
+        "sql": "constraint `demo_operation_refund_fk` foreign key (`refund_id`) references `cash_refunds` (`id`) on delete restrict on update restrict"
+      }
+    },
+    "checks": {
+      "demo_operation_state": {
+        "expression": "claim_generation<=9223372036854775807 AND kind IN ('PREPARE','OPEN','SALE','REFUND','POSITION','DRAIN','CLOSE','RECOVERY') AND state IN ('CLAIMED','COMMITTED','ROLLED_BACK','UNCERTAIN') AND ((state='COMMITTED' AND result IS NOT NULL AND postconditions IS NOT NULL) OR (state<>'COMMITTED' AND result IS NULL AND postconditions IS NULL)) AND (state<>'COMMITTED' OR kind<>'OPEN' OR cash_session_id IS NOT NULL) AND (state<>'COMMITTED' OR kind<>'SALE' OR sale_id IS NOT NULL) AND (state<>'COMMITTED' OR kind<>'REFUND' OR (sale_id IS NOT NULL AND refund_id IS NOT NULL))",
+        "enforced": true,
+        "sql": "CONSTRAINT demo_operation_state CHECK (claim_generation<=9223372036854775807 AND kind IN ('PREPARE','OPEN','SALE','REFUND','POSITION','DRAIN','CLOSE','RECOVERY') AND state IN ('CLAIMED','COMMITTED','ROLLED_BACK','UNCERTAIN') AND ((state='COMMITTED' AND result IS NOT NULL AND postconditions IS NOT NULL) OR (state<>'COMMITTED' AND result IS NULL AND postconditions IS NULL)) AND (state<>'COMMITTED' OR kind<>'OPEN' OR cash_session_id IS NOT NULL) AND (state<>'COMMITTED' OR kind<>'SALE' OR sale_id IS NOT NULL) AND (state<>'COMMITTED' OR kind<>'REFUND' OR (sale_id IS NOT NULL AND refund_id IS NOT NULL)))"
+      }
+    },
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_unicode_ci"
+  }
+}

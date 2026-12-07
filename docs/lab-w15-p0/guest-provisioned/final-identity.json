@@ -1,0 +1,156 @@
+{
+    "stage": "final",
+    "identity": {
+        "version": "8.4.13",
+        "uuid": "cc899a60-f0a3-11f1-9888-73d7ddcd6aad",
+        "port": 3317,
+        "datadir": "/var/lib/w15-mysql/",
+        "socket": "/run/w15-mysql/mysql.sock",
+        "bind_address": "127.0.0.1",
+        "sql_mode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "engine": "InnoDB",
+        "account": "root@localhost",
+        "roles": "NONE"
+    },
+    "accounts": [
+        {
+            "User": "mysql.infoschema",
+            "Host": "localhost",
+            "account_locked": "Y"
+        },
+        {
+            "User": "mysql.session",
+            "Host": "localhost",
+            "account_locked": "Y"
+        },
+        {
+            "User": "mysql.sys",
+            "Host": "localhost",
+            "account_locked": "Y"
+        },
+        {
+            "User": "root",
+            "Host": "localhost",
+            "account_locked": "N"
+        },
+        {
+            "User": "w15_observer",
+            "Host": "127.0.0.1",
+            "account_locked": "N"
+        },
+        {
+            "User": "w15_structural",
+            "Host": "127.0.0.1",
+            "account_locked": "Y"
+        },
+        {
+            "User": "w15_writer",
+            "Host": "127.0.0.1",
+            "account_locked": "N"
+        }
+    ],
+    "grants": {
+        "writer": [
+            "GRANT USAGE ON *.* TO `w15_writer`@`127.0.0.1`",
+            "GRANT SELECT, INSERT, UPDATE ON `salon_demo_f1c`.`w15_technical_probe` TO `w15_writer`@`127.0.0.1`"
+        ],
+        "observer": [
+            "GRANT USAGE ON *.* TO `w15_observer`@`127.0.0.1`",
+            "GRANT SELECT ON `salon_demo_f1c`.`w15_technical_probe` TO `w15_observer`@`127.0.0.1`"
+        ],
+        "structural": [
+            "GRANT USAGE ON *.* TO `w15_structural`@`127.0.0.1`",
+            "GRANT CREATE ON `salon_demo_f1c`.* TO `w15_structural`@`127.0.0.1`",
+            "GRANT REFERENCES, INDEX, ALTER ON `salon_demo_f1c`.`w15_technical_probe` TO `w15_structural`@`127.0.0.1`"
+        ]
+    },
+    "schema_objects": [
+        {
+            "TABLE_NAME": "w15_technical_probe",
+            "ENGINE": "InnoDB"
+        }
+    ],
+    "old_account_names_present": 0,
+    "server_binary_sha256": "a7c4bbd8fe18cc9a2861b4e2a1a25f140e21ac263b16fd7467dc050a726235a2",
+    "configuration_sha256": "f48352054a6fded52502d4e461ad29af546c583997899199a1ef37f7c140d6fc",
+    "PHP": "8.3.37",
+    "durable_protocol": 2,
+    "F1c_enabled": false,
+    "commercial_ready": false,
+    "probes": {
+        "writer": {
+            "role": "writer",
+            "passed": true,
+            "denied": {
+                "DDL": {
+                    "SQLSTATE": "42000",
+                    "mysql_code": 1142
+                },
+                "GRANT_OPTION": {
+                    "SQLSTATE": "42000",
+                    "mysql_code": 1142
+                }
+            },
+            "identity": {
+                "version": "8.4.13",
+                "uuid": "cc899a60-f0a3-11f1-9888-73d7ddcd6aad",
+                "datadir": "/var/lib/w15-mysql/",
+                "port": 3317,
+                "db": "salon_demo_f1c",
+                "account": "w15_writer@127.0.0.1",
+                "roles": "NONE",
+                "cid": 11
+            },
+            "OS_uid": 994,
+            "PID": 1062,
+            "net_namespace": "net:[4026532173]",
+            "grants": [
+                "GRANT USAGE ON *.* TO `w15_writer`@`127.0.0.1`",
+                "GRANT SELECT, INSERT, UPDATE ON `salon_demo_f1c`.`w15_technical_probe` TO `w15_writer`@`127.0.0.1`"
+            ],
+            "admin_secret_readable": false,
+            "structural_secret_readable": false,
+            "open_transaction": false,
+            "technical_rows": 1
+        },
+        "observer": {
+            "role": "observer",
+            "passed": true,
+            "denied": {
+                "DML": {
+                    "SQLSTATE": "42000",
+                    "mysql_code": 1142
+                },
+                "DDL": {
+                    "SQLSTATE": "42000",
+                    "mysql_code": 1142
+                },
+                "GRANT_OPTION": {
+                    "SQLSTATE": "42000",
+                    "mysql_code": 1142
+                }
+            },
+            "identity": {
+                "version": "8.4.13",
+                "uuid": "cc899a60-f0a3-11f1-9888-73d7ddcd6aad",
+                "datadir": "/var/lib/w15-mysql/",
+                "port": 3317,
+                "db": "salon_demo_f1c",
+                "account": "w15_observer@127.0.0.1",
+                "roles": "NONE",
+                "cid": 12
+            },
+            "OS_uid": 993,
+            "PID": 1064,
+            "net_namespace": "net:[4026532173]",
+            "grants": [
+                "GRANT USAGE ON *.* TO `w15_observer`@`127.0.0.1`",
+                "GRANT SELECT ON `salon_demo_f1c`.`w15_technical_probe` TO `w15_observer`@`127.0.0.1`"
+            ],
+            "admin_secret_readable": false,
+            "structural_secret_readable": false,
+            "open_transaction": false,
+            "technical_rows": 1
+        }
+    }
+}

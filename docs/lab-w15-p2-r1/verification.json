@@ -1,0 +1,30 @@
+{
+  "status": "STOPPED_CHANNEL_TTY_BEFORE_SQL",
+  "run_id": "P2R1-653B9A75AEAC42DC820F4103EA84BB51",
+  "manifest_logical_sha256": "f20c19ac60b7314ccb9f16774d89dacba33a1806548a221a2dbfcc8b6808b3f3",
+  "preserved_files": 972,
+  "changed": [],
+  "DDL_sent": 0,
+  "DDL_confirmed": 0,
+  "GRANT_REVOKE_sent": 0,
+  "SQL_connections_created_by_installer": 0,
+  "old_directory_inspected": false,
+  "payload_transferred": false,
+  "live_channel": {
+    "authentication": true,
+    "INITIAL_acknowledged": true,
+    "TTY_STATE_acknowledged": true,
+    "TTY_value_parsed": false,
+    "complete_LF_CRLF_test_reached": false,
+    "basis": "Launcher control flow + host-error; raw private console buffer intentionally not retained"
+  },
+  "VM": "poweroff",
+  "NICs": 0,
+  "UART": "off/disconnected",
+  "previous_VM_registrations_preserved": true,
+  "business_operations": 0,
+  "normal_capabilities_enabled": false,
+  "corrected_launcher_executed": false,
+  "next_stage": "NO_GO",
+  "new_authorization_required_to_resume": true
+}

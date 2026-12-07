@@ -1,0 +1,11 @@
+{
+  "raw_path": "E:\\salon-lab-w15\\media\\raw\\disk.raw",
+  "raw_bytes": 3221225472,
+  "guest_additions_sha256": "740e9a729c944180a165188fd426f9a2e1a2581d654402a1b856f9755a1ffc97",
+  "seed_private": true,
+  "source_sha256": {
+    "w15-guest-admin.php": "a34e97060663a1c3ec2fd08c1515360cdfde71915a15e25f1572e16f119419da",
+    "w15-guest-probe.php": "eb5bd8db3a5a711e6b4fd5e14768f05c4a06a6a7715ed9858918ff6a97cac336",
+    "w15-guest-provision.sh": "847606cd06f38ef4b750628407c48c0d3e5c77f9b366aaa6f821ab18578a2847"
+  }
+}

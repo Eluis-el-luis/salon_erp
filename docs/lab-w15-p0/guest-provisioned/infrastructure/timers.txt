@@ -1,0 +1,11 @@
+NEXT                        LEFT           LAST                        PASSED       UNIT                         ACTIVATES
+Sat 2026-12-05 12:39:00 UTC 15min left     Sat 2026-12-05 12:12:37 UTC 10min ago    phpsessionclean.timer        phpsessionclean.service
+Sun 2026-12-06 00:00:00 UTC 11h left       -                           -            dpkg-db-backup.timer         dpkg-db-backup.service
+Sun 2026-12-06 03:10:33 UTC 14h left       Sat 2026-12-05 10:57:28 UTC 1h 25min ago e2scrub_all.timer            e2scrub_all.service
+Sun 2026-12-06 05:36:44 UTC 17h left       Sat 2026-12-05 10:57:28 UTC 1h 25min ago man-db.timer                 man-db.service
+Sun 2026-12-06 12:17:51 UTC 23h left       Sat 2026-12-05 12:17:51 UTC 5min ago     systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Mon 2026-12-07 01:04:06 UTC 1 day 12h left Sat 2026-12-05 10:57:28 UTC 1h 25min ago fstrim.timer                 fstrim.service
+-                           -              Sat 2026-12-05 10:57:28 UTC 1h 25min ago apt-daily-upgrade.timer      
+-                           -              Sat 2026-12-05 10:57:28 UTC 1h 25min ago apt-daily.timer              
+
+8 timers listed.

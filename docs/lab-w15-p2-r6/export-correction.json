@@ -1,0 +1,9 @@
+{
+  "scope": "Derived offline export only; guest source and pre-execution hash validation unchanged",
+  "confirmed_cause": "Python read_text normalized CRLF to LF when reconstructing the memory payload for the first summary",
+  "first_export_derived_hash": "6ce85582227f27dbb0864918ddc3772d72c3d32ad3e918c8d65d6e0b0d98f57b",
+  "actual_payload_hash_preserving_source_bytes": "ff8cf05f73ad19fa8123f0d1670619a60297213e35828436e104b3f2f6d6f961",
+  "guest_hash_ack_matches_actual": true,
+  "first_exports_preserved": "first-export/",
+  "business_OR_VM_effect": false
+}

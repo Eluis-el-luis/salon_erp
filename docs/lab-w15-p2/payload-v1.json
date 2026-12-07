@@ -1,0 +1,29 @@
+{
+  "authorization": {
+    "scope": "LAB-W15-P2-STRUCTURAL-ONLY",
+    "source": "Explicit user authorization in this conversation following mandatory P2 stop; not external accounting/business approval",
+    "profile_sha256": "7e727f26cb99545e11a83b96612131f709cf94e1c692bb82f6ac23903a44ac91",
+    "manifest_logical_sha256": "f20c19ac60b7314ccb9f16774d89dacba33a1806548a221a2dbfcc8b6808b3f3",
+    "VM": "salon-demo-w15-p0",
+    "VM_UUID": "54302c6b-b278-4411-aa44-07b6283e9a90",
+    "mysql_uuid": "cc899a60-f0a3-11f1-9888-73d7ddcd6aad",
+    "mysql_version": "8.4.13",
+    "schema": "salon_demo_f1c",
+    "DDL_count": 178,
+    "temporary_grants": "Exact P1 matrix, restore original grants and ACCOUNT LOCK",
+    "commercial_operations": false,
+    "negative_DML_tests_authorized": false
+  },
+  "manifest_file_sha256": "c7c4c99ce0e611583cb97f018bb73351e9b9f6ee6ef172973c62d61dfc1cabb8",
+  "files": {
+    "W15P2StructuralTarget.php": "001e60ff0c7738f37ffec30b58d8c66710049e0589bfb5ce5c24fe8d84afaaa4",
+    "W15P2Expression.php": "6f27c42dbd75175fa5b72861b12e3eb8d689f1865dbad2fb046211cc63300dbf",
+    "W15P2Inspector.php": "fce33afa13e1d6e3053a93d63f032c42fc94c06fb97ae7e51b043bc329b78646",
+    "w15-p2-install.php": "77e08885923a5ff90dd99b8248fbecaea1c50ea0d9e231c566c6946e45ff0168",
+    "w15-p2-environment.php": "fc5802492dbeea4a9875a2c65ac695f68460f2b892d88330e68bc50f8d3eed29",
+    "w15-p2-guest.sh": "3af35f6f56ec20292c31384e241010b915c055b6a9093c555c832d6abc3ab48f",
+    "observed-profile.json": "7e727f26cb99545e11a83b96612131f709cf94e1c692bb82f6ac23903a44ac91",
+    "ddl-manifest.json": "c7c4c99ce0e611583cb97f018bb73351e9b9f6ee6ef172973c62d61dfc1cabb8"
+  },
+  "business_authorized": false
+}

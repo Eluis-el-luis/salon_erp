@@ -1,0 +1,37 @@
+{
+    "sequence":  2,
+    "stage":  "OS",
+    "status":  "OBSERVED",
+    "data":  {
+                 "boot_id":  {
+                                 "path":  "/proc/sys/kernel/random/boot_id",
+                                 "status":  "READ",
+                                 "value":  "91453055-e08e-4718-a51d-50bcc82ccb0f\n",
+                                 "truncated":  false
+                             },
+                 "release":  {
+                                 "path":  "/etc/os-release",
+                                 "status":  "READ",
+                                 "value":  "PRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"\nNAME=\"Debian GNU/Linux\"\nVERSION_ID=\"12\"\nVERSION=\"12 (bookworm)\"\nVERSION_CODENAME=bookworm\nID=debian\nHOME_URL=\"https://www.debian.org/\"\nSUPPORT_URL=\"https://www.debian.org/support\"\nBUG_REPORT_URL=\"https://bugs.debian.org/\"\n",
+                                 "truncated":  false
+                             },
+                 "uptime":  {
+                                "path":  "/proc/uptime",
+                                "status":  "READ",
+                                "value":  "95.19 42.00\n",
+                                "truncated":  false
+                            },
+                 "load":  {
+                              "path":  "/proc/loadavg",
+                              "status":  "READ",
+                              "value":  "3.74 1.15 0.40 2/99 494\n",
+                              "truncated":  false
+                          },
+                 "memory":  {
+                                "path":  "/proc/meminfo",
+                                "status":  "READ",
+                                "value":  "MemTotal:        3043328 kB\nMemFree:         2383420 kB\nMemAvailable:    2403512 kB\nBuffers:           11756 kB\nCached:           134620 kB\nSwapCached:            0 kB\nActive:            32008 kB\nInactive:         524948 kB\nActive(anon):        312 kB\nInactive(anon):   410764 kB\nActive(file):      31696 kB\nInactive(file):   114184 kB\nUnevictable:           0 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:              3784 kB\nWriteback:             0 kB\nAnonPages:        410620 kB\nMapped:            66156 kB\nShmem:               460 kB\nKReclaimable:      19544 kB\nSlab:              37240 kB\nSReclaimable:      19544 kB\nSUnreclaim:        17696 kB\nKernelStack:        1596 kB\nPageTables:         2040 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     1521664 kB\nCommitted_AS:     661776 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:       18692 kB\nVmallocChunk:          0 kB\nPercpu:              808 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:    241664 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:       96192 kB\nDirectMap2M:     3049472 kB\n",
+                                "truncated":  false
+                            }
+             }
+}

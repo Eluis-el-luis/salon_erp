@@ -1,0 +1,128 @@
+{
+  "profile_schema": "LAB-W15-P0-observed-infrastructure/1",
+  "state": "PENDING_OWNER_HASH_APPROVAL",
+  "durable_protocol": 2,
+  "business_authorized": false,
+  "approved_hash": null,
+  "vm": {
+    "name": "salon-demo-w15-p0",
+    "uuid": "54302c6b-b278-4411-aa44-07b6283e9a90",
+    "disk_uuid": "a0b32a29-412d-4054-ab7f-725b0b3de13b",
+    "path": "E:\\salon-lab-w15\\vm\\salon-demo-w15-p0",
+    "RAM_MiB": 3072,
+    "vCPUs": 2,
+    "disk_capacity_MiB": 20480,
+    "final_state": "poweroff",
+    "NICs": 0,
+    "published_ports": 0,
+    "shared_folders": 0,
+    "UART": "off/disconnected",
+    "VBox_sha256": "8877479703f77434e63985ecb8c76b9b963dcbd02f1dbb397f5ccd36e71f4456"
+  },
+  "mysql": {
+    "version": "8.4.13",
+    "uuid": "cc899a60-f0a3-11f1-9888-73d7ddcd6aad",
+    "port": 3317,
+    "datadir": "/var/lib/w15-mysql/",
+    "socket": "/run/w15-mysql/mysql.sock",
+    "bind_address": "127.0.0.1",
+    "sql_mode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+    "engine": "InnoDB",
+    "account": "root@localhost",
+    "roles": "NONE",
+    "executable": "/usr/sbin/mysqld",
+    "binary_sha256": "a7c4bbd8fe18cc9a2861b4e2a1a25f140e21ac263b16fd7467dc050a726235a2",
+    "config": "/etc/w15/mysql.cnf",
+    "config_sha256": "f48352054a6fded52502d4e461ad29af546c583997899199a1ef37f7c140d6fc",
+    "schema": "salon_demo_f1c",
+    "TCP_scope": "private network namespace of w15-mysql.service",
+    "ERP_schema_installed": false,
+    "durable_schema_installed": false
+  },
+  "PHP": {
+    "version": "8.3.37",
+    "OS_runtime_principal": "w15-writer",
+    "OS_UID": 994,
+    "OS_observer_principal": "w15-observer",
+    "OS_observer_UID": 993,
+    "commercial_launcher_installed": false
+  },
+  "accounts": [
+    {
+      "User": "mysql.infoschema",
+      "Host": "localhost",
+      "account_locked": "Y"
+    },
+    {
+      "User": "mysql.session",
+      "Host": "localhost",
+      "account_locked": "Y"
+    },
+    {
+      "User": "mysql.sys",
+      "Host": "localhost",
+      "account_locked": "Y"
+    },
+    {
+      "User": "root",
+      "Host": "localhost",
+      "account_locked": "N"
+    },
+    {
+      "User": "w15_observer",
+      "Host": "127.0.0.1",
+      "account_locked": "N"
+    },
+    {
+      "User": "w15_structural",
+      "Host": "127.0.0.1",
+      "account_locked": "Y"
+    },
+    {
+      "User": "w15_writer",
+      "Host": "127.0.0.1",
+      "account_locked": "N"
+    }
+  ],
+  "grants": {
+    "writer": [
+      "GRANT USAGE ON *.* TO `w15_writer`@`127.0.0.1`",
+      "GRANT SELECT, INSERT, UPDATE ON `salon_demo_f1c`.`w15_technical_probe` TO `w15_writer`@`127.0.0.1`"
+    ],
+    "observer": [
+      "GRANT USAGE ON *.* TO `w15_observer`@`127.0.0.1`",
+      "GRANT SELECT ON `salon_demo_f1c`.`w15_technical_probe` TO `w15_observer`@`127.0.0.1`"
+    ],
+    "structural": [
+      "GRANT USAGE ON *.* TO `w15_structural`@`127.0.0.1`",
+      "GRANT CREATE ON `salon_demo_f1c`.* TO `w15_structural`@`127.0.0.1`",
+      "GRANT REFERENCES, INDEX, ALTER ON `salon_demo_f1c`.`w15_technical_probe` TO `w15_structural`@`127.0.0.1`"
+    ]
+  },
+  "roles": "NONE",
+  "source_manifest_sha256": "7308ad8e01452833aa269cde8629d0cba0b2ba6cbecbd848497deca1d929a309",
+  "source_files_verified": 7238,
+  "process_policy_sha256": "751ff3d4dbe23ba8faf65196c5a9a631a6c44688207aac62ba60e91f5605b7b5",
+  "contract_status": "PENDING_SQL_ACREDITATION",
+  "SQL_contract_authorizes_writes": false,
+  "TargetProfile_compatibility": "BLOCKED: existing code requires exactly MySQL 8.4.3; actual 8.4.13 was not disguised or activated",
+  "maintenance": "Trusted OS/host administrators excluded from hostile-administrator threat model; maintenance must not overlap a future armed interval",
+  "remaining": [
+    "Approve this actual manifest by SHA256",
+    "Review exact MySQL version/profile compatibility independently",
+    "Authorize and verify minimal ERP/F1b/F1c/durable schema separately",
+    "Freeze commercial launchers, processes, source contracts and grants",
+    "Accredit closed SQL/model contracts and real authorities before any commercial operation"
+  ],
+  "evidence_sha256": {
+    "host-final.json": "0b95649377debbd739704c911ccca0e9077662f5d01c77ba6d86051b09366b91",
+    "final-vm.txt": "3fe8b3ecbcb06277cbe1f76e6eb75873fcb082f4b466d949a9cb0be480715587",
+    "guest-final/final-identity.json": "90c8336bfdd74125c476edbc68dee10f576c11be774efb501437e943641e4c1f",
+    "guest-final/infrastructure/outside-writer-probe.json": "7f0f392d7be3f3889dae5201151ceb3bd226fc484885d2a6b96e1cf522407431",
+    "guest-final/infrastructure/addresses.json": "f1ac1441e7c7fb380cd5cd955128533d384f18eb76279bd8b32990572099f755",
+    "guest-final/infrastructure/routes.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guest-final/infrastructure/units.txt": "751ff3d4dbe23ba8faf65196c5a9a631a6c44688207aac62ba60e91f5605b7b5",
+    "preservation-final.json": "a04662000ca74c943e87670e8a9fbf9eff8cc96207e932dd5ffa9e4e8cfe12cc",
+    "verification-final.json": "402a8915c96f1c0054e70fe171947030081a03cede04e9ee85b176c0c00b4a38"
+  }
+}

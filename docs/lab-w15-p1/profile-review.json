@@ -1,0 +1,29 @@
+{
+  "profile_sha256": "7e727f26cb99545e11a83b96612131f709cf94e1c692bb82f6ac23903a44ac91",
+  "expected_hash_matches": true,
+  "p0_evidence_hashes": {
+    "host-final.json": true,
+    "final-vm.txt": true,
+    "guest-final/final-identity.json": true,
+    "guest-final/infrastructure/outside-writer-probe.json": true,
+    "guest-final/infrastructure/addresses.json": true,
+    "guest-final/infrastructure/routes.json": true,
+    "guest-final/infrastructure/units.txt": true,
+    "preservation-final.json": true,
+    "verification-final.json": true
+  },
+  "p0_identity_matches": true,
+  "vm_state_now": "poweroff",
+  "network_adapters_now": 0,
+  "fresh_sql_queries": 0,
+  "fresh_guest_binary_hashes": false,
+  "identity_sql_source": "Preserved P0 signed-by-hash evidence, not a fresh SQL session. Must repeat at installation preflight.",
+  "owner_approval": false,
+  "promotion": "BLOCKED",
+  "blockers": [
+    "Owner approval of observed hash absent",
+    "TargetProfile consumes a different SEALED schema and hardcodes 8.4.3; observed actual 8.4.13 is not promoted",
+    "Future ERP/runtime grants and launcher/code/closed-query hashes not yet accredited"
+  ],
+  "isolation": "Current VBox configuration + preserved P0 namespace/process/ACL evidence; no claim of continuous guest observation while powered off"
+}

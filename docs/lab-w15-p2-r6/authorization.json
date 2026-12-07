@@ -1,0 +1,16 @@
+{
+  "run_id": "P2R6-96112116DAF7436EBA4D3363B4AF3D9D",
+  "utc": "2026-12-06T10:01:26.007978+00:00",
+  "VM_UUID": "54302c6b-b278-4411-aa44-07b6283e9a90",
+  "scope": "ONE_DIAGNOSTIC_BOOT_READ_ONLY_HEALTH_CONDITIONAL_SELECT_SHOW_ONE_ORDERLY_SHUTDOWN",
+  "cold_copy_authorized": false,
+  "cold_copy_performed": false,
+  "copy_omission_reason": "No independent explicit owner authorization for copying VDI or configuration",
+  "DDL": false,
+  "DML": false,
+  "GRANT_REVOKE": false,
+  "ALTER_USER": false,
+  "VM_start_authorized_by_R6": true,
+  "no_manual_MySQL_start_restart_repair": true,
+  "previous_files_verified": 1168
+}

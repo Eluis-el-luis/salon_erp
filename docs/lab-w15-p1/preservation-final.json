@@ -1,0 +1,16 @@
+{
+  "files_checked": 372,
+  "changed": [],
+  "passed": true,
+  "method": "SHA-256 of every path in preservation-before.json; no SQL row comparison or protected DB access",
+  "historical_742_rows": "Not queried; earlier evidence preserved",
+  "W11_difference_centavos": 3750,
+  "VM_last_observation": "poweroff, 0 NIC; read-only VBox query",
+  "SQL_executed": 0,
+  "DDL_executed": 0,
+  "DML_executed": 0,
+  "grants_changed": 0,
+  "profile_promoted": false,
+  "normal_flags_closed": true,
+  "manifest_logical_sha256": "f20c19ac60b7314ccb9f16774d89dacba33a1806548a221a2dbfcc8b6808b3f3"
+}

@@ -1,0 +1,12 @@
+{
+  "records": 79,
+  "by_kind": {
+    "intent": 37,
+    "acknowledged": 35,
+    "validated": 2,
+    "expected_rejection": 2,
+    "observation_decoded": 3
+  },
+  "unique_tags": 42,
+  "command_journal_sha256": "785cc90bbdb3b184bc7860938313eae22da672245faee96feeef58af77ce794c"
+}

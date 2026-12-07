@@ -1,0 +1,17 @@
+{
+    "run_id":  "P2R2-7BC2929B2A6B4F8786581C6E436C3315",
+    "diagnostic":  {
+                       "raw_sha256":  "a0942a43f0fa659ea688475a8ca1ed6d50daed2595ed4361a92529cf97416eb3",
+                       "scope":  "bounded sanitized post-authentication only",
+                       "sanitized_tail":  "\u003c0x1B\u003e[?2004hw15prov@salon-w15:~$ \u003c0x1B\u003e[?2004l\u003c0x0D\u003e\u003c0x0A\u003e\u003c0x0A\u003eW15R1|P2R2-7BC2929B2A6B4F8786581C6E436C3315|SQL_DATA|\u003cLONG_TOKEN_OR_BASE64_REDACTED\u003e\u003c0x0A\u003e\u003c0x0A\u003eW15R1|P2R2-7BC2929B2A6B4F8786581C6E436C3315|SQL_ACK|3\u003c0x0A\u003e\u003c0x1B\u003e[?2004hw15prov@salon-",
+                       "recorded":  true,
+                       "redaction":  "Sensitive labelled values and long tokens/base64 redacted; control bytes shown as hex",
+                       "raw_character_count":  495
+                   },
+    "utc":  "2026-12-06T08:29:02.0563123Z",
+    "type":  "System.Management.Automation.RuntimeException",
+    "operations_repeated":  false,
+    "directories_accepted":  true,
+    "error":  "R2 SQL identity/metadata observation blocked",
+    "channel_accepted":  true
+}

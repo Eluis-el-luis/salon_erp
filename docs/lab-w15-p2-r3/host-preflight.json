@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "run_id": "P2R3-7816F10B10E04ABD9740D887962AC16C",
+  "profile_sha256": "7e727f26cb99545e11a83b96612131f709cf94e1c692bb82f6ac23903a44ac91",
+  "manifest_logical_sha256": "f20c19ac60b7314ccb9f16774d89dacba33a1806548a221a2dbfcc8b6808b3f3",
+  "prior_files_preserved": 1068,
+  "channel_offline_assertions": 71,
+  "PID_reader_assertions": 18,
+  "guest_source_review": "fixed OS read command arrays; SELECT/SHOW only; no installer; no SQL mutations; no business bootstrap",
+  "VM_started": false
+}

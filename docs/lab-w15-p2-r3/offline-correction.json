@@ -1,0 +1,10 @@
+{
+  "reason": "R3 failed before PDO: ctype_digit unavailable under guest PHP -n; no MySQL failure inferred",
+  "executed_source": "tests/LabWindows/w15-p2-r3-health.php",
+  "executed_sha256": "b3f87f22cb3abf91bb663a59e55fbef48cab65ec4f640bfaf6697fe42665e0d8",
+  "offline_candidate": "tests/LabWindows/w15-p2-r3-health-candidate.php",
+  "candidate_sha256": "229f3703ff283292be41c7b4156fcbaae071f4291fcfd8bfba04dc4e4a5d0ddc",
+  "candidate_executed_on_VM": false,
+  "restart_or_second_shutdown_authorized": false,
+  "original_launch_seal_preserved": true
+}

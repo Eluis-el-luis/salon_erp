@@ -1,0 +1,1 @@
+No automatic offline attestor installed; explicit authenticated maintenance owns P0 verification.

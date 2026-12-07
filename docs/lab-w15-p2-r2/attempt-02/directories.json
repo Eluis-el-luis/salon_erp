@@ -1,0 +1,55 @@
+{
+    "run_id":  "P2R2-7BC2929B2A6B4F8786581C6E436C3315",
+    "directories":  [
+                        {
+                            "path":  "/opt/w15/p2-0001",
+                            "exists":  true,
+                            "type":  "directory",
+                            "owner_uid":  0,
+                            "owner_gid":  0,
+                            "permissions":  "700",
+                            "link":  false,
+                            "contents":  [
+
+                                         ],
+                            "run_identifiers":  [
+
+                                                ],
+                            "accepted":  true,
+                            "immediate_entry_count":  0
+                        },
+                        {
+                            "path":  "/opt/w15/p2-r1-0001",
+                            "exists":  false,
+                            "type":  "absent",
+                            "owner_uid":  null,
+                            "owner_gid":  null,
+                            "permissions":  null,
+                            "link":  false,
+                            "contents":  [
+
+                                         ],
+                            "run_identifiers":  [
+
+                                                ],
+                            "accepted":  true
+                        }
+                    ],
+    "accepted":  true,
+    "parents":  [
+                    {
+                        "path":  "/opt",
+                        "accepted":  true,
+                        "uid":  0,
+                        "mode":  "755",
+                        "link":  false
+                    },
+                    {
+                        "path":  "/opt/w15",
+                        "accepted":  true,
+                        "uid":  0,
+                        "mode":  "755",
+                        "link":  false
+                    }
+                ]
+}

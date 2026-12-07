@@ -1,0 +1,11 @@
+{
+  "run_id": "P2R3-7816F10B10E04ABD9740D887962AC16C",
+  "scope": "READ_ONLY_HEALTH_OS_AND_CONDITIONAL_SELECT_SHOW",
+  "VM_UUID": "54302c6b-b278-4411-aa44-07b6283e9a90",
+  "DDL": false,
+  "DML": false,
+  "GRANT_REVOKE": false,
+  "ALTER_USER": false,
+  "manual_MySQL_start_restart_repair": false,
+  "one_orderly_shutdown_only": true
+}

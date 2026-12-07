@@ -1,0 +1,750 @@
+{
+  "roles": [],
+  "users": [
+    {
+      "constraint": "users_role_id_foreign",
+      "required_child_left_prefix": [
+        "role_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "items": [
+    {
+      "constraint": "items_provider_id_foreign",
+      "required_child_left_prefix": [
+        "provider_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "clients": [
+    {
+      "constraint": "clients_customer_group_id_foreign",
+      "required_child_left_prefix": [
+        "customer_group_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "appointments": [
+    {
+      "constraint": "appointments_client_id_foreign",
+      "required_child_left_prefix": [
+        "client_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "appointments_service_id_services_foreign",
+      "required_child_left_prefix": [
+        "service_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "services": [
+    {
+      "constraint": "services_service_category_id_foreign",
+      "required_child_left_prefix": [
+        "service_category_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "services_tax_template_id_foreign",
+      "required_child_left_prefix": [
+        "tax_template_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "sales": [
+    {
+      "constraint": "sales_cashier_id_foreign",
+      "required_child_left_prefix": [
+        "cashier_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "sales_client_id_foreign",
+      "required_child_left_prefix": [
+        "client_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "sales_appointment_id_foreign",
+      "required_child_left_prefix": [
+        "appointment_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "sales_anulada_por_foreign",
+      "required_child_left_prefix": [
+        "anulada_por"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "sales_aprobada_por_foreign",
+      "required_child_left_prefix": [
+        "aprobada_por"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "sales_refund_cash_session_id_foreign",
+      "required_child_left_prefix": [
+        "refund_cash_session_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "sale_details": [
+    {
+      "constraint": "sale_details_sale_id_foreign",
+      "required_child_left_prefix": [
+        "sale_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "sale_details_item_id_foreign",
+      "required_child_left_prefix": [
+        "item_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "sale_details_service_id_foreign",
+      "required_child_left_prefix": [
+        "service_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "sale_details_stylist_id_foreign",
+      "required_child_left_prefix": [
+        "stylist_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "sale_details_service_variant_id_foreign",
+      "required_child_left_prefix": [
+        "service_variant_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "providers": [],
+  "monedas": [],
+  "tipos_cambio": [
+    {
+      "constraint": "tipos_cambio_moneda_origen_id_foreign",
+      "required_child_left_prefix": [
+        "moneda_origen_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "tipos_cambio_moneda_destino_id_foreign",
+      "required_child_left_prefix": [
+        "moneda_destino_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "centros_costo": [],
+  "periodos_contables": [],
+  "cuentas_contables": [
+    {
+      "constraint": "cuentas_contables_cuenta_padre_id_foreign",
+      "required_child_left_prefix": [
+        "cuenta_padre_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "asientos_contables": [
+    {
+      "constraint": "asientos_contables_periodo_id_foreign",
+      "required_child_left_prefix": [
+        "periodo_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "asientos_contables_usuario_id_foreign",
+      "required_child_left_prefix": [
+        "usuario_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "detalle_asientos": [
+    {
+      "constraint": "detalle_asientos_asiento_id_foreign",
+      "required_child_left_prefix": [
+        "asiento_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "detalle_asientos_cuenta_id_foreign",
+      "required_child_left_prefix": [
+        "cuenta_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "detalle_asientos_centro_costo_id_foreign",
+      "required_child_left_prefix": [
+        "centro_costo_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "detalle_asientos_moneda_id_foreign",
+      "required_child_left_prefix": [
+        "moneda_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "detalle_asientos_tasa_cambio_id_foreign",
+      "required_child_left_prefix": [
+        "tasa_cambio_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "cash_sessions": [
+    {
+      "constraint": "cash_sessions_user_id_foreign",
+      "required_child_left_prefix": [
+        "user_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "cuentas_por_pagar": [
+    {
+      "constraint": "cuentas_por_pagar_provider_id_foreign",
+      "required_child_left_prefix": [
+        "provider_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "cuentas_por_pagar_purchase_invoice_id_foreign",
+      "required_child_left_prefix": [
+        "purchase_invoice_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "comisiones_generadas": [
+    {
+      "constraint": "comisiones_generadas_empleado_id_foreign",
+      "required_child_left_prefix": [
+        "empleado_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "comisiones_generadas_venta_id_foreign",
+      "required_child_left_prefix": [
+        "venta_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "pagos": [
+    {
+      "constraint": "pagos_venta_id_foreign",
+      "required_child_left_prefix": [
+        "venta_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "pagos_cash_session_id_foreign",
+      "required_child_left_prefix": [
+        "cash_session_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "lotes": [
+    {
+      "constraint": "lotes_item_id_foreign",
+      "required_child_left_prefix": [
+        "item_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "lotes_purchase_invoice_line_id_foreign",
+      "required_child_left_prefix": [
+        "purchase_invoice_line_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "customer_groups": [],
+  "service_categories": [],
+  "tax_templates": [],
+  "service_variants": [
+    {
+      "constraint": "service_variants_service_id_foreign",
+      "required_child_left_prefix": [
+        "service_id"
+      ],
+      "explicit_covering_indexes": [
+        "service_variants_service_id_sort_order_index"
+      ],
+      "engine_backing_index_required": false,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "purchase_invoices": [
+    {
+      "constraint": "purchase_invoices_provider_id_foreign",
+      "required_child_left_prefix": [
+        "provider_id"
+      ],
+      "explicit_covering_indexes": [
+        "purchase_invoices_provider_id_fecha_factura_index"
+      ],
+      "engine_backing_index_required": false,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "purchase_invoices_usuario_id_foreign",
+      "required_child_left_prefix": [
+        "usuario_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "purchase_invoices_aprobada_por_foreign",
+      "required_child_left_prefix": [
+        "aprobada_por"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "purchase_invoice_lines": [
+    {
+      "constraint": "purchase_invoice_lines_purchase_invoice_id_foreign",
+      "required_child_left_prefix": [
+        "purchase_invoice_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "purchase_invoice_lines_item_id_foreign",
+      "required_child_left_prefix": [
+        "item_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "stock_ledger_entries": [
+    {
+      "constraint": "stock_ledger_entries_item_id_foreign",
+      "required_child_left_prefix": [
+        "item_id"
+      ],
+      "explicit_covering_indexes": [
+        "stock_ledger_entries_item_id_fecha_index",
+        "stock_ledger_entries_item_id_id_index"
+      ],
+      "engine_backing_index_required": false,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "stock_ledger_entries_usuario_id_foreign",
+      "required_child_left_prefix": [
+        "usuario_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "stock_ledger_entries_sale_detail_id_foreign",
+      "required_child_left_prefix": [
+        "sale_detail_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "stock_ledger_lot_allocations": [
+    {
+      "constraint": "stock_ledger_lot_allocations_sale_detail_id_foreign",
+      "required_child_left_prefix": [
+        "sale_detail_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "allocation_ledger_item_fk",
+      "required_child_left_prefix": [
+        "stock_ledger_entry_id",
+        "item_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "allocation_lot_item_fk",
+      "required_child_left_prefix": [
+        "lote_id",
+        "item_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "allocation_original_lot_fk",
+      "required_child_left_prefix": [
+        "reverses_allocation_id",
+        "item_id",
+        "lote_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "stock_unit_movements": [
+    {
+      "constraint": "stock_unit_movements_sale_id_foreign",
+      "required_child_left_prefix": [
+        "sale_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "stock_unit_movements_inventory_account_id_foreign",
+      "required_child_left_prefix": [
+        "inventory_account_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "f1b_movement_ledger_fk",
+      "required_child_left_prefix": [
+        "stock_ledger_entry_id",
+        "item_id",
+        "sale_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "f1b_movement_detail_fk",
+      "required_child_left_prefix": [
+        "sale_detail_id",
+        "sale_id",
+        "item_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "f1b_movement_source_fk",
+      "required_child_left_prefix": [
+        "reverses_movement_id",
+        "item_id",
+        "sale_id",
+        "sale_detail_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "stock_unit_lot_allocations": [
+    {
+      "constraint": "f1b_allocation_movement_fk",
+      "required_child_left_prefix": [
+        "unit_movement_id",
+        "item_id",
+        "sale_id",
+        "sale_detail_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "f1b_allocation_lot_fk",
+      "required_child_left_prefix": [
+        "lote_id",
+        "item_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "f1b_allocation_source_fk",
+      "required_child_left_prefix": [
+        "reverses_allocation_id",
+        "item_id",
+        "lote_id",
+        "sale_id",
+        "sale_detail_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "cash_refunds": [
+    {
+      "constraint": "cash_refunds_cash_session_id_foreign",
+      "required_child_left_prefix": [
+        "cash_session_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "cash_refunds_actor_id_foreign",
+      "required_child_left_prefix": [
+        "actor_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "cash_refunds_supervisor_id_foreign",
+      "required_child_left_prefix": [
+        "supervisor_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "f1c_sale_fund_fk",
+      "required_child_left_prefix": [
+        "sale_id",
+        "cash_session_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "f1c_income_reversal_fk",
+      "required_child_left_prefix": [
+        "income_reversal_id",
+        "sale_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "cash_refund_payments": [
+    {
+      "constraint": "f1c_refund_payment_fk",
+      "required_child_left_prefix": [
+        "refund_id",
+        "sale_id",
+        "cash_session_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "f1c_original_payment_fk",
+      "required_child_left_prefix": [
+        "payment_id",
+        "sale_id",
+        "cash_session_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "cash_demo_runs": [
+    {
+      "constraint": "demo_run_owner_fk",
+      "required_child_left_prefix": [
+        "owner_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "demo_run_session_fk",
+      "required_child_left_prefix": [
+        "cash_session_id",
+        "owner_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "demo_run_pending_fk",
+      "required_child_left_prefix": [
+        "pending_operation_id",
+        "id",
+        "owner_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ],
+  "cash_demo_operations": [
+    {
+      "constraint": "demo_operation_run_fk",
+      "required_child_left_prefix": [
+        "run_id",
+        "owner_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "demo_operation_fund_fk",
+      "required_child_left_prefix": [
+        "run_id",
+        "cash_session_id",
+        "owner_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "demo_operation_sale_fk",
+      "required_child_left_prefix": [
+        "sale_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    },
+    {
+      "constraint": "demo_operation_refund_fk",
+      "required_child_left_prefix": [
+        "refund_id"
+      ],
+      "explicit_covering_indexes": [],
+      "engine_backing_index_required": true,
+      "verification": "SHOW INDEX: exact ordered left prefix, no prefix lengths or expressions; only engine-generated nonunique backing indexes for declared FK may be extra. Do not confuse them with explicit UNIQUE/PK or accept unrelated extra indexes."
+    }
+  ]
+}

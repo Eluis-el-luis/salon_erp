@@ -1,0 +1,12 @@
+{
+    "label":  "stop-own-empty-probe",
+    "arguments":  [
+                      "controlvm",
+                      "54302c6b-b278-4411-aa44-07b6283e9a90",
+                      "poweroff"
+                  ],
+    "exit_code":  0,
+    "stdout":  "",
+    "stderr":  "0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%\r\n",
+    "utc":  "2026-12-05T09:34:11.6041685Z"
+}

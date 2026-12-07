@@ -1,0 +1,32 @@
+00:00:03.115268 [/Devices/acpi/] (level 2)
+00:00:03.115269 [/Devices/acpi/0/] (level 3)
+00:00:03.115275 [/Devices/acpi/0/Config/] (level 4)
+00:00:03.115298 [/Devices/acpi/0/LUN#0/] (level 4)
+00:00:03.115299   Driver <string>  = "ACPIHost" (cb=9)
+00:00:03.115301 [/Devices/acpi/0/LUN#0/Config/] (level 5)
+00:00:03.115303 [/Devices/acpi/0/LUN#1/] (level 4)
+00:00:03.115304   Driver <string>  = "ACPICpu" (cb=8)
+00:00:03.115306 [/Devices/acpi/0/LUN#1/Config/] (level 5)
+00:00:03.444166 NEM:  info: Failed to import WinHvPlatform.dll!WHvGetVirtualProcessorState: VERR_SYMBOL_NOT_FOUND
+00:00:03.444201 NEM:  info: Failed to import WinHvPlatform.dll!WHvSetVirtualProcessorState: VERR_SYMBOL_NOT_FOUND
+00:00:03.543434 TM: GIP - CPU: iCpuSet=0x0 idCpu=0x0 idApic=0x0 iGipCpu=0x0 i64TSCDelta=0 enmState=3 u64CpuHz=2399999704(*) cErrors=0
+00:00:03.543444 TM: GIP - CPU: iCpuSet=0x1 idCpu=0x1 idApic=0x1 iGipCpu=0x1 i64TSCDelta=0 enmState=3 u64CpuHz=2399951638(*) cErrors=0
+00:00:03.543453 TM: GIP - CPU: iCpuSet=0x2 idCpu=0x2 idApic=0x2 iGipCpu=0x3 i64TSCDelta=0 enmState=3 u64CpuHz=2399999693(*) cErrors=0
+00:00:03.543461 TM: GIP - CPU: iCpuSet=0x3 idCpu=0x3 idApic=0x3 iGipCpu=0x2 i64TSCDelta=0 enmState=3 u64CpuHz=2400000481(*) cErrors=0
+00:00:03.547193 EMR3Init: fIemExecutesAll=false fGuruOnTripleFault=true
+00:00:06.380998   ACPI - Thermal Mon. & Soft. Clock Ctrl.                 = 0 (1)
+00:00:06.381492   MONITOR_MITG_NO - No MONITOR/UMONITOR power issues      = 0 (0)
+00:00:06.381732   ProcPwrRep - Core power reporting interface support     = 0 (0)
+00:00:06.381735   RAPL - Running average power limit                      = 0 (0)
+00:00:06.382179 Changing the VM state from 'CREATING' to 'CREATED'
+00:00:06.388947 Changing the VM state from 'CREATED' to 'POWERING_ON'
+00:00:06.389704 Changing the VM state from 'POWERING_ON' to 'RUNNING'
+00:00:06.405162 VMMDev: Guest Log: BIOS: VirtualBox 7.2.6
+00:00:06.689731 VMMDev: Guest Log: CPUID EDX: 0x178bfbff
+00:00:06.692034 VMMDev: Guest Log: BIOS: No PCI IDE controller, not probing IDE
+00:00:06.700462 VMMDev: Guest Log: BIOS: AHCI 0-P#0: PCHS=16383/16/63 LCHS=1024/255/63 0x0000000002800000 sectors
+00:00:10.751475 VMMDev: Guest Log: BIOS: Boot : bseqnr=1, bootseq=0002
+00:00:10.765517 VMMDev: Guest Log: BIOS: Booting from Hard Disk...
+00:00:59.275759 MsrExit/0: 0010:ffffffffb6c7e783/LM: RDMSR c0011029 -> 00000000 / VERR_CPUM_RAISE_GP_0
+00:01:40.946842 VMMDev: Guest Log: vboxguest: host-version: 7.2.6r172322 0x8000000f
+00:01:41.016900 VMMDev: Guest Log: vbg_heartbeat_init: Setting up heartbeat to trigger every 2000 milliseconds

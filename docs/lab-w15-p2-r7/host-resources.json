@@ -1,0 +1,17 @@
+{
+    "total_memory_KiB":  16639908,
+    "last_host_boot":  "2026-12-05T23:54:00.6861390Z",
+    "hypervisor_present":  true,
+    "free_memory_KiB":  9135800,
+    "utc":  "2026-12-06T10:23:28.7460034Z",
+    "CPU":  [
+                {
+                    "Name":  "Intel(R) Core(TM) i3-7100U CPU @ 2.40GHz",
+                    "NumberOfCores":  2,
+                    "NumberOfLogicalProcessors":  4,
+                    "LoadPercentage":  50,
+                    "VirtualizationFirmwareEnabled":  false,
+                    "VMMonitorModeExtensions":  false
+                }
+            ]
+}

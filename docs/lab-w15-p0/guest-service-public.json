@@ -1,0 +1,6 @@
+{
+  "binary_sha256": "524a4e035b95d8b0bed7376bd20c569f38a426f6c063e783f050328ea7cbc518",
+  "bytes": 704152,
+  "source": "Own copied official VBoxGuestAdditions.iso 7.2.6; Makeself tar then amd64 tar.bz2",
+  "guest_full_GA_installed": false
+}

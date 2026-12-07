@@ -1,0 +1,15 @@
+{
+  "scope": "LAB-W15-P2-STRUCTURAL-ONLY",
+  "source": "Explicit user authorization in this conversation following mandatory P2 stop; not external accounting/business approval",
+  "profile_sha256": "7e727f26cb99545e11a83b96612131f709cf94e1c692bb82f6ac23903a44ac91",
+  "manifest_logical_sha256": "f20c19ac60b7314ccb9f16774d89dacba33a1806548a221a2dbfcc8b6808b3f3",
+  "VM": "salon-demo-w15-p0",
+  "VM_UUID": "54302c6b-b278-4411-aa44-07b6283e9a90",
+  "mysql_uuid": "cc899a60-f0a3-11f1-9888-73d7ddcd6aad",
+  "mysql_version": "8.4.13",
+  "schema": "salon_demo_f1c",
+  "DDL_count": 178,
+  "temporary_grants": "Exact P1 matrix, restore original grants and ACCOUNT LOCK",
+  "commercial_operations": false,
+  "negative_DML_tests_authorized": false
+}

@@ -1,0 +1,11 @@
+{
+  "run_id": "P2R1-653B9A75AEAC42DC820F4103EA84BB51",
+  "files": {
+    "tests/LabWindows/w15-p2-r1-run.ps1": "018c80decd57fa7279ab529c4f55d0ae0da253eed37b489aa9342e8dd0cf3700",
+    "tests/LabWindows/W15P2R1Channel.ps1": "d957f0a7a2a11da594bad4fa9b0cd2fe9eb7746d2174f5e3b22e6c56aae8d74c",
+    "tests/LabWindows/w15-p2-r1-prepare.py": "e388f6d75d62730174772c4c7fe6eae2848a68fe3ec0178ac88ee070210c9a8a",
+    "tests/LabWindows/w15-p2-r1-channel-selftest.ps1": "bbb6fc2bf4d9a2a25a4410d8c46f3e092e81b074dfb0474edc0b158ebbc5ef35",
+    "tests/LabWindows/w15-p2-r1-selftest.php": "73604c1ae451c63daf6751c31dd8926a1b5e47a0e4d5c5defa4fccaa8ff0c218"
+  },
+  "normal_business_authority": false
+}

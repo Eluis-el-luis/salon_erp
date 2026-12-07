@@ -1,0 +1,43 @@
+{
+    "sequence":  1,
+    "stage":  "ENV",
+    "status":  "OBSERVED",
+    "data":  {
+                 "PHP_version":  "8.3.37",
+                 "PHP_minimum_satisfied":  true,
+                 "missing_core_functions":  [
+
+                                            ],
+                 "declared_optional_function":  "posix_geteuid",
+                 "posix_available":  true,
+                 "loaded_extensions":  [
+                                           "Core",
+                                           "date",
+                                           "libxml",
+                                           "openssl",
+                                           "pcre",
+                                           "zlib",
+                                           "filter",
+                                           "hash",
+                                           "json",
+                                           "pcntl",
+                                           "random",
+                                           "Reflection",
+                                           "SPL",
+                                           "session",
+                                           "standard",
+                                           "sodium",
+                                           "posix",
+                                           "mysqlnd",
+                                           "PDO",
+                                           "pdo_mysql"
+                                       ],
+                 "PDO_available":  true,
+                 "PDO_mysql_available":  true,
+                 "implicit_ctype_dependency":  false,
+                 "business_or_SQL_authority":  false,
+                 "hostname":  "salon-w15",
+                 "effective_uid":  0,
+                 "kernel":  "Linux salon-w15 6.1.0-57-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.192-3 (2026-11-26) x86_64"
+             }
+}

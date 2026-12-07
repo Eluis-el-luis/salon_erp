@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Isolated\H04F1a\H04V2RoutingContainmentTest" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1a\H04V2RoutingContainmentTest.php" tests="4" assertions="30" errors="0" failures="0" skipped="0" time="2.562776">
+    <testsuite name="Tests\Isolated\H04F1a\H04V2RoutingContainmentTest::test_existing_v2_dispatch_is_exclusive_and_does_not_enter_legacy" tests="2" assertions="14" errors="0" failures="0" skipped="0" time="2.438088">
+      <testcase name="test_existing_v2_dispatch_is_exclusive_and_does_not_enter_legacy with data set #0" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1a\H04V2RoutingContainmentTest.php" line="36" class="Tests\Isolated\H04F1a\H04V2RoutingContainmentTest" classname="Tests.Isolated.H04F1a.H04V2RoutingContainmentTest" assertions="7" time="2.410845"/>
+      <testcase name="test_existing_v2_dispatch_is_exclusive_and_does_not_enter_legacy with data set #1" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1a\H04V2RoutingContainmentTest.php" line="36" class="Tests\Isolated\H04F1a\H04V2RoutingContainmentTest" classname="Tests.Isolated.H04F1a.H04V2RoutingContainmentTest" assertions="7" time="0.027244"/>
+    </testsuite>
+    <testcase name="test_actual_v2_preparer_rejection_cannot_fall_back_to_legacy" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1a\H04V2RoutingContainmentTest.php" line="55" class="Tests\Isolated\H04F1a\H04V2RoutingContainmentTest" classname="Tests.Isolated.H04F1a.H04V2RoutingContainmentTest" assertions="7" time="0.100813"/>
+    <testcase name="test_actual_v2_physical_rejection_cannot_fall_back_to_legacy" file="E:\laragon\www\salon-erp\tests\Isolated\H04F1a\H04V2RoutingContainmentTest.php" line="71" class="Tests\Isolated\H04F1a\H04V2RoutingContainmentTest" classname="Tests.Isolated.H04F1a.H04V2RoutingContainmentTest" assertions="9" time="0.023875"/>
+  </testsuite>
+</testsuites>

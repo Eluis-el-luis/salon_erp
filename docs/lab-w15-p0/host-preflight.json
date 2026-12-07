@@ -1,0 +1,37 @@
+{
+    "utc":  "2026-12-05T09:32:35.8060681Z",
+    "vbox_version":  "7.2.6r172322",
+    "vbox_sha256":  "8877479703F77434E63985ECB8C76B9B963DCBD02F1DBB397F5CCD36E71F4456",
+    "OS":  "Microsoft Windows 10 Home",
+    "total_memory_kib":  16639908,
+    "free_memory_kib":  6641432,
+    "CPU":  "Intel(R) Core(TM) i3-7100U CPU @ 2.40GHz",
+    "cores":  2,
+    "logical_processors":  4,
+    "virtualization_firmware_reported":  false,
+    "hypervisor_present":  true,
+    "E_free_bytes":  55335600128,
+    "registered_vms":  [
+                           "\"kali-linux-2025.4-virtualbox-amd64\" {30f61e0e-374a-4910-a0b9-b2a26519fa68}",
+                           "\"PFSensexd\" {fa866d71-0c9f-4b30-a3b3-2b8cd36bc767}",
+                           "\"eldebianxd(pc1)\" {b3bf8e3c-aa59-4fc7-b514-ad4236efd49f}",
+                           "\"lab-debian\" {c96090ae-c39e-4601-b481-753ffe8364b5}"
+                       ],
+    "running_vms":  [
+
+                    ],
+    "new_root":  "E:\\salon-lab-w15",
+    "network_permission":  "Owner explicitly approved temporary NAT for package provisioning; NOT enabled in this probe",
+    "planned_resources":  {
+                              "ram_mib":  3072,
+                              "cpus":  2,
+                              "dynamic":  true,
+                              "VDI_max_mib":  20480
+                          },
+    "probe_resources":  {
+                            "ram_mib":  1024,
+                            "NICs":  0,
+                            "cpus":  1,
+                            "disks":  0
+                        }
+}

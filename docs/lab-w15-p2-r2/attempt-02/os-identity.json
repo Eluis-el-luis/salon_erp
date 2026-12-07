@@ -1,0 +1,12 @@
+{
+    "run_id":  "P2R2-7BC2929B2A6B4F8786581C6E436C3315",
+    "hostname":  "salon-w15",
+    "effective_uid":  0,
+    "principal":  "root",
+    "PHP":  "8.3.37",
+    "PID":  472,
+    "network_interfaces":  [
+                               "lo"
+                           ],
+    "accepted":  true
+}

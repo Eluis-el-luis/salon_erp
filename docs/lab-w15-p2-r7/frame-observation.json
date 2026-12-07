@@ -1,0 +1,7 @@
+{
+  "source": "Manual inspection of read-only screenshotpng capture via view_image; no guest input",
+  "sha256": "9aaafe6e0d4cda7bbf4f630c47f8b954b4a433d9e92c3f43a5102c90f04618ca",
+  "same_PNG_as_R6_boot_observation": false,
+  "visible_message": "user journal corrupted OR uncleanly shut down; login screen text may be stale",
+  "does_not_accredit_live_prompt_or_InnoDB_corruption": true
+}

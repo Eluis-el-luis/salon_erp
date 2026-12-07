@@ -1,0 +1,28 @@
+{
+    "VM_UUID":  "54302c6b-b278-4411-aa44-07b6283e9a90",
+    "run_id":  "P2R3-7816F10B10E04ABD9740D887962AC16C",
+    "authentication_transcript_retained":  false,
+    "process_chain":  [
+                          {
+                              "pid":  11600,
+                              "ppid":  11200,
+                              "executable":  "C:\\Program Files\\Oracle\\VirtualBox\\VBoxHeadless.exe"
+                          },
+                          {
+                              "pid":  11200,
+                              "ppid":  5448,
+                              "executable":  "C:\\Program Files\\Oracle\\VirtualBox\\VBoxHeadless.exe"
+                          },
+                          {
+                              "pid":  5448,
+                              "ppid":  700,
+                              "executable":  "C:\\Program Files\\Oracle\\VirtualBox\\VBoxHeadless.exe"
+                          },
+                          {
+                              "pid":  700,
+                              "ppid":  516,
+                              "executable":  "C:\\Program Files\\Oracle\\VirtualBox\\VBoxSVC.exe"
+                          }
+                      ],
+    "server_pid":  11600
+}

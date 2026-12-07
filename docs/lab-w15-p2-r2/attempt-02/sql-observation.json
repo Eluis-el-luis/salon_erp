@@ -1,0 +1,11 @@
+{
+    "run_id":  "P2R2-7BC2929B2A6B4F8786581C6E436C3315",
+    "status":  "BLOCKED",
+    "writes_executed":  0,
+    "error":  {
+                  "class":  "TypeError",
+                  "message":  "trim(): Argument #1 ($string) must be of type string, false given",
+                  "SQLSTATE":  null
+              },
+    "own_connections_closed":  true
+}

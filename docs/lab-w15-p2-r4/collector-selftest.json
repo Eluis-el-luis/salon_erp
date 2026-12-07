@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "assertions": 76,
+  "PHP_host": "8.3.30",
+  "scope": "OFFLINE_REAL_READER_ORCHESTRATION_AND_CLOSED_COMMAND_CATALOGUE_WITH_EXPLICIT_PROBE_CLOCK_DOUBLES",
+  "VM_executed": false,
+  "SQL_connections": 0,
+  "native_ENV_missing_extension_fails_closed": true,
+  "hard_kernel_IO_deadline_not_proven": true,
+  "guest_command_pending": "/usr/bin/php8.3 -n -d extension=posix.so",
+  "argv": [
+    "E:/laragon/bin/php/php-8.3.30-Win32-vs16-x64/php.exe",
+    "-n",
+    "-d",
+    "disable_functions=ctype_digit,posix_geteuid",
+    "E:\\laragon\\www\\salon-erp\\tests\\LabWindows\\w15-p2-r4-collector-test.php"
+  ]
+}

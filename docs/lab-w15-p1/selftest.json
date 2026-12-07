@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "assertions_passed": 1264,
+  "assertions_failed": 0,
+  "sql_executed": 0,
+  "pdo_drivers": 0,
+  "tables_planned": 35,
+  "statements": 178,
+  "phases": {
+    "BASE_CHECK": 4,
+    "BASE_CREATE": 29,
+    "BASE_FK": 48,
+    "BASE_INDEX": 20,
+    "DURABLE_V2": 22,
+    "F1B": 25,
+    "F1C": 30
+  },
+  "definition_counts_offline": {
+    "columns": 437,
+    "indexes": 85,
+    "foreign_keys": 72,
+    "checks": 13,
+    "unique_indexes": 79
+  },
+  "warning": "Compilation and virtual-state tests do not prove MySQL acceptance or effective constraints."
+}

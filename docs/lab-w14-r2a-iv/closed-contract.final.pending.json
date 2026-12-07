@@ -1,0 +1,288 @@
+{
+    "protocol": 2,
+    "entries": [
+        {
+            "id": "issue_server_uuid",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "SELECT UUID() AS issued",
+            "normalized": "SELECT UUID() AS issued",
+            "bindings": [],
+            "binding_types": [],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "serverUuid",
+            "transaction": "explicit technical tx or same outer business tx",
+            "document": "server run/operation IDs only; symbolic offline bindings are not authority"
+        },
+        {
+            "id": "cash_demo_runs-read",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "select * from `cash_demo_runs` where `id` = ? limit 1",
+            "normalized": "select * from `cash_demo_runs` where `id` = ? limit 1",
+            "bindings": [
+                101
+            ],
+            "binding_types": [
+                "int"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "read",
+            "transaction": "explicit technical tx or same outer business tx",
+            "document": "server run/operation IDs only; symbolic offline bindings are not authority"
+        },
+        {
+            "id": "cash_demo_runs-lock",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "select * from `cash_demo_runs` where `id` = ? limit 1 for update",
+            "normalized": "select * from `cash_demo_runs` where `id` = ? limit 1 for update",
+            "bindings": [
+                101
+            ],
+            "binding_types": [
+                "int"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "read",
+            "transaction": "explicit technical tx or same outer business tx",
+            "document": "server run/operation IDs only; symbolic offline bindings are not authority"
+        },
+        {
+            "id": "cash_demo_runs-insert-shape",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "insert into `cash_demo_runs` (`run_uuid`, `owner_id`, `state`, `generation`) values (?, ?, ?, ?)",
+            "normalized": "insert into `cash_demo_runs` (`run_uuid`, `owner_id`, `state`, `generation`) values (?, ?, ?, ?)",
+            "bindings": [
+                "symbolic-server-uuid",
+                7,
+                "PREPARED",
+                0
+            ],
+            "binding_types": [
+                "string",
+                "int",
+                "string",
+                "int"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "insert",
+            "transaction": "explicit technical tx or same outer business tx",
+            "document": "server run/operation IDs only; symbolic offline bindings are not authority"
+        },
+        {
+            "id": "cash_demo_runs-CAS-shape",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "update `cash_demo_runs` set `state` = ? where `id` = ? and `state` = ?",
+            "normalized": "update `cash_demo_runs` set `state` = ? where `id` = ? and `state` = ?",
+            "bindings": [
+                "ARMED",
+                101,
+                "PREPARED"
+            ],
+            "binding_types": [
+                "string",
+                "int",
+                "string"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "cas",
+            "transaction": "explicit technical tx or same outer business tx",
+            "document": "server run/operation IDs only; symbolic offline bindings are not authority"
+        },
+        {
+            "id": "cash_demo_operations-read",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "select * from `cash_demo_operations` where `id` = ? limit 1",
+            "normalized": "select * from `cash_demo_operations` where `id` = ? limit 1",
+            "bindings": [
+                101
+            ],
+            "binding_types": [
+                "int"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "read",
+            "transaction": "explicit technical tx or same outer business tx",
+            "document": "server run/operation IDs only; symbolic offline bindings are not authority"
+        },
+        {
+            "id": "cash_demo_operations-lock",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "select * from `cash_demo_operations` where `id` = ? limit 1 for update",
+            "normalized": "select * from `cash_demo_operations` where `id` = ? limit 1 for update",
+            "bindings": [
+                101
+            ],
+            "binding_types": [
+                "int"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "read",
+            "transaction": "explicit technical tx or same outer business tx",
+            "document": "server run/operation IDs only; symbolic offline bindings are not authority"
+        },
+        {
+            "id": "cash_demo_operations-insert-shape",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "insert into `cash_demo_operations` (`operation_uuid`, `run_id`, `owner_id`, `kind`, `state`, `claim_generation`) values (?, ?, ?, ?, ?, ?)",
+            "normalized": "insert into `cash_demo_operations` (`operation_uuid`, `run_id`, `owner_id`, `kind`, `state`, `claim_generation`) values (?, ?, ?, ?, ?, ?)",
+            "bindings": [
+                "symbolic-server-uuid",
+                101,
+                7,
+                "OPEN",
+                "CLAIMED",
+                1
+            ],
+            "binding_types": [
+                "string",
+                "int",
+                "int",
+                "string",
+                "string",
+                "int"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "insert",
+            "transaction": "explicit technical tx or same outer business tx",
+            "document": "server run/operation IDs only; symbolic offline bindings are not authority"
+        },
+        {
+            "id": "cash_demo_operations-CAS-shape",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "CONTROL",
+            "sql": "update `cash_demo_operations` set `state` = ? where `id` = ? and `state` = ?",
+            "normalized": "update `cash_demo_operations` set `state` = ? where `id` = ? and `state` = ?",
+            "bindings": [
+                "COMMITTED",
+                101,
+                "CLAIMED"
+            ],
+            "binding_types": [
+                "string",
+                "int",
+                "string"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashDemoDurable/LaravelStore.php",
+            "source_hash": "694ab3c1e350d61cb9517f50534d328ebd927f468fa96e5cfa34a0ddb94c6725",
+            "source_method": "cas",
+            "transaction": "explicit technical tx or same outer business tx",
+            "document": "server run/operation IDs only; symbolic offline bindings are not authority"
+        },
+        {
+            "id": "business-read-cash_sessions",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "POSITION",
+            "sql": "select * from `cash_sessions` where `id` = ? order by `id` asc lock in share mode",
+            "normalized": "select * from `cash_sessions` where `id` = ? order by `id` asc lock in share mode",
+            "bindings": [
+                901
+            ],
+            "binding_types": [
+                "int"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashRefundFunds.php",
+            "source_hash": "d07f2712a412a622acafa403fc14307cbe341b1322e3ef6ef2fac85a93c7357c",
+            "source_method": "position"
+        },
+        {
+            "id": "business-read-pagos",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "POSITION",
+            "sql": "select * from `pagos` where `cash_session_id` = ? order by `id` asc lock in share mode",
+            "normalized": "select * from `pagos` where `cash_session_id` = ? order by `id` asc lock in share mode",
+            "bindings": [
+                901
+            ],
+            "binding_types": [
+                "int"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashRefundFunds.php",
+            "source_hash": "d07f2712a412a622acafa403fc14307cbe341b1322e3ef6ef2fac85a93c7357c",
+            "source_method": "position"
+        },
+        {
+            "id": "business-read-cash_refunds",
+            "type": "query",
+            "status": "PENDING_SQL_ACREDITATION",
+            "operation": "POSITION",
+            "sql": "select * from `cash_refunds` where `cash_session_id` = ? order by `id` asc lock in share mode",
+            "normalized": "select * from `cash_refunds` where `cash_session_id` = ? order by `id` asc lock in share mode",
+            "bindings": [
+                901
+            ],
+            "binding_types": [
+                "int"
+            ],
+            "source": "E:\\laragon\\www\\salon-erp/app/Services/CashRefundFunds.php",
+            "source_hash": "d07f2712a412a622acafa403fc14307cbe341b1322e3ef6ef2fac85a93c7357c",
+            "source_method": "position"
+        }
+    ],
+    "permissions_applied": false,
+    "migration_executed": false,
+    "migration_sha256": "a72f8970fd8d8200278e5cae7e7bd5e2aba125832acce6da20aa45ebe6d8c9bc",
+    "migration_static_checks": {
+        "no_DROP_TRUNCATE_DELETE": true,
+        "two_create_blocks": true,
+        "restrictive_fk_edges": true,
+        "non_destructive_down": true,
+        "no_up_invoked": true,
+        "target_schema_guard": true,
+        "pending_fk_after_creates": true,
+        "two_CHECK_definitions": true
+    },
+    "parents_from_sealed_metadata": "bigint unsigned; not live SQL",
+    "model_capture": {
+        "class": "App\\Models\\CashDemoRun",
+        "event": "saving (capture only, not dispatched)",
+        "dirty": {
+            "state": "ARMED",
+            "generation": 1
+        },
+        "original": {
+            "id": 101,
+            "state": "PREPARED",
+            "generation": 0
+        }
+    },
+    "remaining_business_graph": [
+        "OPEN",
+        "SALE",
+        "payments/change",
+        "F1b consumption",
+        "ING/CMV",
+        "F1b return",
+        "REV-ING/REV-CMV",
+        "cash_refund prepared/recorded",
+        "POSITION",
+        "CLOSE"
+    ],
+    "status": "ALL_PENDING_SQL_ACREDITATION",
+    "warning": "Read/CAS/insert shapes and symbolic bindings only. Full CAS predicates, all columns, dynamic document IDs, model events and callsites need accreditation; no table-wide permission."
+}

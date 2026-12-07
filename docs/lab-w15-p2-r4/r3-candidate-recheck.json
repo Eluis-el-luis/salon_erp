@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "assertions": 31,
+  "scope": "REAL_PID_READER_WITH_EXPLICIT_FS_PROCESS_DOUBLES_NO_SQL_NO_VM",
+  "argv": [
+    "E:/laragon/bin/php/php-8.3.30-Win32-vs16-x64/php.exe",
+    "-n",
+    "-d",
+    "disable_functions=ctype_digit",
+    "E:\\laragon\\www\\salon-erp\\tests\\LabWindows\\w15-p2-r3-candidate-test.php"
+  ]
+}

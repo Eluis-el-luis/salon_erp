@@ -1,0 +1,22 @@
+{
+    "sequence":  5,
+    "stage":  "NETWORK",
+    "status":  "OBSERVED",
+    "data":  {
+                 "command":  "NETWORK",
+                 "argv":  [
+                              "/usr/bin/timeout",
+                              "--signal=TERM",
+                              "3s",
+                              "/usr/sbin/ip",
+                              "-brief",
+                              "address"
+                          ],
+                 "exit":  0,
+                 "stdout":  "lo               UNKNOWN        127.0.0.1/8 ::1/128 \n",
+                 "stderr":  "",
+                 "bytes_seen":  53,
+                 "truncated":  false,
+                 "elapsed_seconds":  0.29750609397888184
+             }
+}

@@ -1,0 +1,22 @@
+{
+    "credentials_read":  false,
+    "buffer_diagnostics_only":  {
+                                    "raw_retained":  false,
+                                    "characters":  0
+                                },
+    "guest_commands_sent":  0,
+    "login_prompt":  false,
+    "passive_characters":  0,
+    "client_closed":  true,
+    "server_pid":  11276,
+    "blank_probe_bytes":  1,
+    "backend_changed":  false,
+    "fresh_shell_prompt":  false,
+    "utc":  "2026-12-06T10:25:25.5083237Z",
+    "R6_PHP":  "UNKNOWN",
+    "run_id":  "P2R7-F56459E233E74544B47BE70020A412E2",
+    "status":  "NO_RELIABLE_EXISTING_SHELL_GUEST_READS_OMITTED",
+    "observed_characters":  0,
+    "SQL_connections":  0,
+    "endpoint_accredited":  true
+}

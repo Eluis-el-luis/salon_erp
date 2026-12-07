@@ -1,0 +1,8 @@
+{
+  "source": "Explicit asynchronous owner reply in this conversation",
+  "answer": "Autorizar consola VGA solo para cierre",
+  "scope": "VM W15 only; orderly closure; no Guest Control/network/SQL/forced poweroff",
+  "password_entered_via_VGA": false,
+  "VGA_shutdown_command_executed": false,
+  "observed": "Kernel shutdown progress, RCU/soft lockup and MySQL stop timeout; no credential needed or entered"
+}

@@ -1,0 +1,18 @@
+{
+  "run_id": "P2R2-7BC2929B2A6B4F8786581C6E436C3315",
+  "files": {
+    "tests/LabWindows/w15-p2-r2-run.ps1": "07f9978cfc54000399b7c9030e1d10b610a60276a3e4c5ef717b13f04da1b871",
+    "tests/LabWindows/W15P2R1Channel.ps1": "453bfeb6932f442c6baf72fabeff64bd279b1e7722982e6c37c0a8f2481683dc",
+    "tests/LabWindows/w15-p2-r2-selftest.ps1": "b17a33d84f5e32b6f5ebf14059f058feb5297a95f34ddbe4e72c92087bb76128",
+    "tests/LabWindows/w15-p2-r2-prepare.py": "4158a4840ec9ece5dfbb066bb63e8a2750d12518167ef1f6120b26a9aaf3d879",
+    "tests/LabWindows/f1c-segregated-target.w15-p0.observed.json": "7e727f26cb99545e11a83b96612131f709cf94e1c692bb82f6ac23903a44ac91",
+    "docs/lab-w15-p1/ddl-manifest.json": "c7c4c99ce0e611583cb97f018bb73351e9b9f6ee6ef172973c62d61dfc1cabb8",
+    "tests/LabWindows/w15-p2-r2-os.php": "8affa335bcc38c689a19e86a7a4abbc31b85d5471f185c969511ec158660a025",
+    "tests/LabWindows/w15-p2-r2-directories.php": "3cbe70a41de40d30477dbb0bd78b2f0ce7a616bfdbc792bb2c1f9af91bcb113e",
+    "tests/LabWindows/w15-p2-r2-observe.php": "cb67db991e8c1e3e872d936db5f8af02c680c24c01de0426b20538623d9dff7c"
+  },
+  "scope": "CHANNEL_DIRECTORY_READS_OPTIONAL_READ_ONLY_SQL",
+  "normal_business_authority": false,
+  "DDL_allowed": false,
+  "DML_allowed": false
+}

@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "prior_deliveries_unchanged": true,
+  "profile_sha256": "7e727f26cb99545e11a83b96612131f709cf94e1c692bb82f6ac23903a44ac91",
+  "manifest_logical_sha256": "f20c19ac60b7314ccb9f16774d89dacba33a1806548a221a2dbfcc8b6808b3f3",
+  "extractor_sha256": "453bfeb6932f442c6baf72fabeff64bd279b1e7722982e6c37c0a8f2481683dc",
+  "read_only_guest_sources": {
+    "tests/LabWindows/w15-p2-r2-os.php": "8affa335bcc38c689a19e86a7a4abbc31b85d5471f185c969511ec158660a025",
+    "tests/LabWindows/w15-p2-r2-directories.php": "3cbe70a41de40d30477dbb0bd78b2f0ce7a616bfdbc792bb2c1f9af91bcb113e",
+    "tests/LabWindows/w15-p2-r2-observe.php": "cb67db991e8c1e3e872d936db5f8af02c680c24c01de0426b20538623d9dff7c"
+  },
+  "no_installer_or_ERP_source_in_R2_allowlist": true,
+  "VM_started": false,
+  "SQL_executed": 0
+}

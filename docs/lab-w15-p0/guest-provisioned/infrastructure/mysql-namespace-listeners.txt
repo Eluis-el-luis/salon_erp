@@ -1,0 +1,2 @@
+Netid State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+tcp   LISTEN 0      151        127.0.0.1:3317      0.0.0.0:*    users:(("mysqld",pid=800,fd=25))

@@ -1,0 +1,5 @@
+{
+  "passed": true,
+  "assertions": 18,
+  "scope": "REAL_PID_READER_WITH_EXPLICIT_FS_PROCESS_DOUBLES_NO_SQL_NO_VM"
+}

@@ -1,0 +1,18 @@
+{
+    "OS_uid": 994,
+    "net_namespace": "net:[4026531840]",
+    "passed": true,
+    "own_secret_readable": true,
+    "admin_secret_readable": false,
+    "structural_secret_readable": false,
+    "source_readable": true,
+    "source_writable": false,
+    "outside_TCP_denied": {
+        "SQLSTATE": "HY000",
+        "mysql_code": 2002
+    },
+    "outside_UNIX_denied": {
+        "SQLSTATE": "HY000",
+        "mysql_code": 2002
+    }
+}

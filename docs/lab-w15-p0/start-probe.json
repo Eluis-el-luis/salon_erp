@@ -1,0 +1,13 @@
+{
+    "label":  "start-probe",
+    "arguments":  [
+                      "startvm",
+                      "54302c6b-b278-4411-aa44-07b6283e9a90",
+                      "--type",
+                      "headless"
+                  ],
+    "exit_code":  0,
+    "stdout":  "Waiting for VM \"54302c6b-b278-4411-aa44-07b6283e9a90\" to power on...\r\nVM \"54302c6b-b278-4411-aa44-07b6283e9a90\" has been successfully started.\r\n",
+    "stderr":  "",
+    "utc":  "2026-12-05T09:34:10.8385519Z"
+}

@@ -1,0 +1,15 @@
+{
+    "UART_unchanged_not_removed":  true,
+    "VM_UUID":  "54302c6b-b278-4411-aa44-07b6283e9a90",
+    "SQL_connections":  0,
+    "utc":  "2026-12-06T09:45:18.2931100Z",
+    "state_changed":  "2026-12-06T09:43:36.000000000",
+    "state":  "poweroff",
+    "NIC_none_count":  8,
+    "power_actions_R5":  0,
+    "no_restart":  true,
+    "keyboard_input_sent":  false,
+    "remaining_UUID_bound_processes":  [
+
+                                       ]
+}

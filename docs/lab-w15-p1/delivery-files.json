@@ -1,0 +1,28 @@
+{
+  "files": {
+    "docs/lab-w15-p1/code-review.json": "a2f662a2f41088526e21839867d8f73c2344c17d31321802bbe2821140f4c18a",
+    "docs/lab-w15-p1/ddl-manifest.json": "c7c4c99ce0e611583cb97f018bb73351e9b9f6ee6ef172973c62d61dfc1cabb8",
+    "docs/lab-w15-p1/declarations.json": "61868524179798adee5287b0b941ac4fdf373a91f816db286e90ae38ff5e444f",
+    "docs/lab-w15-p1/expected-schema.json": "6da4083e7c206c3c9b01c5bac2d70af791308447203e500b404ef83ed53fecbf",
+    "docs/lab-w15-p1/fk-index-verification.json": "5155f4fcd8a9fcaa96b58f19beb99cc539b70e916228f34b055250219501aa74",
+    "docs/lab-w15-p1/folded-history-not-executable.json": "40689e5aabd22b7ce915e04a97d9c6d62763926531ecbb0c602c08f12596a55e",
+    "docs/lab-w15-p1/future-code-source-candidates.json": "68fff0c9f1462a321b39fc721ae1481f1cfd560dd49f549fd4176797316e31c1",
+    "docs/lab-w15-p1/installation-plan.sql": "fa394c96d5c610af42044c6ebd1030da878b4777c12ac3dad2548dc3ed4d1b41",
+    "docs/lab-w15-p1/migration-inventory.json": "f30a618e2c0294b338c43c7cde9753d5e2e44bdbf2fa7b12d781842423c28d7d",
+    "docs/lab-w15-p1/php-platform-review.json": "48469dbb1b09a314d805861649ee5cdbaaf3e4fea7c14288d3d456ea2ae61530",
+    "docs/lab-w15-p1/preservation-before.json": "13aaebd838b61f0aa600e36c08e1334b6a2e378e65f0d3be30af72f6ce415ecf",
+    "docs/lab-w15-p1/preservation-final.json": "50cd599530c249913e5a7a60b60abf62144b00ba8361769197f5129e0f81a5bb",
+    "docs/lab-w15-p1/privilege-matrix.json": "6347324ddb3d95b2ccd403b537140a27f439b21de3205f5619d6bd05255bef0a",
+    "docs/lab-w15-p1/profile-review.json": "ebbb18147badfb1bf87a265e93dbea7648129a2adcadc6229d87071511ba2d7c",
+    "docs/lab-w15-p1/selftest.json": "461644b4fdae5ca7b42f9b66497e3695400cb112ff288cc3c0fcef9ddf6511ae",
+    "docs/lab-w15-p1/vm-observed.txt": "d4917a22ec8ed7e8bdc1c0d8c3d57f8d251cf4472b759ca58099eb555e1e1a3a",
+    "docs/LAB_W15_P1_PREPARACION_ESTRUCTURAL.md": "210b5c3180b68e1850f2ac91611e6e7b95036a8b3179e43c3ac29d3261278aba",
+    "tests/LabWindows/w15-p1-build.py": "1771591ae97c2ada314576dccb234e9e272f9b425a6f435644f8073854470b95",
+    "tests/LabWindows/w15-p1-compile.php": "3b885de3f242baa8e827e53b56edab432b19e6b6a20bf7869525c6d808146b9d",
+    "tests/LabWindows/w15-p1-finalize.py": "7ea9e3e35ef96d872af26d66687962976ccdbd7eb3fde3cfc87a5e2c6bbd34d3",
+    "tests/LabWindows/w15-p1-matrices.py": "f9c16c20fd5577781308ab327156828b988e1c2e15dad1285f77ba6c751de5e7",
+    "tests/LabWindows/w15-p1-review.py": "763319a3f23868372e5b29cfdb9d580f28f586de30af828d44a23d13156d087b",
+    "tests/LabWindows/w15-p1-source-policy.json": "dbf807516063dd7413ba502cff9def26873887aa37790f13299ef395f3c6e422"
+  },
+  "SQL_or_business_authorization": false
+}

@@ -1,0 +1,8 @@
+{
+    "passed":  true,
+    "VM_started":  false,
+    "assertions":  15,
+    "corrected_launcher_executed":  false,
+    "SQL_executed":  0,
+    "fixtures":  "Synthetic TTY/control-sequence fixtures; actual failed stty response not retained"
+}

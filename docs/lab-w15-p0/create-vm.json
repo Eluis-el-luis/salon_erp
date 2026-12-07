@@ -1,0 +1,17 @@
+{
+    "label":  "create-vm",
+    "arguments":  [
+                      "createvm",
+                      "--name",
+                      "salon-demo-w15-p0",
+                      "--ostype",
+                      "Debian_64",
+                      "--basefolder",
+                      "E:\\salon-lab-w15\\vm",
+                      "--register"
+                  ],
+    "exit_code":  0,
+    "stdout":  "Virtual machine \u0027salon-demo-w15-p0\u0027 is created and registered.\r\nUUID: 54302c6b-b278-4411-aa44-07b6283e9a90\r\nSettings file: \u0027E:\\salon-lab-w15\\vm\\salon-demo-w15-p0\\salon-demo-w15-p0.vbox\u0027\r\n",
+    "stderr":  "",
+    "utc":  "2026-12-05T09:32:37.0251506Z"
+}

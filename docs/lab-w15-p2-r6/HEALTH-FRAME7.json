@@ -1,0 +1,23 @@
+{
+    "sequence":  6,
+    "stage":  "DISK",
+    "status":  "OBSERVED",
+    "data":  {
+                 "command":  "DISK",
+                 "argv":  [
+                              "/usr/bin/timeout",
+                              "--signal=TERM",
+                              "3s",
+                              "/usr/bin/df",
+                              "-h",
+                              "/",
+                              "/var/lib/w15-mysql"
+                          ],
+                 "exit":  0,
+                 "stdout":  "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        20G  1.8G   17G  10% /\n/dev/sda1        20G  1.8G   17G  10% /\n",
+                 "stderr":  "",
+                 "bytes_seen":  129,
+                 "truncated":  false,
+                 "elapsed_seconds":  0.06890702247619629
+             }
+}

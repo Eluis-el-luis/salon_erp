@@ -1,0 +1,8 @@
+{
+  "purpose": "Interpretation only; not local-instance verification or authority for recovery",
+  "consulted_UTC_date": "2026-12-06",
+  "sources": [
+    "https://www.kernel.org/doc/html/v6.1/RCU/stallwarn.html",
+    "https://dev.mysql.com/doc/refman/8.4/en/innodb-recovery.html"
+  ]
+}
