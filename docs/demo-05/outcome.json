@@ -1,0 +1,35 @@
+﻿{
+    "utc":  "2026-12-08T06:00:07.2017539Z",
+    "status":  "PARTIAL_STOPPED",
+    "confirmed_steps":  78,
+    "remaining_steps":  4,
+    "failed_original_position":  82,
+    "failed_source":  "2026_11_16_000003_create_bank_charge_refunds.php",
+    "failure_kind":  "DESTINATION_GUARD_REJECTED_BEFORE_DDL",
+    "SQLSTATE":  null,
+    "table_count":  86,
+    "column_count":  957,
+    "index_count":  279,
+    "constraints":  {
+                        "FOREIGN KEY":  136,
+                        "CHECK":  21,
+                        "UNIQUE":  50,
+                        "PRIMARY KEY":  86
+                    },
+    "FK_referencing_columns":  181,
+    "observer_passed_checks":  2508,
+    "all_tables_empty":  true,
+    "fresh_definitions_equal_last_confirmed_prefix":  true,
+    "missing_final_tables":  [
+                                 "bank_charge_reversal_lines",
+                                 "bank_charge_reversals",
+                                 "cash_refund_payments",
+                                 "cash_refunds",
+                                 "service_participations",
+                                 "stock_unit_lot_allocations",
+                                 "stock_unit_movements"
+                             ],
+    "transactions_final":  0,
+    "privilege_closure":  "PENDING_ADMINISTRATIVE_CONFIRMATION",
+    "automatic_retry":  false
+}

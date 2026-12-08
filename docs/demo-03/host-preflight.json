@@ -1,0 +1,16 @@
+{
+    "SQL_identity_and_UUID":  "NOT_ACREDITED_NO_ADMINISTRATIVE_CHANNEL_PROVIDED",
+    "SQL_connections":  0,
+    "Laragon_MySQL_processes":  [
+
+                                ],
+    "utc":  "2026-12-07T10:42:25.9129548Z",
+    "parent_not_redirected":  true,
+    "port3306_listeners":  [
+
+                           ],
+    "no_credentials_read":  true,
+    "no_DB_or_account_created":  true,
+    "destination_absent":  true,
+    "host_E_free_bytes":  46378643456
+}

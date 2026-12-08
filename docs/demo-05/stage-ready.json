@@ -1,0 +1,13 @@
+{
+    "schema_plan_sha256":  "a0911f7bca3428a40cc48964f24a7e3145736c5f404bac1e816e74788dca060c",
+    "SQL_connections":  0,
+    "utc":  "2026-12-08T05:40:55.7800673Z",
+    "server_uuid":  "3204181f-8af1-11f1-91c3-0250ee2ea75b",
+    "bundle_prepared":  true,
+    "target":  "E:\\laragon\\www\\salon-demo-202612",
+    "password_pending_local_input":  true,
+    "private_env_created":  true,
+    "account_unlock_executed":  false,
+    "datadir":  "E:\\laragon\\data\\mysql-8.4\\",
+    "DDL_executed":  0
+}

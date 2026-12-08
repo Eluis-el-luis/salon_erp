@@ -1,0 +1,10 @@
+{
+    "passed": 515,
+    "failed": 0,
+    "source_migrations": 85,
+    "prepared_migrations": 82,
+    "scope": "OFFLINE_AST_HASHES_PHP_LINT_AND_GUARD_LOGIC",
+    "SQL_connections": 0,
+    "MySQL_DDL_validated": false,
+    "logical_sha256": "a0911f7bca3428a40cc48964f24a7e3145736c5f404bac1e816e74788dca060c"
+}

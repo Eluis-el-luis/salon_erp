@@ -1,0 +1,26 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        \SalonDemo\SchemaInstallGuard::assertTarget();
+        Schema::create('expenses', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained('users');
+            // Quien registró el egreso
+            $table->string('description');
+            // Detalle de qué es lo que se realiza
+            $table->decimal('amount', 10, 2);
+            $table->enum('currency', ['cordoba', 'dolar']);
+            $table->enum('payment_method', ['efectivo', 'banco']);
+            $table->timestamps();
+        });
+    }
+};

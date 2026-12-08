@@ -25,7 +25,9 @@
             <button type="submit" class="btn btn-primary">Consultar</button>
             @if($articulo)
                 <a href="{{ route('inventario.kardex.excel', ['item_id' => $articulo->id]) }}" class="btn btn-secondary">Excel</a>
-                <a href="{{ route('inventario.kardex.pdf', ['item_id' => $articulo->id]) }}" class="btn btn-secondary">PDF</a>
+                @if(!app()->environment('demo') || class_exists(\Barryvdh\DomPDF\Facade\Pdf::class))
+                    <a href="{{ route('inventario.kardex.pdf', ['item_id' => $articulo->id]) }}" class="btn btn-secondary">PDF</a>
+                @endif
             @endif
         </form>
     </div>

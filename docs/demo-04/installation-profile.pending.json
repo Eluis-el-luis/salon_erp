@@ -1,0 +1,17 @@
+{
+  "approved": false,
+  "database": "salon_demo_202612",
+  "host": "127.0.0.1",
+  "port": 3306,
+  "version": "8.4.3",
+  "server_uuid": null,
+  "datadir": null,
+  "schema_plan_sha256": "a0911f7bca3428a40cc48964f24a7e3145736c5f404bac1e816e74788dca060c",
+  "structural_account_proposed": "salon_demo_schema@127.0.0.1",
+  "structural_schema_privileges": ["SELECT", "INSERT", "CREATE", "ALTER", "INDEX", "REFERENCES"],
+  "global_privileges": [],
+  "grant_option": false,
+  "runtime_unchanged": true,
+  "seeders_authorized": false,
+  "note": "Pending independent authorization and fresh SQL identity. INSERT is a MySQL ALTER prerequisite; application DML remains forbidden by installer. No credentials in this file."
+}

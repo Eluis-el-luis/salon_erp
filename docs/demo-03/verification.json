@@ -1,0 +1,9 @@
+{
+    "passed": 437,
+    "failed": 0,
+    "scope": "FILESYSTEM_AND_REAL_COMPOSER_AUTOLOAD_ONLY",
+    "SQL_connections": 0,
+    "Laravel_booted": false,
+    "HTTP_tested": false,
+    "copied_files": 14654
+}

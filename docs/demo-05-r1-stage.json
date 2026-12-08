@@ -1,0 +1,20 @@
+{
+    "utc": "2026-12-08T06:17:43+00:00",
+    "status": "STAGED_AND_APPROVED",
+    "package_sha256": "c7bf196e2ecabe1ddae122589f1ad6798d9512990dc75af9d10229f79c64a62e",
+    "destination": "E:/laragon/www/salon-demo-202612/docs/demo-05-r1",
+    "files_verified": 9,
+    "positions": [
+        82,
+        83,
+        84,
+        85
+    ],
+    "original_journal_unchanged": true,
+    "prefix_observer_unchanged": true,
+    "credentials_loaded_or_copied": false,
+    "SQL_connections": 0,
+    "DDL_executed": 0,
+    "account_unlock_executed": false,
+    "next_requirement": "Temporary schema-only grants and manual unlock; actual PDO/prefix revalidation before first DDL"
+}

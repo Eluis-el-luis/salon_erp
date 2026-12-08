@@ -1,0 +1,13 @@
+{
+    "utc": "2026-12-07T12:10:39+00:00",
+    "approved_logical_sha256": "a0911f7bca3428a40cc48964f24a7e3145736c5f404bac1e816e74788dca060c",
+    "source_hashes_match_original_and_clone": 85,
+    "prepared_hashes_match": 82,
+    "installer_hashes": {
+        "install-prepared.php": "d06f85a3b6a48be770912f5fb17d244336cdaf7cbdec5f5c2df09b5461b7bc85",
+        "SchemaInstallGuard.php": "14cf86ee51644993cf399326f0218fbf426cfe2bf634c6eb99d6219d2a5e6f01"
+    },
+    "SQL_connections": 0,
+    "DDL_executed": 0,
+    "administrative_SQL_preflight": "PENDING_HEIDISQL_RESULTS"
+}

@@ -4,6 +4,7 @@ namespace App\Exports;
 
 use App\Models\Articulo;
 use App\Models\StockLedger;
+use Illuminate\Support\Enumerable;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -25,7 +26,7 @@ class KardexExport implements FromCollection, WithHeadings, WithMapping, WithSty
         $this->itemId = $itemId;
     }
 
-    public function collection()
+    public function collection(): Enumerable
     {
         return StockLedger::with('usuario')
             ->where('item_id', $this->itemId)
@@ -103,7 +104,7 @@ class KardexExport implements FromCollection, WithHeadings, WithMapping, WithSty
         return 'Kardex '.($articulo->producto ?? $this->itemId);
     }
 
-    public function styles(Worksheet $sheet)
+    public function styles(Worksheet $sheet): array
     {
         return [
             1 => ['font' => ['bold' => true], 'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '047857']]],
