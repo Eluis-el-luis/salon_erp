@@ -18,6 +18,7 @@ final class PagoProveedorAccountingTest extends TestCase
         $app = new Container; Container::setInstance($app);
         Facade::clearResolvedInstances(); Facade::setFacadeApplication($app);
         $app->instance('date', new \Illuminate\Support\DateFactory);
+        $app->instance('config', new \Illuminate\Config\Repository(['cuentas' => require dirname(__DIR__, 2).'/config/cuentas.php']));
         $auth = Mockery::mock(\Illuminate\Contracts\Auth\Factory::class); $auth->shouldReceive('id')->andReturn(7); $app->instance('auth', $auth);
         $app->instance(\Illuminate\Contracts\Auth\Factory::class, $auth);
         $accounts = Mockery::mock('alias:App\Models\CuentaContable');

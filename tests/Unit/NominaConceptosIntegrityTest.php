@@ -25,7 +25,7 @@ final class NominaConceptosIntegrityTest extends TestCase
     {
         parent::setUp();
         $app = new Container; Container::setInstance($app);
-        $app->instance('config', new Repository);
+        $app->instance('config', new Repository(['cuentas' => require dirname(__DIR__, 2).'/config/cuentas.php']));
         $app->instance('date', new DateFactory);
         Facade::clearResolvedInstances(); Facade::setFacadeApplication($app);
         $this->db = new H07MemoryConnection;
