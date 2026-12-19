@@ -3,12 +3,40 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cita;
+use App\Models\Cliente;
+use App\Models\Servicio;
+use App\Models\Usuario;
 use App\Services\AgendaService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class CitaController extends Controller
 {
+    /**
+     * Agenda diaria (HTML). Movida desde la closure de routes/web.php sin
+     * cambios de comportamiento: fecha inválida => 422, sin redirigir.
+     */
+    public function agenda(Request $request)
+    {
+        $validator = validator(
+            $request->query(),
+            ['fecha' => 'sometimes|required|date_format:Y-m-d']
+        );
+        // Esta página es HTML: rechazar explícitamente, sin redirigir a otro día.
+        abort_if($validator->fails(), 422, 'Fecha inválida. Utilice AAAA-MM-DD.');
+        $fechaSeleccionada = $validator->validated()['fecha'] ?? now(config('app.timezone'))->toDateString();
+        $citas = Cita::with(['cliente', 'servicio', 'estilistas'])
+            ->whereDate('appointment_date', $fechaSeleccionada)
+            ->orderBy('appointment_date', 'asc')
+            ->get();
+
+        $clientes = Cliente::orderBy('name', 'asc')->get();
+        $servicios = Servicio::where('is_active', true)->orderBy('name', 'asc')->get();
+        $estilistas = Usuario::where('role', 'estilista')->where('is_active', true)->get();
+
+        return view('appointments.index', compact('citas', 'clientes', 'servicios', 'estilistas', 'fechaSeleccionada'));
+    }
+
     public function index(Request $request)
     {
         $validated = $request->validate(['fecha' => 'sometimes|required|date_format:Y-m-d']);
