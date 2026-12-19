@@ -1,0 +1,112 @@
+# Plan activo
+
+Fecha: 2026-12-19. Rama `auditoria`. Este archivo es el punto de reanudación entre conversaciones: qué está decidido, qué está en pausa y qué falta autorizar. Los detalles viven en los documentos enlazados.
+
+Documentos relacionados:
+- `docs/AUDITORIA-HALLAZGOS.md`: hallazgos, decisiones pendientes y lo no verificado.
+- `docs/CATALOGO-OFICIAL-MAPEO.md`: mapeo código actual → oficial y decisiones del catálogo.
+- `docs/consultas-catalogo.sql`: consultas de solo lectura para las bases.
+
+## Reglas de ejecución (válidas para los dos planes)
+
+- Un commit por tema. Sin push ni merge sin pedirlo.
+- Reglas financieras, inventario y nómina: prueba antes y después. No se relaja una aserción para que un test pase.
+- Las pruebas corren **solo** contra `salon_erp_test`, con el PHP 8.3 de Laragon, sin `composer test`, sin `--parallel` y con `--filter`. Requieren `SALON_TEST_DB_RESET_ALLOWED=1` temporal en `.env.testing` (volver a `0` siempre, incluso si algo falla) y MySQL iniciado. **Todavía no está autorizado.**
+- No se ejecutan `tests/Support/isolation-snapshot.php` ni `development-rebuild*.php` (usan `root` sobre `salon_erp`).
+- No se tocan la demo, los respaldos ni las demás carpetas de `E:\`.
+
+---
+
+## Plan A: alineación al catálogo oficial
+
+**Decisiones registradas** (detalle en `CATALOGO-OFICIAL-MAPEO.md` §1): el xlsx del contador manda (D1); `salon_erp` es solo desarrollo (D2); las consultas las corre el propietario (D3); la migración de datos está **en pausa** porque el salón recibirá una reinstalación (D4); los pasos 5 y 8 se despliegan **juntos** (D5); caracterización antes del refactor (D6); FIN-05 registrado (D7).
+
+| # | Paso | Estado | Riesgo | Depende de |
+|---|---|---|---|---|
+| 0 | Mapeo y decisiones en `docs/CATALOGO-OFICIAL-MAPEO.md` | **Hecho** (commit 0) | Bajo | |
+| 0b | `docs/consultas-catalogo.sql` | Escrito. El propietario corre las consultas y pega el resultado (Q0-Q12) en `salon_erp` y en la demo | Bajo | Propietario |
+| 1 | **Pruebas de caracterización** (ver abajo) | **Escritas y en verde** (21 pruebas, `tests/Feature/Caracterizacion/CatalogoActualTest.php`), sin commit. Ventas como `alvaro` | Medio | |
+| 2 | `config/cuentas.php` y resolver `Cuentas::id()` con los códigos **actuales**. Refactor puro, en sub-commits por servicio: ventas y pagos; compras e inventario; nómina y propinas; bancos, caja, retiros y cierre; panel y fondos | Bloqueado por 1 | Medio | 1 verde |
+| 3 | Prueba de coherencia claves ↔ catálogo y prueba "sin literales en `app/`" | Pendiente | Bajo | 2 |
+| 4 | Clasificación por `tipo` en vez de prefijo (resultados, cierre, balance, panel, inventario del catálogo). Sin cambio de datos | Pendiente | Medio | 1 y 2 verdes |
+| 5 + 8 | Generador xlsx → `database/data/catalogo_oficial.json`, seeder desde el JSON, retiro de `CuentasComplementariasSeeder`, y cambio del config a los códigos oficiales. **Un solo despliegue.** Ajustar ~30 archivos de tests cambiando códigos, no montos | Bloqueado por preguntas 1-7 al contador | Alto | 1-4; respuestas del contador |
+| 6 | Comando de plan de migración (solo lectura) | **En pausa** (D4) | Bajo | |
+| 7 | Migración reversible de datos por tabla puente | **En pausa** (D4). Se retoma si el salón llega a tener datos reales sin reinstalación | Muy alto | |
+| 9 | Crear las cuentas sin equivalente según el contador | Pendiente | Medio | Respuestas del contador |
+| 10 | Actualizar `AGENTS.md` y `CLAUDE.md` | Pendiente | Bajo | 5+8 |
+
+### Paso 1: pruebas de caracterización (decisión D6)
+
+Objetivo: fijar el comportamiento contable actual para que el refactor lo deje **idéntico**. Cada prueba registra las líneas del asiento como (código, debe, haber). Los montos no se tocan nunca; solo cambiará la columna de código en el despliegue 5+8, mediante una tabla de mapeo, no editando montos.
+
+| # | Flujo | Qué fija |
+|---|---|---|
+| C1 | Venta en efectivo NIO | `ING-*` (1.1.1 / 4.1 / 4.4 / 4.5), `CST-*`, `CMV-*` |
+| C2 | Venta con tarjeta BAC y con Lafise | Cuenta de banco por método |
+| C3 | Venta a crédito y su cobro | `ING-*` contra 1.1.3 y `COB-*` |
+| C4 | Cobro en USD con vuelto | 1.1.1.2, vuelto NIO y USD, saldo físico de divisas |
+| C5 | Compra de inventario (con IVA y a crédito) | `COM-*`: 1.1.4/1.1.5, 1.1.7, 2.1.1 |
+| C6 | Nómina con anulación | `NOM-*` y `REV-NOM-*` (6.7, 5.3, 2.1.6, 1.1.6, 2.1.5, 1.1.1.3) |
+| C7 | Arqueo con faltante | 7.4 contra 1.1.1 |
+| C8 | Cambio de divisas | 4.6 / 7.5 y costo promedio |
+| T1 | Totales del Estado de Resultados | Ingresos, costos, gastos, otros y utilidad, por mes |
+| T2 | Totales del balance | Activo, pasivo, patrimonio y la utilidad del ejercicio (`3.99`) |
+
+Cómo correrlas (verificado 2026-12-19): PHP 8.3 de Laragon, desde PowerShell (la tubería de Bash se cuelga), `php vendor/phpunit/phpunit/phpunit --filter CatalogoActualTest`. Usan `DatabaseTransactions` y no necesitan `SALON_TEST_DB_RESET_ALLOWED=1` mientras `salon_erp_test` ya esté migrada (~15 s). Solo `RefreshDatabase` exige el flag y tarda ~11 min por la reconstrucción del esquema. Cobertura: C1a/b, C2a/b, C3a/b, C4a/b, C5a/b/c, C6a/b/c, C7a/b (faltante y sobrante), C8a/b/c, T1 y T2. Los montos están calculados a mano; el único ajuste tras la primera corrida fue la tasa de la línea de vuelto NIO en C4a (hereda 36.50), campo del libro de pagos y no del asiento. Para el despliegue 5+8, la columna de código es lo único que debe cambiar.
+
+Condiciones y avisos:
+- Hay que decidir cómo se crean las ventas: con rol `alvaro` (exento de la retención) o pasando por la aprobación. `VentaPagosMixtosTest` y `VentaCicloVidaTest` venden como `recepcion` y esperan cobro inmediato, así que **probablemente están obsoletas**; no se reutilizan sin correrlas antes.
+- C7 es la excepción esperada: si el contador confirma que el faltante va a `1.1.6` (activo), su resultado cambia por una decisión contable, no por el refactor (`CATALOGO-OFICIAL-MAPEO.md` §6).
+- Los asientos pueden cambiar de número por `time()`; las pruebas comparan por contenido, no por `numero_asiento`.
+
+### Fase de catálogo: lo que necesito del propietario
+
+1. Correr `docs/consultas-catalogo.sql` en `salon_erp` y en la demo, y pegar el resultado.
+2. Llevar al contador las 15 preguntas de `CATALOGO-OFICIAL-MAPEO.md` §6, sobre todo la 1 y la 2 (duplicados del xlsx).
+3. Autorizar el flag de pruebas para el paso 1.
+
+---
+
+## Plan B: fase de seguridad (cinco hallazgos)
+
+**Estado: plan presentado, sin aprobar. No se editó nada.** Cada hallazgo es un commit con su prueba, que primero falla y luego pasa. El rojo se registra en la salida; la prueba y el arreglo van en el mismo commit.
+
+Antes de empezar: commit de `docs/AUDITORIA-HALLAZGOS.md` (hoy sin versionar) y escribir las 5 pruebas, corriendo todas una vez para ver el rojo.
+
+| # | Hallazgo | Cambio | Prueba nueva |
+|---|---|---|---|
+| S1 | El login ignora `is_active` (`AutenticacionController.php:36`) | `Auth::attempt($credentials + ['is_active' => true])`, mensaje genérico | `LoginUsuarioInactivoTest`: inactivo (roles `alvaro` y `estilista`) rechazado y activo entra |
+| S2 | `admin` escala a `alvaro` (`EmpleadoController.php:19,40,130,174`) | Un no-`alvaro` no puede asignar el rol `alvaro` ni cambiar contraseña, PIN, estado o rol de un `alvaro`. `update()` usa campos explícitos en vez de `except('password')`; `is_active` sale del `update` | `EmpleadoEscaladaRolTest` |
+| S3 | `/panel/api/datos` y `/panel/api/movimientos/{id}` solo exigen `auth` (`routes/web.php:92,94`) | `role:alvaro,contador` en esas dos rutas. `meta` queda igual | `PanelApiRolesTest`: 403 para `estilista`, `recepcion` y `admin`; 200 para `contador` y `alvaro`; 401 sin sesión. Hay que cambiar el actor en `DashboardGerencialTest` (usa `admin` y `recepcion`) |
+| S4 | Asistencia acepta cualquier `user_id` (`AsistenciaController.php:66-87`) | `user_id` debe ser el del usuario autenticado, salvo `admin` y `alvaro` (403 y sin escritura). Opcional: mismo guardia en `salida()` | `AsistenciaPropiaTest` |
+| S5 | `pin_supervisor` en logs (`CajaController.php:132,212`, `CajaChicaController.php:111`) | `$request->except(['pin_supervisor','password','password_confirmation','_token'])`. **Solo el argumento del log; no cambia lógica de caja** | `CajaLogsSinSecretosTest`, con `Log::spy()` |
+
+Pendiente de respuesta del propietario (preguntas del plan):
+- Autorizar el flag `SALON_TEST_DB_RESET_ALLOWED=1` temporal, y si se quiere respaldo previo de `salon_erp_test`.
+- S2: ¿solo se bloquean contraseña, PIN, estado y rol de `alvaro`, o también otros campos como su correo?
+- S3: aprobar el cambio de actor en las pruebas existentes del panel.
+- S4: confirmar que recepción ya no marque asistencia de otros; si se incluye el guardia en `salida()` y el ajuste de la vista.
+- S5: confirmar el alcance (solo `Log::error` de tres llamadas) y si se incluye `EmpleadoController::errorDetallado:317`, que sí registra `pin_seguridad`.
+
+---
+
+## Orden sugerido
+
+1. El propietario corre las consultas y habla con el contador (no requiere al asistente).
+2. Autorizar el flag de pruebas.
+3. Plan B (seguridad), porque es acotado y no depende del contador.
+4. Plan A, paso 1 (caracterización), luego los pasos 2-4.
+5. Plan A, pasos 5+8, cuando el contador responda.
+
+## Estado de commits
+
+| Commit | Contenido | Estado |
+|---|---|---|
+| 0 | `docs/CATALOGO-OFICIAL-MAPEO.md` | Hecho |
+| Sin versionar | `docs/PLAN-ACTIVO.md`, `docs/consultas-catalogo.sql`, `docs/AUDITORIA-HALLAZGOS.md`, `CLAUDE.md`, `docs/pendientes-demo-a-principal.md`, `docs/Catalogo de cuentas ... .xlsx` | A la espera de instrucción |
+
+## No verificado
+
+- No se corrió ninguna prueba ni consulta a bases de datos.
+- El resultado de las consultas Q0-Q12 está pendiente.
+- La alcanzabilidad de la rama de FIN-05 no se comprobó.
