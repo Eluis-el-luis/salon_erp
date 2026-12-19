@@ -992,7 +992,7 @@ class ContabilidadService
             if ((float) $factura->impuestos > 0) {
                 DetalleAsiento::create([
                     'asiento_id' => $asiento->id,
-                    'cuenta_id' => $this->getCuentaIdByCodigo('1.1.7'),
+                    'cuenta_id' => Cuentas::id('iva_credito'),
                     'moneda_id' => $monedaBase,
                     'debe' => round($factura->impuestos, 2),
                     'haber' => 0,
@@ -1002,10 +1002,10 @@ class ContabilidadService
 
             // HABER: pasivo (CxP) o salida de fondos (contado)
             if ($factura->condicion_pago === 'credito') {
-                $cuentaHaber = $this->getCuentaIdByCodigo('2.1.1');
+                $cuentaHaber = Cuentas::id('proveedores');
                 $descripcionHaber = 'CxP proveedor '.($factura->proveedor->name ?? '');
             } else {
-                $codigoOrigen = ($factura->metodo_pago_contado === 'banco') ? '1.1.2.1' : '1.1.1';
+                $codigoOrigen = ($factura->metodo_pago_contado === 'banco') ? Cuentas::codigo('banco_lafise') : Cuentas::codigo('caja');
                 $cuentaHaber = $this->getCuentaIdByCodigo($codigoOrigen);
                 $descripcionHaber = 'Pago de contado por compra de mercadería';
             }
@@ -1077,7 +1077,7 @@ class ContabilidadService
             if ((float) $factura->impuestos > 0) {
                 DetalleAsiento::create([
                     'asiento_id' => $asiento->id,
-                    'cuenta_id' => $this->getCuentaIdByCodigo('1.1.7'),
+                    'cuenta_id' => Cuentas::id('iva_credito'),
                     'moneda_id' => $monedaBase,
                     'debe' => 0,
                     'haber' => round($factura->impuestos, 2),
@@ -1087,10 +1087,10 @@ class ContabilidadService
 
             // DEBE: contrapartida del asiento original
             if ($factura->condicion_pago === 'credito') {
-                $cuentaDebe = $this->getCuentaIdByCodigo('2.1.1');
+                $cuentaDebe = Cuentas::id('proveedores');
                 $descripcionDebe = 'Disminución de CxP por anulación de compra';
             } else {
-                $codigoOrigen = ($factura->metodo_pago_contado === 'banco') ? '1.1.2.1' : '1.1.1';
+                $codigoOrigen = ($factura->metodo_pago_contado === 'banco') ? Cuentas::codigo('banco_lafise') : Cuentas::codigo('caja');
                 $cuentaDebe = $this->getCuentaIdByCodigo($codigoOrigen);
                 $descripcionDebe = 'Reembolso del pago de contado';
             }
@@ -1140,11 +1140,11 @@ class ContabilidadService
         \App\Services\CashDemoBoundary::rejectLegacy();
         $periodo = $this->resolverPeriodo(now());
 
-        $cuentaPasivo = CuentaContable::where('codigo', '2.1.1')->first()->id;
+        $cuentaPasivo = Cuentas::id('proveedores');
         $monedaBase = DB::table('monedas')->where('es_base', true)->first()->id;
 
-        $cuentaCaja = CuentaContable::where('codigo', '1.1.1')->first()->id;
-        $cuentaBanco = CuentaContable::where('codigo', '1.1.2.1')->first()->id;
+        $cuentaCaja = Cuentas::id('caja');
+        $cuentaBanco = Cuentas::id('banco_lafise');
         $cuentaOrigen = ($metodoPago == 'banco') ? $cuentaBanco : $cuentaCaja;
 
         DB::beginTransaction();

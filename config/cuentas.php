@@ -19,6 +19,10 @@ return [
     // Inventario
     'inventario_mercaderia' => '1.1.4',
     'inventario_insumos' => '1.1.5',
+    'iva_credito' => '1.1.7',
+
+    // Pasivos
+    'proveedores' => '2.1.1',
 
     // Ingresos y costos de venta
     'ingreso_servicios' => '4.1',
