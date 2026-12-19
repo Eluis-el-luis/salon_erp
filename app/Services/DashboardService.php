@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\CompanyTarget;
 use App\Models\Venta;
+use App\Support\Cuentas;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +38,10 @@ class DashboardService
     private const MODULO_CIERRE_FISCAL = 'cierre_fiscal';
 
     /** Cuentas de fondos que delatan el método de cobro en el asiento de venta. */
-    private const CUENTAS_FONDOS = ['1.1.1', '1.1.1.2', '1.1.2.1', '1.1.2.2'];
+    private function cuentasFondos(): array
+    {
+        return array_map(fn ($k) => Cuentas::codigo($k), ['caja', 'caja_usd', 'banco_lafise', 'banco_bac']);
+    }
 
     // =====================================================================
     // LIBRO MAYOR: P&L DEL RANGO
@@ -133,15 +137,15 @@ class DashboardService
             ->join('cuentas_contables as c', 'c.id', '=', 'd.cuenta_id')
             ->where('a.modulo_origen', 'ventas')
             ->whereBetween('a.fecha', [$desde->toDateString(), $hasta->toDateString()])
-            ->whereIn('c.codigo', self::CUENTAS_FONDOS)
+            ->whereIn('c.codigo', $this->cuentasFondos())
             ->groupBy('c.codigo')
             ->selectRaw('c.codigo, COALESCE(SUM(d.debe - d.haber), 0) as monto')
             ->pluck('monto', 'codigo');
 
         return [
-            'efectivo' => round((float) ($filas['1.1.1'] ?? 0) + (float) ($filas['1.1.1.2'] ?? 0), 2),
-            'lafise' => round((float) ($filas['1.1.2.1'] ?? 0), 2),
-            'bac' => round((float) ($filas['1.1.2.2'] ?? 0), 2),
+            'efectivo' => round((float) ($filas[Cuentas::codigo('caja')] ?? 0) + (float) ($filas[Cuentas::codigo('caja_usd')] ?? 0), 2),
+            'lafise' => round((float) ($filas[Cuentas::codigo('banco_lafise')] ?? 0), 2),
+            'bac' => round((float) ($filas[Cuentas::codigo('banco_bac')] ?? 0), 2),
         ];
     }
 
