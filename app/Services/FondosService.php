@@ -7,6 +7,7 @@ use App\Models\OperacionCambio;
 use App\Models\SesionCaja;
 use App\Models\Transferencia;
 use App\Models\Venta;
+use App\Support\Cuentas;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -146,7 +147,7 @@ class FondosService
         if ($ubicacion instanceof SesionCaja) {
             // Convención del sistema (AGENTS §5.4): el efectivo NIO se mueve en la
             // Caja General 1.1.1; los dólares físicos en la subcuenta 1.1.1.2.
-            return $contabilidad->cuentaIdPorCodigo('1.1.1');
+            return $contabilidad->cuentaIdPorCodigo(Cuentas::codigo('caja'));
         }
 
         if ($ubicacion instanceof CuentaBancaria) {
@@ -168,7 +169,7 @@ class FondosService
         $contabilidad = app(ContabilidadService::class);
 
         if ($ubicacion instanceof SesionCaja) {
-            return $contabilidad->cuentaIdPorCodigo('1.1.1.2'); // Caja Dólares
+            return $contabilidad->cuentaIdPorCodigo(Cuentas::codigo('caja_usd')); // Caja Dólares
         }
 
         if ($ubicacion instanceof CuentaBancaria) {
@@ -197,7 +198,7 @@ class FondosService
 
         $codigo = strtoupper($cuenta->banco->codigo ?? 'LAFISE');
 
-        return $contabilidad->cuentaIdPorCodigo($codigo === 'BAC' ? '1.1.2.2' : '1.1.2.1');
+        return $contabilidad->cuentaIdPorCodigo($codigo === 'BAC' ? Cuentas::codigo('banco_bac') : Cuentas::codigo('banco_lafise'));
     }
 
     /**
