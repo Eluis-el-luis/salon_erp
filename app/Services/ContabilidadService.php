@@ -11,6 +11,7 @@ use App\Models\DetalleAsiento;
 use App\Models\FacturaCompra;
 use App\Models\Servicio;
 use App\Models\StockLedger;
+use App\Support\Cuentas;
 use App\Support\InventoryDecimal as D;
 use Carbon\Carbon;
 use Exception;
@@ -166,10 +167,10 @@ class ContabilidadService
     protected function getBancoIdPorMetodo(string $metodoPago): int
     {
         if ($metodoPago === 'bac') {
-            return $this->getCuentaIdByCodigo('1.1.2.2');
+            return Cuentas::id('banco_bac');
         }
 
-        return $this->getCuentaIdByCodigo('1.1.2.1'); // lafise / banco genérico
+        return Cuentas::id('banco_lafise'); // lafise / banco genérico
     }
 
     /**
@@ -178,11 +179,11 @@ class ContabilidadService
      */
     protected function getCuentaBancoDestino($transferencia): int
     {
-        $codigoBanco = '1.1.2.1'; // Lafise por defecto
+        $codigoBanco = Cuentas::codigo('banco_lafise'); // Lafise por defecto
         if ($transferencia->destino_tipo === CuentaBancaria::class) {
             $cuenta = CuentaBancaria::with('banco')->find($transferencia->destino_id);
             if ($cuenta && $cuenta->banco && strtoupper($cuenta->banco->codigo) === 'BAC') {
-                $codigoBanco = '1.1.2.2';
+                $codigoBanco = Cuentas::codigo('banco_bac');
             }
         }
 
@@ -236,10 +237,10 @@ class ContabilidadService
                     }
 
                     $cuenta = match (true) {
-                        $pago->metodo === 'bac' => $this->getCuentaIdByCodigo('1.1.2.2'),
-                        $pago->metodo === 'lafise' => $this->getCuentaIdByCodigo('1.1.2.1'),
-                        $pago->moneda === 'usd' => $this->getCuentaIdByCodigo('1.1.1.2'),
-                        default => $this->getCuentaIdByCodigo('1.1.1'),
+                        $pago->metodo === 'bac' => Cuentas::id('banco_bac'),
+                        $pago->metodo === 'lafise' => Cuentas::id('banco_lafise'),
+                        $pago->moneda === 'usd' => Cuentas::id('caja_usd'),
+                        default => Cuentas::id('caja'),
                     };
 
                     DetalleAsiento::create([
@@ -262,8 +263,8 @@ class ContabilidadService
                     DetalleAsiento::create([
                         'asiento_id' => $asientoIngreso->id,
                         'cuenta_id' => $monedaVuelto === 'usd'
-                            ? $this->getCuentaIdByCodigo('1.1.1.2')
-                            : $this->getCuentaIdByCodigo('1.1.1'),
+                            ? Cuentas::id('caja_usd')
+                            : Cuentas::id('caja'),
                         'moneda_id' => $monedaBase,
                         'debe' => 0,
                         'haber' => $montoVuelto,
@@ -273,13 +274,13 @@ class ContabilidadService
             } else {
                 // Pago único legacy
                 if ($sale->payment_method === 'bac') {
-                    $cuentaDestinoFondos = $this->getCuentaIdByCodigo('1.1.2.2');
+                    $cuentaDestinoFondos = Cuentas::id('banco_bac');
                 } elseif ($sale->payment_method === 'lafise') {
-                    $cuentaDestinoFondos = $this->getCuentaIdByCodigo('1.1.2.1');
+                    $cuentaDestinoFondos = Cuentas::id('banco_lafise');
                 } else {
                     $cuentaDestinoFondos = ($sale->currency === 'usd' || $sale->currency === 'dolar')
-                        ? $this->getCuentaIdByCodigo('1.1.2')
-                        : $this->getCuentaIdByCodigo('1.1.1');
+                        ? Cuentas::id('bancos')
+                        : Cuentas::id('caja');
                 }
 
                 DetalleAsiento::create([
@@ -490,7 +491,7 @@ class ContabilidadService
         if ($d['servicios_bruto'] > 0) {
             DetalleAsiento::create([
                 'asiento_id' => $asientoIngreso->id,
-                'cuenta_id' => $this->getCuentaIdByCodigo('4.1'),
+                'cuenta_id' => Cuentas::id('ingreso_servicios'),
                 'moneda_id' => $monedaBase,
                 'debe' => 0,
                 'haber' => round($d['servicios_bruto'], 2),
@@ -502,7 +503,7 @@ class ContabilidadService
         if ($d['productos_bruto'] > 0) {
             DetalleAsiento::create([
                 'asiento_id' => $asientoIngreso->id,
-                'cuenta_id' => $this->getCuentaIdByCodigo('4.4'),
+                'cuenta_id' => Cuentas::id('ingreso_productos'),
                 'moneda_id' => $monedaBase,
                 'debe' => 0,
                 'haber' => round($d['productos_bruto'], 2),
@@ -514,7 +515,7 @@ class ContabilidadService
         if ($d['descuento_servicios'] > 0) {
             DetalleAsiento::create([
                 'asiento_id' => $asientoIngreso->id,
-                'cuenta_id' => $this->getCuentaIdByCodigo('4.5'),
+                'cuenta_id' => Cuentas::id('descuentos_ventas'),
                 'moneda_id' => $monedaBase,
                 'debe' => $d['descuento_servicios'],
                 'haber' => 0,
@@ -526,7 +527,7 @@ class ContabilidadService
         if ($d['descuento_productos'] > 0) {
             DetalleAsiento::create([
                 'asiento_id' => $asientoIngreso->id,
-                'cuenta_id' => $this->getCuentaIdByCodigo('4.5'),
+                'cuenta_id' => Cuentas::id('descuentos_ventas'),
                 'moneda_id' => $monedaBase,
                 'debe' => $d['descuento_productos'],
                 'haber' => 0,
@@ -557,7 +558,7 @@ class ContabilidadService
 
             DetalleAsiento::create([
                 'asiento_id' => $asientoCosto->id,
-                'cuenta_id' => $this->getCuentaIdByCodigo('5.2'),
+                'cuenta_id' => Cuentas::id('costo_insumos'),
                 'moneda_id' => $monedaBase,
                 'debe' => round($d['costo_insumos'], 2),
                 'haber' => 0,
@@ -565,7 +566,7 @@ class ContabilidadService
             ]);
 
             $this->acreditarInventarioCosto($asientoCosto->id, $monedaBase,
-                $d['inventario_por_costo']['insumos'] ?? null, $d['costo_insumos'], '1.1.5', 'Baja de inventario por consumo interno');
+                $d['inventario_por_costo']['insumos'] ?? null, $d['costo_insumos'], Cuentas::codigo('inventario_insumos'), 'Baja de inventario por consumo interno');
 
             $this->validarCuadre($asientoCosto->id);
         }
@@ -584,7 +585,7 @@ class ContabilidadService
 
             DetalleAsiento::create([
                 'asiento_id' => $asientoCostoMercaderia->id,
-                'cuenta_id' => $this->getCuentaIdByCodigo('5.1'),
+                'cuenta_id' => Cuentas::id('costo_mercaderia'),
                 'moneda_id' => $monedaBase,
                 'debe' => round($d['costo_mercaderia'], 2),
                 'haber' => 0,
@@ -592,7 +593,7 @@ class ContabilidadService
             ]);
 
             $this->acreditarInventarioCosto($asientoCostoMercaderia->id, $monedaBase,
-                $d['inventario_por_costo']['mercaderia'] ?? null, $d['costo_mercaderia'], '1.1.4', 'Baja de inventario de productos');
+                $d['inventario_por_costo']['mercaderia'] ?? null, $d['costo_mercaderia'], Cuentas::codigo('inventario_mercaderia'), 'Baja de inventario de productos');
 
             $this->validarCuadre($asientoCostoMercaderia->id);
         }
@@ -611,7 +612,7 @@ class ContabilidadService
             if ($monto === 0) {
                 continue;
             }
-            if ($monto < 0 || ! in_array($codigo, ['1.1.4', '1.1.5'], true)) {
+            if ($monto < 0 || ! in_array($codigo, [Cuentas::codigo('inventario_mercaderia'), Cuentas::codigo('inventario_insumos')], true)) {
                 throw new ContabilidadException('Distribución de inventario inválida.');
             }
             DetalleAsiento::create([
@@ -629,10 +630,10 @@ class ContabilidadService
     protected function cuentaCobroPorLinea($pago): int
     {
         return match (true) {
-            $pago->metodo === 'bac' => $this->getCuentaIdByCodigo('1.1.2.2'),
-            $pago->metodo === 'lafise' => $this->getCuentaIdByCodigo('1.1.2.1'),
-            $pago->moneda === 'usd' => $this->getCuentaIdByCodigo('1.1.1.2'),
-            default => $this->getCuentaIdByCodigo('1.1.1'),
+            $pago->metodo === 'bac' => Cuentas::id('banco_bac'),
+            $pago->metodo === 'lafise' => Cuentas::id('banco_lafise'),
+            $pago->moneda === 'usd' => Cuentas::id('caja_usd'),
+            default => Cuentas::id('caja'),
         };
     }
 
@@ -666,7 +667,7 @@ class ContabilidadService
             // DEBE: Cuentas por Cobrar Clientes (1.1.3)
             DetalleAsiento::create([
                 'asiento_id' => $asientoIngreso->id,
-                'cuenta_id' => $this->getCuentaIdByCodigo('1.1.3'),
+                'cuenta_id' => Cuentas::id('cxc_clientes'),
                 'moneda_id' => $monedaBase,
                 'debe' => $totalNeto,
                 'haber' => 0,
@@ -731,8 +732,8 @@ class ContabilidadService
                 DetalleAsiento::create([
                     'asiento_id' => $asientoCobro->id,
                     'cuenta_id' => $monedaVuelto === 'usd'
-                        ? $this->getCuentaIdByCodigo('1.1.1.2')
-                        : $this->getCuentaIdByCodigo('1.1.1'),
+                        ? Cuentas::id('caja_usd')
+                        : Cuentas::id('caja'),
                     'moneda_id' => $monedaBase,
                     'debe' => 0,
                     'haber' => $montoVuelto,
@@ -742,7 +743,7 @@ class ContabilidadService
 
             DetalleAsiento::create([
                 'asiento_id' => $asientoCobro->id,
-                'cuenta_id' => $this->getCuentaIdByCodigo('1.1.3'),
+                'cuenta_id' => Cuentas::id('cxc_clientes'),
                 'moneda_id' => $monedaBase,
                 'debe' => 0,
                 'haber' => $totalNeto,
@@ -1124,14 +1125,14 @@ class ContabilidadService
     public function codigoInventarioArticulo($articulo): string
     {
         if (! $articulo) {
-            return '1.1.5';
+            return Cuentas::codigo('inventario_insumos');
         }
 
         if ($articulo->is_fractionable || $articulo->type !== 'producto_venta') {
-            return '1.1.5';
+            return Cuentas::codigo('inventario_insumos');
         }
 
-        return '1.1.4';
+        return Cuentas::codigo('inventario_mercaderia');
     }
 
     public function contabilizarPagoProveedor($monto, $referenciaId, $metodoPago = 'efectivo')
