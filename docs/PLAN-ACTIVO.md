@@ -23,13 +23,13 @@ Documentos relacionados:
 
 | # | Paso | Estado | Riesgo | Depende de |
 |---|---|---|---|---|
-| 0 | Mapeo y decisiones en `docs/CATALOGO-OFICIAL-MAPEO.md` | **Hecho** (commit 0) | Bajo | |
+| 0 | Mapeo y decisiones en `docs/CATALOGO-OFICIAL-MAPEO.md` | **Hecho** (`cbc5d12`) | Bajo | |
 | 0b | `docs/consultas-catalogo.sql` | Escrito. El propietario corre las consultas y pega el resultado (Q0-Q12) en `salon_erp` y en la demo | Bajo | Propietario |
-| 1 | **Pruebas de caracterización** (ver abajo) | **Escritas y en verde** (21 pruebas, `tests/Feature/Caracterizacion/CatalogoActualTest.php`), sin commit. Ventas como `alvaro` | Medio | |
-| 2 | `config/cuentas.php` y resolver `Cuentas::id()` con los códigos **actuales**. Refactor puro, en sub-commits por servicio: ventas y pagos; compras e inventario; nómina y propinas; bancos, caja, retiros y cierre; panel y fondos | Bloqueado por 1 | Medio | 1 verde |
+| 1 | **Pruebas de caracterización** (ver abajo) | **Hecho** (`0005db3`): 21 pruebas en verde, `tests/Feature/Caracterizacion/CatalogoActualTest.php`. Ventas como `alvaro` | Medio | |
+| 2 | `config/cuentas.php` y resolver `Cuentas::id()` con los códigos **actuales**. Refactor puro, en sub-commits por servicio: ventas y pagos; compras e inventario; nómina y propinas; bancos, caja, retiros y cierre; panel y fondos | **Hecho** (`98b65fe`, `e0d15c7`, `e7eeeb5`, `519d41b`, `5cf501d`, `7632d8a`) | Medio | 1 verde |
 | 3 | Prueba de coherencia claves ↔ catálogo y prueba "sin literales en `app/`" | Pendiente | Bajo | 2 |
 | 4 | Clasificación por `tipo` en vez de prefijo (resultados, cierre, balance, panel, inventario del catálogo). Sin cambio de datos | Pendiente | Medio | 1 y 2 verdes |
-| 5 + 8 | Generador xlsx → `database/data/catalogo_oficial.json`, seeder desde el JSON, retiro de `CuentasComplementariasSeeder`, y cambio del config a los códigos oficiales. **Un solo despliegue.** Ajustar ~30 archivos de tests cambiando códigos, no montos | Bloqueado por preguntas 1-7 al contador | Alto | 1-4; respuestas del contador |
+| 5 + 8 | Generador xlsx → `database/data/catalogo_oficial.json`, seeder desde el JSON, retiro de `CuentasComplementariasSeeder`, y cambio del config a los códigos oficiales. **Un solo despliegue.** Ajustar ~30 archivos de tests cambiando códigos, no montos | **Bloqueado** por el contador (preguntas 1-7) | Alto | 1-4; respuestas del contador |
 | 6 | Comando de plan de migración (solo lectura) | **En pausa** (D4) | Bajo | |
 | 7 | Migración reversible de datos por tabla puente | **En pausa** (D4). Se retoma si el salón llega a tener datos reales sin reinstalación | Muy alto | |
 | 9 | Crear las cuentas sin equivalente según el contador | Pendiente | Medio | Respuestas del contador |
@@ -102,8 +102,12 @@ Pendiente de respuesta del propietario (preguntas del plan):
 
 | Commit | Contenido | Estado |
 |---|---|---|
-| 0 | `docs/CATALOGO-OFICIAL-MAPEO.md` | Hecho |
-| Sin versionar | `docs/PLAN-ACTIVO.md`, `docs/consultas-catalogo.sql`, `docs/AUDITORIA-HALLAZGOS.md`, `CLAUDE.md`, `docs/pendientes-demo-a-principal.md`, `docs/Catalogo de cuentas ... .xlsx` | A la espera de instrucción |
+| `cbc5d12` | Paso 0: `docs/CATALOGO-OFICIAL-MAPEO.md` | Hecho |
+| `0005db3` | Paso 1: pruebas de caracterización | Hecho |
+| `e7f3e06` | Plan, hallazgos, consultas de catálogo y catálogo oficial | Hecho |
+| `98b65fe`, `e0d15c7`, `e7eeeb5`, `519d41b`, `5cf501d`, `7632d8a` | Paso 2 completo (ventas y pagos; compras; nómina, propinas y adelantos; arqueo, bancos, retiros, mermas y divisas; fondos; panel) | Hecho |
+| `a9bcd57` | `CLAUDE.md` y subagentes | Hecho |
+| Pendientes | Pasos 3, 4 y 9. Pasos 5+8 bloqueados por el contador. Pasos 6 y 7 en pausa | |
 
 ## No verificado
 
