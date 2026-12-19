@@ -36,6 +36,15 @@ return [
     'costo_mercaderia' => '5.1',
     'costo_insumos' => '5.2',
 
+    // Otros ingresos, gastos y patrimonio
+    'ganancia_cambio' => '4.6',
+    'sobrante_caja' => '7.3',
+    'faltante_caja' => '7.4',
+    'perdida_cambio' => '7.5',
+    'gasto_mermas' => '6.8',
+    'gasto_bancario' => '6.9',
+    'retiros_propietario' => '3.3',
+
     // Nómina
     'gasto_comisiones' => '5.3',
     'gasto_sueldos' => '6.7',

@@ -827,7 +827,7 @@ class ContabilidadService
         $periodo = $this->resolverPeriodo(now());
 
         // 2. Extraer Cuentas
-        $cuentaCaja = $this->getCuentaIdByCodigo('1.1.1');
+        $cuentaCaja = Cuentas::id('caja');
         $monedaBase = $this->getMonedaBaseId();
 
         // MANDAMIENTO CATÁLOGO ADAPTADO: subcuenta de banco específica (BAC/LAFISE)
@@ -887,7 +887,7 @@ class ContabilidadService
 
         $periodo = $this->resolverPeriodo(now());
 
-        $cuentaCaja = CuentaContable::where('codigo', '1.1.1')->first()->id;
+        $cuentaCaja = Cuentas::id('caja');
         $monedaBase = DB::table('monedas')->where('es_base', true)->first()->id;
 
         DB::beginTransaction();
@@ -903,7 +903,7 @@ class ContabilidadService
             ]);
 
             if ($cashSession->diferencia < 0) {
-                $cuentaPerdida = CuentaContable::where('codigo', '7.4')->first()->id;
+                $cuentaPerdida = Cuentas::id('faltante_caja');
 
                 DetalleAsiento::create([
                     'asiento_id' => $asiento->id, 'cuenta_id' => $cuentaPerdida, 'moneda_id' => $monedaBase,
@@ -914,7 +914,7 @@ class ContabilidadService
                     'debe' => 0, 'haber' => abs($cashSession->diferencia), 'descripcion' => 'Salida de caja para cuadre físico',
                 ]);
             } else {
-                $cuentaSobrante = CuentaContable::where('codigo', '7.3')->first()->id;
+                $cuentaSobrante = Cuentas::id('sobrante_caja');
 
                 DetalleAsiento::create([
                     'asiento_id' => $asiento->id, 'cuenta_id' => $cuentaCaja, 'moneda_id' => $monedaBase,
@@ -1185,7 +1185,7 @@ class ContabilidadService
         $periodo = $this->resolverPeriodo(now());
 
         $monedaBase = DB::table('monedas')->where('es_base', true)->first()->id;
-        $cuentaCaja = CuentaContable::where('codigo', '1.1.1')->first()->id;
+        $cuentaCaja = Cuentas::id('caja');
 
         DB::beginTransaction();
         try {
@@ -1265,11 +1265,11 @@ class ContabilidadService
 
         $cuentaOrigen = $origen instanceof CuentaBancaria
             ? $fondos->cuentaContableDeBanco($origen)
-            : $this->getCuentaIdByCodigo($esUsd ? '1.1.1.2' : '1.1.1');
+            : $this->getCuentaIdByCodigo(Cuentas::codigo($esUsd ? 'caja_usd' : 'caja'));
 
         $cuentaDestino = $destino instanceof CuentaBancaria
             ? $fondos->cuentaContableDeBanco($destino)
-            : $this->getCuentaIdByCodigo($esUsd ? '1.1.1.2' : '1.1.1');
+            : $this->getCuentaIdByCodigo(Cuentas::codigo($esUsd ? 'caja_usd' : 'caja'));
 
         if ($cuentaOrigen === $cuentaDestino) {
             throw new Exception('Transferencia inválida: el origen y el destino apuntan a la misma subcuenta contable.');
@@ -1323,7 +1323,7 @@ class ContabilidadService
 
                 DetalleAsiento::create([
                     'asiento_id' => $asiento->id,
-                    'cuenta_id' => $this->getCuentaIdByCodigo('6.9'),
+                    'cuenta_id' => Cuentas::id('gasto_bancario'),
                     'moneda_id' => $monedaBase, 'debe' => $comisionContable, 'haber' => 0,
                     'descripcion' => 'Comisión bancaria por transferencia #'.$transferencia->id,
                 ]);
@@ -1869,9 +1869,9 @@ class ContabilidadService
         $periodo = $this->resolverPeriodo($retiro->fecha);
 
         $monedaBase = $this->getMonedaBaseId();
-        $cuentaRetiros = $this->getCuentaIdByCodigo('3.3');
-        $cuentaCaja = $this->getCuentaIdByCodigo('1.1.1');
-        $cuentaBanco = $this->getCuentaIdByCodigo('1.1.2.1');
+        $cuentaRetiros = Cuentas::id('retiros_propietario');
+        $cuentaCaja = Cuentas::id('caja');
+        $cuentaBanco = Cuentas::id('banco_lafise');
         $cuentaOrigen = ($metodoPago == 'banco') ? $cuentaBanco : $cuentaCaja;
 
         $monto = round((float) $retiro->monto, 2);
@@ -1924,7 +1924,7 @@ class ContabilidadService
         $periodo = $this->resolverPeriodo($merma->fecha);
 
         $monedaBase = $this->getMonedaBaseId();
-        $cuentaMerma = $this->getCuentaIdByCodigo('6.8');
+        $cuentaMerma = Cuentas::id('gasto_mermas');
         $cuentaInventario = $this->getCuentaIdByCodigo($codigoInventario);
         $monto = round((float) $merma->valor, 2);
 
@@ -2076,14 +2076,14 @@ class ContabilidadService
                 if ($diferencial > 0) {
                     DetalleAsiento::create([
                         'asiento_id' => $asiento->id,
-                        'cuenta_id' => $this->getCuentaIdByCodigo('4.6'),
+                        'cuenta_id' => Cuentas::id('ganancia_cambio'),
                         'moneda_id' => $monedaBase, 'debe' => 0, 'haber' => $diferencial,
                         'descripcion' => 'Ganancia por diferencial cambiario (tasa de calle vs. costo promedio)',
                     ]);
                 } elseif ($diferencial < 0) {
                     DetalleAsiento::create([
                         'asiento_id' => $asiento->id,
-                        'cuenta_id' => $this->getCuentaIdByCodigo('7.5'),
+                        'cuenta_id' => Cuentas::id('perdida_cambio'),
                         'moneda_id' => $monedaBase, 'debe' => abs($diferencial), 'haber' => 0,
                         'descripcion' => 'Pérdida por diferencial cambiario (tasa de calle vs. costo promedio)',
                     ]);
