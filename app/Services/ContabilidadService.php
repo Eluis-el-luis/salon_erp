@@ -1434,14 +1434,14 @@ class ContabilidadService
         $monedaBase = DB::table('monedas')->where('es_base', true)->first()->id;
 
         // Cuentas del catálogo adaptado
-        $cuentaSueldos = $this->getCuentaIdByCodigo('6.7'); // Sueldos y Salarios
-        $cuentaComisiones = $this->getCuentaIdByCodigo('5.3'); // Comisiones Estilistas
-        $cuentaAnticipos = $this->getCuentaIdByCodigo('1.1.6'); // Adelantos de Salario
-        $cuentaRetenciones = $this->getCuentaIdByCodigo('2.1.5'); // Retenciones por Pagar (INSS/IR)
+        $cuentaSueldos = Cuentas::id('gasto_sueldos'); // Sueldos y Salarios
+        $cuentaComisiones = Cuentas::id('gasto_comisiones'); // Comisiones Estilistas
+        $cuentaAnticipos = Cuentas::id('anticipos_empleados'); // Adelantos de Salario
+        $cuentaRetenciones = Cuentas::id('retenciones_por_pagar'); // Retenciones por Pagar (INSS/IR)
 
-        $cuentaCaja = $this->getCuentaIdByCodigo('1.1.1');
+        $cuentaCaja = Cuentas::id('caja');
         // CORRECCIÓN: 1.1.3 era "Cuentas por Cobrar". El banco por defecto es una subcuenta específica (Lafise).
-        $cuentaBanco = $this->getCuentaIdByCodigo('1.1.2.1');
+        $cuentaBanco = Cuentas::id('banco_lafise');
         $cuentaOrigen = ($metodoPago == 'banco') ? $cuentaBanco : $cuentaCaja;
 
         $asiento = AsientoContable::create([
@@ -1479,7 +1479,7 @@ class ContabilidadService
             $retenciones = $payroll->inss_empleado + $payroll->impuesto_renta;
             if ($retenciones > 0) {
                 DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => $this->getCuentaIdByCodigo('2.1.5'),
+                    'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('retenciones_por_pagar'),
                     'moneda_id' => $monedaBase, 'debe' => 0, 'haber' => $retenciones,
                     'descripcion' => 'Retenciones INSS/IR nómina '.$payroll->user->name,
                 ]);
@@ -1550,7 +1550,7 @@ class ContabilidadService
         $haberFondo = D::text($resumen['fondo']);
 
         $cuentaFondo = ($metodoPago === 'efectivo')
-            ? $this->getCuentaIdByCodigo('1.1.1')
+            ? Cuentas::id('caja')
             : $this->getBancoIdPorMetodo($metodoPago);
 
         $nombreEmpleado = $colilla->empleado->nombre ?? 'Colaborador';
@@ -1569,7 +1569,7 @@ class ContabilidadService
 
             if ($gastoSueldos > 0) {
                 DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => $this->getCuentaIdByCodigo('6.7'),
+                    'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('gasto_sueldos'),
                     'moneda_id' => $monedaBase, 'debe' => $gastoSueldos, 'haber' => 0,
                     'descripcion' => 'Gasto de sueldos y salarios',
                 ]);
@@ -1577,7 +1577,7 @@ class ContabilidadService
 
             if ($comisiones > 0) {
                 DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => $this->getCuentaIdByCodigo('5.3'),
+                    'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('gasto_comisiones'),
                     'moneda_id' => $monedaBase, 'debe' => $comisiones, 'haber' => 0,
                     'descripcion' => 'Gasto por comisiones devengadas',
                 ]);
@@ -1585,7 +1585,7 @@ class ContabilidadService
 
             if ($propinas > 0) {
                 DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => $this->getCuentaIdByCodigo('2.1.6'),
+                    'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('propinas_por_pagar'),
                     'moneda_id' => $monedaBase, 'debe' => $propinas, 'haber' => 0,
                     'descripcion' => 'Pago de propinas acumuladas (extinción de pasivo)',
                 ]);
@@ -1593,7 +1593,7 @@ class ContabilidadService
 
             if ($adelantos > 0) {
                 DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => $this->getCuentaIdByCodigo('1.1.6'),
+                    'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('anticipos_empleados'),
                     'moneda_id' => $monedaBase, 'debe' => 0, 'haber' => $adelantos,
                     'descripcion' => 'Amortización de anticipos a empleados (activo 1.1.6)',
                 ]);
@@ -1601,7 +1601,7 @@ class ContabilidadService
 
             if ($retenciones > 0) {
                 DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => $this->getCuentaIdByCodigo('2.1.5'),
+                    'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('retenciones_por_pagar'),
                     'moneda_id' => $monedaBase, 'debe' => 0, 'haber' => $retenciones,
                     'descripcion' => 'Retenciones INSS/IR por pagar',
                 ]);
@@ -1609,7 +1609,7 @@ class ContabilidadService
 
             if ($haberCustodia > 0) {
                 DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => $this->getCuentaIdByCodigo('1.1.1.3'),
+                    'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('caja_propinas_custodia'),
                     'moneda_id' => $monedaBase, 'debe' => 0, 'haber' => $haberCustodia,
                     'descripcion' => 'Liberación de propinas custodiadas',
                 ]);
@@ -1618,7 +1618,7 @@ class ContabilidadService
             // Déficit laboral absorbido: la caja recibe el remanente de la custodia
             if ($absorcionCaja > 0) {
                 DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => $this->getCuentaIdByCodigo('1.1.1'),
+                    'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('caja'),
                     'moneda_id' => $monedaBase, 'debe' => $absorcionCaja, 'haber' => 0,
                     'descripcion' => 'Absorción de déficit laboral con propinas custodiadas',
                 ]);
@@ -1727,13 +1727,13 @@ class ContabilidadService
             ]);
 
             DetalleAsiento::create([
-                'asiento_id' => $asiento->id, 'cuenta_id' => $this->getCuentaIdByCodigo('1.1.1.3'),
+                'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('caja_propinas_custodia'),
                 'moneda_id' => $monedaBase, 'debe' => $monto, 'haber' => 0,
                 'descripcion' => 'Propinas recibidas en custodia',
             ]);
 
             DetalleAsiento::create([
-                'asiento_id' => $asiento->id, 'cuenta_id' => $this->getCuentaIdByCodigo('2.1.6'),
+                'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('propinas_por_pagar'),
                 'moneda_id' => $monedaBase, 'debe' => 0, 'haber' => $monto,
                 'descripcion' => 'Propinas por pagar al colaborador',
             ]);
@@ -1757,15 +1757,15 @@ class ContabilidadService
 
         // Detectar el tipo de Deudor usando el catálogo adaptado
         if ($advance->user_id) {
-            $cuentaDeuda = $this->getCuentaIdByCodigo('1.1.6'); // Anticipos a Empleados
+            $cuentaDeuda = Cuentas::id('anticipos_empleados'); // Anticipos a Empleados
         } else {
             // CORRECCIÓN: 1.1.3 es "Cuentas por Cobrar". Antes apuntaba a 1.1.4 (Inventario).
-            $cuentaDeuda = $this->getCuentaIdByCodigo('1.1.3'); // Cuentas por Cobrar Clientes
+            $cuentaDeuda = Cuentas::id('cxc_clientes'); // Cuentas por Cobrar Clientes
         }
 
-        $cuentaCaja = $this->getCuentaIdByCodigo('1.1.1');
+        $cuentaCaja = Cuentas::id('caja');
         // CORRECCIÓN: banco por subcuenta específica (Lafise), no 1.1.3 (CxC).
-        $cuentaBanco = $this->getCuentaIdByCodigo('1.1.2.1');
+        $cuentaBanco = Cuentas::id('banco_lafise');
         $cuentaFondos = ($metodoPago == 'banco') ? $cuentaBanco : $cuentaCaja;
 
         DB::beginTransaction();

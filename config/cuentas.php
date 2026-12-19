@@ -21,8 +21,13 @@ return [
     'inventario_insumos' => '1.1.5',
     'iva_credito' => '1.1.7',
 
+    'caja_propinas_custodia' => '1.1.1.3',
+    'anticipos_empleados' => '1.1.6',
+
     // Pasivos
     'proveedores' => '2.1.1',
+    'retenciones_por_pagar' => '2.1.5',
+    'propinas_por_pagar' => '2.1.6',
 
     // Ingresos y costos de venta
     'ingreso_servicios' => '4.1',
@@ -30,4 +35,8 @@ return [
     'descuentos_ventas' => '4.5',
     'costo_mercaderia' => '5.1',
     'costo_insumos' => '5.2',
+
+    // Nómina
+    'gasto_comisiones' => '5.3',
+    'gasto_sueldos' => '6.7',
 ];
