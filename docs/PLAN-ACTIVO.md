@@ -135,3 +135,9 @@ Pendiente de respuesta del propietario (preguntas del plan):
 - Las 5 pruebas nuevas pasan: `LoginUsuarioInactivoTest`, `EmpleadoEscaladaRolTest`, `PanelApiRolesTest`, `AsistenciaPropiaTest`, `LogsSinSecretosTest` + `LogSeguroTest`.
 - Observación: `AccesoFinanzasContadorTest::test_recepcion_mantiene_sus_rutas_de_caja` falla (baseline) porque `/caja-chica` está en `role:admin,contador,alvaro` y recepción recibe 403. Decidir con el propietario si recepción debe entrar a caja chica o si la prueba está desactualizada.
 - Pendientes nuevos: SEG-14, SEG-15, SEG-16; SEG-06 (`/asistencia/salida`) sigue abierto.
+
+## Decisiones pendientes del propietario
+
+- **Caja chica y recepción** (investigado 2026-12-19, sin cambios): `/caja-chica` y `/caja-chica/gasto` están en `role:admin,contador,alvaro` desde `f4f0f92` (2026-11-08), igual que en la demo instalada. El menú (`layouts/app.blade.php:84`) aún lista "Caja Chica" para `recepcion` (recibe 403) y no para `alvaro`; `AccesoFinanzasContadorTest::test_recepcion_mantiene_sus_rutas_de_caja` y la matriz de AGENTS.md §6.3 esperan acceso de recepción. Hay que consultar a Álvaro: (A) es política → corregir menú, prueba y matriz; (B) fue un error → devolver recepción a la ruta. **No se toca nada hasta su respuesta.**
+- **SEG-06** (`/asistencia/salida` sin ruta) y **SEG-14** (500 en `EmpleadoController::update` sin expediente): registrados como bugs funcionales, sin corregir por decisión del propietario.
+- **SEG-15 corregido** (`84172a1`): `VerificarUsuarioActivo` en el grupo web.
