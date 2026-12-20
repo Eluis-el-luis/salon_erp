@@ -18,7 +18,8 @@ use Tests\TestCase;
  *    (contabilidad, catálogo, asientos, periodos, bancos, CxP, retiros, reportes).
  *  - 'admin' (Administrador operativo): gestión operativa (inventario, RRHH, caja,
  *    proveedores, servicios, respaldos). NO accede a contabilidad (diario, mayor,
- *    resultados, balance, catálogo, asientos, periodos, cierre fiscal).
+ *    resultados, balance, catálogo, asientos, periodos, cierre fiscal) ni a los
+ *    retiros del propietario (D1: solo alvaro y contador).
  *  - 'recepcion': POS, ventas, arqueo, mesa de cambio, adelantos, caja chica.
  *  - El Estado de Resultados filtra por mes (default: mes actual) y admite histórico.
  */
@@ -146,8 +147,9 @@ class AccesoFinanzasContadorTest extends TestCase
     {
         $this->actingAs($this->admin);
 
-        // El administrador SÍ accede a operaciones, bancos, retiros, reportes
-        foreach (['/empleados', '/nomina', '/inventario', '/proveedores', '/backups', '/servicios', '/bancos', '/retiros', '/reportes', '/cuentas-por-pagar'] as $ruta) {
+        // El administrador SÍ accede a operaciones, bancos, reportes y CxP.
+        // /retiros ya no: D1 lo limita a alvaro y contador (cubierto en Permisos/RetirosPorRolTest).
+        foreach (['/empleados', '/nomina', '/inventario', '/proveedores', '/backups', '/servicios', '/bancos', '/reportes', '/cuentas-por-pagar'] as $ruta) {
             $this->get($ruta)->assertStatus(200, "El admin debió entrar a {$ruta}");
         }
     }
