@@ -145,6 +145,16 @@ class ContabilidadService
     }
 
     /**
+     * Resuelve el id de una cuenta por su clave lógica (config/cuentas.php).
+     * Pasa siempre por getCuentaIdByCodigo() para conservar su caché local y
+     * el punto de sustitución que usan las pruebas.
+     */
+    protected function cuentaId(string $clave): int
+    {
+        return $this->getCuentaIdByCodigo(Cuentas::codigo($clave));
+    }
+
+    /**
      * Obtiene la moneda base del sistema.
      */
     protected function getMonedaBaseId(): int
@@ -167,10 +177,10 @@ class ContabilidadService
     protected function getBancoIdPorMetodo(string $metodoPago): int
     {
         if ($metodoPago === 'bac') {
-            return Cuentas::id('banco_bac');
+            return $this->cuentaId('banco_bac');
         }
 
-        return Cuentas::id('banco_lafise'); // lafise / banco genérico
+        return $this->cuentaId('banco_lafise'); // lafise / banco genérico
     }
 
     /**
@@ -237,10 +247,10 @@ class ContabilidadService
                     }
 
                     $cuenta = match (true) {
-                        $pago->metodo === 'bac' => Cuentas::id('banco_bac'),
-                        $pago->metodo === 'lafise' => Cuentas::id('banco_lafise'),
-                        $pago->moneda === 'usd' => Cuentas::id('caja_usd'),
-                        default => Cuentas::id('caja'),
+                        $pago->metodo === 'bac' => $this->cuentaId('banco_bac'),
+                        $pago->metodo === 'lafise' => $this->cuentaId('banco_lafise'),
+                        $pago->moneda === 'usd' => $this->cuentaId('caja_usd'),
+                        default => $this->cuentaId('caja'),
                     };
 
                     DetalleAsiento::create([
@@ -263,8 +273,8 @@ class ContabilidadService
                     DetalleAsiento::create([
                         'asiento_id' => $asientoIngreso->id,
                         'cuenta_id' => $monedaVuelto === 'usd'
-                            ? Cuentas::id('caja_usd')
-                            : Cuentas::id('caja'),
+                            ? $this->cuentaId('caja_usd')
+                            : $this->cuentaId('caja'),
                         'moneda_id' => $monedaBase,
                         'debe' => 0,
                         'haber' => $montoVuelto,
@@ -274,13 +284,13 @@ class ContabilidadService
             } else {
                 // Pago único legacy
                 if ($sale->payment_method === 'bac') {
-                    $cuentaDestinoFondos = Cuentas::id('banco_bac');
+                    $cuentaDestinoFondos = $this->cuentaId('banco_bac');
                 } elseif ($sale->payment_method === 'lafise') {
-                    $cuentaDestinoFondos = Cuentas::id('banco_lafise');
+                    $cuentaDestinoFondos = $this->cuentaId('banco_lafise');
                 } else {
                     $cuentaDestinoFondos = ($sale->currency === 'usd' || $sale->currency === 'dolar')
-                        ? Cuentas::id('bancos')
-                        : Cuentas::id('caja');
+                        ? $this->cuentaId('bancos')
+                        : $this->cuentaId('caja');
                 }
 
                 DetalleAsiento::create([
@@ -491,7 +501,7 @@ class ContabilidadService
         if ($d['servicios_bruto'] > 0) {
             DetalleAsiento::create([
                 'asiento_id' => $asientoIngreso->id,
-                'cuenta_id' => Cuentas::id('ingreso_servicios'),
+                'cuenta_id' => $this->cuentaId('ingreso_servicios'),
                 'moneda_id' => $monedaBase,
                 'debe' => 0,
                 'haber' => round($d['servicios_bruto'], 2),
@@ -503,7 +513,7 @@ class ContabilidadService
         if ($d['productos_bruto'] > 0) {
             DetalleAsiento::create([
                 'asiento_id' => $asientoIngreso->id,
-                'cuenta_id' => Cuentas::id('ingreso_productos'),
+                'cuenta_id' => $this->cuentaId('ingreso_productos'),
                 'moneda_id' => $monedaBase,
                 'debe' => 0,
                 'haber' => round($d['productos_bruto'], 2),
@@ -515,7 +525,7 @@ class ContabilidadService
         if ($d['descuento_servicios'] > 0) {
             DetalleAsiento::create([
                 'asiento_id' => $asientoIngreso->id,
-                'cuenta_id' => Cuentas::id('descuentos_ventas'),
+                'cuenta_id' => $this->cuentaId('descuentos_ventas'),
                 'moneda_id' => $monedaBase,
                 'debe' => $d['descuento_servicios'],
                 'haber' => 0,
@@ -527,7 +537,7 @@ class ContabilidadService
         if ($d['descuento_productos'] > 0) {
             DetalleAsiento::create([
                 'asiento_id' => $asientoIngreso->id,
-                'cuenta_id' => Cuentas::id('descuentos_ventas'),
+                'cuenta_id' => $this->cuentaId('descuentos_ventas'),
                 'moneda_id' => $monedaBase,
                 'debe' => $d['descuento_productos'],
                 'haber' => 0,
@@ -558,7 +568,7 @@ class ContabilidadService
 
             DetalleAsiento::create([
                 'asiento_id' => $asientoCosto->id,
-                'cuenta_id' => Cuentas::id('costo_insumos'),
+                'cuenta_id' => $this->cuentaId('costo_insumos'),
                 'moneda_id' => $monedaBase,
                 'debe' => round($d['costo_insumos'], 2),
                 'haber' => 0,
@@ -585,7 +595,7 @@ class ContabilidadService
 
             DetalleAsiento::create([
                 'asiento_id' => $asientoCostoMercaderia->id,
-                'cuenta_id' => Cuentas::id('costo_mercaderia'),
+                'cuenta_id' => $this->cuentaId('costo_mercaderia'),
                 'moneda_id' => $monedaBase,
                 'debe' => round($d['costo_mercaderia'], 2),
                 'haber' => 0,
@@ -630,10 +640,10 @@ class ContabilidadService
     protected function cuentaCobroPorLinea($pago): int
     {
         return match (true) {
-            $pago->metodo === 'bac' => Cuentas::id('banco_bac'),
-            $pago->metodo === 'lafise' => Cuentas::id('banco_lafise'),
-            $pago->moneda === 'usd' => Cuentas::id('caja_usd'),
-            default => Cuentas::id('caja'),
+            $pago->metodo === 'bac' => $this->cuentaId('banco_bac'),
+            $pago->metodo === 'lafise' => $this->cuentaId('banco_lafise'),
+            $pago->moneda === 'usd' => $this->cuentaId('caja_usd'),
+            default => $this->cuentaId('caja'),
         };
     }
 
@@ -667,7 +677,7 @@ class ContabilidadService
             // DEBE: Cuentas por Cobrar Clientes (1.1.3)
             DetalleAsiento::create([
                 'asiento_id' => $asientoIngreso->id,
-                'cuenta_id' => Cuentas::id('cxc_clientes'),
+                'cuenta_id' => $this->cuentaId('cxc_clientes'),
                 'moneda_id' => $monedaBase,
                 'debe' => $totalNeto,
                 'haber' => 0,
@@ -732,8 +742,8 @@ class ContabilidadService
                 DetalleAsiento::create([
                     'asiento_id' => $asientoCobro->id,
                     'cuenta_id' => $monedaVuelto === 'usd'
-                        ? Cuentas::id('caja_usd')
-                        : Cuentas::id('caja'),
+                        ? $this->cuentaId('caja_usd')
+                        : $this->cuentaId('caja'),
                     'moneda_id' => $monedaBase,
                     'debe' => 0,
                     'haber' => $montoVuelto,
@@ -743,7 +753,7 @@ class ContabilidadService
 
             DetalleAsiento::create([
                 'asiento_id' => $asientoCobro->id,
-                'cuenta_id' => Cuentas::id('cxc_clientes'),
+                'cuenta_id' => $this->cuentaId('cxc_clientes'),
                 'moneda_id' => $monedaBase,
                 'debe' => 0,
                 'haber' => $totalNeto,
@@ -827,7 +837,7 @@ class ContabilidadService
         $periodo = $this->resolverPeriodo(now());
 
         // 2. Extraer Cuentas
-        $cuentaCaja = Cuentas::id('caja');
+        $cuentaCaja = $this->cuentaId('caja');
         $monedaBase = $this->getMonedaBaseId();
 
         // MANDAMIENTO CATÁLOGO ADAPTADO: subcuenta de banco específica (BAC/LAFISE)
@@ -887,7 +897,7 @@ class ContabilidadService
 
         $periodo = $this->resolverPeriodo(now());
 
-        $cuentaCaja = Cuentas::id('caja');
+        $cuentaCaja = $this->cuentaId('caja');
         $monedaBase = DB::table('monedas')->where('es_base', true)->first()->id;
 
         DB::beginTransaction();
@@ -903,7 +913,7 @@ class ContabilidadService
             ]);
 
             if ($cashSession->diferencia < 0) {
-                $cuentaPerdida = Cuentas::id('faltante_caja');
+                $cuentaPerdida = $this->cuentaId('faltante_caja');
 
                 DetalleAsiento::create([
                     'asiento_id' => $asiento->id, 'cuenta_id' => $cuentaPerdida, 'moneda_id' => $monedaBase,
@@ -914,7 +924,7 @@ class ContabilidadService
                     'debe' => 0, 'haber' => abs($cashSession->diferencia), 'descripcion' => 'Salida de caja para cuadre físico',
                 ]);
             } else {
-                $cuentaSobrante = Cuentas::id('sobrante_caja');
+                $cuentaSobrante = $this->cuentaId('sobrante_caja');
 
                 DetalleAsiento::create([
                     'asiento_id' => $asiento->id, 'cuenta_id' => $cuentaCaja, 'moneda_id' => $monedaBase,
@@ -992,7 +1002,7 @@ class ContabilidadService
             if ((float) $factura->impuestos > 0) {
                 DetalleAsiento::create([
                     'asiento_id' => $asiento->id,
-                    'cuenta_id' => Cuentas::id('iva_credito'),
+                    'cuenta_id' => $this->cuentaId('iva_credito'),
                     'moneda_id' => $monedaBase,
                     'debe' => round($factura->impuestos, 2),
                     'haber' => 0,
@@ -1002,7 +1012,7 @@ class ContabilidadService
 
             // HABER: pasivo (CxP) o salida de fondos (contado)
             if ($factura->condicion_pago === 'credito') {
-                $cuentaHaber = Cuentas::id('proveedores');
+                $cuentaHaber = $this->cuentaId('proveedores');
                 $descripcionHaber = 'CxP proveedor '.($factura->proveedor->name ?? '');
             } else {
                 $codigoOrigen = ($factura->metodo_pago_contado === 'banco') ? Cuentas::codigo('banco_lafise') : Cuentas::codigo('caja');
@@ -1077,7 +1087,7 @@ class ContabilidadService
             if ((float) $factura->impuestos > 0) {
                 DetalleAsiento::create([
                     'asiento_id' => $asiento->id,
-                    'cuenta_id' => Cuentas::id('iva_credito'),
+                    'cuenta_id' => $this->cuentaId('iva_credito'),
                     'moneda_id' => $monedaBase,
                     'debe' => 0,
                     'haber' => round($factura->impuestos, 2),
@@ -1087,7 +1097,7 @@ class ContabilidadService
 
             // DEBE: contrapartida del asiento original
             if ($factura->condicion_pago === 'credito') {
-                $cuentaDebe = Cuentas::id('proveedores');
+                $cuentaDebe = $this->cuentaId('proveedores');
                 $descripcionDebe = 'Disminución de CxP por anulación de compra';
             } else {
                 $codigoOrigen = ($factura->metodo_pago_contado === 'banco') ? Cuentas::codigo('banco_lafise') : Cuentas::codigo('caja');
@@ -1140,11 +1150,11 @@ class ContabilidadService
         \App\Services\CashDemoBoundary::rejectLegacy();
         $periodo = $this->resolverPeriodo(now());
 
-        $cuentaPasivo = Cuentas::id('proveedores');
+        $cuentaPasivo = $this->cuentaId('proveedores');
         $monedaBase = DB::table('monedas')->where('es_base', true)->first()->id;
 
-        $cuentaCaja = Cuentas::id('caja');
-        $cuentaBanco = Cuentas::id('banco_lafise');
+        $cuentaCaja = $this->cuentaId('caja');
+        $cuentaBanco = $this->cuentaId('banco_lafise');
         $cuentaOrigen = ($metodoPago == 'banco') ? $cuentaBanco : $cuentaCaja;
 
         DB::beginTransaction();
@@ -1185,7 +1195,7 @@ class ContabilidadService
         $periodo = $this->resolverPeriodo(now());
 
         $monedaBase = DB::table('monedas')->where('es_base', true)->first()->id;
-        $cuentaCaja = Cuentas::id('caja');
+        $cuentaCaja = $this->cuentaId('caja');
 
         DB::beginTransaction();
         try {
@@ -1323,7 +1333,7 @@ class ContabilidadService
 
                 DetalleAsiento::create([
                     'asiento_id' => $asiento->id,
-                    'cuenta_id' => Cuentas::id('gasto_bancario'),
+                    'cuenta_id' => $this->cuentaId('gasto_bancario'),
                     'moneda_id' => $monedaBase, 'debe' => $comisionContable, 'haber' => 0,
                     'descripcion' => 'Comisión bancaria por transferencia #'.$transferencia->id,
                 ]);
@@ -1434,14 +1444,14 @@ class ContabilidadService
         $monedaBase = DB::table('monedas')->where('es_base', true)->first()->id;
 
         // Cuentas del catálogo adaptado
-        $cuentaSueldos = Cuentas::id('gasto_sueldos'); // Sueldos y Salarios
-        $cuentaComisiones = Cuentas::id('gasto_comisiones'); // Comisiones Estilistas
-        $cuentaAnticipos = Cuentas::id('anticipos_empleados'); // Adelantos de Salario
-        $cuentaRetenciones = Cuentas::id('retenciones_por_pagar'); // Retenciones por Pagar (INSS/IR)
+        $cuentaSueldos = $this->cuentaId('gasto_sueldos'); // Sueldos y Salarios
+        $cuentaComisiones = $this->cuentaId('gasto_comisiones'); // Comisiones Estilistas
+        $cuentaAnticipos = $this->cuentaId('anticipos_empleados'); // Adelantos de Salario
+        $cuentaRetenciones = $this->cuentaId('retenciones_por_pagar'); // Retenciones por Pagar (INSS/IR)
 
-        $cuentaCaja = Cuentas::id('caja');
+        $cuentaCaja = $this->cuentaId('caja');
         // CORRECCIÓN: 1.1.3 era "Cuentas por Cobrar". El banco por defecto es una subcuenta específica (Lafise).
-        $cuentaBanco = Cuentas::id('banco_lafise');
+        $cuentaBanco = $this->cuentaId('banco_lafise');
         $cuentaOrigen = ($metodoPago == 'banco') ? $cuentaBanco : $cuentaCaja;
 
         $asiento = AsientoContable::create([
@@ -1479,7 +1489,7 @@ class ContabilidadService
             $retenciones = $payroll->inss_empleado + $payroll->impuesto_renta;
             if ($retenciones > 0) {
                 DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('retenciones_por_pagar'),
+                    'asiento_id' => $asiento->id, 'cuenta_id' => $this->cuentaId('retenciones_por_pagar'),
                     'moneda_id' => $monedaBase, 'debe' => 0, 'haber' => $retenciones,
                     'descripcion' => 'Retenciones INSS/IR nómina '.$payroll->user->name,
                 ]);
@@ -1550,7 +1560,7 @@ class ContabilidadService
         $haberFondo = D::text($resumen['fondo']);
 
         $cuentaFondo = ($metodoPago === 'efectivo')
-            ? Cuentas::id('caja')
+            ? $this->cuentaId('caja')
             : $this->getBancoIdPorMetodo($metodoPago);
 
         $nombreEmpleado = $colilla->empleado->nombre ?? 'Colaborador';
@@ -1569,7 +1579,7 @@ class ContabilidadService
 
             if ($gastoSueldos > 0) {
                 DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('gasto_sueldos'),
+                    'asiento_id' => $asiento->id, 'cuenta_id' => $this->cuentaId('gasto_sueldos'),
                     'moneda_id' => $monedaBase, 'debe' => $gastoSueldos, 'haber' => 0,
                     'descripcion' => 'Gasto de sueldos y salarios',
                 ]);
@@ -1577,7 +1587,7 @@ class ContabilidadService
 
             if ($comisiones > 0) {
                 DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('gasto_comisiones'),
+                    'asiento_id' => $asiento->id, 'cuenta_id' => $this->cuentaId('gasto_comisiones'),
                     'moneda_id' => $monedaBase, 'debe' => $comisiones, 'haber' => 0,
                     'descripcion' => 'Gasto por comisiones devengadas',
                 ]);
@@ -1585,7 +1595,7 @@ class ContabilidadService
 
             if ($propinas > 0) {
                 DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('propinas_por_pagar'),
+                    'asiento_id' => $asiento->id, 'cuenta_id' => $this->cuentaId('propinas_por_pagar'),
                     'moneda_id' => $monedaBase, 'debe' => $propinas, 'haber' => 0,
                     'descripcion' => 'Pago de propinas acumuladas (extinción de pasivo)',
                 ]);
@@ -1593,7 +1603,7 @@ class ContabilidadService
 
             if ($adelantos > 0) {
                 DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('anticipos_empleados'),
+                    'asiento_id' => $asiento->id, 'cuenta_id' => $this->cuentaId('anticipos_empleados'),
                     'moneda_id' => $monedaBase, 'debe' => 0, 'haber' => $adelantos,
                     'descripcion' => 'Amortización de anticipos a empleados (activo 1.1.6)',
                 ]);
@@ -1601,7 +1611,7 @@ class ContabilidadService
 
             if ($retenciones > 0) {
                 DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('retenciones_por_pagar'),
+                    'asiento_id' => $asiento->id, 'cuenta_id' => $this->cuentaId('retenciones_por_pagar'),
                     'moneda_id' => $monedaBase, 'debe' => 0, 'haber' => $retenciones,
                     'descripcion' => 'Retenciones INSS/IR por pagar',
                 ]);
@@ -1609,7 +1619,7 @@ class ContabilidadService
 
             if ($haberCustodia > 0) {
                 DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('caja_propinas_custodia'),
+                    'asiento_id' => $asiento->id, 'cuenta_id' => $this->cuentaId('caja_propinas_custodia'),
                     'moneda_id' => $monedaBase, 'debe' => 0, 'haber' => $haberCustodia,
                     'descripcion' => 'Liberación de propinas custodiadas',
                 ]);
@@ -1618,7 +1628,7 @@ class ContabilidadService
             // Déficit laboral absorbido: la caja recibe el remanente de la custodia
             if ($absorcionCaja > 0) {
                 DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('caja'),
+                    'asiento_id' => $asiento->id, 'cuenta_id' => $this->cuentaId('caja'),
                     'moneda_id' => $monedaBase, 'debe' => $absorcionCaja, 'haber' => 0,
                     'descripcion' => 'Absorción de déficit laboral con propinas custodiadas',
                 ]);
@@ -1727,13 +1737,13 @@ class ContabilidadService
             ]);
 
             DetalleAsiento::create([
-                'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('caja_propinas_custodia'),
+                'asiento_id' => $asiento->id, 'cuenta_id' => $this->cuentaId('caja_propinas_custodia'),
                 'moneda_id' => $monedaBase, 'debe' => $monto, 'haber' => 0,
                 'descripcion' => 'Propinas recibidas en custodia',
             ]);
 
             DetalleAsiento::create([
-                'asiento_id' => $asiento->id, 'cuenta_id' => Cuentas::id('propinas_por_pagar'),
+                'asiento_id' => $asiento->id, 'cuenta_id' => $this->cuentaId('propinas_por_pagar'),
                 'moneda_id' => $monedaBase, 'debe' => 0, 'haber' => $monto,
                 'descripcion' => 'Propinas por pagar al colaborador',
             ]);
@@ -1757,15 +1767,15 @@ class ContabilidadService
 
         // Detectar el tipo de Deudor usando el catálogo adaptado
         if ($advance->user_id) {
-            $cuentaDeuda = Cuentas::id('anticipos_empleados'); // Anticipos a Empleados
+            $cuentaDeuda = $this->cuentaId('anticipos_empleados'); // Anticipos a Empleados
         } else {
             // CORRECCIÓN: 1.1.3 es "Cuentas por Cobrar". Antes apuntaba a 1.1.4 (Inventario).
-            $cuentaDeuda = Cuentas::id('cxc_clientes'); // Cuentas por Cobrar Clientes
+            $cuentaDeuda = $this->cuentaId('cxc_clientes'); // Cuentas por Cobrar Clientes
         }
 
-        $cuentaCaja = Cuentas::id('caja');
+        $cuentaCaja = $this->cuentaId('caja');
         // CORRECCIÓN: banco por subcuenta específica (Lafise), no 1.1.3 (CxC).
-        $cuentaBanco = Cuentas::id('banco_lafise');
+        $cuentaBanco = $this->cuentaId('banco_lafise');
         $cuentaFondos = ($metodoPago == 'banco') ? $cuentaBanco : $cuentaCaja;
 
         DB::beginTransaction();
@@ -1869,9 +1879,9 @@ class ContabilidadService
         $periodo = $this->resolverPeriodo($retiro->fecha);
 
         $monedaBase = $this->getMonedaBaseId();
-        $cuentaRetiros = Cuentas::id('retiros_propietario');
-        $cuentaCaja = Cuentas::id('caja');
-        $cuentaBanco = Cuentas::id('banco_lafise');
+        $cuentaRetiros = $this->cuentaId('retiros_propietario');
+        $cuentaCaja = $this->cuentaId('caja');
+        $cuentaBanco = $this->cuentaId('banco_lafise');
         $cuentaOrigen = ($metodoPago == 'banco') ? $cuentaBanco : $cuentaCaja;
 
         $monto = round((float) $retiro->monto, 2);
@@ -1924,7 +1934,7 @@ class ContabilidadService
         $periodo = $this->resolverPeriodo($merma->fecha);
 
         $monedaBase = $this->getMonedaBaseId();
-        $cuentaMerma = Cuentas::id('gasto_mermas');
+        $cuentaMerma = $this->cuentaId('gasto_mermas');
         $cuentaInventario = $this->getCuentaIdByCodigo($codigoInventario);
         $monto = round((float) $merma->valor, 2);
 
@@ -2076,14 +2086,14 @@ class ContabilidadService
                 if ($diferencial > 0) {
                     DetalleAsiento::create([
                         'asiento_id' => $asiento->id,
-                        'cuenta_id' => Cuentas::id('ganancia_cambio'),
+                        'cuenta_id' => $this->cuentaId('ganancia_cambio'),
                         'moneda_id' => $monedaBase, 'debe' => 0, 'haber' => $diferencial,
                         'descripcion' => 'Ganancia por diferencial cambiario (tasa de calle vs. costo promedio)',
                     ]);
                 } elseif ($diferencial < 0) {
                     DetalleAsiento::create([
                         'asiento_id' => $asiento->id,
-                        'cuenta_id' => Cuentas::id('perdida_cambio'),
+                        'cuenta_id' => $this->cuentaId('perdida_cambio'),
                         'moneda_id' => $monedaBase, 'debe' => abs($diferencial), 'haber' => 0,
                         'descripcion' => 'Pérdida por diferencial cambiario (tasa de calle vs. costo promedio)',
                     ]);
