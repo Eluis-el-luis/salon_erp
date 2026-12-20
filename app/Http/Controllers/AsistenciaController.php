@@ -7,7 +7,9 @@ use App\Models\Ausencia;
 use App\Models\Empleado;
 use App\Models\Usuario;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 /**
  * Control de Asistencia HRMS: registro de entrada y salida contra el turno
@@ -79,17 +81,9 @@ class AsistenciaController extends Controller
         // cualquier colaborador ACTIVO; el resto solo la propia (se ignora el
         // user_id del formulario y se toma el del usuario autenticado).
         $actor = auth()->user();
-        if (in_array($actor->role, self::ROLES_MARCAN_A_OTROS, true)) {
-            $destino = Usuario::find((int) $request->input('user_id'));
-            if (! $destino || ! $destino->is_active) {
-                return response()->json([
-                    'message' => 'El colaborador no existe o está inactivo.',
-                    'errors' => ['user_id' => ['El colaborador no existe o está inactivo.']],
-                ], 422);
-            }
-            $destinoId = $destino->id;
-        } else {
-            $destinoId = $actor->id;
+        $destinoId = $this->resolverDestino($request, $actor);
+        if ($destinoId instanceof JsonResponse) {
+            return $destinoId;
         }
 
         $hoy = Carbon::today()->toDateString();
@@ -134,19 +128,32 @@ class AsistenciaController extends Controller
     // Registrar la SALIDA del día y calcular horas trabajadas / extras
     public function salida(Request $request)
     {
-        $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'time_out' => 'required|date_format:H:i',
-        ]);
+        // Se responde 422 JSON de forma explícita: fuera de /api y /panel/api el manejador de
+        // excepciones no renderiza JSON y $request->validate() redirigiría (302) al fetch() de la vista.
+        $validador = Validator::make($request->all(), ['time_out' => 'required|date_format:H:i']);
+        if ($validador->fails()) {
+            return response()->json([
+                'message' => $validador->errors()->first(),
+                'errors' => $validador->errors(),
+            ], 422);
+        }
+
+        // Misma regla de actor que store() (S4 / SEG-04 / SEG-06).
+        $destinoId = $this->resolverDestino($request, auth()->user());
+        if ($destinoId instanceof JsonResponse) {
+            return $destinoId;
+        }
 
         $hoy = Carbon::today()->toDateString();
 
-        $asistencia = Asistencia::where('user_id', $request->user_id)->where('date', $hoy)->first();
+        $asistencia = Asistencia::where('user_id', $destinoId)->where('date', $hoy)->first();
         if (! $asistencia) {
             return response()->json(['message' => 'El colaborador no tiene entrada registrada hoy.'], 422);
         }
 
         $asistencia->time_out = $request->time_out;
+        // time_out se persiste dentro de recalcularHoras() (update() guarda también los atributos
+        // sucios); si la salida no es posterior a la entrada no se guarda ni se recalcula.
         $this->recalcularHoras($asistencia);
 
         return response()->json([
@@ -155,6 +162,28 @@ class AsistenciaController extends Controller
             'horas_trabajadas' => $asistencia->horas_trabajadas,
             'horas_extras' => $asistencia->horas_extras,
         ]);
+    }
+
+    /**
+     * S4 (SEG-04): quién puede marcar a quién. Los roles de ROLES_MARCAN_A_OTROS marcan a
+     * cualquier colaborador ACTIVO (el user_id debe existir); el resto solo la propia (se
+     * ignora el user_id recibido). Devuelve el id destino o la respuesta 422.
+     */
+    private function resolverDestino(Request $request, Usuario $actor): int|JsonResponse
+    {
+        if (! in_array($actor->role, self::ROLES_MARCAN_A_OTROS, true)) {
+            return $actor->id;
+        }
+
+        $destino = Usuario::find((int) $request->input('user_id'));
+        if (! $destino || ! $destino->is_active) {
+            return response()->json([
+                'message' => 'El colaborador no existe o está inactivo.',
+                'errors' => ['user_id' => ['El colaborador no existe o está inactivo.']],
+            ], 422);
+        }
+
+        return $destino->id;
     }
 
     /**

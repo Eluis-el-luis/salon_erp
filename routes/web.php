@@ -122,6 +122,7 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware('role:alvaro,admin,recepcion,estilista')->group(function () {
         Route::get('/asistencia', [AsistenciaController::class, 'index']);
         Route::post('/asistencia', [AsistenciaController::class, 'store']);
+        Route::post('/asistencia/salida', [AsistenciaController::class, 'salida']);
     });
 
     // Notificaciones (API para campanita en navbar - todos los roles autenticados)
