@@ -49,15 +49,22 @@ class ClavesCuentasUsadasTest extends TestCase
             ));
 
             for ($i = 0, $n = count($tokens); $i < $n - 4; $i++) {
-                if (! $this->esCuentas($tokens[$i]) || $tokens[$i + 1][0] !== T_DOUBLE_COLON) {
-                    continue;
-                }
+                $estatica = $this->esCuentas($tokens[$i]) && $tokens[$i + 1][0] === T_DOUBLE_COLON;
                 $metodo = $tokens[$i + 2];
-                if (! is_array($metodo) || ! in_array($metodo[1], ['id', 'codigo'], true) || $tokens[$i + 3] !== '(') {
+                if ($estatica) {
+                    // Cuentas::id('clave') / Cuentas::codigo('clave')
+                    if (! is_array($metodo) || ! in_array($metodo[1], ['id', 'codigo'], true) || $tokens[$i + 3] !== '(') {
+                        continue;
+                    }
+                } elseif (is_array($tokens[$i]) && $tokens[$i][0] === T_OBJECT_OPERATOR
+                    && is_array($tokens[$i + 1]) && $tokens[$i + 1][1] === 'cuentaId' && $tokens[$i + 2] === '(') {
+                    // $this->cuentaId('clave') en ContabilidadService
+                } else {
                     continue;
                 }
+                $inicio = $estatica ? $i + 4 : $i + 3; // primer token tras el '('
                 $prof = 1;
-                for ($j = $i + 4; $j < $n && $prof > 0; $j++) {
+                for ($j = $inicio; $j < $n && $prof > 0; $j++) {
                     $t = $tokens[$j];
                     if ($t === '(') {
                         $prof++;
