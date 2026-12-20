@@ -33,7 +33,9 @@ class AutenticacionController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::attempt($credentials)) {
+        // Un colaborador dado de baja (is_active = false) no inicia sesión, con
+        // el mismo mensaje genérico que unas credenciales incorrectas.
+        if (Auth::attempt($credentials + ['is_active' => true])) {
             $request->session()->regenerate();
             
             // Redirigir según rol a una página que SÍ pueda acceder:
