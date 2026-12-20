@@ -178,9 +178,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/ventas/{id}/documento', [VentaController::class, 'documento']);
         Route::post('/ventas/{id}/cobrar', [VentaController::class, 'cobrar']);
         // DOBLE CONFIRMACIÓN: anular requiere PIN de supervisor dentro del
-        // controlador (modo estricto). Recepción/contador pueden intentar la
-        // anulación; sólo se ejecuta con el PIN de un rol supervisor.
-        Route::post('/ventas/{id}/anular', [VentaController::class, 'anular'])->middleware('role:admin,recepcion,contador');
+        // controlador (modo estricto). D5: admin y recepción pueden intentar la
+        // anulación (alvaro por bypass); el contador no anula. Sólo se ejecuta
+        // con el PIN de un rol supervisor.
+        Route::post('/ventas/{id}/anular', [VentaController::class, 'anular'])->middleware('role:admin,recepcion');
 
         // Mis aprobaciones pendientes (para cajeros/recepción)
         Route::get('/mis-aprobaciones', [VentaController::class, 'misAprobaciones'])->name('ventas.mis-aprobaciones');

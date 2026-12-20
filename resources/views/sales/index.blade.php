@@ -130,6 +130,7 @@
         </table>
     </div>
 
+    @if($puedeAnular)
     <!-- MODAL DE ANULACIÓN (auditoría: motivo obligatorio) -->
     <div x-show="anularId" style="display: none;" class="fixed inset-0 z-[90] overflow-y-auto bg-gray-900/60 backdrop-blur-sm">
         <div class="flex items-center justify-center min-h-screen px-4 py-8">
@@ -201,5 +202,6 @@
             </div>
         </div>
     </div>
+    @endif
 </div>
 @endsection

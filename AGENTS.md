@@ -35,7 +35,7 @@ Laravel (PHP) con MySQL; Blade, Alpine.js y Vite. Las versiones de `composer.jso
 - **PIN de supervisor:** `autorizarPin()` (rate limit 5/min). `config('salon.seguridad.roles_supervisor')` y `aprobaciones.roles_supervisor` son `['alvaro']`. Anulación de ventas y toda la mesa de aprobaciones exigen el PIN de un supervisor; apertura/cierre de caja y caja chica aceptan el PIN propio o el de un supervisor.
 - **Pre-aprobación:** toda venta de un rol que no sea `alvaro` queda en `pendiente_aprobacion` (umbral `monto_venta = 1`) sin tocar inventario, pagos, divisas, comisiones ni contabilidad hasta que `alvaro` la apruebe con PIN. `AprobacionService::aprobarVenta` ejecuta todo.
 - El logout está bloqueado con una `SesionCaja` abierta; la caja no se abre ni cierra sola.
-- **Decisiones pendientes de Álvaro** (no asumir): acceso de recepción a caja chica (hoy `/caja-chica` es `admin,contador,alvaro`, el menú y la matriz antigua la dan a recepción); si `/ventas/{id}/anular` (ruta `admin,recepcion,contador`) debe restringirse más allá del PIN de supervisor; portal del colaborador dentro del grupo `auth` (no describirlo como login independiente); `/asistencia/salida` no tiene ruta (SEG-06).
+- **Decisiones pendientes de Álvaro** (no asumir): acceso de recepción a caja chica (hoy `/caja-chica` es `admin,contador,alvaro`, el menú y la matriz antigua la dan a recepción); si `/ventas/{id}/anular` (ruta `admin,recepcion`; el contador quedó fuera por D5) debe restringirse más allá del PIN de supervisor; portal del colaborador dentro del grupo `auth` (no describirlo como login independiente); `/asistencia/salida` no tiene ruta (SEG-06).
 
 ## 5. Datos, migraciones y seeders (detalle: `docs/ARQUITECTURA.md`)
 

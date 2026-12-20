@@ -988,7 +988,8 @@ class VentaController extends Controller
 
         // El botón Anular abre el modal con doble confirmación por PIN: los
         // roles con acceso a la ruta pueden intentar; el PIN supervisor decide.
-        $puedeAnular = in_array(auth()->user()->role, ['admin', 'alvaro', 'recepcion', 'contador']);
+        // D5: el contador ve el historial pero no anula (igual que la ruta).
+        $puedeAnular = in_array(auth()->user()->role, ['admin', 'alvaro', 'recepcion']);
         $puedeAprobar = in_array(auth()->user()->role, ['alvaro', 'admin']);
 
         return view('sales.index', compact('ventas', 'puedeAnular', 'puedeAprobar'));
