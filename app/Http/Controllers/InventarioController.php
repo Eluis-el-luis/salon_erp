@@ -207,7 +207,7 @@ class InventarioController extends Controller
             Log::error('Error al procesar compra de inventario', [
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
-                'request' => $request->all(),
+                'request' => \App\Support\LogSeguro::peticion($request),
             ]);
 
             return response()->json(['error' => $e->getMessage()], 422);

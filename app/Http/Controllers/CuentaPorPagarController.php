@@ -43,7 +43,7 @@ class CuentaPorPagarController extends Controller
             Log::error('Error al procesar pago a proveedor', [
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
-                'request' => $request->all(),
+                'request' => \App\Support\LogSeguro::peticion($request),
             ]);
             return back()->withErrors(['error' => 'Error al procesar el pago. Contacte al administrador.']);
         }

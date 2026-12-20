@@ -106,7 +106,7 @@ class AsientoManualController extends Controller
             Log::error('Error al crear asiento manual', [
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
-                'request' => request()->all(),
+                'request' => \App\Support\LogSeguro::peticion(),
             ]);
             return back()->withErrors(['error' => 'Error al crear el asiento: ' . $e->getMessage()])->withInput();
         }

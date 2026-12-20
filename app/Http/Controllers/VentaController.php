@@ -218,8 +218,7 @@ class VentaController extends Controller
         }
         \Illuminate\Support\Facades\Log::info('Venta store llamada', [
             'user_id' => auth()->id(),
-            'headers' => $request->headers->all(),
-            'cookies' => $request->cookie(),
+            'ruta' => $request->path(),
         ]);
 
         $cajaAbierta = \App\Models\SesionCaja::where('user_id', auth()->id())
@@ -549,7 +548,7 @@ class VentaController extends Controller
             Log::error('Error al guardar la venta', [
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
-                'request' => $request->all(),
+                'request' => \App\Support\LogSeguro::peticion($request),
             ]);
             return response()->json(['error' => 'Error al guardar la venta. Contacte al administrador.'], 500);
         }

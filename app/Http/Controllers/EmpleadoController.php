@@ -345,7 +345,7 @@ class EmpleadoController extends Controller
             'exception' => $e->getMessage(),
             'tipo' => get_class($e),
             'trace' => $e->getTraceAsString(),
-            'request' => request()->except(['password', '_token']),
+            'request' => \App\Support\LogSeguro::peticion(),
         ]);
 
         return response()->json([

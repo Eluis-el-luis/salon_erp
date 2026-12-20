@@ -219,7 +219,7 @@ class BancoController extends Controller
             DB::rollBack();
             Log::error('Error al procesar depósito bancario', [
                 'exception' => $e->getMessage(),
-                'request' => $request->all(),
+                'request' => \App\Support\LogSeguro::peticion($request),
             ]);
 
             return back()->withErrors(['error' => $e->getMessage()]);
@@ -390,7 +390,7 @@ class BancoController extends Controller
             DB::rollBack();
             Log::error('Error al procesar transferencia bancaria', [
                 'exception' => $e->getMessage(),
-                'request' => $request->all(),
+                'request' => \App\Support\LogSeguro::peticion($request),
             ]);
 
             return back()->withErrors(['error' => $e->getMessage()]);
@@ -478,7 +478,7 @@ class BancoController extends Controller
             Log::error('Error al registrar movimiento bancario directo', [
                 'tipo' => $tipo,
                 'exception' => $e->getMessage(),
-                'request' => $request->all(),
+                'request' => \App\Support\LogSeguro::peticion($request),
             ]);
 
             return back()->withErrors(['error' => $e->getMessage()]);
@@ -618,7 +618,7 @@ class BancoController extends Controller
             Log::error('Error al conciliar cuenta bancaria', [
                 'exception' => $e->getMessage(),
                 'cuenta' => $cuenta->id,
-                'request' => $request->all(),
+                'request' => \App\Support\LogSeguro::peticion($request),
             ]);
 
             return back()->withErrors(['error' => $e->getMessage()])->withInput();

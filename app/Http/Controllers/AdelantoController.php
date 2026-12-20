@@ -65,7 +65,7 @@ class AdelantoController extends Controller
             Log::error('Error contable al registrar movimiento CxC', [
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
-                'request' => $request->all(),
+                'request' => \App\Support\LogSeguro::peticion($request),
             ]);
             return response()->json(['errors' => ['general' => 'Error contable al registrar el movimiento. Contacte al administrador.']], 500);
         }

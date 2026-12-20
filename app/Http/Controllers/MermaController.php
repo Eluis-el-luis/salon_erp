@@ -85,7 +85,7 @@ class MermaController extends Controller
             Log::error('Error al registrar merma de inventario', [
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
-                'request' => $request->all(),
+                'request' => \App\Support\LogSeguro::peticion($request),
             ]);
 
             return back()->withErrors(['error' => 'Error al registrar la merma. Contacte al administrador.']);

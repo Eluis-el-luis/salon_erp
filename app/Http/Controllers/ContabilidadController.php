@@ -60,7 +60,7 @@ class ContabilidadController extends Controller
             Log::error('Error contable al registrar gasto', [
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
-                'request' => $request->all(),
+                'request' => \App\Support\LogSeguro::peticion($request),
             ]);
 
             return back()->withErrors(['error' => 'Error contable al registrar el gasto. Contacte al administrador.']);

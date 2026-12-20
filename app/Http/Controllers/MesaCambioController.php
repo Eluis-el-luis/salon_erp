@@ -226,7 +226,7 @@ class MesaCambioController extends Controller
             DB::rollBack();
             Log::error('Error al procesar cambio de divisas', [
                 'exception' => $e->getMessage(),
-                'request' => $request->all(),
+                'request' => \App\Support\LogSeguro::peticion($request),
             ]);
 
             return back()->withErrors(['error' => $e->getMessage()])->withInput();

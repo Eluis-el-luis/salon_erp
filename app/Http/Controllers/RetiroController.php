@@ -50,7 +50,7 @@ class RetiroController extends Controller
             Log::error('Error al registrar retiro de propietario', [
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
-                'request' => $request->all(),
+                'request' => \App\Support\LogSeguro::peticion($request),
             ]);
             return back()->withErrors(['error' => 'Error al registrar el retiro. Contacte al administrador.']);
         }

@@ -108,7 +108,7 @@ class CajaChicaController extends Controller
             Log::error('Error al registrar gasto de caja chica', [
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
-                'request' => $request->all(),
+                'request' => \App\Support\LogSeguro::peticion($request),
             ]);
             return back()->withErrors(['error' => 'Error al registrar el gasto. Contacte al administrador.']);
         }
