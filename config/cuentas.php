@@ -47,6 +47,7 @@ return [
     'gasto_mermas' => '6.8',
     'gasto_bancario' => '6.9',
     'retiros_propietario' => '3.3',
+    'utilidades_acumuladas' => '3.2',
 
     // Nómina
     'gasto_comisiones' => '5.3',

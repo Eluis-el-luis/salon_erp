@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CuentaContable;
 use App\Models\DetalleAsiento;
 use App\Models\PeriodoContable;
+use App\Support\Cuentas;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +13,13 @@ use Illuminate\Support\Facades\Log;
 
 class PeriodoContableController extends Controller
 {
+    /**
+     * Código de presentación de la utilidad/pérdida del ejercicio en el balance.
+     * Es una línea calculada en memoria (new CuentaContable sin guardar), NO una
+     * cuenta del catálogo ni de config/cuentas.php: ningún asiento debe usarla.
+     */
+    private const CODIGO_UTILIDAD_EJERCICIO = '3.99';
+
     /**
      * Listado de periodos contables con resumen de asientos.
      */
@@ -152,7 +160,7 @@ class PeriodoContableController extends Controller
 
         if (abs($utilidadEjercicio) > 0.005) {
             $cuentaUtilidad = new CuentaContable([
-                'codigo' => '3.99',
+                'codigo' => self::CODIGO_UTILIDAD_EJERCICIO,
                 'nombre' => 'Utilidad / Pérdida del Ejercicio',
                 'tipo' => 'patrimonio',
                 'naturaleza' => 'acreedora',
@@ -182,7 +190,7 @@ class PeriodoContableController extends Controller
             return back()->withErrors(['error' => 'No se puede cerrar un periodo futuro.']);
         }
 
-        $cuentaUtilidades = CuentaContable::where('codigo', '3.2')->first();
+        $cuentaUtilidades = CuentaContable::where('codigo', Cuentas::codigo('utilidades_acumuladas'))->first();
         if (!$cuentaUtilidades) {
             return back()->withErrors(['error' => 'No existe la cuenta de Utilidades Retenidas (3.2).']);
         }
