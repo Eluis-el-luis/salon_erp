@@ -151,9 +151,20 @@ class AsistenciaController extends Controller
             return response()->json(['message' => 'El colaborador no tiene entrada registrada hoy.'], 422);
         }
 
+        // La salida debe ser posterior a la entrada del día (cruce de medianoche no soportado:
+        // salón diurno). Si no lo es, 422 y no se guarda ni se recalcula nada.
+        if ($asistencia->time_in
+            && Carbon::parse($hoy.' '.$request->time_out)->lte(Carbon::parse($hoy.' '.$asistencia->time_in))) {
+            $mensaje = 'La hora de salida debe ser posterior a la hora de entrada ('.substr((string) $asistencia->time_in, 0, 5).').';
+
+            return response()->json([
+                'message' => $mensaje,
+                'errors' => ['time_out' => [$mensaje]],
+            ], 422);
+        }
+
         $asistencia->time_out = $request->time_out;
-        // time_out se persiste dentro de recalcularHoras() (update() guarda también los atributos
-        // sucios); si la salida no es posterior a la entrada no se guarda ni se recalcula.
+        // time_out se persiste dentro de recalcularHoras() (update() guarda también los atributos sucios).
         $this->recalcularHoras($asistencia);
 
         return response()->json([

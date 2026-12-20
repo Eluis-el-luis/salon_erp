@@ -238,18 +238,41 @@ class AsistenciaSalidaPorRolTest extends TestCase
         $this->assertEqualsWithDelta(3.0, (float) $fila->horas_extras, 0.001);
     }
 
-    public function test_salida_anterior_a_la_entrada_no_rompe_ni_deja_horas_negativas(): void
+    /** @return array<string, array{string}> */
+    public static function salidasNoPosteriores(): array
+    {
+        return ['antes_de_la_entrada' => ['07:00'], 'igual_a_la_entrada' => ['08:00']];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('salidasNoPosteriores')]
+    public function test_salida_no_posterior_a_la_entrada_es_422_y_no_cambia_nada(string $salida): void
     {
         $actor = $this->usuario('recepcion');
         $colaborador = $this->usuario('estilista');
         $this->entrada($colaborador, '08:00');
 
-        $this->salida($actor, ['user_id' => $colaborador->id, 'time_out' => '07:00'])->assertOk();
+        $this->salida($actor, ['user_id' => $colaborador->id, 'time_out' => $salida])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('time_out');
 
-        // Caracterizacion (A8): una salida no posterior a la entrada no se guarda ni se recalcula.
         $fila = $this->fila($colaborador);
         $this->assertNull($fila->time_out);
-        $this->assertTrue($fila->horas_trabajadas === null || (float) $fila->horas_trabajadas >= 0);
-        $this->assertTrue($fila->horas_extras === null || (float) $fila->horas_extras >= 0);
+        // La columna trae 0.00 por defecto: lo que importa es que no queda ningun calculo ni valor negativo.
+        $this->assertEqualsWithDelta(0.0, (float) $fila->horas_trabajadas, 0.001);
+        $this->assertEqualsWithDelta(0.0, (float) $fila->horas_extras, 0.001);
+    }
+
+    public function test_una_salida_invalida_no_borra_una_salida_valida_ya_registrada(): void
+    {
+        $actor = $this->usuario('recepcion');
+        $colaborador = $this->usuario('estilista');
+        $this->entrada($colaborador, '08:00');
+        $this->salida($actor, ['user_id' => $colaborador->id, 'time_out' => '17:00'])->assertOk();
+
+        $this->salida($actor, ['user_id' => $colaborador->id, 'time_out' => '06:00'])->assertStatus(422);
+
+        $fila = $this->fila($colaborador);
+        $this->assertSame('17:00:00', $fila->time_out);
+        $this->assertEqualsWithDelta(9.0, (float) $fila->horas_trabajadas, 0.001);
     }
 }
