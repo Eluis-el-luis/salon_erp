@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Asistencia;
 use App\Models\Ausencia;
 use App\Models\Empleado;
+use App\Models\Usuario;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -15,6 +16,9 @@ use Illuminate\Http\Request;
  */
 class AsistenciaController extends Controller
 {
+    /** Roles que registran la asistencia de otros colaboradores (S4). */
+    protected const ROLES_MARCAN_A_OTROS = ['alvaro', 'admin', 'recepcion'];
+
     // Mostrar la lista de empleados para marcar asistencia del día (+ resumen del mes)
     public function index(Request $request)
     {
@@ -66,19 +70,36 @@ class AsistenciaController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'user_id' => 'required|exists:users,id',
             'time_in' => 'required|date_format:H:i',
             'aseo' => 'boolean',
             'uniforme' => 'boolean',
         ]);
 
+        // S4 (SEG-04): quién puede marcar a quién. Los roles de la lista marcan a
+        // cualquier colaborador ACTIVO; el resto solo la propia (se ignora el
+        // user_id del formulario y se toma el del usuario autenticado).
+        $actor = auth()->user();
+        if (in_array($actor->role, self::ROLES_MARCAN_A_OTROS, true)) {
+            $destino = Usuario::find((int) $request->input('user_id'));
+            if (! $destino || ! $destino->is_active) {
+                return response()->json([
+                    'message' => 'El colaborador no existe o está inactivo.',
+                    'errors' => ['user_id' => ['El colaborador no existe o está inactivo.']],
+                ], 422);
+            }
+            $destinoId = $destino->id;
+        } else {
+            $destinoId = $actor->id;
+        }
+
         $hoy = Carbon::today()->toDateString();
-        $empleado = Empleado::where('user_id', $request->user_id)->first();
+        $empleado = Empleado::where('user_id', $destinoId)->first();
         $turno = $empleado?->turnoVigente();
 
         $asistencia = Asistencia::updateOrCreate(
-            ['user_id' => $request->user_id, 'date' => $hoy],
+            ['user_id' => $destinoId, 'date' => $hoy],
             [
+                'registrado_por' => $actor->id,
                 'time_in' => $request->time_in,
                 'shift_id' => $turno?->id,
                 'aseo' => $request->boolean('aseo', true),

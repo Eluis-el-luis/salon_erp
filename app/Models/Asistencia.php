@@ -13,6 +13,7 @@ class Asistencia extends Model
 
     protected $fillable = [
         'user_id',
+        'registrado_por',
         'date',
         'shift_id',
         'time_in',
