@@ -80,7 +80,7 @@ Condiciones y avisos:
 
 ## Plan B: fase de seguridad (cinco hallazgos)
 
-**Estado: plan presentado, sin aprobar. No se editó nada.** Cada hallazgo es un commit con su prueba, que primero falla y luego pasa. El rojo se registra en la salida; la prueba y el arreglo van en el mismo commit.
+**Estado: S1-S5 HECHOS y commiteados (`f49c733`, `8b32e9b`, `e3634d4`, `c1d4f59`, `7f6cd45`). Cada uno con prueba roja antes y verde después. Verificación de regresión: 91 pruebas de la tanda, todos los fallos ya estaban en el baseline de e7f3e06 (ver abajo).** Cada hallazgo es un commit con su prueba, que primero falla y luego pasa. El rojo se registra en la salida; la prueba y el arreglo van en el mismo commit.
 
 Antes de empezar: commit de `docs/AUDITORIA-HALLAZGOS.md` (hoy sin versionar) y escribir las 5 pruebas, corriendo todas una vez para ver el rojo.
 
@@ -126,3 +126,12 @@ Pendiente de respuesta del propietario (preguntas del plan):
 - No se corrió ninguna prueba ni consulta a bases de datos.
 - El resultado de las consultas Q0-Q12 está pendiente.
 - La alcanzabilidad de la rama de FIN-05 no se comprobó.
+
+## Plan B: resultado (2026-12-19)
+
+- Decisiones aplicadas: S4 opción B (recepción, admin y alvaro marcan a otros; el resto solo la propia; destino activo; `registrado_por`). S5 incluyó `errorDetallado` y un hallazgo nuevo (headers/cookies en el log de ventas, SEG-13).
+- Migración `2026_12_19_000001_add_registrado_por_to_attendances`: aplicada y revertida/reaplicada en `salon_erp_test`. **Falta aplicarla en `salon_erp` (`php artisan migrate`, lo hace el propietario).**
+- Tanda de regresión (91 pruebas con la bandera): 36 errores y 2 fallos, todos en `AccesoFinanzasContadorTest` (7), `DashboardGerencialTest` (1 de los 2 del baseline: el de KPIs ahora pasa), `AccountingAdministrationTest` y `BankBalanceIntegrityTest` (ModelNotFound de `Usuario` en fixtures). Ninguno es nuevo.
+- Las 5 pruebas nuevas pasan: `LoginUsuarioInactivoTest`, `EmpleadoEscaladaRolTest`, `PanelApiRolesTest`, `AsistenciaPropiaTest`, `LogsSinSecretosTest` + `LogSeguroTest`.
+- Observación: `AccesoFinanzasContadorTest::test_recepcion_mantiene_sus_rutas_de_caja` falla (baseline) porque `/caja-chica` está en `role:admin,contador,alvaro` y recepción recibe 403. Decidir con el propietario si recepción debe entrar a caja chica o si la prueba está desactualizada.
+- Pendientes nuevos: SEG-14, SEG-15, SEG-16; SEG-06 (`/asistencia/salida`) sigue abierto.
