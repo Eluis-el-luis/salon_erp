@@ -103,9 +103,9 @@ Los códigos de cuenta de este documento son los **actuales** del código (`conf
 
 ### 6.0 Reglas de RBAC y de rutas protegidas
 
-- **REESTRUCTURACIÓN RBAC (octubre 2026)**: Se crea el rol supremo **"Álvaro" (Propietario)** con bypass global a cualquier ruta, incluida toda la contabilidad. El rol **"Administrador" (operativo)** se enfoca en gestión operativa (inventario, RRHH, caja, proveedores, servicios, respaldos) y **SE LE PROHÍBE el acceso a submódulos de Contabilidad** (Libro Diario, Libro Mayor, Estado de Resultados, Cierres Fiscales, Catálogo, Asientos Manuales, Periodos). El rol **"Contador" (Auditoría Financiera)** tiene acceso completo al bloque financiero. El middleware `RoleMiddleware` (firma variádica) implementa: `alvaro` = bypass global; `contador` + `alvaro` = contabilidad; `admin` + `contador` = bancos, CxP, retiros, reportes; `recepcion` + `contador` + `admin` = POS, caja, adelantos, mesa de cambio.
+- **REESTRUCTURACIÓN RBAC (octubre 2026)**: Se crea el rol supremo **"Álvaro" (Propietario)** con bypass global a cualquier ruta, incluida toda la contabilidad. El rol **"Administrador" (operativo)** se enfoca en gestión operativa (inventario, RRHH, caja, proveedores, servicios, respaldos) y **SE LE PROHÍBE el acceso a submódulos de Contabilidad** (Libro Diario, Libro Mayor, Estado de Resultados, Cierres Fiscales, Catálogo, Asientos Manuales, Periodos). El rol **"Contador" (Auditoría Financiera)** tiene acceso completo al bloque financiero. El middleware `RoleMiddleware` (firma variádica) implementa: `alvaro` = bypass global; `contador` + `alvaro` = contabilidad y retiros del propietario; `admin` + `contador` = bancos, CxP, reportes; `recepcion` + `contador` + `admin` = POS, caja, adelantos, mesa de cambio. **Fase A (2026-12-20):** la matriz vigente y sus excepciones (D1-D5) están en §6.0 y en la tabla de §6.3.
 - CORRECCIÓN CRÍTICA (octubre 2026): `RoleMiddleware` ahora tiene firma variádica `handle(..., string ...$roles)`. Laravel entrega `role:admin,contador` como argumentos separados, y la firma antigua `string $roles` sólo leía el PRIMER rol: el contador era bloqueado en todas las rutas multi-rol (incluida `role:recepcion,contador`) aunque estuviera listado. No regresar a la firma de un solo parámetro.
-- `role:alvaro,contador` agrupa el bloque contable exclusivo: contabilidad (diario, gasto, mayor, resultados, balance), catálogo de cuentas, asientos manuales, periodos y cierre fiscal. `role:admin,contador` agrupa operación financiera diaria: bancos, cuentas por pagar, retiros, reportes. `role:recepcion,contador,admin` agrupa POS/ventas, adelantos, arqueo y mesa de cambio. **Corrección DOC-01:** caja chica (`/caja-chica`, `/caja-chica/gasto`) está hoy en `role:admin,contador,alvaro` (`routes/web.php:180`), no en este grupo; si recepción debe entrar es decisión pendiente de Álvaro (ver `docs/PLAN-ACTIVO.md`). `role:admin` conserva exclusivamente RRHH, nómina, inventario, fórmulas/servicios, proveedores y respaldos.
+- `role:alvaro,contador` agrupa el bloque contable exclusivo: contabilidad (diario, gasto, mayor, resultados, balance), catálogo de cuentas, asientos manuales, periodos y cierre fiscal. `role:admin,contador` agrupa operación financiera diaria: bancos, cuentas por pagar y reportes. **Retiros del propietario (D1):** grupo propio `role:alvaro,contador`; `admin` recibe 403. `role:recepcion,contador,admin` agrupa POS/ventas, adelantos, arqueo y mesa de cambio; la anulación de venta (`POST /ventas/{id}/anular`) es `role:admin,recepcion` (alvaro por bypass; el contador no anula, D5) y además exige el PIN de un supervisor. **Corrección DOC-01:** caja chica (`/caja-chica`, `/caja-chica/gasto`) está hoy en `role:admin,contador,alvaro`, no en este grupo; si recepción debe entrar es decisión pendiente de Álvaro (ver `docs/PLAN-ACTIVO.md`). `role:admin` conserva RRHH (empleados, ausencias, turnos, propinas), la escritura de nómina (wizard, procesar, estructuras, anular), la escritura de inventario y compras, proveedores, fórmulas/servicios, grupos de clientes y respaldos. **Excepción D4:** un grupo `role:admin,contador` de solo lectura expone al contador la nómina (`/nomina`, estructuras, corridas, colillas y colilla legacy) y el inventario (`/inventario`, kárdex con exportaciones, alertas de caducidad, `GET /mermas`, `GET /compras/{id}`); el contador no entra a `/nomina/wizard`, a `/inventario/comprar`, a proveedores ni a RRHH. **Agenda (D2):** lectura (`/agenda`, `GET /api/appointments`) para `alvaro`, `admin`, `recepcion` y `estilista` (ve todas las citas); escritura para `alvaro`, `admin` y `recepcion`; el contador no tiene acceso. **Clientes (D3):** web y `/api/clients` para `alvaro`, `admin` y `recepcion` (recepción solo contacto; el servidor ignora `customer_group_id`, `credit_limit` y `credit_days` sin responder 403); borrar solo `alvaro` y `admin`; `estilista` y `contador` sin módulo. **Asistencia (D4):** `GET|POST /asistencia` y `POST /asistencia/salida` para `alvaro`, `admin`, `recepcion` y `estilista`; el contador no (S4: marcan a otros `alvaro`, `admin` y `recepcion`). **Dashboard `/` y `/panel/api/datos|movimientos`:** `alvaro` y `contador`; `POST /panel/api/meta` sigue `role:admin`. Inicio por rol: `Usuario::rutaInicio()` (`alvaro` y `contador` `/`, `admin` `/bancos`, `recepcion` `/pos`, `estilista` `/agenda`).
 - `RoleMiddleware` permite siempre al usuario cuyo campo `role` sea `alvaro`, incluso si la ruta enumera otros roles. Al cambiar permisos, evaluar explícitamente ese bypass.
 - La migración de octubre 2026 (`2026_10_26_000001_seguridad_rbac_aprobaciones`) amplía `users.role` con `alvaro`; el enum y la tabla `roles` deben permanecer sincronizados (seeder `RoleSeeder` incluye 'Álvaro (Propietario)', 'Administrador', 'Contador', 'Recepción / Caja', 'Estilista').
 
@@ -120,7 +120,7 @@ Los códigos de cuenta de este documento son los **actuales** del código (`conf
 - **Modal Alpine.js global**: Componente `pinAutorizacion` (registrado en `resources/js/app.js`, vista `components/pin-modal.blade.php`, incluido en `layouts/app.blade.php`). Se abre despachando evento `open-pin` con `{ mensaje?, form?, callback? }`.
 
 **Acciones protegidas (modo estricto `soloSupervisor: true`)**:
-- Anulación de facturas (`VentaController::anular`)
+- Anulación de facturas (`VentaController::anular`; D5: la ruta es `admin,recepcion` y el PIN de supervisor, hoy solo Álvaro, es siempre necesario; el contador no anula)
 - Aprobación/rechazo de ventas retenidas (`AprobacionController::aprobarVenta`, `rechazarVenta`)
 - Aprobación/rechazo de compras retenidas (`AprobacionController::aprobarCompra`, `rechazarCompra`)
 
@@ -128,6 +128,8 @@ Los códigos de cuenta de este documento son los **actuales** del código (`conf
 - Apertura de arqueo de caja (`CajaController::open`)
 - Cierre de arqueo de caja (`CajaController::close`)
 - Salidas de caja chica / gastos menores (`CajaChicaController::store`)
+
+**Pendiente de la fase D (D7, D8, D9):** la apertura de caja pasará a exigir siempre el PIN de un autorizador (también Álvaro teclea el suyo); cierre de caja y caja chica conservan el PIN propio. La lista de autorizadores será configurable por acción, solo editable por `alvaro`, y habrá bitácora de quién pidió, quién dio el PIN, acción, documento y hora. Hoy nada de eso existe: la apertura aún acepta el PIN propio y el único rastro es el `Log::info`. Detalle en `docs/REQUISITOS-Y-DECISIONES.md` §3.
 
 **Configuración**: `config/salon.php` → `seguridad.roles_supervisor` y `aprobaciones.roles_supervisor` (**Corrección DOC-01:** ambos son `['alvaro']`, `config/salon.php:29,48`; antes decía `['alvaro', 'admin']`).
 
@@ -176,12 +178,22 @@ Rol::create(['name' => 'Estilista']);             // ID 5 - agenda, servicios, p
 | Módulo / Ruta | alvaro | contador | admin | recepcion | estilista |
 |---|---|---|---|---|---|
 | Contabilidad (diario, mayor, resultados, balance, catálogo, asientos, periodos, cierre) | ✅ | ✅ | ❌ 403 | ❌ 403 | ❌ 403 |
-| Bancos, CxP, Retiros, Reportes | ✅ | ✅ | ✅ | ❌ 403 | ❌ 403 |
-| POS, Ventas, Arqueo, Adelantos, Mesa de Cambio, Caja Chica (**Corrección DOC-01:** caja chica es hoy `admin,contador,alvaro`; el ✅ de recepción es decisión pendiente de Álvaro) | ✅ | ✅ | ✅ | ✅ | ❌ 403 |
-| Inventario, Compras, Proveedores, Mermas, Kárdex, Fórmulas, Servicios, Respaldos | ✅ | ❌ 403 | ✅ | ❌ 403 | ❌ 403 |
-| RRHH, Nómina, Empleados, Turnos, Ausencias, Propinas, Estructuras | ✅ | ❌ 403 | ✅ | ❌ 403 | ❌ 403 |
+| Bancos, CxP, Reportes (D1) | ✅ | ✅ | ✅ | ❌ 403 | ❌ 403 |
+| Retiros del propietario (D1: `admin` ya no entra) | ✅ | ✅ | ❌ 403 | ❌ 403 | ❌ 403 |
+| POS, Ventas, Historial, Arqueo, Adelantos, Mesa de Cambio | ✅ | ✅ | ✅ | ✅ | ❌ 403 |
+| Anular venta (D5: ruta `admin,recepcion` más PIN de supervisor; el contador no) | ✅ | ❌ 403 | ✅ | ✅ | ❌ 403 |
+| Caja Chica (**Corrección DOC-01:** ruta `admin,contador,alvaro`; recepción es decisión pendiente de Álvaro) | ✅ | ✅ | ✅ | ❌ 403 | ❌ 403 |
+| Inventario, Compras, Proveedores, Mermas, Kárdex, Fórmulas, Servicios, Respaldos (escritura) | ✅ | ❌ 403 | ✅ | ❌ 403 | ❌ 403 |
+| Inventario, Kárdex y exportaciones, alertas de caducidad, `GET /mermas` y `GET /compras/{id}` (D4: solo lectura del contador; sin proveedores ni compras) | ✅ | ✅ (lectura) | ✅ | ❌ 403 | ❌ 403 |
+| RRHH, Empleados, Turnos, Ausencias, Propinas, Nómina (wizard, procesar, estructuras, anular) | ✅ | ❌ 403 | ✅ | ❌ 403 | ❌ 403 |
+| Nómina: corridas, colillas, estructuras y colilla legacy (D4: solo lectura del contador; sin `/nomina/wizard`) | ✅ | ✅ (lectura) | ✅ | ❌ 403 | ❌ 403 |
 | Aprobaciones Pendientes (**Corrección DOC-01:** `admin` ya no entra, la ruta es `role:alvaro`) | ✅ | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 |
-| Agenda, Asistencia, Clientes (general), Portal Colaborador | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Agenda y `/api/appointments`: lectura (D2; el estilista ve todas las citas) | ✅ | ❌ 403 | ✅ | ✅ | ✅ |
+| Agenda: crear, mover, editar y borrar (D2; el borrado con bitácora queda para la fase D) | ✅ | ❌ 403 | ✅ | ✅ | ❌ 403 |
+| Clientes: ver, crear y editar (D3; recepción solo contacto) | ✅ | ❌ 403 | ✅ | ✅ | ❌ 403 |
+| Clientes: borrar y `POST /clientes/grupos` (D3) | ✅ | ❌ 403 | ✅ | ❌ 403 | ❌ 403 |
+| Asistencia: `/asistencia` y `/asistencia/salida` (D4; marcan a otros `alvaro`, `admin`, `recepcion`; el resto solo la propia) | ✅ | ❌ 403 | ✅ | ✅ | ✅ |
+| Portal Colaborador, Notificaciones | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 **Tests actualizados**: `AccesoFinanzasContadorTest` (ahora usa usuarios `alvaro`, `admin`, `contador`, `recepcion` y verifica que `admin` NO accede a contabilidad), `CatalogoCuentasTest` y `ContabilidadVistasTest` (usan usuario `contador` para rutas contables).
 

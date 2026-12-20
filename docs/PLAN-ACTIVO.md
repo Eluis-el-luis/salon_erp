@@ -1,17 +1,19 @@
 # Plan activo
 
-Fecha: 2026-12-19. Rama `auditoria`. Este archivo es el punto de reanudación entre conversaciones: qué está hecho, qué sigue y qué falta decidir. Los detalles viven en los documentos enlazados.
+Fecha: 2026-12-20. Rama `auditoria`. Este archivo es el punto de reanudación entre conversaciones: qué está hecho, qué sigue y qué falta decidir. Los detalles viven en los documentos enlazados.
 
 Documentos relacionados:
 - `docs/AUDITORIA-HALLAZGOS.md`: hallazgos, 18 decisiones pendientes y lo no verificado.
 - `docs/CATALOGO-OFICIAL-MAPEO.md`: mapeo código actual → oficial y decisiones del catálogo.
 - `docs/consultas-catalogo.sql`: consultas de solo lectura para las bases.
 - `docs/BASELINE-FALLOS-e7f3e06.txt`: fallos de la suite antes del refactor (referencia para comparar).
+- `docs/REQUISITOS-Y-DECISIONES.md`: requisitos de negocio y decisiones D1-D9 (manda sobre `AGENTS.md` en roles, PIN y requisitos).
 
 ## Estado actual y siguiente paso
 
-- **Hecho:** Plan A pasos 0-3 (mapeo, caracterización, refactor `Cuentas`, pruebas de coherencia) y Plan B completo (S1-S5 más SEG-15). Último commit de código: `84172a1`.
-- **Siguiente paso técnico:** Plan A paso 4, clasificación por `tipo` en vez de prefijo (resultados, cierre, balance, panel, inventario del catálogo), sin cambio de datos. No depende del contador. Antes de empezar, correr la caracterización (21 pruebas, ver abajo) para confirmar que sigue en verde.
+- **Hecho:** Plan A pasos 0-3 (mapeo, caracterización, refactor `Cuentas`, pruebas de coherencia), Plan B completo (S1-S5 más SEG-15) y la **fase A de permisos de rutas y menú** (A1 a A9, 2026-12-20; commits en "Estado de commits"). Último commit de código: `8461082` (A8, `POST /asistencia/salida`, SEG-06).
+- **Plan por fases (decisión del 2026-12-20, detalle en `REQUISITOS-Y-DECISIONES.md` §0 y §6):** **A** permisos de rutas y menú (hecha); **B** = Plan A paso 4 (clasificar por `tipo` en vez de prefijo, sin cambio de datos); **C** = pasos 5+8 del catálogo, con plan aparte; **D** = PIN configurable por acción, lista de autorizadores, bitácora, PIN en descuentos y al eliminar productos (incluye el borrado y la cancelación de citas con bitácora).
+- **Siguiente paso:** lo que el propietario decida (B, C o D). **No empezar B, C ni D sin su orden.** Antes de B, correr la caracterización (21 pruebas, ver abajo) para confirmar que sigue en verde.
 - **Esperando al propietario o al contador:** pasos 5+8 y 9 del Plan A (preguntas 1-7 del contador), las consultas Q0-Q12, las decisiones de la sección "Decisiones pendientes" y las de la fase de entrega.
 - **Sin resolver, preexistente:** 235 fallos en el baseline (mayoría `ModelNotFoundException [App\Models\Usuario]` por fixtures sin usuario sembrado en `salon_erp_test`); no se investigaron.
 
@@ -21,6 +23,7 @@ Documentos relacionados:
 - Reglas financieras, inventario y nómina: prueba antes y después. No se relaja una aserción para que un test pase.
 - Las pruebas corren **solo** contra `salon_erp_test`, con el PHP 8.3 de Laragon, sin `composer test`, sin `--parallel` y con `--filter`. Requieren MySQL iniciado.
 - `SALON_TEST_DB_RESET_ALLOWED` está hoy en `0` en `.env.testing`. Solo las pruebas con `RefreshDatabase` lo exigen (reconstruyen el esquema, ~11 min). Las de `DatabaseTransactions` (la caracterización, por ejemplo) no lo necesitan mientras `salon_erp_test` ya esté migrada. Cada uso del flag se pide al propietario, se pone en `1` solo durante la tanda y se devuelve a `0` siempre, incluso si algo falla.
+- Las pruebas nuevas de permisos de la fase A (`tests/Feature/Permisos/*`, con `DatabaseTransactions`, y `tests/Unit/RetencionVentasPorRolTest.php`, que no toca la base) **no necesitan la bandera**. Las clases con `RefreshDatabase` y las de concurrencia sí.
 - No se ejecutan `tests/Support/isolation-snapshot.php` ni `development-rebuild*.php` (usan `root` sobre `salon_erp`).
 - No se tocan la demo, los respaldos ni las demás carpetas de `E:\`.
 
@@ -37,7 +40,7 @@ Documentos relacionados:
 | 1 | Pruebas de caracterización | **Hecho** (`0005db3`): 21 pruebas en verde, `tests/Feature/Caracterizacion/CatalogoActualTest.php`. Ventas como `alvaro` | Medio | |
 | 2 | `config/cuentas.php` y resolver `Cuentas::id()` con los códigos **actuales**. Refactor puro, por servicio | **Hecho** (`98b65fe`, `e0d15c7`, `e7eeeb5`, `519d41b`, `5cf501d`, `7632d8a`) | Medio | 1 verde |
 | 3 | Prueba de coherencia claves ↔ catálogo y prueba "sin literales en `app/`" | **Hecho** (2026-12-19, `ba213e5` a `a20aa62`). Detalle abajo | Bajo | 2 |
-| 4 | Clasificación por `tipo` en vez de prefijo (resultados, cierre, balance, panel, inventario del catálogo). Sin cambio de datos | **Pendiente** (siguiente) | Medio | 1 y 2 verdes |
+| 4 | Clasificación por `tipo` en vez de prefijo (resultados, cierre, balance, panel, inventario del catálogo). Sin cambio de datos | **Pendiente** (fase B; espera la orden del propietario) | Medio | 1 y 2 verdes |
 | 5 + 8 | Generador xlsx → `database/data/catalogo_oficial.json`, seeder desde el JSON, retiro de `CuentasComplementariasSeeder`, y cambio del config a los códigos oficiales. **Un solo despliegue.** Ajustar ~30 archivos de tests cambiando códigos, no montos | **Bloqueado** por el contador (preguntas 1-7) | Alto | 1-4; respuestas del contador |
 | 6 | Comando de plan de migración (solo lectura) | **En pausa** (D4) | Bajo | |
 | 7 | Migración reversible de datos por tabla puente | **En pausa** (D4). Se retoma si el salón llega a tener datos reales sin reinstalación | Muy alto | |
@@ -87,10 +90,16 @@ Resultado (2026-12-19):
 
 ## Decisiones pendientes del propietario
 
-La lista completa (18) está en `AUDITORIA-HALLAZGOS.md`. Las que afectan al trabajo inmediato:
+La lista completa (18) está en `AUDITORIA-HALLAZGOS.md`. Las preguntas a Álvaro `[V-ALV]` y al contador `[V-CONT]` están en `REQUISITOS-Y-DECISIONES.md` §7. Las que afectan al trabajo inmediato:
 
-- **Caja chica y recepción** (investigado 2026-12-19, sin cambios): `/caja-chica` y `/caja-chica/gasto` están en `role:admin,contador,alvaro` desde `f4f0f92` (2026-11-08), igual que en la demo instalada. El menú (`layouts/app.blade.php:84`) aún lista "Caja Chica" para `recepcion` (recibe 403) y no para `alvaro`; `AccesoFinanzasContadorTest::test_recepcion_mantiene_sus_rutas_de_caja` y la matriz de AGENTS.md §6.3 esperan acceso de recepción. Consultar a Álvaro: (A) es política → corregir menú, prueba y matriz; (B) fue un error → devolver recepción a la ruta. **No se toca nada hasta su respuesta.**
-- **SEG-06** (`/asistencia/salida` sin ruta) y **SEG-14** (500 en `EmpleadoController::update` sin expediente): bugs funcionales registrados, sin corregir por decisión del propietario.
+- **Pregunta 1b (§7): borrar citas.** Provisional: `alvaro`, `admin` y `recepcion` pueden borrar; el borrado o la cancelación queda en la bitácora de la fase D. Hoy `CitaController::destroy` está vacío (200 sin borrar).
+- **Caja chica y recepción (§7, pregunta 2)**, investigado 2026-12-19, sin cambios: `/caja-chica` y `/caja-chica/gasto` están en `role:admin,contador,alvaro` desde `f4f0f92` (2026-11-08), igual que en la demo instalada. El menú aún lista "Caja Chica" para `recepcion` (recibe 403; excepción registrada en `MenuCoherenteConRutasTest`); `AccesoFinanzasContadorTest::test_recepcion_mantiene_sus_rutas_de_caja` espera acceso de recepción (rojo en el baseline). Consultar a Álvaro: (A) es política → corregir menú, prueba y matriz; (B) fue un error → devolver recepción a la ruta. **No se toca nada hasta su respuesta.**
+- **Estilista y servicios (§7, pregunta 3):** hoy solo `admin` y `alvaro`; ¿el estilista puede crear servicios?
+- **Qué ve Álvaro en su panel (§7, pregunta 5).**
+- **Contador y sueldos:** confirmar que el contador ve sueldos en `/nomina/colilla/{id}` y `/nomina/corrida/{id}` (D4 le da solo lectura de nómina).
+- **Contador y el dashboard:** el dashboard le muestra el conteo de citas del día aunque D2 le quita la agenda; decidir si se oculta.
+- **Contador y facturar citas:** si el contador puede facturar citas desde la agenda. Hoy ya no llega por ahí (no tiene `/agenda`); `POST /sales/bill-appointment/{appointment}` sigue en el grupo de caja.
+- **SEG-14** (500 en `EmpleadoController::update` sin expediente): bug funcional registrado, sin corregir por decisión del propietario. SEG-06 quedó corregido en A8.
 - **Catálogo:** correr `docs/consultas-catalogo.sql` en `salon_erp` y en la demo (Q0-Q12) y pegar el resultado; llevar al contador las 15 preguntas de `CATALOGO-OFICIAL-MAPEO.md` §6, sobre todo la 1 y la 2 (duplicados del xlsx).
 
 ## Decisiones y tareas para la fase de entrega
@@ -100,6 +109,9 @@ Origen: análisis de las 11 migraciones pendientes en `salon_erp` (2026-12-19, s
 1. **Una sola ruta de instalación reproducible.** Hoy hay dos caminos que no coinciden: `php artisan migrate` falla en la migración 8 (`2026_11_16_000003_create_bank_charge_refunds`), cuya guarda exige `salon_erp_test`, `salon_erp_tester@localhost`, MySQL 8.4.3 y entorno `testing`; y la demo se instaló con un instalador propio (`docs/DEMO_05_INSTALACION_ESQUEMA.md`, `docs/DEMO_05_R1_RECUPERACION.md`), con una copia de esa migración con la guarda adaptada. Decidir y documentar un único procedimiento, y comprobar si la tabla `migrations` de la demo registra esas instalaciones (no verificado).
 2. **Código que solo corre en modo de prueba: habilitar, eliminar o aparcar.** El código de las 11 migraciones (inventario fraccionable V2, políticas contables y simulación de cargos bancarios, servicios compartidos, unidades, reembolso de efectivo, `/__pilot-demo/*`, `/contabilidad/politicas/ensayo*`) está detrás de puertas que solo abren en `testing` con `salon_erp_test`. Cuantificarlo con el subagente `auditor-contable` (clases, rutas, tablas, pruebas y líneas afectadas) antes de decidir. No se elimina nada sin confirmación.
 3. **Migraciones nuevas con `--path` mientras la 8 siga pendiente.** `php artisan migrate` se detiene en la 8 y no llega a las posteriores. Hasta resolver el punto 1, cada migración nueva se aplica con `php artisan migrate --path=database/migrations/<archivo>.php` (así se aplicó `registrado_por`). La migración `2026_12_04_000001` no se puede revertir con artisan (su `down()` siempre lanza excepción).
+4. **Migraciones de la fase D en la demo.** Las migraciones nuevas de la fase D (autorizadores por acción, bitácora) deben entrar también al procedimiento de instalación de la demo: el instalador en `salon-demo-202612\installer` no usa `php artisan migrate`. No se toca esa carpeta hasta decidir cómo construirlo desde el principal.
+5. **Delegación de autorizadores.** Álvaro debe configurar la delegación de autorizadores (D8) antes del primer día de uso; el valor inicial es solo `alvaro`.
+6. **Assets compilados.** `public/build` está en `.gitignore`: los assets compilados no se versionan y se regeneran con `npm run build`.
 
 ## No verificado
 
@@ -107,7 +119,41 @@ Origen: análisis de las 11 migraciones pendientes en `salon_erp` (2026-12-19, s
 - La alcanzabilidad de la rama de FIN-05 no se comprobó.
 - El estado actual de la base de la demo: solo se conoce por los documentos de DEMO-05 (8-dic-2026); no se consultó.
 - La causa de los 235 fallos del baseline y si `H04F1c/CashRefundTest` ya fallaba en `e7f3e06`.
+- Fase A: la comparación de las clases `RefreshDatabase` y de concurrencia contra el baseline se corre aparte, con la bandera (se registrará en un commit posterior).
+- Fase A: no se verificó nada en navegador (menús, vistas de solo lectura, responsive).
+- Fase A: las páginas que dan 500 en `salon_erp_test` (por ejemplo `/bancos`, por falta de la moneda NIO sembrada) solo se probaron en autorización (403 frente a no 403), no en contenido.
 - Lista completa de lo no verificado de la auditoría: `AUDITORIA-HALLAZGOS.md`, sección "No verificado".
+
+## Comparación de la fase A contra el baseline
+
+Baseline medido el 2026-12-20 **antes de editar** (clases afectadas por la fase A). La columna "Después" se completará en un commit posterior; hasta entonces no hay comparación.
+
+Sin bandera (`DatabaseTransactions`):
+
+| Clase | Antes (baseline) | Después |
+|---|---|---|
+| `AgendaStateControlsTest` | 1/1 | pendiente de correr |
+| `AppointmentEditingTest` | 21/21 | pendiente de correr |
+| `AsistenciaPropiaTest` | 11/11 | pendiente de correr |
+| `PanelApiRolesTest` | 7/7 | pendiente de correr |
+| `EmpleadoEscaladaRolTest` | 8/8 | pendiente de correr |
+| `HistoricalInventoryReturnTest` | 26/26 | pendiente de correr |
+| `CatalogInventoryProtectionTest` | 21/21 | pendiente de correr |
+| `ApiAgendaAccessReviewTest` | 8/8 | pendiente de correr |
+| `SaleCancellationEvidenceTest` | 8/11: 3 rojos (`test_paid_service_without_bom_needs_no_stock_return`, `test_credit_sale_has_applied_stock_without_payments`, `test_approved_sale_reverses_once_and_keeps_fractional_algorithm`) | pendiente de correr |
+
+Con bandera (`RefreshDatabase` o concurrencia):
+
+| Clase | Antes (baseline) | Después |
+|---|---|---|
+| `ApiAgendaSecurityTest` | 8/8 | pendiente de correr |
+| `AgendaNavigationTest` | 4/4 | pendiente de correr |
+| `AppointmentConcurrencyTest` | 2/2 | pendiente de correr |
+| `AppointmentEditingConcurrencyTest` | 3/3 | pendiente de correr |
+| `AdminClientesServiciosTest` | 9/12: 3 rojos de consumo/fórmula | pendiente de correr |
+| `AccesoFinanzasContadorTest` | 7/14: 1 fallo (`test_recepcion_mantiene_sus_rutas_de_caja`) y 6 errores `Attempt to read property "id" on null` en los tests del filtro de resultados | pendiente de correr |
+
+Regla de lectura: un rojo que ya estaba en el baseline no es regresión; uno nuevo sí. No se relaja ninguna aserción económica para igualar el baseline.
 
 ## Estado de commits
 
@@ -121,3 +167,14 @@ Origen: análisis de las 11 migraciones pendientes en `salon_erp` (2026-12-19, s
 | `ba213e5` a `a20aa62`, `87d7a9e` | Paso 3 completo y su documentación |
 | `f49c733`, `8b32e9b`, `e3634d4`, `c1d4f59`, `7f6cd45`, `84172a1` | Plan B: S1-S5 y SEG-15 |
 | `ef380eb`, `fb07e78`, `e3713bc`, `4d03775` | Documentación de la fase de seguridad, caja chica, migraciones y fase de entrega |
+| `ba4bd73` | Fase A, A1: docs de decisiones D1-D9 y regla de oro de `admin` |
+| `d265119` | A1b: confirmaciones del propietario (eliminar productos, contador y RRHH, borrar citas) |
+| `1784fde` | A2: retiros del propietario solo `alvaro` y `contador` (D1) |
+| `47183a3` | A2b: `AccesoFinanzasContadorTest` ya no espera que `admin` abra `/retiros` |
+| `23b5fa1` | A3: agenda por rol; lectura para estilista, sin acceso para contador (D2) |
+| `c0d0368` | A4: clientes por rol; recepción solo contacto, borrar solo `admin` y `alvaro` (D3) |
+| `89428cf` | A5: contador solo lectura en nómina e inventario, sin RRHH ni asistencia (D4) |
+| `6c9c797` | A6: anular venta solo `admin` y `recepcion`; caracterización de la retención (D5, D6) |
+| `9be0673` | A7: menú coherente con las rutas; logo de `admin` a `/bancos` y de `estilista` a `/agenda`; textos de PIN "solo Álvaro" |
+| `8461082` | A8: `POST /asistencia/salida` con la regla de actor de S4 (SEG-06) |
+| (este commit) | A9: documentación de cierre de la fase A (matriz vigente, observaciones y baseline) |
