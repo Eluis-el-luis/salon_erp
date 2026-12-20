@@ -91,7 +91,11 @@ final class ApiAgendaAccessReviewTest extends TestCase
         $rows = [];
         foreach (['clients', 'appointments'] as $resource) {
             foreach (['GET', 'POST'] as $method) $rows[] = [$method, '/api/'.$resource];
-            foreach (['GET', 'PUT', 'PATCH', 'DELETE'] as $method) $rows[] = [$method, '/api/'.$resource.'/7'];
+            foreach (['GET', 'PUT', 'PATCH', 'DELETE'] as $method) {
+                // D11: las citas no se borran, no existe DELETE /api/appointments/{id}.
+                if ($resource === 'appointments' && $method === 'DELETE') continue;
+                $rows[] = [$method, '/api/'.$resource.'/7'];
+            }
         }
         return [...$rows, ['PUT', '/api/appointments/7/details'], ['GET', '/agenda'],
             ['GET', '/clientes'], ['POST', '/clientes'], ['GET', '/clientes/7'],
@@ -138,7 +142,7 @@ final class ApiAgendaAccessReviewTest extends TestCase
         $rutas = [
             ['GET', '/agenda', $lectura], ['GET', '/api/appointments', $lectura], ['GET', '/api/appointments/7', $lectura],
             ['POST', '/api/appointments', $escritura], ['PUT', '/api/appointments/7', $escritura],
-            ['PATCH', '/api/appointments/7', $escritura], ['DELETE', '/api/appointments/7', $escritura],
+            ['PATCH', '/api/appointments/7', $escritura],
             ['PUT', '/api/appointments/7/details', $escritura],
         ];
         foreach ($rutas as [$method, $url, $permitidos]) {
@@ -160,9 +164,12 @@ final class ApiAgendaAccessReviewTest extends TestCase
         }
         // Los nombres de ruta de la API de citas se conservan tras separar lectura y escritura.
         foreach (['index' => ['GET', '/api/appointments'], 'show' => ['GET', '/api/appointments/7'], 'store' => ['POST', '/api/appointments'],
-            'update' => ['PUT', '/api/appointments/7'], 'destroy' => ['DELETE', '/api/appointments/7']] as $accion => [$method, $url]) {
+            'update' => ['PUT', '/api/appointments/7']] as $accion => [$method, $url]) {
             self::assertSame('appointments.'.$accion, $this->app['router']->getRoutes()->match(Request::create($url, $method))->getName());
         }
+        // D11: las citas no se borran; la ruta destroy no existe (405, no un 200 vacio).
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException::class);
+        $this->app['router']->getRoutes()->match(Request::create('/api/appointments/7', 'DELETE'));
     }
 
     /** D3 (A4): rol exigido por acción de clientes (web y API); estilista y contador quedan fuera; borrar solo alvaro y admin. */

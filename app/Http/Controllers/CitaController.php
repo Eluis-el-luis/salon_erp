@@ -120,11 +120,7 @@ class CitaController extends Controller
         return response()->json(['message' => 'Cita actualizada exitosamente', 'appointment' => $cita]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
-    }
+    // D11: no existe destroy(). Una cita no se borra: se cancela ('cancelada' / 'no_asistio') y se
+    // reactiva ('pendiente') con update() (AgendaService::cambiarEstado), y el cambio queda en la
+    // bitácora del bloque D.
 }

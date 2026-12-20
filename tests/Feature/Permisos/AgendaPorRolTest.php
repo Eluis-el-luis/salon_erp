@@ -16,9 +16,9 @@ use Tests\TestCase;
  * solo con alvaro, admin y recepcion; el contador no tiene acceso a la agenda ni a
  * la API de citas. Fixtures propios, sin depender de datos sembrados.
  *
- * Nota: CitaController::destroy() aun esta vacio (la bitacora de borrado/cancelacion
- * es el bloque D, D9). Aqui solo se verifica la AUTORIZACION del DELETE (403 vs no 403),
- * no que la cita se elimine.
+ * D11 (A10): las citas no se borran; se cancelan y reactivan por estado. No existe la ruta
+ * DELETE /api/appointments/{id} (405 para todos los roles). La bitacora de los cambios de estado
+ * es el bloque D (D9).
  */
 class AgendaPorRolTest extends TestCase
 {
@@ -141,14 +141,38 @@ class AgendaPorRolTest extends TestCase
         $this->assertSame('Nota A3', $cita->fresh()->notes);
     }
 
+    /** D11: las citas se desactivan y reactivan por estado; no se borran. */
     #[\PHPUnit\Framework\Attributes\DataProvider('rolesDeEscritura')]
-    public function test_alvaro_admin_y_recepcion_estan_autorizados_a_borrar_una_cita(string $role): void
+    public function test_alvaro_admin_y_recepcion_cancelan_y_reactivan_una_cita_sin_borrarla(string $role): void
     {
         $cita = $this->cita($this->usuario('estilista'));
         $this->actingAs($this->usuario($role));
 
-        // destroy() esta vacio hasta el bloque D: solo se comprueba que pasa la autorizacion.
-        $this->deleteJson('/api/appointments/'.$cita->id)->assertSuccessful();
+        foreach (['cancelada', 'pendiente', 'no_asistio', 'pendiente'] as $estado) {
+            $this->putJson('/api/appointments/'.$cita->id, ['status' => $estado])->assertOk();
+            $this->assertSame($estado, $cita->fresh()->status);
+        }
+        $this->assertNotNull(Cita::find($cita->id), 'La cita sigue existiendo.');
+    }
+
+    /** D11: no existe DELETE /api/appointments/{id}: responde 405 (no un 200 vacio) para todos los roles. */
+    #[\PHPUnit\Framework\Attributes\DataProvider('todosLosRoles')]
+    public function test_nadie_borra_una_cita_no_existe_la_ruta_delete(string $role): void
+    {
+        $cita = $this->cita($this->usuario('estilista'));
+        $antes = Cita::count();
+        $this->actingAs($this->usuario($role));
+
+        $this->deleteJson('/api/appointments/'.$cita->id)->assertStatus(405);
+
+        $this->assertSame($antes, Cita::count());
+        $this->assertNotNull(Cita::find($cita->id));
+    }
+
+    /** @return array<string, array{string}> */
+    public static function todosLosRoles(): array
+    {
+        return ['alvaro' => ['alvaro'], 'admin' => ['admin'], 'recepcion' => ['recepcion'], 'estilista' => ['estilista'], 'contador' => ['contador']];
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('rolesSinEscritura')]
@@ -156,7 +180,6 @@ class AgendaPorRolTest extends TestCase
     {
         $estilista = $this->usuario('estilista');
         $cita = $this->cita($estilista, '10:00:00');
-        $citaParaBorrar = $this->cita($estilista, '12:00:00');
         $antes = Cita::count();
         $estadoAntes = $cita->fresh()->only(['status', 'notes', 'appointment_date']);
         $this->actingAs($this->usuario($role));
@@ -170,11 +193,9 @@ class AgendaPorRolTest extends TestCase
         $this->putJson('/api/appointments/'.$cita->id.'/details', [
             'edit_token' => str_repeat('a', 64), 'notes' => 'Intrusa',
         ])->assertForbidden();
-        $this->deleteJson('/api/appointments/'.$citaParaBorrar->id)->assertForbidden();
 
         $this->assertSame($antes, Cita::count());
         $this->assertSame($estadoAntes, $cita->fresh()->only(['status', 'notes', 'appointment_date']));
-        $this->assertNotNull(Cita::find($citaParaBorrar->id));
     }
 
     // ------------------------------------------------------------------- vista

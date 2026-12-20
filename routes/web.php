@@ -83,10 +83,11 @@ Route::middleware(['auth'])->group(function () {
         Route::middleware('role:alvaro,admin,recepcion,estilista')->group(function () {
             Route::apiResource('appointments', CitaController::class)->only(['index', 'show']);
         });
-        // Escritura (crear, cambiar estado, editar detalles, borrar): sin estilista ni contador.
+        // Escritura (crear, cambiar estado, editar detalles): sin estilista ni contador. D11: las citas
+        // no se borran; se cancelan y se reactivan por estado (PUT/PATCH {status}), por eso no hay destroy.
         Route::middleware('role:alvaro,admin,recepcion')->group(function () {
             Route::put('appointments/{appointment}/details', [CitaController::class, 'updateDetails']);
-            Route::apiResource('appointments', CitaController::class)->except(['index', 'show']);
+            Route::apiResource('appointments', CitaController::class)->except(['index', 'show', 'destroy']);
         });
     });
 
