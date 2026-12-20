@@ -27,13 +27,24 @@ Documentos relacionados:
 | 0b | `docs/consultas-catalogo.sql` | Escrito. El propietario corre las consultas y pega el resultado (Q0-Q12) en `salon_erp` y en la demo | Bajo | Propietario |
 | 1 | **Pruebas de caracterización** (ver abajo) | **Hecho** (`0005db3`): 21 pruebas en verde, `tests/Feature/Caracterizacion/CatalogoActualTest.php`. Ventas como `alvaro` | Medio | |
 | 2 | `config/cuentas.php` y resolver `Cuentas::id()` con los códigos **actuales**. Refactor puro, en sub-commits por servicio: ventas y pagos; compras e inventario; nómina y propinas; bancos, caja, retiros y cierre; panel y fondos | **Hecho** (`98b65fe`, `e0d15c7`, `e7eeeb5`, `519d41b`, `5cf501d`, `7632d8a`) | Medio | 1 verde |
-| 3 | Prueba de coherencia claves ↔ catálogo y prueba "sin literales en `app/`" | Pendiente | Bajo | 2 |
+| 3 | Prueba de coherencia claves ↔ catálogo y prueba "sin literales en `app/`" | **Hecho** (2026-12-19). `CuentasConfigCoherenciaTest`, `ClavesCuentasUsadasTest` (claves usadas ⊆ config; también `->cuentaId`) y `SinLiteralesContablesTest` en verde. Detalle abajo | Bajo | 2 |
 | 4 | Clasificación por `tipo` en vez de prefijo (resultados, cierre, balance, panel, inventario del catálogo). Sin cambio de datos | Pendiente | Medio | 1 y 2 verdes |
 | 5 + 8 | Generador xlsx → `database/data/catalogo_oficial.json`, seeder desde el JSON, retiro de `CuentasComplementariasSeeder`, y cambio del config a los códigos oficiales. **Un solo despliegue.** Ajustar ~30 archivos de tests cambiando códigos, no montos | **Bloqueado** por el contador (preguntas 1-7) | Alto | 1-4; respuestas del contador |
 | 6 | Comando de plan de migración (solo lectura) | **En pausa** (D4) | Bajo | |
 | 7 | Migración reversible de datos por tabla puente | **En pausa** (D4). Se retoma si el salón llega a tener datos reales sin reinstalación | Muy alto | |
 | 9 | Crear las cuentas sin equivalente según el contador | Pendiente | Medio | Respuestas del contador |
 | 10 | Actualizar `AGENTS.md` y `CLAUDE.md` | Pendiente | Bajo | 5+8 |
+
+### Paso 3: resultado y lo que dejó pendiente
+
+Verificado con la tanda de cierre (69 pruebas): solo fallan 3, las mismas que en `docs/BASELINE-FALLOS-e7f3e06.txt` (2 de `DashboardGerencialTest`, 1 de `NominaCorridaTest`). Las demás tandas por archivo se compararon por nombre contra ese baseline y no hubo fallos nuevos.
+
+- **Regresiones del refactor de `Cuentas` corregidas** (pruebas con contenedor propio que no cargaban `config/cuentas.php`): 4 unitarias de nómina y pago a proveedores, `ConciliacionNominaTest`, `CashRefundBoundaryFlowTest` y `MirrorTest`. Además, `ContabilidadService::cuentaId()` vuelve a pasar por `getCuentaIdByCodigo()` (caché por instancia y punto de sustitución de las pruebas).
+- **Claves nuevas** en `config/cuentas.php` con sus códigos actuales: `banco_bac_usd` (1.1.2.3), `banco_lafise_usd` (1.1.2.4), `intereses_ingreso` (4.7), `utilidades_acumuladas` (3.2).
+- **Excepciones a `SinLiteralesContablesTest`:** `PlantillaCuentasExport` (filas de ejemplo) y `3.99` en `PeriodoContableController` (línea calculada del balance; hallazgo FIN-06). **Para el despliegue 5+8:** decidir con el contador el código de la utilidad del ejercicio.
+- **Pruebas aisladas** (`tests/Isolated`, fuera de `phpunit.xml`): se corren con PHP 8.3 de Laragon y un `php.ini` sin drivers PDO, `--no-configuration --bootstrap vendor/autoload.php` (ver `docs/AC_05B*.md`; `disable_classes=PDO` no sirve porque quita `PDO::getAvailableDrivers()`). Estado: `UnitInventoryTest` 32/32, `BoundaryTest` 36/36, `CashRefundBoundaryFlowTest` 22/22, `MirrorTest` 18/18, `TraditionalSessionTest` 1/1.
+- **Sin resolver:** `tests/Isolated/H04F1c/CashRefundTest.php` falla con "F1c exige contexto de demostración acreditado". No se verificó si ya fallaba en e7f3e06.
+- **Sin corregir (preexistente):** el baseline tiene 235 fallos en e7f3e06, la mayoría `ModelNotFoundException [App\Models\Usuario]` por fixtures sin usuario sembrado en `salon_erp_test`. No se investigó.
 
 ### Paso 1: pruebas de caracterización (decisión D6)
 
@@ -107,7 +118,8 @@ Pendiente de respuesta del propietario (preguntas del plan):
 | `e7f3e06` | Plan, hallazgos, consultas de catálogo y catálogo oficial | Hecho |
 | `98b65fe`, `e0d15c7`, `e7eeeb5`, `519d41b`, `5cf501d`, `7632d8a` | Paso 2 completo (ventas y pagos; compras; nómina, propinas y adelantos; arqueo, bancos, retiros, mermas y divisas; fondos; panel) | Hecho |
 | `a9bcd57` | `CLAUDE.md` y subagentes | Hecho |
-| Pendientes | Pasos 3, 4 y 9. Pasos 5+8 bloqueados por el contador. Pasos 6 y 7 en pausa | |
+| `ba213e5` a `a20aa62` | Paso 3 completo: coherencia de claves, `SinLiteralesContablesTest`, migración de literales por archivo (Merma, AnulacionVenta, Banco, Periodo, ConciliacionNomina, UnitInventory) y arreglos de pruebas | Hecho |
+| Pendientes | Pasos 4 y 9. Pasos 5+8 bloqueados por el contador. Pasos 6 y 7 en pausa | |
 
 ## No verificado
 
