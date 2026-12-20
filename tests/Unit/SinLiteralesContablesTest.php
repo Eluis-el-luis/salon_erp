@@ -21,6 +21,8 @@ class SinLiteralesContablesTest extends TestCase
     private const NO_SON_CUENTAS = [
         'app/Services/CashDemoDurable/TargetProfile.php' => ['8.4.3'],                 // versión de MySQL
         'app/Services/SyntheticFinancialPresentationDraftReader.php' => ['8.3.30'],    // versión de PHP
+        // Filas de ejemplo de la plantilla de importación del catálogo (datos de muestra para el usuario, no cuentas que el sistema resuelva).
+        'app/Exports/PlantillaCuentasExport.php' => ['9.8', '9.8.1', '9.8.2'],
         // Línea calculada en memoria del balance (CODIGO_UTILIDAD_EJERCICIO); no es cuenta del catálogo. Ver hallazgo en docs/AUDITORIA-HALLAZGOS.md.
         'app/Http/Controllers/PeriodoContableController.php' => ['3.99'],
     ];
