@@ -15,8 +15,9 @@
             <div class="flex items-center justify-between h-16">
 
                 @php
-                    // Marca redirige según rol: Dashboard para alvaro/admin/contador, POS para recepcion/caja/estilista
-                    $brandUrl = in_array(auth()->user()->role ?? '', ['alvaro', 'admin', 'contador']) ? '/' : '/pos';
+                    // Marca redirige a la página de inicio del rol (la misma del login): Dashboard (/) para
+                    // alvaro y contador, /bancos para admin, /pos para recepción y /agenda para estilista.
+                    $brandUrl = auth()->user()?->rutaInicio() ?? '/pos';
                 @endphp
                 <!-- Marca -->
                 <a href="{{ $brandUrl }}" class="flex items-center space-x-3 shrink-0">
@@ -33,9 +34,9 @@
                 <div class="hidden lg:flex items-center space-x-1">
 
                     @php
-                        // VISIBILIDAD POR ROL (RBAC): Dashboard solo para alvaro, admin, contador
+                        // VISIBILIDAD POR ROL (RBAC): el Dashboard (GET /) es role:alvaro,contador; admin recibe 403
                         $rolUsuario = auth()->user()->role ?? null;
-                        $verDashboard = in_array($rolUsuario, ['alvaro', 'admin', 'contador'], true);
+                        $verDashboard = in_array($rolUsuario, ['alvaro', 'contador'], true);
                     @endphp
 
                     @if($verDashboard)

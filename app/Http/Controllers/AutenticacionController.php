@@ -12,15 +12,7 @@ class AutenticacionController extends Controller
     {
         // Si el usuario ya inició sesión, lo mandamos a su página según rol
         if (Auth::check()) {
-            $rol = auth()->user()->role;
-            $redirectTo = match ($rol) {
-                'alvaro', 'contador' => '/',
-                'admin' => '/bancos',
-                'recepcion' => '/pos',
-                'estilista' => '/agenda',
-                default => '/pos',
-            };
-            return redirect($redirectTo);
+            return redirect(auth()->user()->rutaInicio());
         }
         return view('auth.login');
     }
@@ -43,14 +35,7 @@ class AutenticacionController extends Controller
             // - admin -> Bancos/Reportes (/bancos)
             // - recepcion -> POS (/pos)
             // - estilista -> Agenda (/agenda)
-            $rol = auth()->user()->role;
-            $redirectTo = match ($rol) {
-                'alvaro', 'contador' => '/',
-                'admin' => '/bancos',
-                'recepcion' => '/pos',
-                'estilista' => '/agenda',
-                default => '/pos',
-            };
+            $redirectTo = auth()->user()->rutaInicio();
 
             // NO usar intended() para evitar que roles sin acceso al dashboard
             // sean redirigidos a / por una URL "intencionada" previa.

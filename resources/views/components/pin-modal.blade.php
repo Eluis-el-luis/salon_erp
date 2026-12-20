@@ -25,7 +25,7 @@
                         <input x-ref="pin" x-model="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6"
                                placeholder="••••"
                                class="w-full text-center text-2xl font-black tracking-[0.5em] shadow-sm border border-gray-300 rounded-xl py-3 px-3 focus:ring-2 focus:ring-gray-900 focus:border-gray-900">
-                        <p class="text-[11px] text-gray-400 mt-1">Tu PIN de seguridad o el PIN de un supervisor (Álvaro / Administrador).</p>
+                        <p class="text-[11px] text-gray-400 mt-1">Tu PIN de seguridad o el PIN de Álvaro (supervisor), según la acción.</p>
                         <p class="text-xs text-red-600 font-semibold mt-2" x-show="error" x-text="error" x-cloak></p>
                     </div>
                 </div>

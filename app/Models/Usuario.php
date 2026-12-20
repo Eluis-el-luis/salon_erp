@@ -47,6 +47,20 @@ class Usuario extends Authenticatable
         ];
     }
 
+    /**
+     * Pagina de inicio del rol: a donde lo manda el login y a donde apuntan el logo del menu y
+     * el boton "inicio" de la pagina 403. Solo alvaro y contador tienen Dashboard (/); admin no.
+     */
+    public function rutaInicio(): string
+    {
+        return match ($this->role) {
+            'alvaro', 'contador' => '/',
+            'admin' => '/bancos',
+            'estilista' => '/agenda',
+            default => '/pos',
+        };
+    }
+
     // Relaciones
     public function rol()
     {

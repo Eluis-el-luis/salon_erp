@@ -32,9 +32,9 @@
                 ← Regresar a la página anterior
             </button>
             
-            <!-- Botón de emergencia para ir al inicio -->
-            <a href="{{ url('/') }}" class="block w-full text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50 rounded-lg font-bold py-3 text-sm transition">
-                Ir al Dashboard (Inicio)
+            <!-- Botón de emergencia para ir al inicio del rol (admin no tiene Dashboard en /) -->
+            <a href="{{ url(auth()->user()?->rutaInicio() ?? '/') }}" class="block w-full text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50 rounded-lg font-bold py-3 text-sm transition">
+                Ir al inicio
             </a>
         </div>
 

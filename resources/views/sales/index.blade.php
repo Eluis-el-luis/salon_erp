@@ -191,7 +191,7 @@
                                 @if(\App\Services\CapturaConsumoService::activa())
                                 @click="window.authorizeAnnulment($event.target.closest('form'))"
                                 @else
-                                @click="window.dispatchEvent(new CustomEvent('open-pin', { detail: { mensaje: 'Anular una factura exige el PIN de un supervisor (Álvaro / Administrador).', form: $event.target.closest('form') } }))"
+                                @click="window.dispatchEvent(new CustomEvent('open-pin', { detail: { mensaje: 'Anular una factura exige el PIN de Álvaro (supervisor).', form: $event.target.closest('form') } }))"
                                 @endif
                                 class="btn bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-xl flex-1">
                             Continuar a Autorización
