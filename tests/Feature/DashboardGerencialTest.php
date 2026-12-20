@@ -35,6 +35,9 @@ class DashboardGerencialTest extends TestCase
 
     protected Usuario $recepcion;
 
+    /** Propietario: S3 limita la API del panel a alvaro y contador. */
+    protected Usuario $alvaro;
+
     protected int $periodoId;
 
     protected int $monedaBaseId;
@@ -49,6 +52,7 @@ class DashboardGerencialTest extends TestCase
 
         $this->admin = $this->crearUsuario('admin@t.com', 'admin', Rol::where('name', 'Administrador')->first()->id);
         $this->recepcion = $this->crearUsuario('recepcion@t.com', 'recepcion', Rol::where('name', 'Recepción / Caja')->first()->id);
+        $this->alvaro = $this->crearUsuario('alvaro@t.com', 'alvaro', Rol::where('name', 'Álvaro (Propietario)')->first()->id);
 
         // Periodo contable ABIERTO que cubre el mes en curso (el seeder base
         // solo cubre agosto 2026). El ledger del dashboard filtra por fecha.
@@ -119,7 +123,7 @@ class DashboardGerencialTest extends TestCase
 
     public function test_los_kpis_del_panel_se_leen_del_libro_mayor(): void
     {
-        $this->actingAs($this->admin);
+        $this->actingAs($this->alvaro);
 
         $hoy = now()->toDateString();
 
@@ -178,7 +182,7 @@ class DashboardGerencialTest extends TestCase
 
     public function test_la_venta_anulada_no_cuenta_por_su_asiento_espejo(): void
     {
-        $this->actingAs($this->admin);
+        $this->actingAs($this->alvaro);
 
         $hoy = now()->toDateString();
 
@@ -201,7 +205,7 @@ class DashboardGerencialTest extends TestCase
 
     public function test_la_serie_diaria_cubre_la_semana_completa(): void
     {
-        $this->actingAs($this->admin);
+        $this->actingAs($this->alvaro);
 
         // 500 el lunes de esta semana y 1000 hoy
         $this->crearAsiento('ING-T1', now()->startOfWeek()->toDateString(), [
@@ -229,7 +233,7 @@ class DashboardGerencialTest extends TestCase
 
     public function test_la_serie_anual_se_agrupa_por_mes(): void
     {
-        $this->actingAs($this->admin);
+        $this->actingAs($this->alvaro);
 
         // 500 el día 1 del mes en curso y 1000 hoy: ambos caen en el mismo mes
         $this->crearAsiento('ING-T1', now()->startOfMonth()->toDateString(), [
@@ -250,7 +254,7 @@ class DashboardGerencialTest extends TestCase
 
     public function test_los_cobros_por_metodo_se_leen_de_las_cuentas_de_fondos(): void
     {
-        $this->actingAs($this->admin);
+        $this->actingAs($this->alvaro);
 
         $hoy = now()->toDateString();
 
@@ -275,7 +279,7 @@ class DashboardGerencialTest extends TestCase
     public function test_la_meta_mensual_es_dinamica_y_solo_el_admin_la_edita(): void
     {
         // Fallback de instalación nueva: config('salon.meta_mensual')
-        $this->actingAs($this->admin);
+        $this->actingAs($this->alvaro);
         $this->assertEquals(150000.0, $this->getJson('/panel/api/datos')->json('meta.monto'));
         $this->assertEquals('config', $this->getJson('/panel/api/datos')->json('meta.fuente'));
 
@@ -301,6 +305,7 @@ class DashboardGerencialTest extends TestCase
             ['4.1', 0, 1000],
         ]);
 
+        $this->actingAs($this->alvaro);
         $meta = $this->getJson('/panel/api/datos')->json('meta');
         $this->assertEquals(250000.0, $meta['monto']);
         $this->assertEquals(1000.0, $meta['avance']);
@@ -342,6 +347,8 @@ class DashboardGerencialTest extends TestCase
             ],
         ])->assertStatus(201)->json('sale_id');
 
+        // S3: la lectura del panel es de alvaro/contador; la venta la hizo recepción.
+        $this->actingAs($this->alvaro);
         $respuesta = $this->getJson('/panel/api/movimientos/'.$ventaId);
 
         $respuesta->assertStatus(200)

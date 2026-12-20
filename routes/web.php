@@ -88,10 +88,13 @@ Route::middleware(['auth'])->group(function () {
     // Fuente de datos: Libro Mayor vía DashboardService.
     // -------------------------------------------------------------
     Route::prefix('panel/api')->name('panel.')->group(function () {
-        // Payload BI del rango (KPIs del mayor, serie, métodos, ranking, meta)
-        Route::get('datos', [PanelController::class, 'datos'])->name('datos');
-        // Quick View (modal) de un movimiento de caja con su asiento
-        Route::get('movimientos/{id}', [PanelController::class, 'movimiento'])->name('movimiento');
+        // Lectura financiera (S3/SEG-03): solo alvaro y contador, como el dashboard (/).
+        Route::middleware('role:alvaro,contador')->group(function () {
+            // Payload BI del rango (KPIs del mayor, serie, métodos, ranking, meta)
+            Route::get('datos', [PanelController::class, 'datos'])->name('datos');
+            // Quick View (modal) de un movimiento de caja con su asiento
+            Route::get('movimientos/{id}', [PanelController::class, 'movimiento'])->name('movimiento');
+        });
         // Meta mensual dinámica (solo administrador)
         Route::post('meta', [PanelController::class, 'guardarMeta'])->middleware('role:admin')->name('meta');
     });
