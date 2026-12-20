@@ -7,6 +7,7 @@ use App\Models\Articulo;
 use App\Models\Merma;
 use App\Services\ContabilidadService;
 use App\Services\InventarioService;
+use App\Support\Cuentas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -64,8 +65,8 @@ class MermaController extends Controller
             $merma->update(['valor' => round($valor, 2)]);
 
             $codigoInventario = ($validated['tipo'] === 'volumen' || $articulo->is_fractionable || $articulo->type !== 'producto_venta')
-                ? '1.1.5'
-                : '1.1.4';
+                ? Cuentas::codigo('inventario_insumos')
+                : Cuentas::codigo('inventario_mercaderia');
 
             $contabilidad = new ContabilidadService;
             if(\App\Services\CapturaConsumoService::activa())$codigoInventario=$contabilidad->codigoInventarioArticulo($articulo);
