@@ -30,9 +30,29 @@ class EmpleadoController extends Controller
         return view('employees.index', compact('empleados'));
     }
 
+    /**
+     * Solo el propietario (rol 'alvaro') puede gestionar usuarios 'alvaro' o
+     * asignar ese rol. Evita que un administrador escale privilegios (S2/SEG-01).
+     */
+    protected function actorEsPropietario(): bool
+    {
+        return auth()->user()?->role === 'alvaro';
+    }
+
+    protected function prohibidoSoloPropietario()
+    {
+        return response()->json([
+            'error' => 'Solo el propietario puede gestionar usuarios con rol Álvaro (Propietario).',
+        ], 403);
+    }
+
     // Guardar un nuevo empleado
     public function store(Request $request)
     {
+        if ($request->input('role') === 'alvaro' && ! $this->actorEsPropietario()) {
+            return $this->prohibidoSoloPropietario();
+        }
+
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users,email',
@@ -124,6 +144,12 @@ class EmpleadoController extends Controller
                 ], 404);
             }
 
+            // S2: ni editar a un 'alvaro' ni asignar ese rol sin ser propietario.
+            if (! $this->actorEsPropietario()
+                && ($empleado->role === 'alvaro' || $request->input('role') === 'alvaro')) {
+                return $this->prohibidoSoloPropietario();
+            }
+
             $validator = Validator::make($request->all(), [
                 'name' => 'required|string|max:255',
                 'email' => 'required|string|email|max:255|unique:users,email,'.$empleado->id,
@@ -171,7 +197,8 @@ class EmpleadoController extends Controller
             }
 
             // 2. Actualizar los demás datos del usuario
-            $data = $request->except('password');
+            // Campos explícitos: nunca todo el request (evita fijar is_active, role_id, etc.).
+            $data = $request->only(['name', 'email', 'role', 'salario_fijo', 'comision_servicio', 'comision_producto', 'phone']);
             $data['role_id'] = $this->resolverRoleId($request->role);
 
             if ($request->filled('password')) {
@@ -223,6 +250,10 @@ class EmpleadoController extends Controller
                     'error' => 'Colaborador no encontrado.',
                     'detalle' => "No existe un usuario con ID {$id}.",
                 ], 404);
+            }
+
+            if ($empleado->role === 'alvaro' && ! $this->actorEsPropietario()) {
+                return $this->prohibidoSoloPropietario();
             }
 
             $empleado->update(['is_active' => false]);
