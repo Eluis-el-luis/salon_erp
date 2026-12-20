@@ -76,7 +76,12 @@ class ApiAgendaSecurityTest extends TestCase
         foreach (['alvaro', 'admin', 'contador', 'recepcion', 'estilista'] as $role) {
             $this->actingAs($this->user($role));
             $this->get('/api/clients/'.$client->id)->assertOk()->assertJsonPath('cliente.name', 'Cliente accesible');
-            $this->get('/api/appointments')->assertOk();
+            // D2 (A3): la agenda se lee con alvaro, admin, recepcion y estilista; el contador no entra.
+            if ($role === 'contador') {
+                $this->get('/api/appointments')->assertForbidden();
+            } else {
+                $this->get('/api/appointments')->assertOk();
+            }
         }
         $this->get('/nomina')->assertForbidden(); // último rol: estilista
         $this->actingAs($this->user('admin'));

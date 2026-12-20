@@ -21,9 +21,11 @@ class AppointmentEditingConcurrencyTest extends TestCase
     {
         $this->assertSame(0,DB::transactionLevel());
         $tag=bin2hex(random_bytes(6));$role=Rol::create(['name'=>'H15 concurrency '.$tag]);
-        $users=[];$client=null;$service=null;
+        // D2 (A3): los estilistas ($users) solo son los asignados; quien hace cada petición es recepción ($actors).
+        $users=[];$actors=[];$client=null;$service=null;
         try {
             for($i=0;$i<3;$i++)$users[]=Usuario::create(['name'=>'H15 race','email'=>$tag.$i.'@example.test','password'=>'fixture-password','role'=>'estilista','role_id'=>$role->id,'is_active'=>true]);
+            for($i=0;$i<2;$i++)$actors[]=Usuario::create(['name'=>'H15 race recepcion','email'=>$tag.'r'.$i.'@example.test','password'=>'fixture-password','role'=>'recepcion','role_id'=>$role->id,'is_active'=>true]);
             $client=Cliente::create(['name'=>'H15 race '.$tag]);
             $service=Servicio::create(['name'=>'H15 race '.$tag,'price'=>100,'duration'=>45,'is_active'=>true]);
             $base=['client_id'=>$client->id,'service_id'=>$service->id,'stylists'=>[$users[0]->id],'appointment_date'=>'2026-12-01T10:00','notes'=>'Original'];
@@ -31,13 +33,13 @@ class AppointmentEditingConcurrencyTest extends TestCase
             $token=app(AgendaService::class)->paraEditar($appointment->id)['edit_token'];
             $newStyle=$mode==='same-style'?$users[0]->id:$users[1]->id;
             $payloadA=array_replace($base,['stylists'=>[$newStyle],'appointment_date'=>'2026-12-01T11:00','notes'=>'Edit A','edit_token'=>$token]);
-            $a=$this->start($payloadA,$users[0]->id,true,$appointment->id);$readyA=$this->event($a,'ready');$this->event($a,'locked');
+            $a=$this->start($payloadA,$actors[0]->id,true,$appointment->id);$readyA=$this->event($a,'ready');$this->event($a,'locked');
             if($mode==='reserve') {
                 $payloadB=array_replace($base,['stylists'=>[$newStyle],'appointment_date'=>'2026-12-01T11:00']);
-                $b=$this->start($payloadB,$users[1]->id,false);
+                $b=$this->start($payloadB,$actors[1]->id,false);
             } else {
                 $payloadB=array_replace($base,['stylists'=>[$mode==='same-style'?$users[0]->id:$users[2]->id],'appointment_date'=>'2026-12-01T12:00','notes'=>'Edit B','edit_token'=>$token]);
-                $b=$this->start($payloadB,$users[1]->id,false,$appointment->id);
+                $b=$this->start($payloadB,$actors[1]->id,false,$appointment->id);
             }
             $readyB=$this->event($b,'ready');$this->event($b,'attempt');
             $this->assertNotSame($readyA['connection'],$readyB['connection']);
@@ -55,7 +57,7 @@ class AppointmentEditingConcurrencyTest extends TestCase
         } finally {
             $this->stopAppointmentWorkers();
             if($client){Cita::where('client_id',$client->id)->delete();$client->forceDelete();$this->assertDatabaseMissing('clients',['id'=>$client->id]);}
-            if($service)$service->delete();foreach($users as $user)$user->delete();$role->delete();
+            if($service)$service->delete();foreach(array_merge($users,$actors) as $user)$user->delete();$role->delete();
         }
     }
 }

@@ -130,6 +130,41 @@ final class ApiAgendaAccessReviewTest extends TestCase
         self::assertSame('web', (require dirname(__DIR__, 2).'/config/auth.php')['defaults']['guard']);
     }
 
+    /** D2 (A3): rol exigido por acción de la agenda; solo lectura vs escritura, y el contador queda fuera. */
+    public function test_appointment_routes_enforce_d2_roles_per_action(): void
+    {
+        $lectura = ['alvaro', 'admin', 'recepcion', 'estilista'];
+        $escritura = ['alvaro', 'admin', 'recepcion'];
+        $rutas = [
+            ['GET', '/agenda', $lectura], ['GET', '/api/appointments', $lectura], ['GET', '/api/appointments/7', $lectura],
+            ['POST', '/api/appointments', $escritura], ['PUT', '/api/appointments/7', $escritura],
+            ['PATCH', '/api/appointments/7', $escritura], ['DELETE', '/api/appointments/7', $escritura],
+            ['PUT', '/api/appointments/7/details', $escritura],
+        ];
+        foreach ($rutas as [$method, $url, $permitidos]) {
+            $route = $this->app['router']->getRoutes()->match(Request::create($url, $method));
+            self::assertContains('auth', $route->gatherMiddleware(), $method.' '.$url);
+            $roles = array_values(array_filter($route->gatherMiddleware(), fn ($m) => is_string($m) && str_starts_with($m, 'role:')));
+            self::assertCount(1, $roles, 'Debe exigir exactamente un role: en '.$method.' '.$url);
+            $argumentos = explode(',', substr($roles[0], 5));
+            foreach (['alvaro', 'admin', 'contador', 'recepcion', 'estilista'] as $role) {
+                $this->authentication($role);
+                try {
+                    $acceso = (new RoleMiddleware)->handle(Request::create($url, $method), fn () => 'allowed', ...$argumentos) === 'allowed';
+                } catch (HttpException $e) {
+                    self::assertSame(403, $e->getStatusCode());
+                    $acceso = false;
+                }
+                self::assertSame(in_array($role, $permitidos, true), $acceso, $role.' '.$method.' '.$url);
+            }
+        }
+        // Los nombres de ruta de la API de citas se conservan tras separar lectura y escritura.
+        foreach (['index' => ['GET', '/api/appointments'], 'show' => ['GET', '/api/appointments/7'], 'store' => ['POST', '/api/appointments'],
+            'update' => ['PUT', '/api/appointments/7'], 'destroy' => ['DELETE', '/api/appointments/7']] as $accion => [$method, $url]) {
+            self::assertSame('appointments.'.$accion, $this->app['router']->getRoutes()->match(Request::create($url, $method))->getName());
+        }
+    }
+
     public function test_anonymous_and_portal_only_or_bearer_credentials_cannot_reach_any_action(): void
     {
         $auth = $this->authentication(null);
@@ -151,6 +186,8 @@ final class ApiAgendaAccessReviewTest extends TestCase
 
     public function test_all_five_roles_keep_general_access_but_stylist_has_no_administrative_permission(): void
     {
+        // Solo la autenticación (Authenticate): los roles por acción de la agenda (D2) se verifican
+        // en test_appointment_routes_enforce_d2_roles_per_action.
         foreach (['alvaro', 'admin', 'contador', 'recepcion', 'estilista'] as $role) {
             $auth = $this->authentication($role);
             foreach ($this->endpoints() as [$method, $url]) {

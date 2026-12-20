@@ -96,7 +96,13 @@ $fuentesMeta = [
         </{{ $tagIngresos }}>
 
         <!-- Agenda (operativo, hoy) -->
-        <a href="{{ url('/agenda') }}" class="card p-6 flex items-center space-x-4 hover:shadow-md transition cursor-pointer" title="Ir a la agenda del día">
+        @php
+            // D2: el contador no tiene acceso a la agenda; para él la tarjeta es solo informativa.
+            $puedeAgenda = in_array(auth()->user()->role, ['alvaro', 'admin', 'recepcion', 'estilista'], true);
+            $tagAgenda = $puedeAgenda ? 'a' : 'div';
+        @endphp
+        <{{ $tagAgenda }} @if($puedeAgenda) href="{{ url('/agenda') }}" title="Ir a la agenda del día" @endif
+           class="card p-6 flex items-center space-x-4 @if($puedeAgenda) hover:shadow-md transition cursor-pointer @endif">
             <div class="p-3 rounded-full bg-purple-100 text-purple-700 shrink-0">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
             </div>
@@ -105,7 +111,7 @@ $fuentesMeta = [
                 <p class="text-2xl font-black text-gray-900">{{ $citasPendientes }} <span class="text-sm font-medium text-gray-400">pendientes</span></p>
                 <p class="text-xs text-gray-500 mt-1 font-medium">De {{ $citasTotal }} citas</p>
             </div>
-        </a>
+        </{{ $tagAgenda }}>
 
         <!-- Inventario crítico (drill-down al kárdex filtrado) -->
         <{{ $tagInventario }} @if($puedeInventario) href="{{ url('/inventario?stock=critico') }}" title="Ver artículos con stock crítico" @endif

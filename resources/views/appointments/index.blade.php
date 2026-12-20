@@ -1,18 +1,26 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    // D2: crear, mover, cambiar estado y facturar solo para alvaro, admin y recepcion.
+    // El estilista (y cualquier otro rol de solo lectura) ve la agenda sin controles.
+    // Es solo presentación: el servidor lo exige con role: en las rutas.
+    $puedeEscribir = in_array(auth()->user()->role, ['alvaro', 'admin', 'recepcion'], true);
+@endphp
 <!-- El contenedor principal define el "estado" de Alpine con x-data -->
 <div x-data="appointmentManager(@js($fechaSeleccionada), @js(['clients' => $clientes->modelKeys(), 'services' => $servicios->modelKeys(), 'stylists' => $estilistas->modelKeys()]))">
-    
+
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
             <h2 class="page-title">Agenda — {{ \Carbon\Carbon::parse($fechaSeleccionada)->format('d/m/Y') }}</h2>
             <p class="page-subtitle">Citas programadas y atención del equipo. Horario del salón.</p>
         </div>
+        @if($puedeEscribir)
         <button @click="newAppointment()" :disabled="saving" class="btn btn-primary disabled:opacity-50">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
             Nueva Cita
         </button>
+        @endif
     </div>
 
     <form method="GET" action="{{ url('/agenda') }}" class="flex flex-wrap items-end gap-3 mb-4">
@@ -45,7 +53,9 @@
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Servicio</th>
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estilista</th>
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                    @if($puedeEscribir)
                     <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                    @endif
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
@@ -85,6 +95,7 @@
                                 <span class="text-sm text-gray-600">No asistió</span>
                             @endif
                         </td>
+                        @if($puedeEscribir)
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                             <button type="button" :disabled="saving" @click="editAppointment({{ $cita->id }})" class="btn mr-2 disabled:opacity-50">Editar</button>
                             @if($cita->status === 'pendiente')
@@ -108,11 +119,12 @@
                                 </a>
                             @endif
                         </td>
+                        @endif
                     </tr>
                 @empty
                     <!-- Mensaje por defecto si la base de datos está vacía para el día de hoy -->
                     <tr>
-                        <td colspan="6" class="px-6 py-4 whitespace-nowrap text-sm text-center text-gray-500">
+                        <td colspan="{{ $puedeEscribir ? 6 : 5 }}" class="px-6 py-4 whitespace-nowrap text-sm text-center text-gray-500">
                             No hay citas agendadas para el {{ \Carbon\Carbon::parse($fechaSeleccionada)->format('d/m/Y') }}.
                         </td>
                     </tr>
@@ -122,7 +134,8 @@
     </div>
 
     <!-- Creación y edición comparten formulario; estado se modifica por separado. -->
-    <div x-show="openModal" @keydown.escape.window="if (!saving) openModal = false" role="dialog" aria-modal="true" aria-labelledby="appointment-modal-title" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
+    @if($puedeEscribir)
+    <div x-show="openModal"@keydown.escape.window="if (!saving) openModal = false" role="dialog" aria-modal="true" aria-labelledby="appointment-modal-title" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
             
             <div x-show="openModal" @click="if (!saving) openModal = false" class="fixed inset-0 transition-opacity" aria-hidden="true">
@@ -195,6 +208,7 @@
             </div>
         </div>
     </div>
+    @endif
 </div>
 
 

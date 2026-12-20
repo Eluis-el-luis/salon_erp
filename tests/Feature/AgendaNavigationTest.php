@@ -30,13 +30,20 @@ class AgendaNavigationTest extends TestCase
             'password' => 'fixture-password', 'role' => 'estilista',
             'role_id' => Rol::firstOrFail()->id, 'is_active' => true,
         ]);
+        // D2 (A3): el estilista solo lee la agenda; quien opera es recepción y el estilista
+        // sigue siendo el asignado de las citas (payload['stylists']).
+        $actor = Usuario::create([
+            'name' => 'Recepcion H14', 'email' => 'h14-recepcion@example.test',
+            'password' => 'fixture-password', 'role' => 'recepcion',
+            'role_id' => Rol::firstOrFail()->id, 'is_active' => true,
+        ]);
         $client = Cliente::create(['name' => 'Cliente H14']);
         $service = Servicio::create(['name' => 'Servicio H14', 'price' => 100, 'duration' => 45, 'is_active' => true]);
         $this->payload = [
             'client_id' => $client->id, 'service_id' => $service->id,
             'stylists' => [$user->id], 'appointment_date' => '2026-11-13T10:00', 'duration_minutes' => 45,
         ];
-        $this->actingAs($user);
+        $this->actingAs($actor);
         $this->app->bind(PreventRequestForgery::class, EnforcedH14Csrf::class);
         $this->withSession(['_token' => 'h14-csrf']);
         $this->withHeaders(['Accept' => 'application/json', 'X-CSRF-TOKEN' => 'h14-csrf']);

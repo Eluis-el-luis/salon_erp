@@ -25,15 +25,17 @@ class AppointmentConcurrencyTest extends TestCase
         $this->assertSame(0,DB::transactionLevel());
         $tag=bin2hex(random_bytes(6));
         $role=Rol::create(['name'=>'H16 concurrency '.$tag]);
-        $users=[]; $client=null; $service=null;
+        // D2 (A3): los estilistas ($users) solo son los asignados; quien hace la petición es recepción ($actors).
+        $users=[]; $actors=[]; $client=null; $service=null;
         try {
             foreach(['a','b'] as $suffix) $users[]=Usuario::create(['name'=>'H16 race','email'=>$tag.$suffix.'@example.test','password'=>'fixture-password','role'=>'estilista','role_id'=>$role->id,'is_active'=>true]);
+            foreach(['a','b'] as $suffix) $actors[]=Usuario::create(['name'=>'H16 race recepcion','email'=>$tag.'r'.$suffix.'@example.test','password'=>'fixture-password','role'=>'recepcion','role_id'=>$role->id,'is_active'=>true]);
             $client=Cliente::create(['name'=>'H16 race '.$tag]);
             $service=Servicio::create(['name'=>'H16 race '.$tag,'price'=>100,'duration'=>45,'is_active'=>true]);
             $payload=['client_id'=>$client->id,'service_id'=>$service->id,'stylists'=>[$users[0]->id],'appointment_date'=>'2026-12-01T10:00'];
-            $a=$this->start($payload,$users[0]->id,true);$readyA=$this->event($a,'ready');$this->event($a,'locked');
+            $a=$this->start($payload,$actors[0]->id,true);$readyA=$this->event($a,'ready');$this->event($a,'locked');
             if(!$same) $payload['stylists']=[$users[1]->id];
-            $b=$this->start($payload,$users[1]->id,false);$readyB=$this->event($b,'ready');$this->event($b,'attempt');
+            $b=$this->start($payload,$actors[1]->id,false);$readyB=$this->event($b,'ready');$this->event($b,'attempt');
             $this->assertNotSame($readyA['connection'],$readyB['connection']);
             if($same) {
                 $this->waitForUserLock($readyB['connection']);
@@ -61,7 +63,7 @@ class AppointmentConcurrencyTest extends TestCase
                 $this->assertDatabaseMissing('clients',['id'=>$client->id]);
             }
             if($service) $service->delete();
-            foreach($users as $user) $user->delete();
+            foreach(array_merge($users,$actors) as $user) $user->delete();
             $role->delete();
         }
     }

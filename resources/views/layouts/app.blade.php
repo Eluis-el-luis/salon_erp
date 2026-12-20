@@ -58,7 +58,7 @@
 
                         $grupos = [
                             'Operaciones' => [
-                                ['url' => '/agenda', 'label' => 'Agenda Diaria', 'icon' => 'calendar'],
+                                ['url' => '/agenda', 'label' => 'Agenda Diaria', 'icon' => 'calendar', 'roles' => ['admin', 'recepcion', 'estilista']],
                                 ['url' => '/pos', 'label' => 'Caja (POS)', 'icon' => 'cart', 'roles' => ['recepcion', 'contador', 'admin']],
                                 ['url' => '/caja/arqueo', 'label' => 'Turnos y Arqueo', 'icon' => 'lock', 'roles' => ['recepcion', 'contador', 'admin']],
                             ],

@@ -65,13 +65,22 @@ Route::post('/logout', [AutenticacionController::class, 'logout'])->name('logout
 // =================================================================
 Route::middleware(['auth'])->group(function () {
 
-    // Compatibilidad de URL: mismos permisos que clientes y agenda web
-    // (todos los roles autenticados), con sesión y CSRF del grupo web.
+    // Compatibilidad de URL: clientes e items con todos los roles autenticados; las
+    // citas con los mismos permisos que la agenda web (D2, ver abajo). Sesión y CSRF del grupo web.
     Route::prefix('api')->group(function () {
         Route::apiResource('clients', ClienteController::class);
         Route::apiResource('items', ArticuloController::class);
-        Route::put('appointments/{appointment}/details', [CitaController::class, 'updateDetails']);
-        Route::apiResource('appointments', CitaController::class);
+
+        // Agenda (D2): lectura para alvaro, admin, recepcion y estilista (ve todas las
+        // citas); el contador no tiene acceso. alvaro entra por bypass, se enumera por claridad.
+        Route::middleware('role:alvaro,admin,recepcion,estilista')->group(function () {
+            Route::apiResource('appointments', CitaController::class)->only(['index', 'show']);
+        });
+        // Escritura (crear, cambiar estado, editar detalles, borrar): sin estilista ni contador.
+        Route::middleware('role:alvaro,admin,recepcion')->group(function () {
+            Route::put('appointments/{appointment}/details', [CitaController::class, 'updateDetails']);
+            Route::apiResource('appointments', CitaController::class)->except(['index', 'show']);
+        });
     });
 
     // -------------------------------------------------------------
@@ -99,7 +108,8 @@ Route::middleware(['auth'])->group(function () {
         Route::post('meta', [PanelController::class, 'guardarMeta'])->middleware('role:admin')->name('meta');
     });
 
-    Route::get('/agenda', [CitaController::class, 'agenda']);
+    // Agenda (D2): lectura para alvaro, admin, recepcion y estilista; contador sin acceso.
+    Route::get('/agenda', [CitaController::class, 'agenda'])->middleware('role:alvaro,admin,recepcion,estilista');
 
     Route::get('/asistencia', [AsistenciaController::class, 'index']);
     Route::post('/asistencia', [AsistenciaController::class, 'store']);
