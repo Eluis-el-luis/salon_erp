@@ -172,7 +172,8 @@ Route::middleware(['auth'])->group(function () {
         });
 
         Route::post('/sales', [VentaController::class, 'store']);
-        Route::post('/sales/bill-appointment/{appointment}', [VentaController::class, 'facturarCita']);
+        // D13: el contador no factura citas (no tiene agenda); recepcion y admin sí, alvaro por bypass.
+        Route::post('/sales/bill-appointment/{appointment}', [VentaController::class, 'facturarCita'])->middleware('role:recepcion,admin');
 
         Route::get('/historial-ventas', [VentaController::class, 'index']);
         Route::get('/ventas/{id}/ticket', [VentaController::class, 'ticket']);
