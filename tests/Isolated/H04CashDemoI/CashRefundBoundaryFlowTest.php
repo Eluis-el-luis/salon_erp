@@ -30,7 +30,7 @@ final class CashRefundBoundaryFlowTest extends TestCase
     {
         self::assertSame([], \PDO::getAvailableDrivers());
         $app = new Application(dirname(__DIR__, 3)); $app->instance('env', 'testing');
-        $app->instance('config', new Repository(['salon' => ['unit_inventory' => ['enabled' => true], 'cash_refund' => ['enabled' => true], 'inventory_fractional_v2' => false,
+        $app->instance('config', new Repository(['cuentas' => require dirname(__DIR__, 3).'/config/cuentas.php', 'salon' => ['unit_inventory' => ['enabled' => true], 'cash_refund' => ['enabled' => true], 'inventory_fractional_v2' => false,
             'shared_services' => ['enabled' => false, 'sql_verified' => false], 'seguridad' => ['roles_supervisor' => ['alvaro']]]]));
         Facade::clearResolvedInstances(); Facade::setFacadeApplication($app);
         $this->db = new UnitInventoryMemory;
