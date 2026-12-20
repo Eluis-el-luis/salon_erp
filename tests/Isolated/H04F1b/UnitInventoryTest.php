@@ -36,7 +36,7 @@ final class UnitInventoryTest extends TestCase
     {
         self::assertSame([], \PDO::getAvailableDrivers());
         $this->app = new Application(dirname(__DIR__, 3)); $this->app->instance('env', 'testing');
-        $this->app->instance('config', new Repository(['salon' => ['inventory_fractional_v2' => false, 'unit_inventory' => ['enabled' => true],
+        $this->app->instance('config', new Repository(['cuentas' => require dirname(__DIR__, 3).'/config/cuentas.php', 'salon' => ['inventory_fractional_v2' => false, 'unit_inventory' => ['enabled' => true],
             'shared_services' => ['enabled' => false, 'sql_verified' => false], 'seguridad' => ['roles_supervisor' => ['alvaro']]]]));
         Facade::clearResolvedInstances(); Facade::setFacadeApplication($this->app);
         $this->db = new UnitInventoryMemory;

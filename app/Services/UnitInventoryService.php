@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\ContabilidadException;
 use App\Models\{Articulo, AsientoContable, ComisionGenerada, CuentaContable, Lote, StockLedger, UnitStockAllocation, UnitStockMovement, Usuario, Venta};
-use App\Support\{InventoryDecimal as D, UnitInventoryMath as M};
+use App\Support\{Cuentas, InventoryDecimal as D, UnitInventoryMath as M};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{DB, Validator};
 
@@ -97,7 +97,7 @@ class UnitInventoryService
         $sale = $this->lockSale($sale); $states = $this->lockItems($sale);
         if (UnitStockMovement::where('sale_id', $sale->id)->lockForUpdate()->get()->isNotEmpty()
             || StockLedger::where('referencia_tipo', 'venta')->where('referencia_id', $sale->id)->lockForUpdate()->get()->isNotEmpty()) $this->reject('La venta ya tiene consumo; no se reconstruyen asignaciones.');
-        $account = CuentaContable::where('codigo', '1.1.4')->sharedLock()->firstOrFail();
+        $account = CuentaContable::where('codigo', Cuentas::codigo('inventario_mercaderia'))->sharedLock()->firstOrFail();
         $demand = [];
         foreach ($sale->detalles as $detail) $demand[$detail->item_id] = ($demand[$detail->item_id] ?? 0) + M::units($detail->getRawOriginal('quantity'));
         foreach ($demand as $id => $quantity) if ($quantity > $states[$id]['position']['units']) $this->reject('Existencias insuficientes para la venta completa.');
@@ -250,8 +250,8 @@ class UnitInventoryService
     private function originalJournals(Venta $sale, array $expected): array
     {
         $headers = AsientoContable::where('referencia_id', $sale->id)->whereIn('modulo_origen', ['ventas', 'inventario'])->orderBy('id')->lockForUpdate()->get();
-        $cost = CuentaContable::where('codigo', '5.1')->sharedLock()->firstOrFail();
-        $asset = CuentaContable::where('codigo', '1.1.4')->sharedLock()->firstOrFail();
+        $cost = CuentaContable::where('codigo', Cuentas::codigo('costo_mercaderia'))->sharedLock()->firstOrFail();
+        $asset = CuentaContable::where('codigo', Cuentas::codigo('inventario_mercaderia'))->sharedLock()->firstOrFail();
         if (array_keys($expected) !== [(int) $asset->id]) $this->reject('Clasificación histórica incompatible; no se sustituye la cuenta de origen.');
         $originals = []; $seenCost = false; $seenIncome = false;
         foreach ($headers as $header) {
