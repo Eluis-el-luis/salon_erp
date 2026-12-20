@@ -82,7 +82,7 @@
                                 ['url' => '/bancos', 'label' => 'Bancos y Conciliación', 'icon' => 'bank', 'roles' => ['admin', 'contador']],
                                 ['url' => '/mesa-cambio', 'label' => 'Mesa de Cambio', 'icon' => 'exchange', 'roles' => ['recepcion', 'contador', 'admin']],
                                 ['url' => '/caja-chica', 'label' => 'Caja Chica', 'icon' => 'wallet', 'roles' => ['recepcion', 'contador', 'admin']],
-                                ['url' => '/retiros', 'label' => 'Retiros del Propietario', 'icon' => 'user', 'roles' => ['admin', 'contador']],
+                                ['url' => '/retiros', 'label' => 'Retiros del Propietario', 'icon' => 'user', 'roles' => ['contador']],
                                 ['url' => '/contabilidad', 'label' => 'Registro de Gastos', 'icon' => 'banknote', 'roles' => ['alvaro', 'contador']],
                                 ['sep' => true],
                                 ['url' => '/adelantos', 'label' => 'Cuentas por Cobrar', 'icon' => 'handshake', 'roles' => ['recepcion', 'contador', 'admin']],

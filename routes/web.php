@@ -190,8 +190,9 @@ Route::middleware(['auth'])->group(function () {
     //    asientos manuales y periodos/cierre fiscal): EXCLUSIVA de 'alvaro'
     //    y del 'contador' (auditoría financiera). El administrador recibe 403
     //    si intenta acceder por URL directa.
-    //  - REPORTES, BANCOS, CxP Y RETIROS: 'admin' y 'contador' (operación
-    //    financiera diaria); 'alvaro' entra por bypass global.
+    //  - REPORTES, BANCOS Y CxP: 'admin' y 'contador' (operación financiera
+    //    diaria); 'alvaro' entra por bypass global. Los RETIROS del propietario
+    //    van aparte (alvaro y contador, D1).
     Route::middleware(['role:admin,contador'])->group(function () {
 
         // Reportes Financieros
@@ -210,7 +211,11 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/bancos/{cuenta_bancaria}/libro', [BancoController::class, 'libro'])->name('bancos.libro');
         Route::get('/bancos/{cuenta_bancaria}/conciliacion', [BancoController::class, 'conciliacion'])->name('bancos.conciliacion');
         Route::post('/bancos/{cuenta_bancaria}/conciliacion', [BancoController::class, 'guardarConciliacion'])->name('bancos.conciliar');
+    });
 
+    // RETIROS DEL PROPIETARIO (D1): solo 'alvaro' (bypass) y 'contador'.
+    // 'admin' recibe 403 aunque conserve reportes, bancos y CxP.
+    Route::middleware(['role:alvaro,contador'])->group(function () {
         Route::get('/retiros', [RetiroController::class, 'index']);
         Route::post('/retiros', [RetiroController::class, 'store']);
     });
