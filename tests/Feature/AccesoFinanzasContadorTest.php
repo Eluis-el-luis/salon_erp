@@ -16,6 +16,8 @@ use Tests\TestCase;
  *  - 'alvaro' (Propietario): bypass global a TODO, incluida contabilidad.
  *  - 'contador' (Auditoría financiera): acceso completo al bloque financiero
  *    (contabilidad, catálogo, asientos, periodos, bancos, CxP, retiros, reportes).
+ *    D4: además LEE nómina e inventario (solo lectura; ver Permisos/ContadorSoloLecturaTest).
+ *    Sin RRHH, proveedores, respaldos ni servicios (403).
  *  - 'admin' (Administrador operativo): gestión operativa (inventario, RRHH, caja,
  *    proveedores, servicios, respaldos). NO accede a contabilidad (diario, mayor,
  *    resultados, balance, catálogo, asientos, periodos, cierre fiscal) ni a los
@@ -124,11 +126,15 @@ class AccesoFinanzasContadorTest extends TestCase
         $this->assertSame(1, DB::table('asientos_contables')->where('modulo_origen', 'gastos')->count());
     }
 
+    /** Rutas sin acceso del contador: RRHH, proveedores, respaldos y servicios (nómina e inventario: ver D4 abajo). */
     public function test_el_contador_no_accede_a_operaciones_no_financieras(): void
     {
         $this->actingAs($this->contador);
 
-        foreach (['/empleados', '/nomina', '/inventario', '/proveedores', '/backups', '/servicios'] as $ruta) {
+        // D4 (A5): /nomina e /inventario salieron de esta lista porque el contador ahora los LEE
+        // (solo lectura); su 403 en nomina/wizard, captura y escritura, y el acceso de lectura quedan
+        // cubiertos en Permisos/ContadorSoloLecturaTest. /empleados sigue sin acceso (RRHH).
+        foreach (['/empleados', '/proveedores', '/backups', '/servicios'] as $ruta) {
             $this->get($ruta)->assertStatus(403, "El contador NO debió entrar a {$ruta}");
         }
     }

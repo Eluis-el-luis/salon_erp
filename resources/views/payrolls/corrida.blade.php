@@ -74,8 +74,8 @@
         </div>
     </div>
 
-    {{-- Anulación --}}
-    @if($corrida->estado === 'contabilizada')
+    {{-- Anulación (D4: el contador solo lee la corrida; anular es de admin, alvaro por bypass) --}}
+    @if($corrida->estado === 'contabilizada' && in_array(auth()->user()->role, ['alvaro', 'admin'], true))
         <div class="card p-6 border-red-200" x-data="{ abierto: false }">
             <h3 class="font-black text-red-700">Zona de Reversión</h3>
             <p class="text-sm text-gray-600 mt-1">La anulación genera asientos espejo <code class="bg-gray-100 px-1 rounded">REV-*</code>, reabre comisiones, devuelve propinas a custodia y revierte cuotas amortizadas. El historial jamás se borra.</p>

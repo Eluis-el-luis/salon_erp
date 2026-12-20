@@ -1,18 +1,24 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    // D4: el contador solo lee el inventario; alta, edición y baja son de admin (alvaro por bypass).
+    $puedeEscribir = in_array(auth()->user()->role, ['alvaro', 'admin'], true);
+@endphp
 <!-- Contenedor principal de Alpine.js -->
 <div x-data="inventoryManager()" class="space-y-6 max-w-7xl mx-auto">
-    
+
     <!-- Encabezado -->
     <div class="flex justify-between items-center mb-6">
         <div>
             <h2 class="page-title">Control de Inventario</h2>
             <p class="text-sm text-gray-500 mt-1">Gestión detallada de productos, existencias y ubicaciones.</p>
         </div>
+        @if($puedeEscribir)
         <button @click="openCreateModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-lg shadow transition ease-in-out duration-150">
             + Nuevo Producto
         </button>
+        @endif
     </div>
 
     @if(!empty($soloCriticos))
@@ -36,7 +42,9 @@
                         <th scope="col" class="px-6 py-3 text-left text-xs font-black text-gray-500 uppercase tracking-wider">Producto y Clasificación</th>
                         <th scope="col" class="px-6 py-3 text-right text-xs font-black text-gray-500 uppercase tracking-wider">Precio (C$ / USD)</th>
                         <th scope="col" class="px-6 py-3 text-center text-xs font-black text-gray-500 uppercase tracking-wider">Nivel de Stock</th>
+                        @if($puedeEscribir)
                         <th scope="col" class="px-6 py-3 text-center text-xs font-black text-gray-500 uppercase tracking-wider">Acciones</th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 bg-white">
@@ -87,14 +95,16 @@
                         </td>
 
                         <!-- Acciones conectadas a Alpine -->
+                        @if($puedeEscribir)
                         <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
                             <button @click="editProduct({{ $articulo }})" class="text-blue-600 hover:text-blue-900 mr-3 font-bold transition duration-150">Editar</button>
                             <button @click="deleteProduct({{ $articulo->id }})" class="text-red-600 hover:text-red-900 font-bold transition duration-150">Eliminar</button>
                         </td>
+                        @endif
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="px-6 py-10 text-center text-gray-500 text-sm">
+                        <td colspan="{{ $puedeEscribir ? 5 : 4 }}" class="px-6 py-10 text-center text-gray-500 text-sm">
                             No hay productos registrados en el inventario.
                         </td>
                     </tr>
@@ -104,6 +114,7 @@
         </div>
     </div>
 
+    @if($puedeEscribir)
     <!-- MODAL DE NUEVO PRODUCTO (Tu código de modal se mantiene exactamente igual aquí) -->
     <div x-show="openModal" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
@@ -215,6 +226,7 @@
             </div>
         </div>
     </div>
+    @endif
 </div>
 
 <!-- Script de Alpine.js (Exactamente como lo tenías) -->

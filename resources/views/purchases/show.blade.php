@@ -1,15 +1,21 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    // D4: el contador solo lee la compra; no anula ni entra a proveedores (sin enlaces a /proveedores).
+    $puedeEscribir = in_array(auth()->user()->role, ['alvaro', 'admin'], true);
+@endphp
 <div x-data="{ anularModal: false }" class="max-w-6xl mx-auto space-y-6">
 
     <!-- Encabezado -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <div class="flex items-center gap-3">
+                @if($puedeEscribir)
                 <a href="{{ $factura->proveedor ? route('proveedores.show', $factura->proveedor->id) : url('/proveedores') }}" class="text-gray-400 hover:text-gray-600 transition" title="Volver al proveedor">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                 </a>
+                @endif
                 <h2 class="page-title">
                     Compra {{ $factura->numero_documento ?? ('DOC-' . str_pad($factura->id, 5, '0', STR_PAD_LEFT)) }}
                 </h2>
@@ -20,12 +26,17 @@
                 @endif
             </div>
             <p class="page-subtitle ml-9">
-                Proveedor: <a href="{{ route('proveedores.show', $factura->provider_id) }}" class="text-emerald-600 font-bold hover:underline">{{ $factura->proveedor->name ?? '—' }}</a>
+                Proveedor:
+                @if($puedeEscribir)
+                    <a href="{{ route('proveedores.show', $factura->provider_id) }}" class="text-emerald-600 font-bold hover:underline">{{ $factura->proveedor->name ?? '—' }}</a>
+                @else
+                    <span class="font-bold text-gray-700">{{ $factura->proveedor->name ?? '—' }}</span>
+                @endif
                 · Fecha: {{ $factura->fecha_factura->format('d/m/Y') }}
                 · {{ $factura->condicion_pago === 'credito' ? 'A crédito' : 'Contado (' . ($factura->metodo_pago_contado ?? '—') . ')' }}
             </p>
         </div>
-        @if($factura->estado !== 'anulada')
+        @if($factura->estado !== 'anulada' && $puedeEscribir)
             <button @click="anularModal = true" class="btn btn-danger">Anular Compra</button>
         @endif
     </div>
@@ -136,6 +147,7 @@
         </div>
     </div>
 
+    @if($puedeEscribir)
     <!-- Modal de anulación (solo admin: la ruta está protegida) -->
     <div x-show="anularModal" style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-gray-900 bg-opacity-75">
         <div class="relative bg-white rounded-xl shadow-2xl max-w-md w-full p-6" @click.outside="anularModal = false">
@@ -157,5 +169,6 @@
             </form>
         </div>
     </div>
+    @endif
 </div>
 @endsection

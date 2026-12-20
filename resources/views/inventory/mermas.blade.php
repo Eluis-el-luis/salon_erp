@@ -1,6 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    // D4: el contador solo lee el historial de mermas; registrar una merma es de admin (alvaro por bypass).
+    $puedeEscribir = in_array(auth()->user()->role, ['alvaro', 'admin'], true);
+@endphp
 <div x-data="{ tipo: 'unidad' }" class="max-w-6xl mx-auto space-y-6">
 
     <div class="card p-6">
@@ -18,6 +22,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
+        @if($puedeEscribir)
         <!-- Formulario -->
         <div class="card p-6 h-fit">
             <h3 class="text-lg font-bold text-gray-800 mb-4">Registrar Merma</h3>
@@ -74,9 +79,10 @@
                 </button>
             </form>
         </div>
+        @endif
 
         <!-- Historial -->
-        <div class="card overflow-hidden lg:col-span-2">
+        <div class="card overflow-hidden {{ $puedeEscribir ? 'lg:col-span-2' : 'lg:col-span-3' }}">
             <div class="card-header bg-gray-50">
                 <h3 class="text-lg font-bold text-gray-900">Historial de Mermas</h3>
             </div>

@@ -103,7 +103,8 @@ class PanelController extends Controller
             'ultimasVentas' => $ultimasVentas,
             'puedeFinanzas' => in_array($rol, ['alvaro', 'contador']),
             'puedeCaja' => in_array($rol, ['alvaro', 'admin', 'recepcion', 'contador']),
-            'puedeInventario' => in_array($rol, ['alvaro', 'admin']),
+            // D4: el contador ya lee el inventario, así que el drill-down de stock crítico le sirve.
+            'puedeInventario' => in_array($rol, ['alvaro', 'admin', 'contador']),
             'puedeEditarMeta' => in_array($rol, ['alvaro', 'admin']),
             'puedeAprobar' => $puedeAprobar,
             'pendientesAprobacion' => $pendientesAprobacion,

@@ -11,8 +11,9 @@ use Tests\TestCase;
 /**
  * S4 (SEG-04): quién puede marcar la asistencia de quién.
  *  - alvaro, admin y recepcion marcan a cualquier empleado ACTIVO.
- *  - cualquier otro rol (estilista, contador) solo la propia: el user_id del
- *    formulario se ignora y se toma el del usuario autenticado.
+ *  - cualquier otro rol con acceso (estilista) solo la propia: el user_id del
+ *    formulario se ignora y se toma el del usuario autenticado. El contador no
+ *    tiene asistencia (D4: 403).
  *  - el destino debe existir y estar activo; se registra quién marcó.
  */
 class AsistenciaPropiaTest extends TestCase
@@ -49,7 +50,9 @@ class AsistenciaPropiaTest extends TestCase
     /** @return array<string, array{string}> */
     public static function rolesSoloPropios(): array
     {
-        return ['estilista' => ['estilista'], 'contador' => ['contador']];
+        // D4 (A5): el contador ya no tiene /asistencia (403, ver Permisos/ContadorSoloLecturaTest);
+        // el estilista es el rol que marca solo la propia.
+        return ['estilista' => ['estilista']];
     }
 
     /** @return array<string, array{string}> */

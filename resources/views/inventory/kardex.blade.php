@@ -45,7 +45,8 @@
         @endif
 
         <!-- Estado de apertura -->
-        @if($requiereApertura)
+        {{-- D4: fijar el saldo de apertura es una escritura; el contador solo lee el kárdex. --}}
+        @if($requiereApertura && in_array(auth()->user()->role, ['alvaro', 'admin'], true))
             <div class="bg-amber-50 border border-amber-300 rounded-xl p-5">
                 <h3 class="font-bold text-amber-800 mb-1">Este producto tiene stock físico previo al Kárdex corporativo</h3>
                 <p class="text-sm text-amber-700 mb-3">Registra el saldo de apertura para fijar la posición inicial en el libro (registro real y auditable; los movimientos anteriores no se reconstruyen).</p>

@@ -67,10 +67,11 @@
                                 ['url' => '/servicios', 'label' => 'Servicios', 'icon' => 'scissors', 'roles' => ['admin']],
                                 ['url' => '/formulas', 'label' => 'Fórmulas / Recetas', 'icon' => 'flask', 'roles' => ['admin']],
                                 ['sep' => true],
-                                ['url' => '/inventario', 'label' => 'Inventario', 'icon' => 'box', 'roles' => ['admin']],
-                                ['url' => '/inventario/kardex', 'label' => 'Kárdex Inmutable', 'icon' => 'chart', 'roles' => ['admin']],
+                                // D4: el contador solo LEE inventario, kárdex y mermas (no captura mercadería ni proveedores)
+                                ['url' => '/inventario', 'label' => 'Inventario', 'icon' => 'box', 'roles' => ['admin', 'contador']],
+                                ['url' => '/inventario/kardex', 'label' => 'Kárdex Inmutable', 'icon' => 'chart', 'roles' => ['admin', 'contador']],
                                 ['url' => '/inventario/comprar', 'label' => 'Ingreso de Mercadería', 'icon' => 'cart', 'roles' => ['admin']],
-                                ['url' => '/mermas', 'label' => 'Mermas y Ajustes', 'icon' => 'trash', 'roles' => ['admin']],
+                                ['url' => '/mermas', 'label' => 'Mermas y Ajustes', 'icon' => 'trash', 'roles' => ['admin', 'contador']],
                                 ['url' => '/proveedores', 'label' => 'Proveedores', 'icon' => 'truck', 'roles' => ['admin']],
                                 ['sep' => true],
                                 ['url' => '/backups', 'label' => 'Respaldos', 'icon' => 'save', 'roles' => ['admin']],
@@ -103,12 +104,14 @@
                                 ['url' => '/rrhh', 'label' => 'Dashboard RRHH', 'icon' => 'chart', 'roles' => ['admin']],
                                 ['url' => '/empleados', 'label' => 'Colaboradores', 'icon' => 'users', 'roles' => ['admin']],
                                 ['url' => '/rrhh/turnos', 'label' => 'Turnos', 'icon' => 'clock', 'roles' => ['admin']],
-                                ['url' => '/asistencia', 'label' => 'Asistencia', 'icon' => 'clock'],
+                                // D4: asistencia para alvaro, admin, recepcion y estilista (el contador no tiene RRHH)
+                                ['url' => '/asistencia', 'label' => 'Asistencia', 'icon' => 'clock', 'roles' => ['admin', 'recepcion', 'estilista']],
                                 ['url' => '/ausencias', 'label' => 'Ausencias y Permisos', 'icon' => 'calendar', 'roles' => ['admin']],
                                 ['url' => '/rrhh/propinas', 'label' => 'Propinas', 'icon' => 'banknote', 'roles' => ['admin']],
                                 ['sep' => true],
-                                ['url' => '/nomina', 'label' => 'Nómina (Corridas)', 'icon' => 'banknote', 'roles' => ['admin']],
-                                ['url' => '/nomina/estructuras', 'label' => 'Estructuras Salariales', 'icon' => 'book', 'roles' => ['admin']],
+                                // D4: el contador solo lee la nómina (corridas y estructuras), sin wizard
+                                ['url' => '/nomina', 'label' => 'Nómina (Corridas)', 'icon' => 'banknote', 'roles' => ['admin', 'contador']],
+                                ['url' => '/nomina/estructuras', 'label' => 'Estructuras Salariales', 'icon' => 'book', 'roles' => ['admin', 'contador']],
                             ],
                         ];
 

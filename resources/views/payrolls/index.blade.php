@@ -1,6 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    // D4: el contador solo lee la nómina; el wizard y la creación de estructuras son de admin (alvaro por bypass).
+    $puedeEscribir = in_array(auth()->user()->role, ['alvaro', 'admin'], true);
+@endphp
 <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -8,7 +12,9 @@
             <p class="page-subtitle">Corridas de nómina con estructuras salariales, colillas auditables y asientos contables por colaborador.</p>
         </div>
         <div class="flex gap-2">
+            @if($puedeEscribir)
             <a href="/nomina/wizard" class="btn btn-primary">⚡ Nueva Corrida (Wizard)</a>
+            @endif
             <a href="/nomina/estructuras" class="btn btn-secondary">Estructuras Salariales</a>
         </div>
     </div>
@@ -65,7 +71,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="8" class="px-6 py-10 text-center text-sm text-gray-500">Aún no hay corridas. Use el wizard para procesar la primera.</td></tr>
+                        <tr><td colspan="8" class="px-6 py-10 text-center text-sm text-gray-500">Aún no hay corridas.@if($puedeEscribir) Use el wizard para procesar la primera.@endif</td></tr>
                     @endforelse
                 </tbody>
             </table>

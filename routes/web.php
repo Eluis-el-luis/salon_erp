@@ -118,8 +118,11 @@ Route::middleware(['auth'])->group(function () {
     // Agenda (D2): lectura para alvaro, admin, recepcion y estilista; contador sin acceso.
     Route::get('/agenda', [CitaController::class, 'agenda'])->middleware('role:alvaro,admin,recepcion,estilista');
 
-    Route::get('/asistencia', [AsistenciaController::class, 'index']);
-    Route::post('/asistencia', [AsistenciaController::class, 'store']);
+    // Asistencia (D4): alvaro, admin, recepcion y estilista; el contador no tiene RRHH.
+    Route::middleware('role:alvaro,admin,recepcion,estilista')->group(function () {
+        Route::get('/asistencia', [AsistenciaController::class, 'index']);
+        Route::post('/asistencia', [AsistenciaController::class, 'store']);
+    });
 
     // Notificaciones (API para campanita en navbar - todos los roles autenticados)
     Route::prefix('notificaciones/api')->name('notificaciones.api.')->group(function () {
@@ -308,6 +311,32 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // -------------------------------------------------------------
+    // NIVEL 3b: LECTURA DE NÓMINA E INVENTARIO (D4) - admin y contador
+    // -------------------------------------------------------------
+    // El contador es de SOLO LECTURA en nómina e inventario (kárdex, alertas de
+    // caducidad, mermas y detalle de compras); no entra a proveedores, a
+    // /nomina/wizard ni a RRHH. Todo lo que escribe y las pantallas de captura
+    // siguen en el grupo role:admin de abajo. Álvaro entra por bypass.
+    Route::middleware(['role:admin,contador'])->group(function () {
+        Route::get('/nomina', [NominaController::class, 'index']);
+        Route::get('/nomina/estructuras', [NominaController::class, 'estructuras']);
+        Route::get('/nomina/corrida/{id}', [NominaController::class, 'corrida']);
+        Route::get('/nomina/colilla/{id}', [NominaController::class, 'colilla']);
+        // Colilla de planillas legacy (pre-HRMS), solo lectura
+        Route::get('/nomina/legacy/{id}/ticket', [NominaController::class, 'ticketLegacy']);
+
+        Route::get('/inventario', [InventarioController::class, 'index']);
+        Route::get('/inventario/kardex', [InventarioController::class, 'kardex']);
+        Route::get('/inventario/kardex/excel', [InventarioController::class, 'kardexExcel'])->name('inventario.kardex.excel');
+        Route::get('/inventario/kardex/pdf', [InventarioController::class, 'kardexPdf'])->name('inventario.kardex.pdf');
+        Route::get('/inventario/alertas-caducidad', [InventarioController::class, 'alertasCaducidad'])->name('inventario.alertas.caducidad');
+        Route::get('/mermas', [MermaController::class, 'index']);
+
+        // Factura de compra: detalle auditable (la anulación sigue solo admin)
+        Route::get('/compras/{id}', [FacturaCompraController::class, 'show'])->name('compras.show');
+    });
+
+    // -------------------------------------------------------------
     // NIVEL 4: GESTIÓN DEL NEGOCIO (Administrador; Álvaro entra por bypass)
     // -------------------------------------------------------------
     // Operaciones críticas del negocio que ningún otro empleado debe ver:
@@ -337,37 +366,26 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/ausencias/{id}/rechazar', [AusenciaController::class, 'rechazar']);
         Route::post('/ausencias/{id}/cancelar', [AusenciaController::class, 'cancelar']);
 
-        // Nómina: wizard con previsualización, corridas, colillas y estructuras
-        Route::get('/nomina', [NominaController::class, 'index']);
+        // Nómina: wizard con previsualización, corridas y estructuras (D4: las lecturas
+        // de nómina están en el grupo de solo lectura de más abajo; aquí, captura y escritura)
         Route::get('/nomina/wizard', [NominaController::class, 'wizard']);
         Route::post('/nomina/previsualizar', [NominaController::class, 'previsualizar']);
         Route::post('/nomina/procesar', [NominaController::class, 'procesar']);
-        Route::get('/nomina/estructuras', [NominaController::class, 'estructuras']);
         Route::post('/nomina/estructuras', [NominaController::class, 'estructurasStore']);
         Route::post('/nomina/estructuras/{id}/toggle', [NominaController::class, 'estructurasToggle']);
-        Route::get('/nomina/corrida/{id}', [NominaController::class, 'corrida']);
         Route::post('/nomina/corrida/{id}/anular', [NominaController::class, 'anular']);
-        Route::get('/nomina/colilla/{id}', [NominaController::class, 'colilla']);
-        // Colilla de planillas legacy (pre-HRMS), solo lectura
-        Route::get('/nomina/legacy/{id}/ticket', [NominaController::class, 'ticketLegacy']);
 
-        // Control de Inventario y Proveedores
-        Route::get('/inventario', [InventarioController::class, 'index']);
+        // Control de Inventario y Proveedores (D4: las lecturas de inventario, kárdex,
+        // mermas y compras están en el grupo de solo lectura; aquí, captura y escritura)
         Route::post('/inventario', [InventarioController::class, 'store']);
         Route::put('/inventario/{id}', [InventarioController::class, 'update']);
         Route::delete('/inventario/{id}', [InventarioController::class, 'destroy']);
         Route::get('/inventario/comprar', [InventarioController::class, 'createCompra']);
         Route::post('/inventario/comprar', [InventarioController::class, 'registrarCompra']);
-        Route::get('/mermas', [MermaController::class, 'index']);
         Route::post('/mermas', [MermaController::class, 'store']);
-        Route::get('/inventario/kardex', [InventarioController::class, 'kardex']);
-        Route::get('/inventario/kardex/excel', [InventarioController::class, 'kardexExcel'])->name('inventario.kardex.excel');
-        Route::get('/inventario/kardex/pdf', [InventarioController::class, 'kardexPdf'])->name('inventario.kardex.pdf');
         Route::post('/inventario/kardex/apertura', [InventarioController::class, 'registrarApertura'])->name('inventario.kardex.apertura');
-        Route::get('/inventario/alertas-caducidad', [InventarioController::class, 'alertasCaducidad'])->name('inventario.alertas.caducidad');
 
-        // Facturas de compra: detalle auditable y anulación con reversión
-        Route::get('/compras/{id}', [FacturaCompraController::class, 'show'])->name('compras.show');
+        // Anulación de facturas de compra con reversión
         Route::post('/compras/{id}/anular', [FacturaCompraController::class, 'anular'])->name('compras.anular');
 
         Route::get('/proveedores', [ProveedorController::class, 'index']);

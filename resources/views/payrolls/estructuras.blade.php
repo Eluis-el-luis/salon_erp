@@ -1,6 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    // D4: el contador solo lee las estructuras; crearlas o activarlas es de admin (alvaro por bypass).
+    $puedeEscribir = in_array(auth()->user()->role, ['alvaro', 'admin'], true);
+@endphp
 <div class="space-y-6">
     <div>
         <h2 class="page-title">Estructuras Salariales</h2>
@@ -16,6 +20,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
+        @if($puedeEscribir)
         {{-- Nueva estructura --}}
         <div class="card p-6" x-data="editorEstructura()">
             <h3 class="font-black text-gray-800 border-b pb-2 mb-4">Nueva Estructura</h3>
@@ -63,9 +68,10 @@
                 <button type="submit" class="btn btn-primary w-full mt-4">Guardar Estructura</button>
             </form>
         </div>
+        @endif
 
         {{-- Listado --}}
-        <div class="lg:col-span-2 space-y-4">
+        <div class="{{ $puedeEscribir ? 'lg:col-span-2' : 'lg:col-span-3' }} space-y-4">
             @forelse($estructuras as $estructura)
                 <div class="card overflow-hidden">
                     <div class="card-header flex flex-wrap items-center justify-between gap-2">
@@ -73,12 +79,18 @@
                             <h3 class="font-black text-gray-800">{{ $estructura->nombre }}</h3>
                             <p class="text-xs text-gray-500">{{ $estructura->empleados->count() }} colaborador(es) asignado(s)</p>
                         </div>
+                        @if($puedeEscribir)
                         <form action="/nomina/estructuras/{{ $estructura->id }}/toggle" method="POST">
                             @csrf
                             <button type="submit" class="px-3 py-1.5 text-[11px] font-black rounded-full {{ $estructura->activa ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500' }}">
                                 {{ $estructura->activa ? 'ACTIVA' : 'INACTIVA' }} · cambiar
                             </button>
                         </form>
+                        @else
+                        <span class="px-3 py-1.5 text-[11px] font-black rounded-full {{ $estructura->activa ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500' }}">
+                            {{ $estructura->activa ? 'ACTIVA' : 'INACTIVA' }}
+                        </span>
+                        @endif
                     </div>
                     <div class="overflow-x-auto">
                         <table class="min-w-full text-xs">
@@ -117,6 +129,7 @@
     </div>
 </div>
 
+@if($puedeEscribir)
 <script>
 function editorEstructura() {
     return {
@@ -145,4 +158,5 @@ function editorEstructura() {
     };
 }
 </script>
+@endif
 @endsection
