@@ -4,12 +4,31 @@ namespace Tests\Unit;
 
 use App\Exceptions\ContabilidadException;
 use App\Services\ConciliacionNomina as C;
+use Illuminate\Config\Repository;
+use Illuminate\Container\Container;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/** Contrato económico puro, sin Laravel, modelos, PDO ni configuración empresarial. */
+/**
+ * Contrato económico puro, sin Laravel, modelos ni PDO. Solo necesita el mapa
+ * clave→código de config/cuentas.php (ConciliacionNomina lo resuelve con Cuentas::codigo),
+ * que se carga en un contenedor mínimo.
+ */
 final class ConciliacionNominaTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $app = new Container; Container::setInstance($app);
+        $app->instance('config', new Repository(['cuentas' => require dirname(__DIR__, 2).'/config/cuentas.php']));
+    }
+
+    protected function tearDown(): void
+    {
+        Container::setInstance(null);
+        parent::tearDown();
+    }
+
     private static function line(string $codigo, string $monto = '100.00'): array
     {
         [$tipo, $fuente] = match ($codigo) {

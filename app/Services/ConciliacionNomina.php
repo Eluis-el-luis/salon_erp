@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\ContabilidadException;
+use App\Support\Cuentas;
 use App\Support\InventoryDecimal as D;
 
 /** Contrato del asiento HRMS vigente. No autoriza clasificaciones salariales nuevas. */
@@ -101,9 +102,14 @@ final class ConciliacionNomina
     public static function asientoEsperado(array $r): array
     {
         return array_filter([
-            '6.7' => [$r['sueldos'], 0], '5.3' => [$r['comisiones'], 0], '2.1.6' => [$r['propinas'], 0],
-            '1.1.6' => [0, $r['adelantos']], '2.1.5' => [0, $r['retenciones']],
-            '1.1.1.3' => [0, $r['propinas']], '1.1.1' => [$r['absorcion'], 0], 'fondo' => [0, $r['fondo']],
+            Cuentas::codigo('gasto_sueldos') => [$r['sueldos'], 0],
+            Cuentas::codigo('gasto_comisiones') => [$r['comisiones'], 0],
+            Cuentas::codigo('propinas_por_pagar') => [$r['propinas'], 0],
+            Cuentas::codigo('anticipos_empleados') => [0, $r['adelantos']],
+            Cuentas::codigo('retenciones_por_pagar') => [0, $r['retenciones']],
+            Cuentas::codigo('caja_propinas_custodia') => [0, $r['propinas']],
+            Cuentas::codigo('caja') => [$r['absorcion'], 0],
+            'fondo' => [0, $r['fondo']],
         ], fn ($par) => $par !== [0, 0]);
     }
 
