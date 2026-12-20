@@ -19,7 +19,7 @@ final class MirrorTest extends TestCase
     protected function setUp():void
     {
         self::assertSame([],\PDO::getAvailableDrivers());
-        $app=new Application(dirname(__DIR__,3));$this->db=new UnitInventoryMemory;
+        $app=new Application(dirname(__DIR__,3));$app->instance('config',new \Illuminate\Config\Repository(['cuentas'=>require dirname(__DIR__,3).'/config/cuentas.php']));$this->db=new UnitInventoryMemory;
         $resolver=new class(['isolated'=>$this->db]) extends ConnectionResolver{public function __call($m,$a){return$this->connection()->$m(...$a);}};
         $resolver->setDefaultConnection('isolated');$app->instance('db',$resolver);
         $auth=\Mockery::mock(\Illuminate\Contracts\Auth\Factory::class);$auth->shouldReceive('id')->andReturn(7);$app->instance('auth',$auth);
