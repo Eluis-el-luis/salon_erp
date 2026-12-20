@@ -21,7 +21,7 @@ ERP completo en Laravel para un salón de belleza. Está casi terminado: la tare
 
 1. `docs/`: estado actual (cambios, mejoras, pendientes). Leer solo lo que la tarea necesite, empezando por el índice.
 2. El código y las migraciones reales.
-3. `AGENTS.md`. Puede estar desactualizado: por ejemplo, dice que `tests/` solo tiene ejemplos, pero ya existen pruebas reales. Verificar antes de afirmar qué está cubierto.
+3. `AGENTS.md` (reglas esenciales) y, para el detalle, `docs/ARQUITECTURA.md` y `docs/REGLAS-FINANCIERAS.md`. Pueden quedar desactualizados frente al código; verificar antes de afirmar qué está cubierto.
 
 ## Restricciones duras
 
@@ -42,7 +42,7 @@ ERP completo en Laravel para un salón de belleza. Está casi terminado: la tare
 
 ## Herramientas
 
-- La sección 9 de AGENTS.md prohíbe `grep`, `cat`, etc. porque fue escrita para otro agente. Aquí usar las herramientas propias de lectura y búsqueda de Claude Code, y PowerShell para comandos.
+- Para leer y buscar código usar las herramientas propias de Claude Code (Read, Grep, Glob), y PowerShell para comandos.
 - Si `php` o `composer` no se reconocen, avisar: probablemente falta el PATH de Laragon.
 - Windows: no editar archivos con python ni heredocs en la shell (se cuelgan); usar la herramienta Edit. Los comandos largos, siempre con timeout.
 
