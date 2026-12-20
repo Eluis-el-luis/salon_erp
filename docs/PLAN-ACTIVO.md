@@ -119,39 +119,39 @@ Origen: análisis de las 11 migraciones pendientes en `salon_erp` (2026-12-19, s
 - La alcanzabilidad de la rama de FIN-05 no se comprobó.
 - El estado actual de la base de la demo: solo se conoce por los documentos de DEMO-05 (8-dic-2026); no se consultó.
 - La causa de los 235 fallos del baseline y si `H04F1c/CashRefundTest` ya fallaba en `e7f3e06`.
-- Fase A: la comparación de las clases `RefreshDatabase` y de concurrencia contra el baseline se corre aparte, con la bandera (se registrará en un commit posterior).
+- Fase A: la comparación contra el baseline ya se corrió el 2026-12-20, incluidas las clases `RefreshDatabase` y de concurrencia con la bandera (ver "Comparación de la fase A contra el baseline"). No se corrieron las demás clases `RefreshDatabase` de la suite (`VentaCicloVidaTest`, `NominaCorridaTest`, `DashboardGerencialTest`, `CadenaSuministroApTest`, `BancosMesaCambioTest`...): se revisaron por lectura y ninguna usa `contador` ni las rutas cuyo permiso cambió, pero no se ejecutaron tras los cambios.
 - Fase A: no se verificó nada en navegador (menús, vistas de solo lectura, responsive).
 - Fase A: las páginas que dan 500 en `salon_erp_test` (por ejemplo `/bancos`, por falta de la moneda NIO sembrada) solo se probaron en autorización (403 frente a no 403), no en contenido.
 - Lista completa de lo no verificado de la auditoría: `AUDITORIA-HALLAZGOS.md`, sección "No verificado".
 
 ## Comparación de la fase A contra el baseline
 
-Baseline medido el 2026-12-20 **antes de editar** (clases afectadas por la fase A). La columna "Después" se completará en un commit posterior; hasta entonces no hay comparación.
+Baseline medido el 2026-12-20 **antes de editar** (clases afectadas por la fase A). La columna "Después" se midió el 2026-12-20 al cerrar la fase A (commit `8461082` más la documentación de A9): ningún fallo nuevo frente al baseline; los cambios de conteo se explican abajo.
 
 Sin bandera (`DatabaseTransactions`):
 
 | Clase | Antes (baseline) | Después |
 |---|---|---|
-| `AgendaStateControlsTest` | 1/1 | pendiente de correr |
-| `AppointmentEditingTest` | 21/21 | pendiente de correr |
-| `AsistenciaPropiaTest` | 11/11 | pendiente de correr |
-| `PanelApiRolesTest` | 7/7 | pendiente de correr |
-| `EmpleadoEscaladaRolTest` | 8/8 | pendiente de correr |
-| `HistoricalInventoryReturnTest` | 26/26 | pendiente de correr |
-| `CatalogInventoryProtectionTest` | 21/21 | pendiente de correr |
-| `ApiAgendaAccessReviewTest` | 8/8 | pendiente de correr |
-| `SaleCancellationEvidenceTest` | 8/11: 3 rojos (`test_paid_service_without_bom_needs_no_stock_return`, `test_credit_sale_has_applied_stock_without_payments`, `test_approved_sale_reverses_once_and_keeps_fractional_algorithm`) | pendiente de correr |
+| `AgendaStateControlsTest` | 1/1 | 1/1 (el actor pasó de estilista a recepción: el estilista ya no ve los botones de estado; las 9 aserciones se conservan) |
+| `AppointmentEditingTest` | 21/21 | 21/21 |
+| `AsistenciaPropiaTest` | 11/11 | 10/10 (se retiró el caso `contador` del proveedor: ahora recibe 403 y lo cubre `ContadorSoloLecturaTest`) |
+| `PanelApiRolesTest` | 7/7 | 7/7 |
+| `EmpleadoEscaladaRolTest` | 8/8 | 8/8 |
+| `HistoricalInventoryReturnTest` | 26/26 | 26/26 |
+| `CatalogInventoryProtectionTest` | 21/21 | 21/21 |
+| `ApiAgendaAccessReviewTest` | 8/8 | 11/11 (3 pruebas nuevas de rutas por rol: agenda y clientes) |
+| `SaleCancellationEvidenceTest` | 8/11: 3 rojos (`test_paid_service_without_bom_needs_no_stock_return`, `test_credit_sale_has_applied_stock_without_payments`, `test_approved_sale_reverses_once_and_keeps_fractional_algorithm`) | 8/11, los mismos 3 rojos por nombre y mensaje ("Session is missing expected key [success]") |
 
 Con bandera (`RefreshDatabase` o concurrencia):
 
 | Clase | Antes (baseline) | Después |
 |---|---|---|
-| `ApiAgendaSecurityTest` | 8/8 | pendiente de correr |
-| `AgendaNavigationTest` | 4/4 | pendiente de correr |
-| `AppointmentConcurrencyTest` | 2/2 | pendiente de correr |
-| `AppointmentEditingConcurrencyTest` | 3/3 | pendiente de correr |
-| `AdminClientesServiciosTest` | 9/12: 3 rojos de consumo/fórmula | pendiente de correr |
-| `AccesoFinanzasContadorTest` | 7/14: 1 fallo (`test_recepcion_mantiene_sus_rutas_de_caja`) y 6 errores `Attempt to read property "id" on null` en los tests del filtro de resultados | pendiente de correr |
+| `ApiAgendaSecurityTest` | 8/8 | 8/8 (63 aserciones; se añadieron las de D2/D3 por rol) |
+| `AgendaNavigationTest` | 4/4 | 4/4 (actor recepción; el estilista queda como asignado) |
+| `AppointmentConcurrencyTest` | 2/2 | 2/2 (las peticiones las hace un usuario recepción; los estilistas siguen asignados) |
+| `AppointmentEditingConcurrencyTest` | 3/3 | 3/3 (mismo cambio de actor) |
+| `AdminClientesServiciosTest` | 9/12: 3 rojos de consumo/fórmula | 9/12, los mismos 3 rojos (`test_consumo_real_descuenta_inventario_exacto_y_revierte_exacto`, `test_sin_consumo_real_se_aplica_formula_estandar`, `test_insumo_ajeno_a_la_formula_es_rechazado`) |
+| `AccesoFinanzasContadorTest` | 7/14: 1 fallo (`test_recepcion_mantiene_sus_rutas_de_caja`) y 6 errores `Attempt to read property "id" on null` en los tests del filtro de resultados | 7/14, los mismos: 1 fallo (`test_recepcion_mantiene_sus_rutas_de_caja`, Caja Chica `[V-ALV]`) y 6 errores `Attempt to read property "id" on null` en los 6 tests del filtro de resultados. `test_el_admin_accede_a_operaciones_y_bancos` y `test_el_contador_no_accede_a_operaciones_no_financieras` siguen verdes tras los cambios D1/D4 |
 
 Regla de lectura: un rojo que ya estaba en el baseline no es regresión; uno nuevo sí. No se relaja ninguna aserción económica para igualar el baseline.
 
