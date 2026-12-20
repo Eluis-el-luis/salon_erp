@@ -75,7 +75,12 @@ class ApiAgendaSecurityTest extends TestCase
         $client = Cliente::create(['name' => 'Cliente accesible']);
         foreach (['alvaro', 'admin', 'contador', 'recepcion', 'estilista'] as $role) {
             $this->actingAs($this->user($role));
-            $this->get('/api/clients/'.$client->id)->assertOk()->assertJsonPath('cliente.name', 'Cliente accesible');
+            // D3 (A4): clientes los ven alvaro, admin y recepcion; estilista y contador no tienen el módulo.
+            if (in_array($role, ['contador', 'estilista'], true)) {
+                $this->get('/api/clients/'.$client->id)->assertForbidden()->assertDontSee('Cliente accesible');
+            } else {
+                $this->get('/api/clients/'.$client->id)->assertOk()->assertJsonPath('cliente.name', 'Cliente accesible');
+            }
             // D2 (A3): la agenda se lee con alvaro, admin, recepcion y estilista; el contador no entra.
             if ($role === 'contador') {
                 $this->get('/api/appointments')->assertForbidden();
@@ -98,7 +103,11 @@ class ApiAgendaSecurityTest extends TestCase
         $this->get('/agenda')->assertOk()->assertSee('Servicio H12')->assertSee('X-CSRF-TOKEN');
         $this->put('/api/appointments/'.$appointment->id, ['status' => 'completada'])->assertOk();
         $this->assertSame('completada', $appointment->fresh()->status);
+        // D3 (A4): recepción no borra clientes; el borrado (con su guarda de citas) lo hace un admin.
+        $this->delete('/api/clients/'.$data['client_id'])->assertForbidden();
+        $this->actingAs($this->user('admin'));
         $this->delete('/api/clients/'.$data['client_id'])->assertUnprocessable();
+        $this->actingAs($this->user());
         $this->put('/api/appointments/'.$appointment->id, ['status' => 'desconocido'])->assertUnprocessable();
         $this->put('/api/appointments/99999999', ['status' => 'completada'])->assertNotFound();
     }

@@ -63,7 +63,7 @@
                                 ['url' => '/caja/arqueo', 'label' => 'Turnos y Arqueo', 'icon' => 'lock', 'roles' => ['recepcion', 'contador', 'admin']],
                             ],
                             'Administración' => [
-                                ['url' => '/clientes', 'label' => 'Clientes', 'icon' => 'users'],
+                                ['url' => '/clientes', 'label' => 'Clientes', 'icon' => 'users', 'roles' => ['admin', 'recepcion']],
                                 ['url' => '/servicios', 'label' => 'Servicios', 'icon' => 'scissors', 'roles' => ['admin']],
                                 ['url' => '/formulas', 'label' => 'Fórmulas / Recetas', 'icon' => 'flask', 'roles' => ['admin']],
                                 ['sep' => true],

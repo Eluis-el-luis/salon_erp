@@ -80,7 +80,7 @@ class ClienteController extends Controller
 
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), $this->reglas());
+        $validator = Validator::make($request->all(), $this->reglas($this->soloContacto($request)));
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
@@ -95,7 +95,7 @@ class ClienteController extends Controller
     {
         $cliente = Cliente::findOrFail($id);
 
-        $validator = Validator::make($request->all(), $this->reglas());
+        $validator = Validator::make($request->all(), $this->reglas($this->soloContacto($request)));
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
@@ -156,9 +156,22 @@ class ClienteController extends Controller
         return response()->json(['message' => 'Grupo de clientes creado', 'grupo' => $grupo], 201);
     }
 
-    private function reglas(): array
+    /**
+     * D3: recepción solo gestiona CONTACTO. Si envía grupo, límite o días de crédito el
+     * servidor los ignora (sin 403 ni 422): no se validan ni se guardan, y en edición los
+     * valores existentes no se tocan. admin y alvaro conservan el comportamiento completo.
+     */
+    private function soloContacto(Request $request): bool
     {
-        return [
+        return $request->user()?->role === 'recepcion';
+    }
+
+    /** Campos de grupo y crédito (CxC) que recepción no puede definir. */
+    private const CAMPOS_FINANCIEROS = ['customer_group_id', 'credit_limit', 'credit_days'];
+
+    private function reglas(bool $soloContacto = false): array
+    {
+        $reglas = [
             'name' => 'required|string|max:255',
             'phone' => 'nullable|string|max:20',
             'email' => 'nullable|email|max:255',
@@ -169,14 +182,20 @@ class ClienteController extends Controller
             'birthday' => 'nullable|date|before:today',
             'notes' => 'nullable|string|max:1000',
         ];
+
+        return $soloContacto ? array_diff_key($reglas, array_flip(self::CAMPOS_FINANCIEROS)) : $reglas;
     }
 
     private function datos(Request $request): array
     {
-        $datos = $request->only(array_keys($this->reglas()));
+        $soloContacto = $this->soloContacto($request);
+        $datos = $request->only(array_keys($this->reglas($soloContacto)));
 
-        // Normalizaciones para no guardar strings vacíos
-        $datos['credit_days'] = (int) ($datos['credit_days'] ?? 0);
+        // Normalizaciones para no guardar strings vacíos. Para recepción no se toca
+        // credit_days: normalizarlo aquí lo sobrescribiría con 0 al editar.
+        if (! $soloContacto) {
+            $datos['credit_days'] = (int) ($datos['credit_days'] ?? 0);
+        }
 
         return $datos;
     }

@@ -65,10 +65,17 @@ Route::post('/logout', [AutenticacionController::class, 'logout'])->name('logout
 // =================================================================
 Route::middleware(['auth'])->group(function () {
 
-    // Compatibilidad de URL: clientes e items con todos los roles autenticados; las
-    // citas con los mismos permisos que la agenda web (D2, ver abajo). Sesión y CSRF del grupo web.
+    // Compatibilidad de URL: items con todos los roles autenticados; clientes con los mismos
+    // permisos que el módulo web (D3, ver abajo) y citas con los de la agenda (D2). Sesión y CSRF del grupo web.
     Route::prefix('api')->group(function () {
-        Route::apiResource('clients', ClienteController::class);
+        // Clientes (D3): ver, crear y editar para alvaro, admin y recepcion (recepción solo contacto,
+        // el servidor ignora grupo y crédito); borrar solo alvaro y admin. estilista y contador sin acceso.
+        Route::middleware('role:alvaro,admin,recepcion')->group(function () {
+            Route::apiResource('clients', ClienteController::class)->except(['destroy']);
+        });
+        Route::middleware('role:alvaro,admin')->group(function () {
+            Route::apiResource('clients', ClienteController::class)->only(['destroy']);
+        });
         Route::apiResource('items', ArticuloController::class);
 
         // Agenda (D2): lectura para alvaro, admin, recepcion y estilista (ve todas las
@@ -125,12 +132,16 @@ Route::middleware(['auth'])->group(function () {
     // Vista completa de notificaciones (Ver todas)
     Route::get('/notificaciones', [NotificationController::class, 'index'])->name('notificaciones.index');
 
-    Route::get('/clientes', [ClienteController::class, 'index']);
-    Route::post('/clientes', [ClienteController::class, 'store']);
-    Route::put('/clientes/{id}', [ClienteController::class, 'update']);
-    Route::delete('/clientes/{id}', [ClienteController::class, 'destroy']);
-    // CUSTOMER 360: perfil financiero del cliente (citas, facturas, CxC)
-    Route::get('/clientes/{id}', [ClienteController::class, 'show']);
+    // Clientes (D3): estilista y contador sin módulo. recepción ve, crea y edita solo
+    // contacto (ClienteController ignora grupo y crédito); borrar solo admin y alvaro.
+    Route::middleware('role:alvaro,admin,recepcion')->group(function () {
+        Route::get('/clientes', [ClienteController::class, 'index']);
+        Route::post('/clientes', [ClienteController::class, 'store']);
+        Route::put('/clientes/{id}', [ClienteController::class, 'update']);
+        // CUSTOMER 360: perfil financiero del cliente (citas, facturas, CxC)
+        Route::get('/clientes/{id}', [ClienteController::class, 'show']);
+    });
+    Route::delete('/clientes/{id}', [ClienteController::class, 'destroy'])->middleware('role:alvaro,admin');
 
     // -------------------------------------------------------------
     // NIVEL 2: CAJA Y RECEPCIÓN (Acceso: recepción, contador y admin)

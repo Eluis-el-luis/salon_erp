@@ -165,6 +165,84 @@ final class ApiAgendaAccessReviewTest extends TestCase
         }
     }
 
+    /** D3 (A4): rol exigido por acción de clientes (web y API); estilista y contador quedan fuera; borrar solo alvaro y admin. */
+    public function test_client_routes_enforce_d3_roles_per_action(): void
+    {
+        $modulo = ['alvaro', 'admin', 'recepcion'];
+        $borrar = ['alvaro', 'admin'];
+        $rutas = [
+            ['GET', '/clientes', $modulo], ['POST', '/clientes', $modulo], ['GET', '/clientes/7', $modulo],
+            ['PUT', '/clientes/7', $modulo], ['DELETE', '/clientes/7', $borrar],
+            ['GET', '/api/clients', $modulo], ['GET', '/api/clients/7', $modulo], ['POST', '/api/clients', $modulo],
+            ['PUT', '/api/clients/7', $modulo], ['PATCH', '/api/clients/7', $modulo], ['DELETE', '/api/clients/7', $borrar],
+            // Los grupos de clientes siguen siendo solo de admin (alvaro por bypass).
+            ['POST', '/clientes/grupos', $borrar],
+        ];
+        foreach ($rutas as [$method, $url, $permitidos]) {
+            $route = $this->app['router']->getRoutes()->match(Request::create($url, $method));
+            self::assertContains('auth', $route->gatherMiddleware(), $method.' '.$url);
+            $roles = array_values(array_filter($route->gatherMiddleware(), fn ($m) => is_string($m) && str_starts_with($m, 'role:')));
+            self::assertCount(1, $roles, 'Debe exigir exactamente un role: en '.$method.' '.$url);
+            $argumentos = explode(',', substr($roles[0], 5));
+            foreach (['alvaro', 'admin', 'contador', 'recepcion', 'estilista'] as $role) {
+                $this->authentication($role);
+                try {
+                    $acceso = (new RoleMiddleware)->handle(Request::create($url, $method), fn () => 'allowed', ...$argumentos) === 'allowed';
+                } catch (HttpException $e) {
+                    self::assertSame(403, $e->getStatusCode());
+                    $acceso = false;
+                }
+                self::assertSame(in_array($role, $permitidos, true), $acceso, $role.' '.$method.' '.$url);
+            }
+        }
+        // Los nombres de ruta de la API de clientes se conservan tras separar borrar del resto.
+        foreach (['index' => ['GET', '/api/clients'], 'show' => ['GET', '/api/clients/7'], 'store' => ['POST', '/api/clients'],
+            'update' => ['PUT', '/api/clients/7'], 'destroy' => ['DELETE', '/api/clients/7']] as $accion => [$method, $url]) {
+            self::assertSame('clients.'.$accion, $this->app['router']->getRoutes()->match(Request::create($url, $method))->getName());
+        }
+        // Sin rutas duplicadas: cada método y URI de clientes se registra una sola vez.
+        $registradas = [];
+        foreach ($this->app['router']->getRoutes()->getRoutes() as $route) {
+            if (! str_contains($route->uri(), 'clients') && ! str_starts_with($route->uri(), 'clientes')) continue;
+            foreach ($route->methods() as $method) {
+                if ($method === 'HEAD') continue;
+                $clave = $method.' '.$route->uri();
+                self::assertNotContains($clave, $registradas, 'Ruta duplicada '.$clave);
+                $registradas[] = $clave;
+            }
+        }
+    }
+
+    public function test_reception_client_rules_and_data_exclude_group_and_credit_fields(): void
+    {
+        $controller = new ClienteController;
+        $reglas = new \ReflectionMethod($controller, 'reglas');
+        $datos = new \ReflectionMethod($controller, 'datos');
+        $financieros = ['customer_group_id', 'credit_limit', 'credit_days'];
+
+        // Recepción: ni se validan ni se guardan; el resto de las reglas de contacto se conserva.
+        $soloContacto = $reglas->invoke($controller, true);
+        foreach ($financieros as $campo) self::assertArrayNotHasKey($campo, $soloContacto);
+        self::assertSame(['name', 'phone', 'email', 'address', 'birthday', 'notes'], array_keys($soloContacto));
+        self::assertSame(array_diff_key($reglas->invoke($controller), array_flip($financieros)), $soloContacto);
+        self::assertFalse($this->validator->make(['name' => 'Fixture', 'credit_days' => 9999, 'customer_group_id' => 999, 'credit_limit' => 'x'], $soloContacto)->fails());
+
+        $request = $this->request(['name' => 'Fixture', 'phone' => '1', 'customer_group_id' => 40, 'credit_limit' => 10, 'credit_days' => 10]);
+        $recepcion = new Usuario;
+        $recepcion->setRawAttributes(['id' => 17, 'role' => 'recepcion']);
+        $request->setUserResolver(fn () => $recepcion);
+        // Sin normalizar credit_days a 0: la clave ni siquiera está en lo que se actualiza.
+        self::assertSame(['name' => 'Fixture', 'phone' => '1'], $datos->invoke($controller, $request));
+
+        foreach (['admin', 'alvaro'] as $role) {
+            $request = $this->request(['name' => 'Fixture', 'customer_group_id' => 40, 'credit_limit' => 10, 'credit_days' => 10]);
+            $usuario = new Usuario;
+            $usuario->setRawAttributes(['id' => 18, 'role' => $role]);
+            $request->setUserResolver(fn () => $usuario);
+            self::assertSame(['name' => 'Fixture', 'customer_group_id' => 40, 'credit_limit' => 10, 'credit_days' => 10], $datos->invoke($controller, $request), $role);
+        }
+    }
+
     public function test_anonymous_and_portal_only_or_bearer_credentials_cannot_reach_any_action(): void
     {
         $auth = $this->authentication(null);

@@ -212,6 +212,16 @@ class AdminClientesServiciosTest extends TestCase
             ],
         ])->assertStatus(201);
 
+        // D3 (A4): recepción (el cajero) no borra clientes; la guarda de facturas (422) la ejerce un admin.
+        $this->deleteJson('/clientes/' . $cliente->id)->assertForbidden();
+        $this->actingAs(Usuario::create([
+            'name' => 'Admin Prueba',
+            'email' => 'admin-a4@test.com',
+            'password' => 'password',
+            'role' => 'admin',
+            'role_id' => Rol::firstOrCreate(['name' => 'A4 admin'])->id,
+            'is_active' => true,
+        ]));
         $this->deleteJson('/clientes/' . $cliente->id)->assertStatus(422);
         $this->assertNotNull(Cliente::find($cliente->id));
     }

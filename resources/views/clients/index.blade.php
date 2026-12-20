@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    // D3: recepción ve y edita solo contacto; grupo, crédito y borrado son de admin y alvaro
+    // (el servidor lo impone igualmente: aquí solo se ocultan los controles).
+    $gestionaFinanzas = in_array(auth()->user()->role ?? null, ['alvaro', 'admin'], true);
+@endphp
 <div x-data="clientManager()">
     <!-- Encabezado -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
@@ -73,7 +78,9 @@
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                             <a href="{{ url('/clientes/' . $cliente->id) }}" class="text-emerald-600 hover:text-emerald-900 mr-3 font-semibold">Ver 360</a>
                             <button @click="editClient(@json($cliente))" class="text-blue-600 hover:text-blue-900 mr-3">Editar</button>
-                            <button @click="deleteClient({{ $cliente->id }})" class="text-red-600 hover:text-red-900">Eliminar</button>
+                            @if ($gestionaFinanzas)
+                                <button @click="deleteClient({{ $cliente->id }})" class="text-red-600 hover:text-red-900">Eliminar</button>
+                            @endif
                         </td>
                     </tr>
                 @empty
@@ -116,6 +123,7 @@
                             <input type="text" x-model="form.address" class="input" placeholder="Opcional">
                         </div>
 
+                        @if ($gestionaFinanzas)
                         <!-- GRUPO DE FIDELIZACIÓN -->
                         <div class="bg-indigo-50/60 border border-indigo-100 rounded-xl p-4 space-y-3">
                             <div class="flex items-center justify-between">
@@ -154,6 +162,7 @@
                                 El POS bloquea facturación a crédito si se excede este límite o si el cliente tiene facturas vencidas (emisión + días de crédito).
                             </p>
                         </div>
+                        @endif
 
                         <div class="grid grid-cols-2 gap-4">
                             <div>
