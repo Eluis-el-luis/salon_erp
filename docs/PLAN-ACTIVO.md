@@ -13,7 +13,8 @@ Documentos relacionados:
 
 - **Hecho:** Plan A pasos 0-3 (mapeo, caracterización, refactor `Cuentas`, pruebas de coherencia), Plan B completo (S1-S5 más SEG-15) y la **fase A de permisos de rutas y menú** (A1 a A9, 2026-12-20; commits en "Estado de commits"). Último commit de código: `8461082` (A8, `POST /asistencia/salida`, SEG-06).
 - **Plan por fases (decisión del 2026-12-20, detalle en `REQUISITOS-Y-DECISIONES.md` §0 y §6):** **A** permisos de rutas y menú (hecha); **B** = Plan A paso 4 (clasificar por `tipo` en vez de prefijo, sin cambio de datos); **C** = pasos 5+8 del catálogo, con plan aparte; **D** = PIN configurable por acción, lista de autorizadores, bitácora, PIN en descuentos y al eliminar productos (incluye el borrado y la cancelación de citas con bitácora).
-- **Siguiente paso:** **A10** (cierre de la fase A con las decisiones D10-D14 del propietario del 2026-12-20): restituir `/caja-chica` y `/caja-chica/gasto` a recepción con PIN de supervisor en cada gasto, cerrar el facturado de citas al contador, 422 en salida anterior a la entrada y retirar el borrado de citas. Después, el plan del bloque D (entregado en modo plan, **sin editar nada de D hasta que el propietario lo apruebe**). **No empezar B ni C sin su orden.** Antes de B, correr la caracterización (21 pruebas, ver abajo) para confirmar que sigue en verde.
+- **A10 hecho (2026-12-20)**, con las decisiones D10-D14: `/caja-chica` y `/caja-chica/gasto` vuelven a recepción con PIN de supervisor en cada gasto (modo estricto) y sin reasignar el responsable; `POST /sales/bill-appointment` cerrado al contador; la salida no posterior a la entrada responde 422; se retira `DELETE /api/appointments/{id}` (las citas se cancelan y reactivan por estado). Commits en "Estado de commits".
+- **Siguiente paso:** el plan del bloque D (entregado en modo plan; **no se edita nada de D hasta que el propietario lo apruebe**). **No empezar B ni C sin su orden.** Antes de B, correr la caracterización (21 pruebas, ver abajo) para confirmar que sigue en verde.
 - **Esperando al propietario o al contador:** pasos 5+8 y 9 del Plan A (preguntas 1-7 del contador), las consultas Q0-Q12, las decisiones de la sección "Decisiones pendientes" y las de la fase de entrega.
 - **Sin resolver, preexistente:** 235 fallos en el baseline (mayoría `ModelNotFoundException [App\Models\Usuario]` por fixtures sin usuario sembrado en `salon_erp_test`); no se investigaron.
 
@@ -172,4 +173,12 @@ Regla de lectura: un rojo que ya estaba en el baseline no es regresión; uno nue
 | `6c9c797` | A6: anular venta solo `admin` y `recepcion`; caracterización de la retención (D5, D6) |
 | `9be0673` | A7: menú coherente con las rutas; logo de `admin` a `/bancos` y de `estilista` a `/agenda`; textos de PIN "solo Álvaro" |
 | `8461082` | A8: `POST /asistencia/salida` con la regla de actor de S4 (SEG-06) |
-| (este commit) | A9: documentación de cierre de la fase A (matriz vigente, observaciones y baseline) |
+| `7228680`, `942d3e1` | A9 y A9b: documentación de cierre de la fase A (matriz vigente, observaciones y baseline) |
+| `4d0c4a7` | Docs: decisiones D10-D14 del propietario |
+| `1e6d62a` | A10: caja chica para recepción con PIN de autorizador en cada gasto (D10); se retira la excepción de `MenuCoherenteConRutasTest` |
+| `7e67133` | A10: el contador no factura citas (D13) |
+| `685893b` | A10: salida no posterior a la entrada responde 422 |
+| `9fa2094` | A10: se retira `DELETE /api/appointments/{id}` (D11) |
+| (este commit) | A10: documentación (matriz vigente en `AGENTS.md`, reglas y plan) |
+
+**Verificación de A10 (2026-12-20, sin bandera):** `tests/Feature/Permisos` completa 184/184; `CatalogoActualTest`, `LogsSinSecretosTest`, `LogSeguroTest`, `AsistenciaPropiaTest`, `PanelApiRolesTest`, `EmpleadoEscaladaRolTest` y `RetencionVentasPorRolTest` 70/70; `ApiAgendaAccessReviewTest`, `AgendaStateControlsTest` y `AppointmentEditingTest` en verde. Las pruebas nuevas de caja chica y de facturar citas se comprobaron en rojo contra el código anterior. **No se corrió** `AccesoFinanzasContadorTest::test_recepcion_mantiene_sus_rutas_de_caja` (clase `RefreshDatabase`: requiere la bandera, pendiente de autorización del propietario); su aserción (200 en `/caja-chica`) no se relajó y la ruta ya la permite, lo cubre `CajaChicaPorRolTest`.
