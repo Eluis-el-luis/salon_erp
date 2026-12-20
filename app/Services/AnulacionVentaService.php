@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\ContabilidadException;
 use App\Models\{Articulo, AsientoContable, Cita, StockLedger, Venta};
+use App\Support\Cuentas;
 use App\Support\InventoryDecimal as D;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -95,7 +96,7 @@ class AnulacionVentaService
                 : !collect($foto['ingredients']??[])->contains(fn ($r) => (int)$r['item_id']===(int)$entry->item_id && D::scaled($r['actual'])>0))) {
                 throw new ContabilidadException('La salida no está respaldada por la fotografía original.');
             }
-            $cost = $detail->service_id ? '5.2' : '5.1';
+            $cost = $detail->service_id ? Cuentas::codigo('costo_insumos') : Cuentas::codigo('costo_mercaderia');
             $asset = app(ContabilidadService::class)->codigoInventarioArticulo($item);
             $v = -D::signed($entry->getRawOriginal('valor'));
             if ($v < 0) throw new ContabilidadException('Valor original incompatible.');
@@ -114,7 +115,7 @@ class AnulacionVentaService
             $credit = $lines->sum(fn ($l) => D::stored($l->haber));
             if ($debit !== $credit || ! $lines->count() || str_starts_with($h->numero_asiento, 'REV-')) throw new ContabilidadException('Asiento incompatible o reversión previa.');
             if ($h->modulo_origen === 'inventario') {
-                $costs = $lines->filter(fn ($l) => in_array($l->codigo, ['5.1','5.2'], true) && D::stored($l->debe) > 0);
+                $costs = $lines->filter(fn ($l) => in_array($l->codigo, [Cuentas::codigo('costo_mercaderia'), Cuentas::codigo('costo_insumos')], true) && D::stored($l->debe) > 0);
                 if ($costs->count() !== 1) throw new ContabilidadException('Costo original sin clasificación inequívoca.');
                 $cost = $costs->first()->codigo;
                 $assets = array_filter($expected[$cost] ?? []);
@@ -125,7 +126,7 @@ class AnulacionVentaService
                     } elseif (D::stored($l->debe) !== 0 || !isset($assets[$l->codigo]) || D::stored($l->haber) !== $assets[$l->codigo]) throw new ContabilidadException('Cuenta de inventario no conciliada con su salida.');
                 }
                 $seen[$cost] = true;
-            } elseif ($lines->contains(fn ($l) => in_array($l->codigo, ['5.1','5.2','1.1.4','1.1.5'], true))
+            } elseif ($lines->contains(fn ($l) => in_array($l->codigo, [Cuentas::codigo('costo_mercaderia'), Cuentas::codigo('costo_insumos'), Cuentas::codigo('inventario_mercaderia'), Cuentas::codigo('inventario_insumos')], true))
                 || ! preg_match('/^(ING|COB)-'.preg_quote(str_pad($venta->id,5,'0',STR_PAD_LEFT), '/').'$/D', $h->numero_asiento)) {
                 throw new ContabilidadException('Asiento comercial no reconocido; requiere conciliación.');
             }
