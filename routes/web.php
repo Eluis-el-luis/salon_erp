@@ -201,9 +201,10 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // -------------------------------------------------------------
-    // CAJA CHICA: admin, contador y alvaro (propietario)
+    // CAJA CHICA (D10): recepcion, admin, contador y alvaro (propietario). Cada gasto exige el PIN
+    // de un autorizador (nunca el propio); recepcion no pasa a ser responsable de la caja.
     // -------------------------------------------------------------
-    Route::middleware(['role:admin,contador,alvaro'])->group(function () {
+    Route::middleware(['role:recepcion,admin,contador,alvaro'])->group(function () {
         Route::get('/caja-chica', [CajaChicaController::class, 'index']);
         Route::post('/caja-chica/gasto', [CajaChicaController::class, 'store']);
     });

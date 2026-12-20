@@ -7,6 +7,7 @@ use App\Models\CajaChica;
 use App\Models\TipoGasto;
 use App\Models\MovimientoCajaChica;
 use App\Models\CuentaContable;
+use App\Models\Usuario;
 use App\Services\ContabilidadService;
 use App\Traits\AutorizaPinSupervisor;
 use Illuminate\Support\Facades\DB;
@@ -29,15 +30,20 @@ class CajaChicaController extends Controller
             }
         }
 
-        // 2. Usar una CAJA CHICA COMPARTIDA (única) para admin, contador y alvaro
-        // Se busca o crea la caja chica general con código fijo
+        // 2. Usar una CAJA CHICA COMPARTIDA (única) para recepcion, admin, contador y alvaro
+        // Se busca o crea la caja chica general con código fijo. D10: recepción usa la caja pero
+        // nunca queda como responsable; si ella la crea, el responsable inicial es un alvaro activo.
+        $esRecepcion = auth()->user()->role === 'recepcion';
+        $responsableInicial = $esRecepcion
+            ? (Usuario::where('role', 'alvaro')->where('is_active', true)->orderBy('id')->value('id') ?? auth()->id())
+            : auth()->id();
         $caja = CajaChica::firstOrCreate(
             ['codigo' => 'CCH-GENERAL', 'estado' => 'activa'],
-            ['responsable_id' => auth()->id(), 'monto_fondo' => 2000]
+            ['responsable_id' => $responsableInicial, 'monto_fondo' => 2000]
         );
 
         // Si la caja existe pero el responsable no es el usuario actual y el usuario es alvaro/admin/contador,
-        // actualizamos el responsable al usuario actual para trazabilidad
+        // actualizamos el responsable al usuario actual para trazabilidad (recepción nunca lo reasigna)
         if (in_array(auth()->user()->role, ['alvaro', 'admin', 'contador']) && $caja->responsable_id !== auth()->id()) {
             $caja->update(['responsable_id' => auth()->id()]);
         }
@@ -68,9 +74,9 @@ class CajaChicaController extends Controller
             'monto' => 'required|numeric|min:1'
         ]);
 
-        // DOBLE CONFIRMACIÓN: toda salida de efectivo de caja chica exige PIN
-        // propio o de un supervisor (salida de efectivo no programada).
-        $this->autorizarPin($request);
+        // DOBLE CONFIRMACIÓN (D10): toda salida de efectivo de caja chica exige el PIN de un
+        // autorizador (hoy solo Álvaro); el PIN propio no vale, tampoco para recepción.
+        $this->autorizarPin($request, soloSupervisor: true);
 
         DB::beginTransaction();
 

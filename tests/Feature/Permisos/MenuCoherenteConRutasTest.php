@@ -21,23 +21,19 @@ use Tests\TestCase;
  * EXCEPCIONES CONOCIDAS (lista explicita, ver EXCEPCIONES): enlaces que el menu muestra pero la ruta
  * niega, a la espera de una decision de Alvaro. Cada excepcion se afirma ademas como REAL (sigue dando
  * 403 y el menu sigue mostrandola): cuando se decida, hay que retirarla de la lista y este test lo exige.
+ * Hoy la lista esta vacia: A10 (D10) devolvio /caja-chica a recepcion y retiro la unica excepcion.
  */
 class MenuCoherenteConRutasTest extends TestCase
 {
     use DatabaseTransactions;
 
     /**
-     * rol => [rutas que el menu muestra y la ruta niega con 403].
-     *
-     * recepcion => /caja-chica: docs/REQUISITOS-Y-DECISIONES.md §7 pregunta 2 [V-ALV] (acceso de recepcion
-     * a caja chica). Hoy el menu la muestra a recepcion, pero la ruta es role:admin,contador,alvaro.
-     * NO se cambia la politica hasta que Alvaro responda.
+     * rol => [rutas que el menu muestra y la ruta niega con 403]. Vacia desde A10: Alvaro decidio (D10) que
+     * recepcion usa Caja Chica y la ruta volvio a role:recepcion,admin,contador,alvaro.
      *
      * @var array<string, list<string>>
      */
-    private const EXCEPCIONES = [
-        'recepcion' => ['/caja-chica'],
-    ];
+    private const EXCEPCIONES = [];
 
     /** Pagina que cada rol puede renderizar sin datos sembrados. */
     private const PAGINA_BASE = [
@@ -233,6 +229,7 @@ class MenuCoherenteConRutasTest extends TestCase
      */
     public function test_las_excepciones_conocidas_siguen_siendo_reales(): void
     {
+        $this->assertIsArray(self::EXCEPCIONES);
         foreach (self::EXCEPCIONES as $role => $rutas) {
             $this->actingAs($this->usuario($role));
             $enlaces = $this->menuDe($role);
