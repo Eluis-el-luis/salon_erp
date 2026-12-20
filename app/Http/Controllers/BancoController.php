@@ -14,6 +14,7 @@ use App\Services\ContabilidadService;
 use App\Services\BankBalanceService;
 use App\Services\DivisaService;
 use App\Services\FondosService;
+use App\Support\Cuentas;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -75,8 +76,8 @@ class BancoController extends Controller
             ->where('tipo', 'ingreso')
             ->where('permite_movimiento', true)
             ->orderBy('codigo')->get();
-        $cuentaCargoDefault = CuentaContable::where('codigo', '6.9')->first();
-        $cuentaAbonoDefault = CuentaContable::where('codigo', '4.7')->first();
+        $cuentaCargoDefault = CuentaContable::where('codigo', Cuentas::codigo('gasto_bancario'))->first();
+        $cuentaAbonoDefault = CuentaContable::where('codigo', Cuentas::codigo('intereses_ingreso'))->first();
 
         return view('banks.index', compact(
             'cuentas', 'cajaActiva', 'kpis', 'transferencias', 'sesionesAbiertas',
@@ -636,8 +637,8 @@ class BancoController extends Controller
         }
 
         $bancosBase = [
-            ['codigo' => 'BAC', 'nombre' => 'BAC Credomatic', 'cuenta_nio' => '1.1.2.2', 'cuenta_usd' => '1.1.2.3'],
-            ['codigo' => 'LAFISE', 'nombre' => 'Banco LAFISE Bancentro', 'cuenta_nio' => '1.1.2.1', 'cuenta_usd' => '1.1.2.4'],
+            ['codigo' => 'BAC', 'nombre' => 'BAC Credomatic', 'cuenta_nio' => Cuentas::codigo('banco_bac'), 'cuenta_usd' => Cuentas::codigo('banco_bac_usd')],
+            ['codigo' => 'LAFISE', 'nombre' => 'Banco LAFISE Bancentro', 'cuenta_nio' => Cuentas::codigo('banco_lafise'), 'cuenta_usd' => Cuentas::codigo('banco_lafise_usd')],
         ];
 
         foreach ($bancosBase as $bancoBase) {

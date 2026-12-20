@@ -14,6 +14,8 @@ return [
     'bancos' => '1.1.2',
     'banco_lafise' => '1.1.2.1',
     'banco_bac' => '1.1.2.2',
+    'banco_bac_usd' => '1.1.2.3',
+    'banco_lafise_usd' => '1.1.2.4',
     'cxc_clientes' => '1.1.3',
 
     // Inventario
@@ -38,6 +40,7 @@ return [
 
     // Otros ingresos, gastos y patrimonio
     'ganancia_cambio' => '4.6',
+    'intereses_ingreso' => '4.7',
     'sobrante_caja' => '7.3',
     'faltante_caja' => '7.4',
     'perdida_cambio' => '7.5',
