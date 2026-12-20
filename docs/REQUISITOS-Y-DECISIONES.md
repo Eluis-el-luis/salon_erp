@@ -27,6 +27,16 @@ Las decisiones las tomó el desarrollador y siguen sujetas a validación `[V-ALV
 | D8 | Lista de autorizadores **por acción**; valor inicial solo `alvaro`; solo `alvaro` la edita. |
 | D9 | Se registra quién pidió, quién dio el PIN, la acción, el documento y la hora. El **borrado o la cancelación de una cita** también queda registrado en la bitácora (bloque D). Los intentos fallidos de PIN (`pin_fallido`) se registran fuera de la transacción que se revierte. |
 
+**Decisiones del propietario (2026-12-20).** Respuestas de Álvaro a las preguntas 1b, 2, 3 y 5 de §7 y a las dudas de `PLAN-ACTIVO.md`. Ya no están sujetas a `[V-ALV]`. Donde chocan con D1-D9 o con §2 a §7, mandan estas (D7 queda corregido en lo que toca a caja chica):
+
+| # | Decisión |
+|---|---|
+| D10 | **Caja chica para recepción.** Recepción usa Caja Chica (ver y registrar gastos), igual que `admin`, `contador` y `alvaro`. **Cada gasto exige el PIN de un autorizador (Álvaro o un delegado), nunca el propio**; esto corrige D7, que dejaba el PIN propio en caja chica. En la fase D la acción "gasto de caja chica" queda con `permite_pin_propio = false`. Recepción no pasa a ser responsable de la caja: `CajaChicaController::index` no reasigna `responsable_id` cuando entra recepción. |
+| D11 | **Citas: se desactivan y reactivan por estado; no se borran.** Recepción (y `admin` y `alvaro`) cancelan una cita (`cancelada`, `no_asistio`) y la reactivan (`pendiente`) desde la agenda. No existe el borrado de citas: se retira la ruta `DELETE /api/appointments/{id}` y queda sin efecto la pregunta 1b. Cada cambio de estado queda en la bitácora (D9, fase D). **El estilista no crea citas** (solo lectura, D2). |
+| D12 | **Contador y nómina.** El contador ve nómina, estructuras, corridas y colillas en **solo lectura** (confirma D4). Sin `/nomina/wizard` ni procesar. |
+| D13 | **Contador y el dashboard.** El dashboard del contador conserva el conteo de citas del día aunque D2 le quita la agenda (se deja como está). Sí se le cierra el facturado de citas: `POST /sales/bill-appointment/{cita}` queda para `recepcion`, `admin` y `alvaro`. |
+| D14 | **Servicios.** El estilista **no** crea ni edita servicios por defecto (solo `admin` y `alvaro`). |
+
 Plan por fases: A permisos de rutas y menú (+SEG-06); B Plan A paso 4 (clasificar por tipo); C pasos 5+8 del catálogo (con plan aparte); D PIN, autorizadores y bitácora.
 
 ---
@@ -50,18 +60,18 @@ Un usuario tiene un solo rol: `alvaro`, `admin`, `contador`, `recepcion`, `estil
 
 | Área | alvaro | admin | contador | recepción | estilista |
 |---|---|---|---|---|---|
-| Agenda (D2) | total | crear, mover y borrar | sin acceso | ver todas; crear, mover y borrar `[V-ALV]` (ver §7, 1 y 1b) | solo lectura (ve todas las citas) |
+| Agenda (D2, D11) | total | crear, mover, cancelar y reactivar (sin borrar) | sin acceso | ver todas; crear, mover, cancelar y reactivar (sin borrar) | solo lectura (ve todas las citas; no crea) |
 | Clientes (D3) | total | total (borrar: sí) | sin módulo | ver, crear y editar solo contacto; no borra; grupo y crédito se ignoran sin 403 | sin módulo |
 | Caja: ventas y cobros | total | total, con retención (D6, ver §3) | ⚑ | sí, con retención (ver §3) | no |
 | Apertura de caja (D7) | con PIN de autorizador (teclea el suyo) | con PIN de autorizador | no | con PIN de autorizador | no |
-| Caja chica | total | sí | sí | **pendiente `[V-ALV]`** (hoy: 403) | no |
+| Caja chica (D10) | total, con PIN de autorizador en cada gasto | sí, con PIN de autorizador | sí, con PIN de autorizador | sí, con PIN de autorizador (nunca el propio) | no |
 | Descuentos (D7) | total, **sin PIN** | con PIN de autorizador | no | con PIN de autorizador | no |
 | Anulaciones de venta (D5, D7) | con su PIN | con PIN de autorizador | no | con PIN de autorizador | no |
 | Eliminar productos (D7) | con su PIN y motivo | con PIN de autorizador y motivo | no | no | no |
 | Asistencia | total | total | no | **propia y de todos los colaboradores activos** | solo la propia |
-| Servicios (crear y editar) | total | total | ⚑ | no | **no por defecto**; `[V-ALV]` si Álvaro quiere que el estilista cree servicios |
+| Servicios (crear y editar) (D14) | total | total | ⚑ | no | no (decidido: el estilista no crea servicios) |
 | Inventario y productos (D4) | total | total | solo lectura: kárdex, alertas de caducidad, `/mermas`, `/compras/{id}`; no proveedores | ⚑ | no |
-| Nómina (D4) | total | total | solo lectura, sin `/nomina/wizard` | no | no |
+| Nómina (D4, D12) | total | total | solo lectura de nómina, estructuras, corridas y colillas, sin `/nomina/wizard` | no | no |
 | RRHH: empleados, asistencia, turnos, ausencias, propinas y dashboard RRHH (D4) | total | total | **no** (confirmado) | no | no |
 | Contabilidad: diario, mayor, resultados, balance, catálogo, asientos, períodos (D1) | total | **no** | total | no | no |
 | Reportes operativos (`/reportes`), bancos y CxP (D1) | total | total | **sí** (confirmado) | no | no |
@@ -80,7 +90,7 @@ Pendiente de profundizar: definir qué hace y qué le falta al módulo de RRHH (
 - **PIN de Álvaro:** autoridad absoluta. Autoriza cualquier acción.
 - **PIN de otros perfiles:** cada perfil puede tener el suyo, y **solo vale para lo que el rol de ese perfil permite**. El PIN de un perfil nunca eleva sus permisos.
 - **Delegación (D8):** la lista de autorizadores es **por acción** (descuentos, anulaciones, eliminar productos, apertura de caja, retiros…). El valor inicial es solo `alvaro` y solo `alvaro` puede editarla.
-- **Apertura de caja (D7):** siempre exige el PIN de un autorizador; también Álvaro teclea el suyo. **Cierre de caja y caja chica** aceptan el PIN propio o el de un autorizador. Álvaro teclea PIN en apertura, anulación y eliminar producto, pero **no** en descuentos. Eliminar un producto exige además un **motivo obligatorio** y solo pueden hacerlo `admin` y `alvaro`.
+- **Apertura de caja (D7):** siempre exige el PIN de un autorizador; también Álvaro teclea el suyo. **El cierre de caja** acepta el PIN propio o el de un autorizador; **cada gasto de caja chica exige el PIN de un autorizador, nunca el propio (D10, corrige D7)**. Álvaro teclea PIN en apertura, anulación y eliminar producto, pero **no** en descuentos. Eliminar un producto exige además un **motivo obligatorio** y solo pueden hacerlo `admin` y `alvaro`.
 - **Retención de ventas (D6):** toda venta de un rol distinto de `alvaro` (`admin`, `recepcion`, `contador`) queda pendiente de aprobación (`pendiente_aprobacion`) hasta que la valide Álvaro o un delegado. Es el comportamiento vigente y es la razón por la que las pruebas viejas que esperaban "cobro inmediato" están obsoletas.
 - **Registro (D9):** cada autorización registra quién la pidió, quién dio el PIN, qué acción, sobre qué documento y cuándo. El PIN nunca se escribe en logs (S5 hecho).
 - Brecha conocida: hoy `roles_supervisor` está fijo en `['alvaro']`, la apertura de caja acepta el PIN propio y no hay bitácora de autorizaciones. Falta que la lista de autorizadores sea **configurable por acción** (D8) y solo editable por Álvaro. Se cierra en la **fase D**. `[V-ALV]` confirmar qué acciones se delegan.
@@ -175,9 +185,9 @@ Antes de que el salón registre datos reales, **el contador debe validar** el ca
 
 **Álvaro `[V-ALV]`**
 1. ¿Recepción puede crear y mover citas, o solo verlas? **Decidido provisionalmente 2026-12-20, validar:** sí puede.
-1b. ¿Confirmas que recepción puede borrar citas (no solo crear y mover)? Decidido provisionalmente 2026-12-20: sí pueden alvaro, admin y recepción; borrar o cancelar queda en la bitácora (bloque D).
-2. ¿Recepción debe poder usar Caja Chica y registrar gastos menores? Hoy no puede, desde noviembre. **Abierta.**
-3. ¿El estilista puede crear servicios, o solo el administrador? **Abierta.**
+1b. ¿Recepción puede borrar citas? **Resuelta 2026-12-20 (D11):** no se borran; se cancelan y reactivan por estado, y el cambio queda en la bitácora.
+2. ¿Recepción debe poder usar Caja Chica y registrar gastos menores? **Resuelta 2026-12-20 (D10):** sí, con el PIN de un autorizador en cada gasto.
+3. ¿El estilista puede crear servicios, o solo el administrador? **Resuelta 2026-12-20 (D14):** solo admin y alvaro.
 4. ¿Qué acciones delegas y a quién (descuentos, anulaciones, eliminar productos, apertura de caja)? **Decidido provisionalmente 2026-12-20, validar:** delegación configurable por acción, valor inicial solo Álvaro (D8).
 5. ¿Qué quieres ver en tu panel, y con qué frecuencia lo revisas? **Abierta.**
 

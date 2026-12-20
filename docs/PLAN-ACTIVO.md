@@ -13,7 +13,7 @@ Documentos relacionados:
 
 - **Hecho:** Plan A pasos 0-3 (mapeo, caracterización, refactor `Cuentas`, pruebas de coherencia), Plan B completo (S1-S5 más SEG-15) y la **fase A de permisos de rutas y menú** (A1 a A9, 2026-12-20; commits en "Estado de commits"). Último commit de código: `8461082` (A8, `POST /asistencia/salida`, SEG-06).
 - **Plan por fases (decisión del 2026-12-20, detalle en `REQUISITOS-Y-DECISIONES.md` §0 y §6):** **A** permisos de rutas y menú (hecha); **B** = Plan A paso 4 (clasificar por `tipo` en vez de prefijo, sin cambio de datos); **C** = pasos 5+8 del catálogo, con plan aparte; **D** = PIN configurable por acción, lista de autorizadores, bitácora, PIN en descuentos y al eliminar productos (incluye el borrado y la cancelación de citas con bitácora).
-- **Siguiente paso:** lo que el propietario decida (B, C o D). **No empezar B, C ni D sin su orden.** Antes de B, correr la caracterización (21 pruebas, ver abajo) para confirmar que sigue en verde.
+- **Siguiente paso:** **A10** (cierre de la fase A con las decisiones D10-D14 del propietario del 2026-12-20): restituir `/caja-chica` y `/caja-chica/gasto` a recepción con PIN de supervisor en cada gasto, cerrar el facturado de citas al contador, 422 en salida anterior a la entrada y retirar el borrado de citas. Después, el plan del bloque D (entregado en modo plan, **sin editar nada de D hasta que el propietario lo apruebe**). **No empezar B ni C sin su orden.** Antes de B, correr la caracterización (21 pruebas, ver abajo) para confirmar que sigue en verde.
 - **Esperando al propietario o al contador:** pasos 5+8 y 9 del Plan A (preguntas 1-7 del contador), las consultas Q0-Q12, las decisiones de la sección "Decisiones pendientes" y las de la fase de entrega.
 - **Sin resolver, preexistente:** 235 fallos en el baseline (mayoría `ModelNotFoundException [App\Models\Usuario]` por fixtures sin usuario sembrado en `salon_erp_test`); no se investigaron.
 
@@ -92,13 +92,8 @@ Resultado (2026-12-19):
 
 La lista completa (18) está en `AUDITORIA-HALLAZGOS.md`. Las preguntas a Álvaro `[V-ALV]` y al contador `[V-CONT]` están en `REQUISITOS-Y-DECISIONES.md` §7. Las que afectan al trabajo inmediato:
 
-- **Pregunta 1b (§7): borrar citas.** Provisional: `alvaro`, `admin` y `recepcion` pueden borrar; el borrado o la cancelación queda en la bitácora de la fase D. Hoy `CitaController::destroy` está vacío (200 sin borrar).
-- **Caja chica y recepción (§7, pregunta 2)**, investigado 2026-12-19, sin cambios: `/caja-chica` y `/caja-chica/gasto` están en `role:admin,contador,alvaro` desde `f4f0f92` (2026-11-08), igual que en la demo instalada. El menú aún lista "Caja Chica" para `recepcion` (recibe 403; excepción registrada en `MenuCoherenteConRutasTest`); `AccesoFinanzasContadorTest::test_recepcion_mantiene_sus_rutas_de_caja` espera acceso de recepción (rojo en el baseline). Consultar a Álvaro: (A) es política → corregir menú, prueba y matriz; (B) fue un error → devolver recepción a la ruta. **No se toca nada hasta su respuesta.**
-- **Estilista y servicios (§7, pregunta 3):** hoy solo `admin` y `alvaro`; ¿el estilista puede crear servicios?
-- **Qué ve Álvaro en su panel (§7, pregunta 5).**
-- **Contador y sueldos:** confirmar que el contador ve sueldos en `/nomina/colilla/{id}` y `/nomina/corrida/{id}` (D4 le da solo lectura de nómina).
-- **Contador y el dashboard:** el dashboard le muestra el conteo de citas del día aunque D2 le quita la agenda; decidir si se oculta.
-- **Contador y facturar citas:** si el contador puede facturar citas desde la agenda. Hoy ya no llega por ahí (no tiene `/agenda`); `POST /sales/bill-appointment/{appointment}` sigue en el grupo de caja.
+- **Resueltas por el propietario el 2026-12-20 (D10-D14 en `REQUISITOS-Y-DECISIONES.md` §0):** recepción usa Caja Chica con el PIN de un autorizador en cada gasto, nunca el propio (D10); las citas se cancelan y reactivan por estado y no se borran, el estilista no crea citas (D11); el contador ve nómina, estructuras, corridas y colillas en solo lectura (D12) y conserva el conteo de citas en su dashboard, pero no factura citas (D13); el estilista no crea servicios (D14). Se implementan en **A10** (ver "Estado actual").
+- **Qué ve Álvaro en su panel (§7, pregunta 5):** se plantea en el plan del bloque D (sección Movimientos del panel existente).
 - **SEG-14** (500 en `EmpleadoController::update` sin expediente): bug funcional registrado, sin corregir por decisión del propietario. SEG-06 quedó corregido en A8.
 - **Catálogo:** correr `docs/consultas-catalogo.sql` en `salon_erp` y en la demo (Q0-Q12) y pegar el resultado; llevar al contador las 15 preguntas de `CATALOGO-OFICIAL-MAPEO.md` §6, sobre todo la 1 y la 2 (duplicados del xlsx).
 
