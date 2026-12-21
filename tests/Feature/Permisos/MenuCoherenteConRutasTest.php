@@ -60,7 +60,7 @@ class MenuCoherenteConRutasTest extends TestCase
      */
     private const NO_DEBE_MOSTRAR = [
         'alvaro' => [],
-        'admin' => ['/', '/retiros', '/contabilidad', '/contabilidad/mayor', '/contabilidad/resultados', '/contabilidad/balance', '/catalogo', '/asientos', '/periodos', '/aprobaciones'],
+        'admin' => ['/', '/retiros', '/contabilidad', '/contabilidad/mayor', '/contabilidad/resultados', '/contabilidad/balance', '/catalogo', '/asientos', '/periodos', '/aprobaciones', '/autorizaciones'],
         'contador' => ['/agenda', '/clientes', '/empleados', '/asistencia', '/rrhh', '/rrhh/turnos', '/ausencias', '/rrhh/propinas', '/servicios', '/formulas', '/proveedores', '/backups', '/inventario/comprar', '/aprobaciones'],
         'recepcion' => ['/', '/bancos', '/reportes', '/retiros', '/contabilidad', '/inventario', '/nomina', '/empleados', '/proveedores', '/cuentas-por-pagar', '/servicios', '/backups', '/aprobaciones'],
         'estilista' => ['/', '/clientes', '/retiros', '/nomina', '/nomina/estructuras', '/pos', '/caja/arqueo', '/inventario', '/bancos', '/contabilidad', '/rrhh', '/empleados', '/caja-chica', '/aprobaciones'],

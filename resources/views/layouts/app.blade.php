@@ -81,6 +81,7 @@
                                 ['url' => '/historial-ventas', 'label' => 'Historial Ventas', 'icon' => 'receipt', 'roles' => ['recepcion', 'contador', 'admin']],
                                 ['url' => '/mis-aprobaciones', 'label' => 'Mis Aprobaciones', 'icon' => 'clock', 'roles' => ['recepcion', 'contador', 'admin']],
                                 ['url' => '/aprobaciones', 'label' => 'Aprobaciones Pendientes', 'icon' => 'shield', 'roles' => ['alvaro']],
+                                ['url' => '/autorizaciones', 'label' => 'Autorizadores', 'icon' => 'shield', 'roles' => ['alvaro']],
                                 ['url' => '/bancos', 'label' => 'Bancos y Conciliación', 'icon' => 'bank', 'roles' => ['admin', 'contador']],
                                 ['url' => '/mesa-cambio', 'label' => 'Mesa de Cambio', 'icon' => 'exchange', 'roles' => ['recepcion', 'contador', 'admin']],
                                 ['url' => '/caja-chica', 'label' => 'Caja Chica', 'icon' => 'wallet', 'roles' => ['recepcion', 'contador', 'admin']],

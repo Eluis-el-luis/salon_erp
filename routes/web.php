@@ -6,6 +6,7 @@ use App\Http\Controllers\AsientoManualController;
 use App\Http\Controllers\AsistenciaController;
 use App\Http\Controllers\AusenciaController;
 use App\Http\Controllers\AutenticacionController;
+use App\Http\Controllers\AutorizacionController;
 use App\Http\Controllers\BancoController;
 use App\Http\Controllers\CajaChicaController;
 use App\Http\Controllers\CajaController;
@@ -313,6 +314,10 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/aprobaciones/venta/{id}/rechazar', [AprobacionController::class, 'rechazarVenta'])->name('aprobaciones.venta.rechazar');
         Route::post('/aprobaciones/compra/{id}/aprobar', [AprobacionController::class, 'aprobarCompra'])->name('aprobaciones.compra.aprobar');
         Route::post('/aprobaciones/compra/{id}/rechazar', [AprobacionController::class, 'rechazarCompra'])->name('aprobaciones.compra.rechazar');
+
+        // Autorizadores por acción (D8): solo Álvaro elige a quién delega cada PIN.
+        Route::get('/autorizaciones', [AutorizacionController::class, 'index'])->name('autorizaciones.index');
+        Route::post('/autorizaciones', [AutorizacionController::class, 'update'])->name('autorizaciones.update');
     });
 
     // -------------------------------------------------------------
