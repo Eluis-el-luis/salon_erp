@@ -192,6 +192,63 @@ class AnularVentaPorRolTest extends TestCase
         $this->assertSame($actor->id, (int) $despues->anulada_por);
     }
 
+    // ------------------------------------------------------------------ bitacora
+
+    public function test_la_anulacion_registra_solicitante_autorizador_motivo_y_estados(): void
+    {
+        $alvaro = $this->supervisor();
+        $borrador = $this->venta(Venta::ESTADO_BORRADOR);
+        $recepcion = $this->usuario('recepcion');
+        $this->actingAs($recepcion);
+
+        $this->post('/ventas/'.$borrador->id.'/anular', $this->conPin('Cliente cambió de opinión'))->assertSessionHas('success');
+
+        $fila = \App\Models\BitacoraAccion::where('accion', 'venta.anular')->where('documento_id', $borrador->id)->sole();
+        $this->assertSame('ejecutada', $fila->resultado);
+        $this->assertSame($recepcion->id, $fila->usuario_id);
+        $this->assertSame($alvaro->id, $fila->autorizado_por);
+        $this->assertSame('pin_autorizador', $fila->modo_autorizacion);
+        $this->assertSame('venta', $fila->documento_tipo);
+        $this->assertSame('Cliente cambió de opinión', $fila->motivo);
+        $this->assertSame(Venta::ESTADO_BORRADOR, $fila->antes['status']);
+        $this->assertEquals(100, $fila->antes['total']);
+        $this->assertSame(Venta::ESTADO_ANULADA, $fila->despues['status']);
+        // anulada_por sigue siendo quien la pidió; el autorizador queda en la bitácora.
+        $this->assertSame($recepcion->id, (int) $borrador->fresh()->anulada_por);
+    }
+
+    public function test_un_pin_incorrecto_deja_pin_fallido_y_ninguna_anulacion_ejecutada(): void
+    {
+        $this->supervisor();
+        $venta = $this->venta();
+        $admin = $this->usuario('admin');
+        $this->actingAs($admin);
+
+        $this->post('/ventas/'.$venta->id.'/anular', ['motivo' => 'Prueba de PIN incorrecto', 'pin_supervisor' => '0000'])
+            ->assertSessionHasErrors('pin_supervisor');
+
+        $this->assertSame(Venta::ESTADO_PAGADA, $venta->fresh()->status);
+        $this->assertSame(1, \App\Models\BitacoraAccion::where('accion', 'venta.anular')->where('resultado', 'pin_fallido')->where('usuario_id', $admin->id)->where('documento_id', $venta->id)->count());
+        $this->assertSame(0, \App\Models\BitacoraAccion::where('accion', 'venta.anular')->where('resultado', 'ejecutada')->where('documento_id', $venta->id)->count());
+    }
+
+    public function test_un_delegado_de_la_accion_puede_dar_el_pin_y_queda_registrado(): void
+    {
+        $this->supervisor();
+        $delegado = $this->usuario('admin', '5582');
+        \App\Models\AccionAutorizador::create(['accion' => 'venta.anular', 'user_id' => $delegado->id]);
+        $borrador = $this->venta(Venta::ESTADO_BORRADOR);
+        $recepcion = $this->usuario('recepcion');
+        $this->actingAs($recepcion);
+
+        $this->post('/ventas/'.$borrador->id.'/anular', ['motivo' => 'Autoriza el delegado', 'pin_supervisor' => '5582'])
+            ->assertSessionHas('success');
+
+        $this->assertSame(Venta::ESTADO_ANULADA, $borrador->fresh()->status);
+        $fila = \App\Models\BitacoraAccion::where('accion', 'venta.anular')->where('documento_id', $borrador->id)->sole();
+        $this->assertSame($delegado->id, $fila->autorizado_por);
+    }
+
     // --------------------------------------------------------------------- vista
 
     #[\PHPUnit\Framework\Attributes\DataProvider('rolesConAcceso')]

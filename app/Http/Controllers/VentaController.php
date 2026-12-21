@@ -774,13 +774,16 @@ class VentaController extends Controller
         ]);
 
         // DOBLE CONFIRMACIÓN: exige el PIN de un supervisor antes de tocar datos
-        $supervisor = $this->autorizarPin($request, soloSupervisor: true);
+        $autorizacion = $this->autorizarAccion($request, 'venta.anular', ['documento_tipo' => 'venta', 'documento_id' => (int) $id]);
+        $supervisor = $autorizacion->autorizador; // venta.anular nunca es exento: siempre hay autorizador
 
         \Illuminate\Support\Facades\DB::beginTransaction();
 
         try {
             if ($request->exists('cash_refund_version')) {
+                $antesReembolso = Venta::whereKey($id)->first(['status', 'total'])?->only(['status', 'total']);
                 $receipt = app(\App\Services\CashRefundService::class)->annul((int) $id, $request, (int) $supervisor->id);
+                $this->registrarAnulacion($autorizacion, (int) $id, trim($request->motivo), $antesReembolso, ['via' => 'reembolso_documentado']);
                 DB::commit();
                 return back()->with('success', 'Anulación y reembolso sintético documentados. Comprobante #'.$receipt->id.'. No acredita entrega empresarial.');
             }
@@ -811,6 +814,8 @@ class VentaController extends Controller
             }
 
             $motivo = trim($request->motivo);
+            // Bitácora: estado y total ANTES de anular (los pasos siguientes cambian el documento).
+            $antesVenta = ['status' => $venta->status, 'total' => (float) $venta->total];
             (new InventarioService)->bloquearEfectosVenta($venta);
             $venta->setRelation('pagos', $venta->pagos()->orderBy('id')->lockForUpdate()->get());
 
@@ -827,6 +832,7 @@ class VentaController extends Controller
             // Contrato prospectivo explícito: nunca cae a legado ni a fraccionables.
             if (\App\Services\UnitInventoryService::marked($venta)) {
                 app(\App\Services\UnitInventoryService::class)->annul($venta, $request, $supervisor->id);
+                $this->registrarAnulacion($autorizacion, (int) $venta->id, $motivo, $antesVenta, ['via' => 'restitucion_documentada']);
                 DB::commit();
                 return back()->with('success', 'Venta anulada con restitución documentada y reversa contable. No acredita desembolso de reembolso.');
             }
@@ -896,6 +902,12 @@ class VentaController extends Controller
                 'payload_aprobacion' => null,
             ]);
 
+            $this->registrarAnulacion($autorizacion, (int) $venta->id, $motivo, $antesVenta, [
+                'asientos_reversion' => \App\Models\AsientoContable::where('referencia_id', $venta->id)
+                    ->where('numero_asiento', 'like', 'REV-%')->orderBy('id')->pluck('numero_asiento')->all(),
+                'sin_efectos' => $sinEfectos,
+            ]);
+
             \Illuminate\Support\Facades\DB::commit();
 
             return back()->with('success', $sinEfectos
@@ -917,6 +929,18 @@ class VentaController extends Controller
             ]);
             return back()->with('error', 'Error al anular la factura. Contacte al administrador.');
         }
+    }
+
+    /** Fase D: registra la anulación en la bitácora, dentro de la transacción de anular(). */
+    private function registrarAnulacion(\App\Support\Autorizacion $autorizacion, int $ventaId, string $motivo, ?array $antes, array $extra = []): void
+    {
+        app(\App\Services\BitacoraService::class)->registrar('venta.anular', $autorizacion->paraBitacora() + [
+            'documento_tipo' => 'venta',
+            'documento_id' => $ventaId,
+            'motivo' => $motivo,
+            'antes' => $antes,
+            'despues' => ['status' => Venta::ESTADO_ANULADA] + $extra,
+        ]);
     }
 
     /**
