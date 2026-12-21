@@ -52,8 +52,9 @@ class AsientoManualController extends Controller
             }],
             'lineas' => 'required|array|min:2',
             'lineas.*.cuenta_id' => 'required|exists:cuentas_contables,id',
-            'lineas.*.debe' => 'nullable|numeric|min:0',
-            'lineas.*.haber' => 'nullable|numeric|min:0',
+            // Importes a dos decimales: el cuadre se compara en centavos enteros, sin tolerancia (AGENTS §3).
+            'lineas.*.debe' => 'nullable|numeric|min:0|decimal:0,2',
+            'lineas.*.haber' => 'nullable|numeric|min:0|decimal:0,2',
             'lineas.*.centro_costo_id' => 'nullable|exists:centros_costo,id',
             'lineas.*.descripcion' => 'nullable|string|max:255',
         ]);
@@ -67,10 +68,11 @@ class AsientoManualController extends Controller
         }
 
         // Validar que DEBE = HABER
-        $totalDebe = collect($request->lineas)->sum('debe');
-        $totalHaber = collect($request->lineas)->sum('haber');
+        $centavos = fn (string $campo) => collect($request->lineas)->sum(fn ($l) => (int) round(((float) ($l[$campo] ?? 0)) * 100));
+        $totalDebe = $centavos('debe') / 100;
+        $totalHaber = $centavos('haber') / 100;
 
-        if (abs($totalDebe - $totalHaber) > 0.01) {
+        if ($centavos('debe') !== $centavos('haber')) {
             return back()->withErrors(['lineas' => 'La suma del DEBE debe ser igual a la suma del HABER.'])->withInput();
         }
 

@@ -73,6 +73,28 @@ class AsientoManualBitacoraTest extends TestCase
         $this->assertSame(0, BitacoraAccion::where('accion', 'asiento.manual')->count());
     }
 
+    public function test_un_descuadre_de_un_centavo_se_rechaza_en_la_validacion_sin_tolerancia(): void
+    {
+        $antes = AsientoContable::count();
+        $datos = $this->datos();
+        $datos['lineas'][1]['haber'] = '12.49';
+
+        // El rechazo debe venir de la validación del controlador (error 'lineas'), no de una excepción posterior.
+        $this->post('/asientos', $datos)->assertSessionHasErrors('lineas')->assertSessionDoesntHaveErrors('error');
+
+        $this->assertSame($antes, AsientoContable::count());
+        $this->assertSame(0, BitacoraAccion::where('accion', 'asiento.manual')->count());
+    }
+
+    public function test_importes_con_mas_de_dos_decimales_se_rechazan(): void
+    {
+        $datos = $this->datos();
+        $datos['lineas'][0]['debe'] = '12.504';
+        $datos['lineas'][1]['haber'] = '12.504';
+
+        $this->post('/asientos', $datos)->assertSessionHasErrors('lineas.0.debe');
+    }
+
     public function test_la_reversion_exige_motivo_y_queda_en_la_bitacora(): void
     {
         $this->post('/asientos', $this->datos())->assertSessionHasNoErrors();
