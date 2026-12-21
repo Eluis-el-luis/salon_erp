@@ -53,6 +53,8 @@
                 <form method="POST" action="{{ route('inventario.kardex.apertura') }}">
                     @csrf
                     <input type="hidden" name="item_id" value="{{ $articulo->id }}">
+                    <input type="text" name="motivo" required minlength="5" maxlength="255" value="{{ old('motivo') }}"
+                           placeholder="Motivo (obligatorio, mín. 5 caracteres)" class="input mb-3">
                     <button type="submit" class="btn btn-primary">Registrar saldo de apertura</button>
                 </form>
             </div>

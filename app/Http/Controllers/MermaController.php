@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exceptions\ContabilidadException;
 use App\Models\Articulo;
 use App\Models\Merma;
+use App\Services\BitacoraService;
 use App\Services\ContabilidadService;
 use App\Services\InventarioService;
 use App\Support\Cuentas;
@@ -29,7 +30,7 @@ class MermaController extends Controller
             'fecha' => 'required|date',
             'tipo' => 'required|in:unidad,volumen',
             'cantidad' => 'required|numeric|min:0.01',
-            'motivo' => 'required|string|max:255',
+            'motivo' => 'required|string|min:5|max:255',
         ]);
 
         $nivelInicial = DB::transactionLevel();
@@ -45,6 +46,7 @@ class MermaController extends Controller
                 \App\Support\InventoryDecimal::scaled($validated['cantidad'],$validated['tipo']==='unidad'?0:2,$validated['tipo']==='unidad'?99999999:9999999999);
             }
             $cantidad = $validated['cantidad'];
+            $antes = ['existencia_actual' => (float) $articulo->existencia_actual, 'current_volume' => (float) $articulo->current_volume];
 
             // La merma se registra PRIMERO (para trazabilidad en el kárdex);
             // el descuento físico, lotes FIFO y valor al costo real los resuelve
@@ -71,6 +73,21 @@ class MermaController extends Controller
             $contabilidad = new ContabilidadService;
             if(\App\Services\CapturaConsumoService::activa())$codigoInventario=$contabilidad->codigoInventarioArticulo($articulo);
             $contabilidad->contabilizarMerma($merma->fresh(), $codigoInventario);
+
+            $articulo->refresh();
+            app(BitacoraService::class)->registrar('inventario.merma', [
+                'documento_tipo' => 'merma',
+                'documento_id' => $merma->id,
+                'motivo' => $validated['motivo'],
+                'antes' => $antes + ['item_id' => $articulo->id, 'producto' => $articulo->producto],
+                'despues' => [
+                    'existencia_actual' => (float) $articulo->existencia_actual,
+                    'current_volume' => (float) $articulo->current_volume,
+                    'tipo' => $validated['tipo'],
+                    'cantidad' => (float) $cantidad,
+                    'valor' => round($valor, 2),
+                ],
+            ]);
 
             DB::commit();
 

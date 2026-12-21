@@ -436,7 +436,7 @@ class CadenaSuministroApTest extends TestCase
         $articulo = $this->crearArticulo(['existencia_actual' => 7, 'current_volume' => 300, 'costo_promedio' => 12]);
         $articulo->update(['precio_c' => 20]);
 
-        $this->post(route('inventario.kardex.apertura'), ['item_id' => $articulo->id])
+        $this->post(route('inventario.kardex.apertura'), ['item_id' => $articulo->id, 'motivo' => 'Saldo inicial del kárdex'])
             ->assertRedirect()->assertSessionHas('success');
 
         $entradas = StockLedger::where('item_id', $articulo->id)->get();
@@ -448,7 +448,7 @@ class CadenaSuministroApTest extends TestCase
         $this->assertSame(7300.0, (float) $apertura->saldo_volumen); // 7×1000 + 300
 
         // Segunda apertura rechazada
-        $this->post(route('inventario.kardex.apertura'), ['item_id' => $articulo->id])
+        $this->post(route('inventario.kardex.apertura'), ['item_id' => $articulo->id, 'motivo' => 'Saldo inicial del kárdex'])
             ->assertRedirect()->assertSessionHasErrors();
         $this->assertSame(1, StockLedger::where('item_id', $articulo->id)->count());
     }

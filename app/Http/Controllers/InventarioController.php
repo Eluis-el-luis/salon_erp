@@ -283,12 +283,16 @@ class InventarioController extends Controller
      */
     public function registrarApertura(Request $request)
     {
-        $request->validate(['item_id' => 'required|exists:items,id']);
+        $request->validate([
+            'item_id' => 'required|exists:items,id',
+            'motivo' => 'required|string|min:5|max:255', // D3: fijar un saldo de apertura es un ajuste de inventario
+        ]);
 
         $articulo = Articulo::findOrFail($request->item_id);
 
         DB::beginTransaction();
         try {
+            $antes = ['existencia_actual' => (float) $articulo->existencia_actual, 'current_volume' => (float) $articulo->current_volume, 'costo_promedio' => (float) $articulo->costo_promedio];
             $entrada = StockLedger::registrarApertura($articulo, auth()->id());
 
             if (! $entrada) {
@@ -296,6 +300,14 @@ class InventarioController extends Controller
 
                 return back()->withErrors(['error' => 'Este artículo ya tiene movimientos en el kárdex; no requiere apertura.']);
             }
+
+            app(BitacoraService::class)->registrar('inventario.apertura', [
+                'documento_tipo' => 'kardex',
+                'documento_id' => $entrada->id,
+                'motivo' => $request->motivo,
+                'antes' => $antes + ['item_id' => $articulo->id, 'producto' => $articulo->producto],
+                'despues' => ['saldo_cantidad' => (float) $entrada->saldo_cantidad, 'saldo_volumen' => (float) $entrada->saldo_volumen],
+            ]);
 
             DB::commit();
 
