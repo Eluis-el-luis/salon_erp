@@ -8,6 +8,7 @@ use App\Models\TipoGasto;
 use App\Models\MovimientoCajaChica;
 use App\Models\CuentaContable;
 use App\Models\Usuario;
+use App\Services\BitacoraService;
 use App\Services\ContabilidadService;
 use App\Traits\AutorizaPinSupervisor;
 use Illuminate\Support\Facades\DB;
@@ -76,18 +77,20 @@ class CajaChicaController extends Controller
 
         // DOBLE CONFIRMACIÓN (D10): toda salida de efectivo de caja chica exige el PIN de un
         // autorizador (hoy solo Álvaro); el PIN propio no vale, tampoco para recepción.
-        $this->autorizarPin($request, soloSupervisor: true);
+        $autorizacion = $this->autorizarAccion($request, 'caja_chica.gasto', ['documento_tipo' => 'caja_chica', 'documento_id' => (int) $request->caja_chica_id]);
 
         DB::beginTransaction();
 
         try {
             $caja = CajaChica::findOrFail($request->caja_chica_id);
-            
+
             // Validar que la caja tenga dinero suficiente
             $gastado = MovimientoCajaChica::where('caja_chica_id', $caja->id)->sum('monto');
             $disponible = $caja->monto_fondo - $gastado;
-            
+
             if ($request->monto > $disponible) {
+                DB::rollBack();
+
                 return back()->withErrors(['error' => 'No hay fondos suficientes. Saldo disponible: C$ ' . number_format($disponible, 2)]);
             }
 
@@ -104,6 +107,20 @@ class CajaChicaController extends Controller
             $contabilidad = new ContabilidadService();
             $movimiento->load('tipoGasto'); // Cargar la relación para que el servicio la lea
             $contabilidad->contabilizarGastoCajaChica($movimiento);
+
+            // Bitácora (fase D): quién pidió, quién dio el PIN, saldo antes y después. Misma transacción.
+            app(BitacoraService::class)->registrar('caja_chica.gasto', $autorizacion->paraBitacora() + [
+                'documento_tipo' => 'movimiento_caja_chica',
+                'documento_id' => $movimiento->id,
+                'motivo' => $request->descripcion,
+                'antes' => ['caja' => $caja->codigo, 'saldo' => round((float) $disponible, 2)],
+                'despues' => [
+                    'caja' => $caja->codigo,
+                    'saldo' => round((float) $disponible - (float) $request->monto, 2),
+                    'monto' => round((float) $request->monto, 2),
+                    'tipo_gasto_id' => (int) $request->tipo_gasto_id,
+                ],
+            ]);
 
             DB::commit();
 

@@ -206,6 +206,58 @@ class CajaChicaPorRolTest extends TestCase
         $this->assertDatabaseHas('asientos_contables', ['modulo_origen' => 'caja_chica', 'referencia_id' => $mov->id]);
     }
 
+    // ------------------------------------------------------------- bitacora (fase D)
+
+    public function test_el_gasto_queda_en_la_bitacora_con_solicitante_autorizador_y_saldos(): void
+    {
+        $alvaro = $this->alvaro();
+        $recepcion = $this->usuario('recepcion');
+        [$caja, $tipo] = $this->caja($alvaro);
+        $this->actingAs($recepcion);
+
+        $this->post('/caja-chica/gasto', $this->cuerpo($caja, $tipo, self::PIN_ALVARO, 25))->assertSessionHasNoErrors();
+
+        $mov = MovimientoCajaChica::where('caja_chica_id', $caja->id)->sole();
+        $fila = \App\Models\BitacoraAccion::where('accion', 'caja_chica.gasto')->where('documento_id', $mov->id)->sole();
+        $this->assertSame('ejecutada', $fila->resultado);
+        $this->assertSame('contable', $fila->ambito);
+        $this->assertSame($recepcion->id, $fila->usuario_id);
+        $this->assertSame($alvaro->id, $fila->autorizado_por);
+        $this->assertSame('pin_autorizador', $fila->modo_autorizacion);
+        $this->assertSame('Gasto A10', $fila->motivo);
+        $this->assertEquals(2000, $fila->antes['saldo']);
+        $this->assertEquals(1975, $fila->despues['saldo']);
+        $this->assertEquals(25, $fila->despues['monto']);
+        $this->assertStringContainsString('caja-chica/gasto', $fila->ruta);
+    }
+
+    public function test_un_pin_propio_deja_pin_fallido_y_ningun_gasto_ejecutado(): void
+    {
+        $alvaro = $this->alvaro();
+        $recepcion = $this->usuario('recepcion');
+        [$caja, $tipo] = $this->caja($alvaro);
+        $this->actingAs($recepcion);
+
+        $this->post('/caja-chica/gasto', $this->cuerpo($caja, $tipo, self::PIN_PROPIO, 25))->assertSessionHasErrors('pin_supervisor');
+
+        $this->assertSame(1, \App\Models\BitacoraAccion::where('accion', 'caja_chica.gasto')->where('resultado', 'pin_fallido')->where('usuario_id', $recepcion->id)->count());
+        $this->assertSame(0, \App\Models\BitacoraAccion::where('accion', 'caja_chica.gasto')->where('resultado', 'ejecutada')->where('usuario_id', $recepcion->id)->count());
+    }
+
+    public function test_un_gasto_sin_fondos_no_deja_bitacora_ni_movimiento(): void
+    {
+        $alvaro = $this->alvaro();
+        [$caja, $tipo] = $this->caja($alvaro);
+        $this->actingAs($alvaro);
+        $antes = \App\Models\BitacoraAccion::where('resultado', 'ejecutada')->count();
+
+        $this->post('/caja-chica/gasto', $this->cuerpo($caja, $tipo, self::PIN_ALVARO, 5000))->assertSessionHasErrors('error');
+
+        $this->assertSame(0, MovimientoCajaChica::where('caja_chica_id', $caja->id)->count());
+        $this->assertSame($antes, \App\Models\BitacoraAccion::where('resultado', 'ejecutada')->count());
+        $this->assertSame(0, \Illuminate\Support\Facades\DB::transactionLevel() - 1, 'La transacción del controlador quedó abierta.');
+    }
+
     public function test_alvaro_tambien_teclea_su_pin_como_autorizador(): void
     {
         $alvaro = $this->alvaro();
