@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\SesionCaja;
 use App\Models\Venta;
+use App\Services\BitacoraService;
 use App\Services\ContabilidadService;
 use App\Traits\AutorizaPinSupervisor;
 use Illuminate\Support\Facades\DB;
@@ -91,8 +92,8 @@ class CajaController extends Controller
             'monto_apertura' => 'nullable|numeric|min:0',
         ]);
 
-        // DOBLE CONFIRMACIÓN: abrir arqueo exige PIN propio o de supervisor
-        $this->autorizarPin($request);
+        // DOBLE CONFIRMACIÓN (D7): abrir caja exige SIEMPRE el PIN de un autorizador; también Álvaro teclea el suyo.
+        $autorizacion = $this->autorizarAccion($request, 'caja.abrir', ['documento_tipo' => 'sesion_caja']);
 
         DB::beginTransaction();
 
@@ -102,6 +103,10 @@ class CajaController extends Controller
             if ($openSessions->contains(fn ($s) => \App\Services\CashRefundFunds::marked($s))) throw new \App\Exceptions\ContabilidadException('Existe un fondo prospectivo abierto; no se abre un turno paralelo.');
             if ($request->exists('cash_refund_version')) {
                 $fund = app(\App\Services\CashRefundFunds::class)->open($request);
+                app(BitacoraService::class)->registrar('caja.abrir', $autorizacion->paraBitacora() + [
+                    'documento_tipo' => 'sesion_caja', 'documento_id' => $fund->id,
+                    'despues' => ['fondo_prospectivo' => true],
+                ]);
                 DB::commit();
                 return back()->with('success', 'Fondo sintético prospectivo abierto #'.$fund->id.'.');
             }
@@ -114,11 +119,17 @@ class CajaController extends Controller
                 $montoApertura = $ultimaCerrada ? round((float) $ultimaCerrada->monto_fisico, 2) : 0;
             }
 
-            SesionCaja::create([
+            $sesionNueva = SesionCaja::create([
                 'user_id' => auth()->id(),
                 'monto_apertura' => $montoApertura,
                 'estado' => 'abierta',
                 'fecha_apertura' => Carbon::now(),
+            ]);
+
+            app(BitacoraService::class)->registrar('caja.abrir', $autorizacion->paraBitacora() + [
+                'documento_tipo' => 'sesion_caja',
+                'documento_id' => $sesionNueva->id,
+                'despues' => ['monto_apertura' => $montoApertura, 'origen_monto' => $privilegiado ? 'manual' : 'heredado'],
             ]);
 
             DB::commit();

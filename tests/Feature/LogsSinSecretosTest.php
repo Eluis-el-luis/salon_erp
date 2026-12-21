@@ -71,6 +71,7 @@ class LogsSinSecretosTest extends TestCase
     public function test_abrir_caja_con_error_no_registra_el_pin(): void
     {
         $recepcion = $this->usuario('recepcion');
+        $this->usuario('alvaro'); // D7: abrir caja exige el PIN de un autorizador (alvaro), no el propio
         SesionCaja::creating(function () {
             throw new \Exception('fallo simulado al abrir');
         });

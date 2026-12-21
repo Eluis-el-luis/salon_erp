@@ -48,7 +48,7 @@
                 @endif
 
                 {{-- DOBLE CONFIRMACIÓN: abrir turno exige PIN propio o de supervisor --}}
-                <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-pin', { detail: { mensaje: 'Abrir un turno de caja requiere confirmación con PIN de seguridad.', form: this.closest('form') } }))" class="btn btn-primary w-full py-3">Iniciar Turno de Caja</button>
+                <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-pin', { detail: { mensaje: 'Abrir un turno de caja requiere el PIN de un autorizador (Álvaro o su delegado).', form: this.closest('form') } }))" class="btn btn-primary w-full py-3">Iniciar Turno de Caja</button>
             </form>
         </div>
 
