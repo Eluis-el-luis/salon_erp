@@ -8,8 +8,10 @@ use App\Models\Lote;
 use App\Models\Proveedor;
 use App\Models\StockLedger;
 use App\Services\AprobacionService;
+use App\Services\BitacoraService;
 use App\Services\CompraService;
 use App\Services\InventarioService;
+use App\Traits\AutorizaPinSupervisor;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -21,6 +23,8 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class InventarioController extends Controller
 {
+    use AutorizaPinSupervisor;
+
     // 1. Leer: Mostrar la tabla de inventario
     // Drill-down del Dashboard: ?stock=critico filtra los artículos en o bajo
     // su mínimo (mismo criterio que el KPI "Inventario crítico" del panel).
@@ -140,11 +144,52 @@ class InventarioController extends Controller
         return false;
     }
 
-    // 4. Eliminar: Quitar un producto del catálogo
-    public function destroy($id)
+    /**
+     * 4. Eliminar: quitar un producto del catálogo (baja lógica; el historial se conserva).
+     *
+     * D7: solo admin y alvaro (ruta), con el PIN de un autorizador (también Álvaro teclea el suyo) y
+     * motivo obligatorio. No se elimina un artículo con existencias, volumen abierto, lotes, movimientos
+     * de kárdex o fórmulas de servicio: antes hay que dar la salida con una merma (la contabilidad no
+     * queda con inventario huérfano). La acción queda en la bitácora con la ficha antes de eliminarla.
+     */
+    public function destroy(Request $request, $id)
     {
-        $articulo = Articulo::findOrFail($id);
-        $articulo->delete();
+        $request->validate(['motivo' => 'required|string|min:5|max:255']);
+        $autorizacion = $this->autorizarAccion($request, 'producto.eliminar', ['documento_tipo' => 'articulo', 'documento_id' => (int) $id]);
+
+        DB::transaction(function () use ($id, $autorizacion, $request) {
+            $articulo = Articulo::whereKey($id)->lockForUpdate()->firstOrFail();
+
+            $bloqueos = [];
+            if ((float) $articulo->existencia_actual != 0 || (float) $articulo->current_volume != 0) {
+                $bloqueos[] = 'tiene existencias o volumen abierto';
+            }
+            foreach (['lotes' => 'lotes', 'stock_ledger_entries' => 'movimientos de kárdex', 'service_formulas' => 'fórmulas de servicio'] as $tabla => $texto) {
+                if (DB::table($tabla)->where('item_id', $articulo->id)->orderBy('id')->lockForUpdate()->exists()) {
+                    $bloqueos[] = 'tiene '.$texto;
+                }
+            }
+            if ($bloqueos) {
+                throw ValidationException::withMessages([
+                    'producto' => 'No se puede eliminar "'.$articulo->producto.'": '.implode(', ', $bloqueos).'. Dé primero la salida con una merma o retírelo de las fórmulas.',
+                ]);
+            }
+
+            $ficha = [
+                'producto' => $articulo->producto, 'codigo' => $articulo->codigo, 'type' => $articulo->type,
+                'precio_c' => (float) $articulo->precio_c, 'existencia_actual' => (float) $articulo->existencia_actual,
+                'current_volume' => (float) $articulo->current_volume,
+            ];
+            $articulo->delete();
+
+            app(BitacoraService::class)->registrar('producto.eliminar', $autorizacion->paraBitacora() + [
+                'documento_tipo' => 'articulo',
+                'documento_id' => $articulo->id,
+                'motivo' => $request->input('motivo'),
+                'antes' => $ficha,
+                'despues' => ['eliminado' => true],
+            ]);
+        });
 
         return response()->json(['message' => 'Producto eliminado del sistema']);
     }

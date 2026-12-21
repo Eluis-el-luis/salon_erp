@@ -336,23 +336,39 @@
                 }
             },
 
-            async deleteProduct(id) {
-                if(!confirm('¿Estás seguro de eliminar este producto del inventario? Esta acción no se puede deshacer.')) return;
+            // Eliminar producto (D7): motivo obligatorio + PIN de un autorizador (Álvaro o su delegado).
+            deleteProduct(id) {
+                const motivo = (prompt('Motivo de la eliminación del producto (obligatorio, mínimo 5 caracteres):') || '').trim();
+                if (motivo.length < 5) {
+                    if (motivo !== '') alert('El motivo debe tener al menos 5 caracteres.');
+                    return;
+                }
+                window.dispatchEvent(new CustomEvent('open-pin', { detail: {
+                    mensaje: 'Eliminar un producto requiere el PIN de un autorizador (Álvaro o su delegado). Esta acción no se puede deshacer.',
+                    callback: (pin) => this.enviarEliminacion(id, motivo, pin),
+                } }));
+            },
 
+            async enviarEliminacion(id, motivo, pin) {
                 try {
                     let response = await fetch(`/inventario/${id}`, {
                         method: 'DELETE',
                         headers: {
+                            'Content-Type': 'application/json',
                             'Accept': 'application/json',
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}' 
-                        }
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        body: JSON.stringify({ motivo: motivo, pin_supervisor: pin })
                     });
 
                     if (response.ok) {
                         window.dispatchEvent(new CustomEvent('notify', { detail: '¡Producto eliminado del sistema!' }));
                         setTimeout(() => { window.location.reload(); }, 1000);
                     } else {
-                        alert('Error al eliminar el producto.');
+                        let data = await response.json().catch(() => ({}));
+                        alert(response.status === 422
+                            ? Object.values(data.errors ?? {}).flat().join('\n') || 'Revise los datos.'
+                            : 'Error al eliminar el producto.');
                     }
                 } catch (error) {
                     console.error('Error de conexión:', error);
