@@ -195,7 +195,8 @@
             openModal: false,
             editMode: false,
             editId: null,
-            
+            sensibleOriginal: null,
+
             form: {
                 name: '', email: '', password: '', phone: '',
                 role: 'estilista', salario_fijo: 0, comision_servicio: 0, comision_producto: 0,
@@ -206,6 +207,7 @@
             resetForm() {
                 this.editMode = false;
                 this.editId = null;
+                this.sensibleOriginal = null;
                 this.form = {
                     name: '', email: '', password: '', phone: '',
                     role: 'estilista', salario_fijo: 0, comision_servicio: 0, comision_producto: 0,
@@ -230,6 +232,13 @@
             editEmployee(employee, comisionReal) {
                 this.editMode = true;
                 this.editId = employee.id;
+                // Valores sensibles originales: si cambian al guardar, se pide el motivo (bitácora).
+                this.sensibleOriginal = {
+                    email: employee.email, role: employee.role,
+                    salario_fijo: Number(employee.salario_fijo || 0),
+                    comision_servicio: Number(comisionReal || 0),
+                    comision_producto: Number(employee.comision_producto || 0)
+                };
                 this.form = {
                     name: employee.name,
                     email: employee.email,
@@ -259,16 +268,34 @@
                 let url = this.editMode ? `/empleados/${this.editId}` : '/empleados';
                 let method = this.editMode ? 'PUT' : 'POST';
 
+                let payload = { ...this.form };
+                if (this.editMode && this.sensibleOriginal) {
+                    const o = this.sensibleOriginal;
+                    const cambioSensible = this.form.email !== o.email || this.form.role !== o.role
+                        || Math.round(Number(this.form.salario_fijo || 0) * 100) !== Math.round(o.salario_fijo * 100)
+                        || Math.round(Number(this.form.comision_servicio || 0) * 100) !== Math.round(o.comision_servicio * 100)
+                        || Math.round(Number(this.form.comision_producto || 0) * 100) !== Math.round(o.comision_producto * 100)
+                        || (this.form.password || '') !== '' || (this.form.pin_seguridad || '') !== '';
+                    if (cambioSensible) {
+                        const motivo = (prompt('Motivo del cambio de rol, correo, sueldo, comisiones, contraseña o PIN (obligatorio, mínimo 5 caracteres):') || '').trim();
+                        if (motivo.length < 5) {
+                            if (motivo !== '') alert('El motivo debe tener al menos 5 caracteres.');
+                            return;
+                        }
+                        payload.motivo = motivo;
+                    }
+                }
+
                 try {
                     let response = await fetch(url, {
                         method: method,
                         headers: {
                             'Content-Type': 'application/json',
                             'Accept': 'application/json',
-                            'X-Requested-With': 'XMLHttpRequest', 
+                            'X-Requested-With': 'XMLHttpRequest',
                             'X-CSRF-TOKEN': '{{ csrf_token() }}'
                         },
-                        body: JSON.stringify(this.form)
+                        body: JSON.stringify(payload)
                     });
 
                     const contentType = response.headers.get("content-type") || "";
@@ -301,22 +328,30 @@
             },
 
             deactivateEmployee(id) {
-                window.dispatchEvent(new CustomEvent('open-confirm', { 
-                    detail: { 
+                // Fase D: la baja de un usuario exige motivo (queda en la bitácora).
+                const motivo = (prompt('Motivo de la baja del colaborador (obligatorio, mínimo 5 caracteres):') || '').trim();
+                if (motivo.length < 5) {
+                    if (motivo !== '') alert('El motivo debe tener al menos 5 caracteres.');
+                    return;
+                }
+                window.dispatchEvent(new CustomEvent('open-confirm', {
+                    detail: {
                         message: '¿Estás seguro de dar de baja a este empleado? No podrá acceder al sistema.',
-                        action: () => this.processDeactivation(id) 
-                    } 
+                        action: () => this.processDeactivation(id, motivo)
+                    }
                 }));
             },
 
-            async processDeactivation(id) {
+            async processDeactivation(id, motivo) {
                 try {
                     let response = await fetch(`/empleados/${id}`, {
                         method: 'DELETE',
                         headers: {
+                            'Content-Type': 'application/json',
                             'Accept': 'application/json',
                             'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                        }
+                        },
+                        body: JSON.stringify({ motivo: motivo })
                     });
 
                     if (response.ok) {

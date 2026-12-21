@@ -6,6 +6,7 @@ use App\Models\Empleado;
 use App\Models\EsquemaComision;
 use App\Models\Rol;
 use App\Models\Usuario;
+use App\Services\BitacoraService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -118,6 +119,15 @@ class EmpleadoController extends Controller
                 ]);
             }
 
+            // Fase D: el alta queda en la bitácora. Nunca se guarda la contraseña ni el PIN, solo que se asignaron.
+            app(BitacoraService::class)->registrar('usuario.crear', [
+                'documento_tipo' => 'usuario',
+                'documento_id' => $usuario->id,
+                'motivo' => $request->input('motivo'),
+                'antes' => null,
+                'despues' => $this->camposRastreados($usuario) + ['pin_asignado' => $request->filled('pin_seguridad')],
+            ]);
+
             DB::commit();
 
             return response()->json([
@@ -171,6 +181,18 @@ class EmpleadoController extends Controller
                 return response()->json([
                     'error' => 'Datos del colaborador inválidos.',
                     'errors' => $validator->errors(),
+                ], 422);
+            }
+
+            // Fase D: qué cambia exactamente (sin contraseña ni PIN, solo que se cambiaron) y, si toca rol, correo,
+            // sueldo, comisiones, contraseña o PIN, el motivo es obligatorio. Se evalúa antes de abrir la transacción.
+            $cambio = $this->cambiosDeUsuario($this->camposRastreados($empleado), $request);
+            $motivo = trim((string) $request->input('motivo'));
+            $minimo = (int) config('bitacora.motivo_minimo', 5);
+            if ($cambio['sensible'] && mb_strlen($motivo) < $minimo) {
+                return response()->json([
+                    'error' => 'Un cambio de rol, correo, sueldo, comisiones, contraseña o PIN exige el motivo.',
+                    'errors' => ['motivo' => ["Indique el motivo del cambio (mínimo {$minimo} caracteres)."]],
                 ], 422);
             }
 
@@ -229,6 +251,16 @@ class EmpleadoController extends Controller
                 'nss' => $request->nss,
             ]);
 
+            if ($cambio['antes'] !== [] || $cambio['despues'] !== []) {
+                app(BitacoraService::class)->registrar('usuario.editar', [
+                    'documento_tipo' => 'usuario',
+                    'documento_id' => $empleado->id,
+                    'motivo' => $motivo !== '' ? $motivo : null,
+                    'antes' => $cambio['antes'] + ['usuario' => $cambio['referencia']],
+                    'despues' => $cambio['despues'],
+                ]);
+            }
+
             DB::commit();
 
             return response()->json(['message' => 'Datos del empleado actualizados correctamente']);
@@ -240,7 +272,7 @@ class EmpleadoController extends Controller
     }
 
     // Desactivar un empleado (En ERPs no se borran para no quebrar las facturas viejas)
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         try {
             $empleado = Usuario::find($id);
@@ -256,19 +288,101 @@ class EmpleadoController extends Controller
                 return $this->prohibidoSoloPropietario();
             }
 
-            $empleado->update(['is_active' => false]);
+            // Fase D: la baja de un usuario exige motivo y queda en la bitácora.
+            $validator = Validator::make($request->all(), ['motivo' => 'required|string|min:5|max:255']);
+            if ($validator->fails()) {
+                return response()->json([
+                    'error' => 'Indique el motivo de la baja (mínimo 5 caracteres).',
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
 
-            // HRMS: cierra el ciclo de vida del expediente (fecha de salida)
-            $expediente = Empleado::where('user_id', $empleado->id)->first();
-            $expediente?->update([
-                'estado_laboral' => 'retirado',
-                'fecha_salida' => Carbon::today()->toDateString(),
-            ]);
+            DB::transaction(function () use ($empleado, $request) {
+                $estabaActivo = (bool) $empleado->is_active;
+                $empleado->update(['is_active' => false]);
+
+                // HRMS: cierra el ciclo de vida del expediente (fecha de salida)
+                $expediente = Empleado::where('user_id', $empleado->id)->first();
+                $expediente?->update([
+                    'estado_laboral' => 'retirado',
+                    'fecha_salida' => Carbon::today()->toDateString(),
+                ]);
+
+                // Repetir la baja de un usuario ya inactivo no cambia nada: no se duplica el rastro.
+                if ($estabaActivo) {
+                    app(BitacoraService::class)->registrar('usuario.baja', [
+                        'documento_tipo' => 'usuario',
+                        'documento_id' => $empleado->id,
+                        'motivo' => $request->input('motivo'),
+                        'antes' => ['usuario' => $empleado->name, 'role' => $empleado->role, 'is_active' => true],
+                        'despues' => ['is_active' => false],
+                    ]);
+                }
+            });
 
             return response()->json(['message' => 'Empleado dado de baja del sistema']);
         } catch (\Throwable $e) {
             return $this->errorDetallado($e, 'No se pudo dar de baja al colaborador');
         }
+    }
+
+    /** Campos del usuario que se rastrean en la bitácora (nunca contraseña ni PIN). */
+    protected function camposRastreados(Usuario $usuario): array
+    {
+        return [
+            'name' => (string) $usuario->name,
+            'email' => (string) $usuario->email,
+            'role' => (string) $usuario->role,
+            'phone' => (string) $usuario->phone,
+            'salario_fijo' => round((float) $usuario->salario_fijo, 2),
+            'comision_servicio' => round((float) $usuario->comision_servicio, 2),
+            'comision_producto' => round((float) $usuario->comision_producto, 2),
+        ];
+    }
+
+    /**
+     * Compara los campos rastreados con la petición. Devuelve solo lo que cambia, los indicadores
+     * `password_cambiada` / `pin_cambiado` (sin valores) y si el cambio es sensible (exige motivo).
+     *
+     * @return array{antes: array, despues: array, sensible: bool, referencia: string}
+     */
+    protected function cambiosDeUsuario(array $actual, Request $request): array
+    {
+        $numericos = ['salario_fijo', 'comision_servicio', 'comision_producto'];
+        $antes = [];
+        $despues = [];
+
+        foreach ($actual as $campo => $valor) {
+            if (! $request->has($campo)) {
+                continue;
+            }
+            if (in_array($campo, $numericos, true)) {
+                $nuevo = round((float) $request->input($campo), 2);
+                $igual = (float) $valor === $nuevo;
+            } else {
+                $nuevo = (string) $request->input($campo);
+                $igual = (string) $valor === $nuevo;
+            }
+            if (! $igual) {
+                $antes[$campo] = $valor;
+                $despues[$campo] = $nuevo;
+            }
+        }
+        if ($request->filled('password')) {
+            $despues['password_cambiada'] = true;
+        }
+        if ($request->filled('pin_seguridad')) {
+            $despues['pin_cambiado'] = true;
+        }
+
+        $sensibles = ['role', 'email', 'salario_fijo', 'comision_servicio', 'comision_producto', 'password_cambiada', 'pin_cambiado'];
+
+        return [
+            'antes' => $antes,
+            'despues' => $despues,
+            'sensible' => array_intersect(array_keys($despues), $sensibles) !== [],
+            'referencia' => $actual['name'],
+        ];
     }
 
     /**

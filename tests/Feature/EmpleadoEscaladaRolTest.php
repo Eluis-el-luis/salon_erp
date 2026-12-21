@@ -130,13 +130,13 @@ class EmpleadoEscaladaRolTest extends TestCase
         $this->assertDatabaseHas('users', ['email' => 'recep@s2.test', 'role' => 'recepcion']);
 
         $this->actingAs($this->admin)->putJson('/empleados/'.$this->estilista->id, $this->cuerpo($this->estilista, [
-            'role' => 'contador', 'password' => 'otra-clave-1234',
+            'role' => 'contador', 'password' => 'otra-clave-1234', 'motivo' => 'Cambio de funciones del colaborador',
         ]))->assertOk();
         $e = $this->estilista->fresh();
         $this->assertSame('contador', $e->role);
         $this->assertTrue(Hash::check('otra-clave-1234', $e->password));
 
-        $this->actingAs($this->admin)->deleteJson('/empleados/'.$this->estilista->id)->assertOk();
+        $this->actingAs($this->admin)->deleteJson('/empleados/'.$this->estilista->id, ['motivo' => 'Fin de la relación laboral'])->assertOk();
         $this->assertFalse((bool) $this->estilista->fresh()->is_active);
     }
 
@@ -148,7 +148,7 @@ class EmpleadoEscaladaRolTest extends TestCase
         $this->assertDatabaseHas('users', ['email' => 'alvaro2@s2.test', 'role' => 'alvaro']);
 
         $this->actingAs($this->alvaro)->putJson('/empleados/'.$this->alvaro->id, $this->cuerpo($this->alvaro, [
-            'name' => 'Propietario Editado', 'pin_seguridad' => '5555',
+            'name' => 'Propietario Editado', 'pin_seguridad' => '5555', 'motivo' => 'Renovación del PIN del propietario',
         ]))->assertOk();
         $a = $this->alvaro->fresh();
         $this->assertSame('Propietario Editado', $a->name);
