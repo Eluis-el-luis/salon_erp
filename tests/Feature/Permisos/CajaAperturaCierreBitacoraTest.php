@@ -96,6 +96,99 @@ class CajaAperturaCierreBitacoraTest extends TestCase
         $this->assertSame($alvaro->id, BitacoraAccion::where('accion', 'caja.abrir')->where('resultado', 'ejecutada')->latest('id')->first()->autorizado_por);
     }
 
+    // -------------------------------------------------------------------- cierre
+
+    /** Admin (privilegiado: digita el monto fisico) con un turno abierto de C$ 500 y sin ventas: teorico = 500. */
+    private function adminConTurno(): Usuario
+    {
+        $this->seed(\Database\Seeders\ContabilidadBaseSeeder::class);
+        $this->seed(\Database\Seeders\CuentasComplementariasSeeder::class);
+        $admin = $this->usuario('admin');
+        SesionCaja::create(['user_id' => $admin->id, 'monto_apertura' => 500, 'estado' => 'abierta', 'fecha_apertura' => now()->subHour()]);
+
+        return $admin;
+    }
+
+    public function test_cierre_con_diferencia_sin_motivo_se_rechaza_y_no_cambia_nada(): void
+    {
+        $this->alvaro();
+        $admin = $this->adminConTurno();
+        $this->actingAs($admin);
+        $filas = BitacoraAccion::where('accion', 'caja.cerrar')->count();
+
+        foreach ([null, '', '  ', 'abc'] as $motivo) {
+            $this->post('/caja/cerrar', ['monto_fisico' => 480, 'motivo' => $motivo, 'pin_supervisor' => self::PIN_PROPIO])
+                ->assertSessionHasErrors('motivo');
+        }
+
+        $sesion = SesionCaja::where('user_id', $admin->id)->sole();
+        $this->assertSame('abierta', $sesion->estado);
+        $this->assertSame($filas, BitacoraAccion::where('accion', 'caja.cerrar')->count());
+        $this->assertSame(0, \Illuminate\Support\Facades\DB::transactionLevel() - 1, 'La transacción del cierre quedó abierta.');
+    }
+
+    public function test_cierre_con_faltante_y_motivo_queda_en_la_bitacora_con_teorico_fisico_y_diferencia(): void
+    {
+        $this->alvaro();
+        $admin = $this->adminConTurno();
+        $this->actingAs($admin);
+
+        $this->post('/caja/cerrar', ['monto_fisico' => 480, 'motivo' => 'Faltante por vuelto mal dado', 'pin_supervisor' => self::PIN_PROPIO])
+            ->assertSessionHasNoErrors()->assertSessionHas('success');
+
+        $sesion = SesionCaja::where('user_id', $admin->id)->sole();
+        $this->assertSame('cerrada', $sesion->estado);
+        $fila = BitacoraAccion::where('accion', 'caja.cerrar')->where('documento_id', $sesion->id)->sole();
+        $this->assertSame('Faltante por vuelto mal dado', $fila->motivo);
+        $this->assertSame($admin->id, $fila->usuario_id);
+        $this->assertSame('pin_propio', $fila->modo_autorizacion);
+        $this->assertEquals(500, $fila->despues['monto_teorico']);
+        $this->assertEquals(480, $fila->despues['monto_fisico']);
+        $this->assertEquals(-20, $fila->despues['diferencia']);
+        $this->assertSame('ARQ-'.str_pad($sesion->id, 5, '0', STR_PAD_LEFT), $fila->despues['asiento']);
+        $this->assertDatabaseHas('asientos_contables', ['numero_asiento' => $fila->despues['asiento']]);
+    }
+
+    public function test_cierre_exacto_no_exige_motivo(): void
+    {
+        $this->alvaro();
+        $admin = $this->adminConTurno();
+        $this->actingAs($admin);
+
+        $this->post('/caja/cerrar', ['monto_fisico' => 500, 'pin_supervisor' => self::PIN_PROPIO])->assertSessionHasNoErrors();
+
+        $sesion = SesionCaja::where('user_id', $admin->id)->sole();
+        $this->assertSame('cerrada', $sesion->estado);
+        $fila = BitacoraAccion::where('accion', 'caja.cerrar')->where('documento_id', $sesion->id)->sole();
+        $this->assertNull($fila->motivo);
+        $this->assertEquals(0, $fila->despues['diferencia']);
+    }
+
+    public function test_cierre_con_pin_de_autorizador_registra_al_autorizador(): void
+    {
+        $alvaro = $this->alvaro();
+        $admin = $this->adminConTurno();
+        $this->actingAs($admin);
+
+        $this->post('/caja/cerrar', ['monto_fisico' => 500, 'pin_supervisor' => self::PIN_ALVARO])->assertSessionHasNoErrors();
+
+        $fila = BitacoraAccion::where('accion', 'caja.cerrar')->where('usuario_id', $admin->id)->sole();
+        $this->assertSame($alvaro->id, $fila->autorizado_por);
+        $this->assertSame('pin_autorizador', $fila->modo_autorizacion);
+    }
+
+    public function test_un_pin_incorrecto_en_el_cierre_deja_pin_fallido_y_el_turno_sigue_abierto(): void
+    {
+        $this->alvaro();
+        $admin = $this->adminConTurno();
+        $this->actingAs($admin);
+
+        $this->post('/caja/cerrar', ['monto_fisico' => 500, 'pin_supervisor' => '0000'])->assertSessionHasErrors('pin_supervisor');
+
+        $this->assertSame('abierta', SesionCaja::where('user_id', $admin->id)->sole()->estado);
+        $this->assertSame(1, BitacoraAccion::where('accion', 'caja.cerrar')->where('resultado', 'pin_fallido')->where('usuario_id', $admin->id)->count());
+    }
+
     public function test_si_la_apertura_falla_no_queda_bitacora_ejecutada(): void
     {
         $this->alvaro();

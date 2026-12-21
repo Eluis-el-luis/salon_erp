@@ -155,10 +155,12 @@ class CajaController extends Controller
         $request->validate([
             // Solo el privilegiado envía el monto físico; los demás se auto-calculan.
             'monto_fisico' => 'nullable|numeric|min:0',
+            // Obligatorio solo si el conteo difiere del teórico (se comprueba al calcular la diferencia).
+            'motivo' => 'nullable|string|max:500',
         ]);
 
-        // DOBLE CONFIRMACIÓN: cerrar arqueo exige PIN propio o de supervisor
-        $this->autorizarPin($request);
+        // DOBLE CONFIRMACIÓN: cerrar arqueo exige PIN propio o de un autorizador
+        $autorizacion = $this->autorizarAccion($request, 'caja.cerrar', ['documento_tipo' => 'sesion_caja']);
 
         DB::beginTransaction();
 
@@ -200,6 +202,17 @@ class CajaController extends Controller
 
             $diferencia = round($montoFisico - $montoTeorico, 2);
 
+            // Fase D: un cierre con diferencia (faltante o sobrante) exige el motivo. Nada se guardó aún.
+            $motivo = trim((string) $request->input('motivo'));
+            $minimo = (int) config('bitacora.motivo_minimo', 5);
+            if ($diferencia != 0 && mb_strlen($motivo) < $minimo) {
+                DB::rollBack();
+
+                return back()->withInput()->withErrors([
+                    'motivo' => 'El conteo difiere del teórico (C$ '.number_format($diferencia, 2).'). Indique el motivo de la diferencia (mínimo '.$minimo.' caracteres).',
+                ]);
+            }
+
             $sesion->update([
                 'fecha_cierre' => Carbon::now(),
                 'monto_teorico' => $montoTeorico,
@@ -211,6 +224,20 @@ class CajaController extends Controller
             // Disparamos la contabilidad automática (el arqueo valida su propio cuadre)
             $contabilidad = new ContabilidadService();
             $contabilidad->contabilizarArqueo($sesion);
+
+            app(BitacoraService::class)->registrar('caja.cerrar', $autorizacion->paraBitacora() + [
+                'documento_tipo' => 'sesion_caja',
+                'documento_id' => $sesion->id,
+                'motivo' => $diferencia != 0 ? $motivo : ($motivo !== '' ? $motivo : null),
+                'antes' => ['estado' => 'abierta', 'monto_apertura' => round((float) $sesion->monto_apertura, 2)],
+                'despues' => [
+                    'estado' => 'cerrada',
+                    'monto_teorico' => $montoTeorico,
+                    'monto_fisico' => $montoFisico,
+                    'diferencia' => $diferencia,
+                    'asiento' => 'ARQ-'.str_pad($sesion->id, 5, '0', STR_PAD_LEFT),
+                ],
+            ]);
 
             DB::commit();
 

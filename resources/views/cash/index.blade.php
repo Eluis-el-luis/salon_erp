@@ -114,6 +114,10 @@
                             <input id="monto_fisico" type="number" name="monto_fisico" step="0.01" min="0" value="{{ $montoTeorico }}" class="input text-2xl font-black text-center">
                             <p class="text-xs text-gray-400 mt-1">Teórico: C$ {{ number_format($montoTeorico, 2) }}</p>
                         </div>
+                        <div>
+                            <label class="label" for="motivo">Motivo de la diferencia</label>
+                            <input id="motivo" type="text" name="motivo" maxlength="500" value="{{ old('motivo') }}" placeholder="Obligatorio si el conteo no coincide con el teórico" class="input">
+                        </div>
                     @else
                         <input type="hidden" name="monto_fisico" value="{{ $montoTeorico }}">
                         <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-3">

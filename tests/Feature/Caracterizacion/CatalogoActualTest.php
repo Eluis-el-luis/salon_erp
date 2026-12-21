@@ -607,7 +607,8 @@ class CatalogoActualTest extends TestCase
             'user_id' => $admin->id, 'monto_apertura' => $apertura, 'estado' => 'abierta', 'fecha_apertura' => now(),
         ]);
 
-        $this->post('/caja/cerrar', ['monto_fisico' => $fisico, 'pin_supervisor' => '1234'])->assertSessionHas('success');
+        // Fase D: un cierre con diferencia exige motivo (dato de entrada nuevo; los montos y asientos no cambian).
+        $this->post('/caja/cerrar', ['monto_fisico' => $fisico, 'motivo' => 'Caracterización del arqueo', 'pin_supervisor' => '1234'])->assertSessionHas('success');
 
         return $sesion->fresh();
     }
