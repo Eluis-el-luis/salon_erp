@@ -68,7 +68,9 @@ class BitacoraPanelPorRolTest extends TestCase
             $this->assertContains($esperada, $acciones);
         }
         $this->assertTrue($r->json('puede_filtrar_ambito'));
-        $this->assertCount(15, $r->json('acciones'));
+        // Álvaro recibe el catálogo completo como opciones de filtro (22 acciones tras agregar periodo, precios, servicios y usuarios).
+        $this->assertCount(22, $r->json('acciones'));
+        $this->assertCount(count(config('bitacora.acciones')), $r->json('acciones'));
     }
 
     public function test_el_contador_solo_recibe_lo_contable_ejecutado(): void
