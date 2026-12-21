@@ -112,6 +112,8 @@ Route::middleware(['auth'])->group(function () {
             Route::get('datos', [PanelController::class, 'datos'])->name('datos');
             // Quick View (modal) de un movimiento de caja con su asiento
             Route::get('movimientos/{id}', [PanelController::class, 'movimiento'])->name('movimiento');
+            // Bitácora de acciones sensibles (D4): el alcance del contador se fuerza en el controlador.
+            Route::get('bitacora', [PanelController::class, 'bitacora'])->name('bitacora');
         });
         // Meta mensual dinámica (solo administrador)
         Route::post('meta', [PanelController::class, 'guardarMeta'])->middleware('role:admin')->name('meta');

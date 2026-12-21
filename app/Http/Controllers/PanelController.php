@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Articulo;
 use App\Models\AsientoContable;
+use App\Models\BitacoraAccion;
 use App\Models\Cita;
 use App\Models\CompanyTarget;
 use App\Models\Venta;
@@ -187,6 +188,92 @@ class PanelController extends Controller
                 'fecha' => $a->fecha,
             ])->values(),
         ]);
+    }
+
+    /** Bitácora de acciones sensibles (D4). Alcance del contador forzado en servidor; ver cuerpo. */
+    public function bitacora(Request $request)
+    {
+        $datos = $request->validate([
+            'rango' => 'nullable|in:hoy,semana,mes,año,anio',
+            'accion' => 'nullable|string|max:60',
+            'usuario_id' => 'nullable|integer',
+            'ambito' => 'nullable|in:contable,operativo',
+            'resultado' => 'nullable|in:ejecutada,pin_fallido',
+            'cursor' => 'nullable|integer|min:1',
+            'limite' => 'nullable|integer|min:1|max:100',
+        ]);
+
+        // BITÁCORA («Movimientos» → pestaña Bitácora): quién, cuándo, cómo y por qué de las acciones sensibles.
+        // El alcance se decide AQUÍ, en la consulta, nunca en la interfaz: el contador solo recibe acciones
+        // contables ejecutadas (ni apertura, descuentos, productos, citas ni intentos de PIN fallidos),
+        // aunque pida otros filtros. Álvaro lo ve todo. Paginación por cursor (id descendente).
+        $esPropietario = (auth()->user()->role ?? null) === 'alvaro';
+        [$inicio, $fin] = $this->resolverRango($request);
+        $limite = (int) ($datos['limite'] ?? 25);
+        $catalogo = config('bitacora.acciones');
+
+        $consulta = BitacoraAccion::query()
+            ->with(['usuario:id,name', 'autorizador:id,name'])
+            ->whereBetween('created_at', [$inicio, $fin])
+            ->orderByDesc('id');
+
+        if (! $esPropietario) {
+            $consulta->where('ambito', 'contable')->where('resultado', 'ejecutada');
+        } else {
+            $consulta->when($datos['ambito'] ?? null, fn ($q, $v) => $q->where('ambito', $v))
+                ->when($datos['resultado'] ?? null, fn ($q, $v) => $q->where('resultado', $v));
+        }
+
+        $consulta->when($datos['accion'] ?? null, fn ($q, $v) => $q->where('accion', $v))
+            ->when($datos['usuario_id'] ?? null, fn ($q, $v) => $q->where('usuario_id', $v))
+            ->when($datos['cursor'] ?? null, fn ($q, $v) => $q->where('id', '<', $v));
+
+        $filas = $consulta->limit($limite + 1)->get();
+        $hayMas = $filas->count() > $limite;
+        $filas = $filas->take($limite);
+
+        return response()->json([
+            'items' => $filas->map(fn (BitacoraAccion $f) => [
+                'id' => $f->id,
+                'fecha' => $f->created_at->format('d/m/Y'),
+                'hora' => $f->created_at->format('h:i A'),
+                'accion' => $f->accion,
+                'etiqueta' => $catalogo[$f->accion]['etiqueta'] ?? $f->accion,
+                'ambito' => $f->ambito,
+                'resultado' => $f->resultado,
+                'usuario' => $f->usuario?->name,
+                'autorizado_por' => $f->autorizador?->name,
+                'modo' => $f->modo_autorizacion,
+                'pantalla' => $f->pantalla,
+                'documento_tipo' => $f->documento_tipo,
+                'documento_id' => $f->documento_id,
+                'enlace' => $this->enlaceDocumento($f->documento_tipo, $f->documento_id),
+                'motivo' => $f->motivo,
+                'antes' => $f->antes,
+                'despues' => $f->despues,
+            ])->values(),
+            'siguiente' => $hayMas ? $filas->last()->id : null,
+            // Opciones de filtro: solo lo que este rol puede ver.
+            'acciones' => collect($catalogo)
+                ->filter(fn ($d) => $esPropietario || $d['ambito'] === 'contable')
+                ->map(fn ($d, $clave) => ['clave' => $clave, 'etiqueta' => $d['etiqueta']])
+                ->values(),
+            'puede_filtrar_ambito' => $esPropietario,
+        ]);
+    }
+
+    /** Enlace al documento afectado, solo para los tipos con una vista a la que ambos roles acceden. */
+    private function enlaceDocumento(?string $tipo, ?int $id): ?string
+    {
+        if (! $tipo || ! $id) {
+            return null;
+        }
+
+        return match ($tipo) {
+            'venta' => url('/ventas/'.$id.'/ticket'),
+            'asiento' => url('/asientos/'.$id),
+            default => null,
+        };
     }
 
     /**
