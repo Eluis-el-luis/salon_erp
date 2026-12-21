@@ -7,9 +7,11 @@ use App\Models\Articulo;
 use App\Models\BitacoraAccion;
 use App\Models\Lote;
 use App\Models\Rol;
+use App\Models\StockLedger;
 use App\Models\Usuario;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Hash;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -68,7 +70,7 @@ class EliminarProductoTest extends TestCase
         return ['recepcion' => ['recepcion'], 'estilista' => ['estilista'], 'contador' => ['contador']];
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('rolesSinAcceso')]
+    #[DataProvider('rolesSinAcceso')]
     public function test_recepcion_estilista_y_contador_no_eliminan(string $role): void
     {
         $this->alvaro();
@@ -81,7 +83,7 @@ class EliminarProductoTest extends TestCase
         $this->assertSame(0, BitacoraAccion::where('accion', 'producto.eliminar')->where('documento_id', $a->id)->count());
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('rolesConAcceso')]
+    #[DataProvider('rolesConAcceso')]
     public function test_con_motivo_y_pin_de_autorizador_se_elimina_y_queda_en_la_bitacora(string $role): void
     {
         $alvaro = $this->alvaro();
@@ -164,7 +166,7 @@ class EliminarProductoTest extends TestCase
         $conLote = $this->producto();
         Lote::create(['item_id' => $conLote->id, 'lote' => 'D7', 'fecha_entrada' => today(), 'cantidad_entrada' => 1, 'cantidad_disponible' => 0, 'costo_unitario' => 50]);
         $conKardex = $this->producto();
-        \App\Models\StockLedger::registrarApertura($conKardex, auth()->id());
+        StockLedger::registrarApertura($conKardex, auth()->id());
 
         foreach ([$conExistencia, $conVolumen, $conLote, $conKardex] as $articulo) {
             $this->eliminar($articulo, ['motivo' => 'Intento con historial', 'pin_supervisor' => self::PIN_ALVARO])
