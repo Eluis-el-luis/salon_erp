@@ -114,22 +114,17 @@ Los códigos de cuenta de este documento son los **actuales** del código (`conf
 **Objetivo**: Acciones críticas de caja y finanzas requieren autorización mediante PIN de 4-6 dígitos (hasheado con `Hash::make()`) almacenado en `users.pin_seguridad`. El PIN lo define la administración al crear/editar el perfil del usuario.
 
 **Implementación**:
-- **Trait reutilizable**: `App\Traits\AutorizaPinSupervisor` con método `autorizarPin(Request $request, bool $soloSupervisor = false)` que valida el PIN contra el usuario autenticado (modo estándar) o SOLO contra roles supervisores configurados en `config('salon.seguridad.roles_supervisor')` (modo estricto). **Corrección DOC-01:** el valor vigente es `['alvaro']` (`config/salon.php:29`); `admin` no es supervisor.
+- **Trait reutilizable (fase D)**: `App\Traits\AutorizaPinSupervisor::autorizarAccion(Request $request, string $accion, array $contexto = []): Autorizacion`. Valida el PIN según la política de la acción en `config('bitacora.pin')` (`propio`: vale también el PIN del solicitante; `exento_alvaro`: Álvaro no teclea PIN) contra los roles de `config('salon.seguridad.roles_supervisor')` (**DOC-01:** `['alvaro']`; `admin` no es supervisor) más los delegados de `accion_autorizadores`. Devuelve solicitante, autorizador y modo (`pin_autorizador`, `pin_propio`, `sin_pin_propietario`). El antiguo `autorizarPin()` se retiró.
+- **Bitácora**: tabla `bitacora_acciones`, inmutable (el modelo lanza excepción al actualizar o borrar). `BitacoraService::registrar()` se llama dentro de la transacción de la acción: si hay rollback, desaparece con ella. Un PIN equivocado registra `pin_fallido` **antes** de la transacción para sobrevivir. Guarda valores antes/después que entrega el llamador, enmascarados con `LogSeguro`; nunca un PIN. Las claves de `config('bitacora.acciones')` llevan punto: leer el arreglo completo, no `config('bitacora.acciones.venta.anular')`. En MySQL el JSON reordena claves: en pruebas, `assertEquals`.
 - **Rate limiting**: 5 intentos fallidos por minuto por usuario (llave `pin-supervisor:{userId}`).
-- **Auditoría**: Cada uso exitoso se registra en log (`Log::info('Acción crítica autorizada con PIN de supervisor', [...])`) con usuario que ejecuta, autorizador, roles, modo y ruta.
+- **Auditoría**: cada uso exitoso queda en la bitácora (ver arriba) y, además, en `Log::info` con usuario, autorizador, rol y ruta (sin el PIN). Detalle de la fase D en `docs/REQUISITOS-Y-DECISIONES.md` §3.
 - **Modal Alpine.js global**: Componente `pinAutorizacion` (registrado en `resources/js/app.js`, vista `components/pin-modal.blade.php`, incluido en `layouts/app.blade.php`). Se abre despachando evento `open-pin` con `{ mensaje?, form?, callback? }`.
 
-**Acciones protegidas (modo estricto `soloSupervisor: true`)**:
-- Anulación de facturas (`VentaController::anular`; D5: la ruta es `admin,recepcion` y el PIN de supervisor, hoy solo Álvaro, es siempre necesario; el contador no anula)
-- Aprobación/rechazo de ventas retenidas (`AprobacionController::aprobarVenta`, `rechazarVenta`)
-- Aprobación/rechazo de compras retenidas (`AprobacionController::aprobarCompra`, `rechazarCompra`)
-
-**Acciones protegidas (modo estándar - PIN propio O supervisor)**:
-- Apertura de arqueo de caja (`CajaController::open`)
-- Cierre de arqueo de caja (`CajaController::close`)
-- Salidas de caja chica / gastos menores (`CajaChicaController::store`)
-
-**Pendiente de la fase D (D7, D8, D9):** la apertura de caja pasará a exigir siempre el PIN de un autorizador (también Álvaro teclea el suyo); el cierre de caja conserva el PIN propio. El gasto de caja chica **ya** exige el PIN de un autorizador (A10, D10); en la fase D su acción queda con `permite_pin_propio = false`. La lista de autorizadores será configurable por acción, solo editable por `alvaro`, y habrá bitácora de quién pidió, quién dio el PIN, acción, documento y hora. Hoy nada de eso existe: la apertura aún acepta el PIN propio y el único rastro es el `Log::info`. Detalle en `docs/REQUISITOS-Y-DECISIONES.md` §3.
+- PIN de autorizador, nunca el propio: `venta.anular`, `producto.eliminar`, `caja.abrir` (también Álvaro teclea el suyo, D7), `caja_chica.gasto` (D10), `aprobacion.venta`, `aprobacion.compra`.
+- `descuento.manual`: un `discount` explícito mayor que cero exige motivo y PIN de autorizador; Álvaro queda exento del PIN, no del motivo. El descuento automático del grupo no cuenta.
+- `caja.cerrar`: acepta el PIN propio; un cierre con diferencia exige motivo.
+- Sin PIN pero con motivo y bitácora: `asiento.manual` y `asiento.reversar` (motivo distinto del concepto; el cuadre se compara en centavos exactos), `inventario.merma`, `inventario.apertura`; y `cita.estado` (cada cambio de estado, sin motivo).
+- Pendiente (fuera de esta entrega): la rama de cierre con fondo prospectivo (`CashRefundFunds`) y el cierre de período aún no escriben bitácora.
 
 **Configuración**: `config/salon.php` → `seguridad.roles_supervisor` y `aprobaciones.roles_supervisor` (**Corrección DOC-01:** ambos son `['alvaro']`, `config/salon.php:29,48`; antes decía `['alvaro', 'admin']`).
 

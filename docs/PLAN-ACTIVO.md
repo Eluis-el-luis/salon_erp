@@ -14,7 +14,8 @@ Documentos relacionados:
 - **Hecho:** Plan A pasos 0-3 (mapeo, caracterización, refactor `Cuentas`, pruebas de coherencia), Plan B completo (S1-S5 más SEG-15) y la **fase A de permisos de rutas y menú** (A1 a A9, 2026-12-20; commits en "Estado de commits"). Último commit de código: `8461082` (A8, `POST /asistencia/salida`, SEG-06).
 - **Plan por fases (decisión del 2026-12-20, detalle en `REQUISITOS-Y-DECISIONES.md` §0 y §6):** **A** permisos de rutas y menú (hecha); **B** = Plan A paso 4 (clasificar por `tipo` en vez de prefijo, sin cambio de datos); **C** = pasos 5+8 del catálogo, con plan aparte; **D** = PIN configurable por acción, lista de autorizadores, bitácora, PIN en descuentos y al eliminar productos (incluye el borrado y la cancelación de citas con bitácora).
 - **A10 hecho (2026-12-20)**, con las decisiones D10-D14: `/caja-chica` y `/caja-chica/gasto` vuelven a recepción con PIN de supervisor en cada gasto (modo estricto) y sin reasignar el responsable; `POST /sales/bill-appointment` cerrado al contador; la salida no posterior a la entrada responde 422; se retira `DELETE /api/appointments/{id}` (las citas se cancelan y reactivan por estado). Commits en "Estado de commits".
-- **Siguiente paso:** el plan del bloque D (entregado en modo plan; **no se edita nada de D hasta que el propietario lo apruebe**). **No empezar B ni C sin su orden.** Antes de B, correr la caracterización (21 pruebas, ver abajo) para confirmar que sigue en verde.
+- **Fase D implementada (2026-12-20, plan aprobado por el propietario):** PIN por acción con autorizadores delegables (`/autorizaciones`), bitácora inmutable y sección «Movimientos → Bitácora» en el panel. Acciones instrumentadas: anular venta, eliminar producto, descuento manual, apertura y cierre de caja, gasto de caja chica, aprobaciones de ventas y compras, asiento manual y su reversión, mermas, apertura de kárdex y cambio de estado de citas. Commits en "Estado de commits"; verificación y pendientes en "Fase D: verificación y pendientes". **Desviación del plan:** el catálogo y la política de PIN viven en `config/bitacora.php`, no en una tabla `acciones_autorizacion` con seeder.
+- **Siguiente paso:** revisar con el propietario la fase D (qué acciones delegar, ver la bitácora en el navegador), decidir las migraciones de D en `salon_erp` y el instalador de la demo, y pasar la bandera para las clases `RefreshDatabase` que tocan ventas, caja y panel. **No empezar B ni C sin su orden.** Antes de B, correr la caracterización (21 pruebas, ver abajo) para confirmar que sigue en verde.
 - **Esperando al propietario o al contador:** pasos 5+8 y 9 del Plan A (preguntas 1-7 del contador), las consultas Q0-Q12, las decisiones de la sección "Decisiones pendientes" y las de la fase de entrega.
 - **Sin resolver, preexistente:** 235 fallos en el baseline (mayoría `ModelNotFoundException [App\Models\Usuario]` por fixtures sin usuario sembrado en `salon_erp_test`); no se investigaron.
 
@@ -151,6 +152,21 @@ Con bandera (`RefreshDatabase` o concurrencia):
 
 Regla de lectura: un rojo que ya estaba en el baseline no es regresión; uno nuevo sí. No se relaja ninguna aserción económica para igualar el baseline.
 
+## Fase D: verificación y pendientes
+
+**Verificación (2026-12-20, sin bandera, PHP 8.3, `salon_erp_test`):** `tests/Feature/Permisos` completa 254/254 y las pruebas nuevas de D (`BitacoraAccionTest`, `AutorizacionPorAccionTest`, `AutorizacionesPorRolTest`, `CajaAperturaCierreBitacoraTest`, `DescuentoManualTest`, `EliminarProductoTest`, `AsientoManualBitacoraTest`, `MermaAperturaBitacoraTest`, `AprobacionBitacoraTest`, `BitacoraPanelPorRolTest`) en verde. `CatalogoActualTest` (21), `AccountIntegrityTest`, `CadenaSuministroApTest` (apertura), `InventoryUnitIntegrityTest` y `FractionalInventoryV2Test` sin fallos nuevos. Las pruebas que mandaban un descuento explícito, un cierre con diferencia, un asiento manual, una reversión o una apertura de kárdex ganaron **datos de entrada** (motivo y, donde aplica, PIN); ninguna aserción económica cambió. Las pruebas de `tests/Unit/FacturacionCitaPaymentsTest` y `PrestacionCompartidaTest` (con contenedor simulado y sin usuarios) declaran el descuento ya autorizado con el atributo de request `descuento_autorizacion`; la autorización real se prueba en `DescuentoManualTest`.
+
+**No se pudo verificar:**
+- Las clases con `RefreshDatabase` (bandera `SALON_TEST_DB_RESET_ALLOWED=0`): `DashboardGerencialTest` (se le agregó PIN y motivo al descuento y un PIN a `alvaro`, **sin correrla**), `AdminClientesServiciosTest`, `VentaCicloVidaTest`, `VentaPagosMixtosTest`, `ContabilidadVistasTest` y `AccesoFinanzasContadorTest::test_recepcion_mantiene_sus_rutas_de_caja`.
+- `AppointmentEditingConcurrencyTest` falla igual sin los cambios de D (workers de concurrencia; no está en el baseline, causa no investigada). `SaleCancellationEvidenceTest` (3) y `InventoryUnitIntegrityTest::test_sale_reversal_keeps_quantities_and_latest_lot_policy` ya fallaban en el baseline.
+- Nada se probó en navegador: modal de PIN del POS (campo de motivo y PIN), pestaña Bitácora del panel (solo se comprobó que la vista compila, que el JS en línea tiene sintaxis válida y que el servidor la renderiza), formularios de motivo en asientos, kárdex e inventario, y el responsive.
+
+**Pendientes:**
+1. Las migraciones `2026_12_21_000001` y `000002` están aplicadas **solo en `salon_erp_test`**. En `salon_erp` siguen pendientes (autorización por base) y deben entrar al procedimiento de instalación de la demo sin tocar `salon-demo-202612\installer`.
+2. Álvaro configura la delegación en `/autorizaciones` antes del primer día de uso; hoy no hay delegados y solo él autoriza.
+3. No instrumentadas aún: la rama de cierre de caja con fondo prospectivo (`CashRefundFunds`), el cierre de período, el cambio de precios y de usuarios/roles, y `ServicioController::destroy` (mismo tratamiento que eliminar producto, propuesto).
+4. Alertas por anulaciones o faltantes fuera de lo normal (no pedidas en esta entrega).
+
 ## Estado de commits
 
 | Commit | Contenido |
@@ -179,6 +195,16 @@ Regla de lectura: un rojo que ya estaba en el baseline no es regresión; uno nue
 | `7e67133` | A10: el contador no factura citas (D13) |
 | `685893b` | A10: salida no posterior a la entrada responde 422 |
 | `9fa2094` | A10: se retira `DELETE /api/appointments/{id}` (D11) |
-| (este commit) | A10: documentación (matriz vigente en `AGENTS.md`, reglas y plan) |
+| `6686d5f` | A10: documentación (matriz vigente en `AGENTS.md`, reglas y plan) |
+| `b2536a5` | D1: tabla `bitacora_acciones` inmutable, modelo, `BitacoraService` y catálogo de 15 acciones |
+| `f9446e4`, `78e10f8` | D2: delegados por acción, política de PIN en `config/bitacora.php` y `autorizarAccion` con `pin_fallido` |
+| `1eaaafb` | D2: pantalla `/autorizaciones` (solo `alvaro`) |
+| `496a937`, `e41dc6e`, `afa8766` | D3: gasto de caja chica, apertura de caja (PIN de autorizador, también Álvaro) y cierre con diferencia (motivo) |
+| `ec54a92`, `92bade5`, `eea64b9`, `49c2575` | D3: anular venta, eliminar producto (PIN, motivo, bloqueo con historial), descuento manual (motivo + PIN, Álvaro exento del PIN) |
+| `23a5f78`, `4324f5e` | D3: asiento manual y reversión con motivo y bitácora; cuadre en centavos exactos sin tolerancia de 0.01 |
+| `07c46ad`, `f11849a`, `c9d0e36` | D3: mermas y apertura de kárdex, aprobaciones de ventas y compras, cambio de estado de citas |
+| `a4ca1e5` | D5: se retira `autorizarPin` legado; textos del modal y botones |
+| `31906d1`, `1e86736` | D4: `GET /panel/api/bitacora` (contador solo lo contable, en servidor) y pestaña «Bitácora» en el panel |
+| (este commit) | D5: documentación de la fase D |
 
 **Verificación de A10 (2026-12-20, sin bandera):** `tests/Feature/Permisos` completa 184/184; `CatalogoActualTest`, `LogsSinSecretosTest`, `LogSeguroTest`, `AsistenciaPropiaTest`, `PanelApiRolesTest`, `EmpleadoEscaladaRolTest` y `RetencionVentasPorRolTest` 70/70; `ApiAgendaAccessReviewTest`, `AgendaStateControlsTest` y `AppointmentEditingTest` en verde. Las pruebas nuevas de caja chica y de facturar citas se comprobaron en rojo contra el código anterior. **No se corrió** `AccesoFinanzasContadorTest::test_recepcion_mantiene_sus_rutas_de_caja` (clase `RefreshDatabase`: requiere la bandera, pendiente de autorización del propietario); su aserción (200 en `/caja-chica`) no se relajó y la ruta ya la permite, lo cubre `CajaChicaPorRolTest`.
