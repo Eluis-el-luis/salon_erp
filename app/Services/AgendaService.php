@@ -114,7 +114,17 @@ class AgendaService
                 $this->sinConflictos($ids, CarbonImmutable::parse($cita->appointment_date, config('app.timezone')),
                     $this->duracion($cita->getRawOriginal('duration_minutes')), $cita->id);
             }
+            $estadoAntes = $cita->status;
             $cita->update(['status' => $estado]);
+            // D3: cada cambio de estado (cancelar, reactivar, completar) queda en la bitácora, dentro de la transacción.
+            if ($estadoAntes !== $estado) {
+                app(BitacoraService::class)->registrar('cita.estado', [
+                    'documento_tipo' => 'cita',
+                    'documento_id' => $cita->id,
+                    'antes' => ['status' => $estadoAntes],
+                    'despues' => ['status' => $estado],
+                ]);
+            }
             return $cita;
         }, 3);
     }

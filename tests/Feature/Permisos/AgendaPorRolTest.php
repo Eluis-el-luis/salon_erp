@@ -2,12 +2,14 @@
 
 namespace Tests\Feature\Permisos;
 
+use App\Models\BitacoraAccion;
 use App\Models\Cita;
 use App\Models\Cliente;
 use App\Models\Rol;
 use App\Models\Servicio;
 use App\Models\Usuario;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -72,7 +74,7 @@ class AgendaPorRolTest extends TestCase
 
     // ------------------------------------------------------------------ lectura
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('rolesDeLectura')]
+    #[DataProvider('rolesDeLectura')]
     public function test_alvaro_admin_recepcion_y_estilista_leen_la_agenda(string $role): void
     {
         $cita = $this->cita($this->usuario('estilista'));
@@ -116,7 +118,7 @@ class AgendaPorRolTest extends TestCase
 
     // ---------------------------------------------------------------- escritura
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('rolesDeEscritura')]
+    #[DataProvider('rolesDeEscritura')]
     public function test_alvaro_admin_y_recepcion_crean_cambian_estado_y_editan_citas(string $role): void
     {
         $estilista = $this->usuario('estilista');
@@ -142,7 +144,7 @@ class AgendaPorRolTest extends TestCase
     }
 
     /** D11: las citas se desactivan y reactivan por estado; no se borran. */
-    #[\PHPUnit\Framework\Attributes\DataProvider('rolesDeEscritura')]
+    #[DataProvider('rolesDeEscritura')]
     public function test_alvaro_admin_y_recepcion_cancelan_y_reactivan_una_cita_sin_borrarla(string $role): void
     {
         $cita = $this->cita($this->usuario('estilista'));
@@ -155,8 +157,31 @@ class AgendaPorRolTest extends TestCase
         $this->assertNotNull(Cita::find($cita->id), 'La cita sigue existiendo.');
     }
 
+    /** D3/D9: cada cambio de estado de una cita queda en la bitacora con estado antes/despues y quien lo hizo. */
+    public function test_cada_cambio_de_estado_de_una_cita_queda_en_la_bitacora(): void
+    {
+        $cita = $this->cita($this->usuario('estilista'));
+        $recepcion = $this->usuario('recepcion');
+        $this->actingAs($recepcion);
+
+        foreach (['cancelada', 'pendiente'] as $estado) {
+            $this->putJson('/api/appointments/'.$cita->id, ['status' => $estado])->assertOk();
+        }
+        // Mismo estado otra vez: no es un cambio, no genera fila.
+        $this->putJson('/api/appointments/'.$cita->id, ['status' => 'pendiente'])->assertOk();
+
+        $filas = BitacoraAccion::where('accion', 'cita.estado')->where('documento_id', $cita->id)->orderBy('id')->get();
+        $this->assertCount(2, $filas);
+        $this->assertSame($recepcion->id, $filas[0]->usuario_id);
+        $this->assertSame('pendiente', $filas[0]->antes['status']);
+        $this->assertSame('cancelada', $filas[0]->despues['status']);
+        $this->assertSame('cancelada', $filas[1]->antes['status']);
+        $this->assertSame('pendiente', $filas[1]->despues['status']);
+        $this->assertSame('operativo', $filas[0]->ambito);
+    }
+
     /** D11: no existe DELETE /api/appointments/{id}: responde 405 (no un 200 vacio) para todos los roles. */
-    #[\PHPUnit\Framework\Attributes\DataProvider('todosLosRoles')]
+    #[DataProvider('todosLosRoles')]
     public function test_nadie_borra_una_cita_no_existe_la_ruta_delete(string $role): void
     {
         $cita = $this->cita($this->usuario('estilista'));
@@ -175,7 +200,7 @@ class AgendaPorRolTest extends TestCase
         return ['alvaro' => ['alvaro'], 'admin' => ['admin'], 'recepcion' => ['recepcion'], 'estilista' => ['estilista'], 'contador' => ['contador']];
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('rolesSinEscritura')]
+    #[DataProvider('rolesSinEscritura')]
     public function test_estilista_y_contador_no_escriben_y_la_cita_no_cambia(string $role): void
     {
         $estilista = $this->usuario('estilista');
@@ -216,7 +241,7 @@ class AgendaPorRolTest extends TestCase
             ->assertDontSee('appointment_id='.$cita->id.'&', false);
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('rolesDeEscritura')]
+    #[DataProvider('rolesDeEscritura')]
     public function test_la_vista_de_alvaro_admin_y_recepcion_trae_los_controles(string $role): void
     {
         $cita = $this->cita($this->usuario('estilista'));
