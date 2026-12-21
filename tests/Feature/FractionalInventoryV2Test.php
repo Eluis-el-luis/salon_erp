@@ -534,7 +534,7 @@ class FractionalInventoryV2Test extends TestCase
         $i = $this->itemV2(100);
         $this->buyV2($i, 2, '10');
         $before = DB::table('stock_ledger_entries')->where('item_id', $i->id)->orderBy('id')->get()->toJson();
-        $this->putJson('/inventario/'.$i->id, ['producto' => $i->producto, 'precio_c' => 120, 'is_fractionable' => true])->assertOk();
+        $this->putJson('/inventario/'.$i->id, ['producto' => $i->producto, 'precio_c' => 120, 'motivo' => 'Ajuste de precio de prueba', 'is_fractionable' => true])->assertOk();
         $this->assertSame($before, DB::table('stock_ledger_entries')->where('item_id', $i->id)->orderBy('id')->get()->toJson());
         $this->reconcile($i, 2, '0', '200', '20');
     }

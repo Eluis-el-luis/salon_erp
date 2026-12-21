@@ -30,6 +30,16 @@ return [
         'inventario.merma' => ['etiqueta' => 'Merma de inventario', 'ambito' => 'operativo', 'motivo' => 'si'],
         'inventario.apertura' => ['etiqueta' => 'Apertura de kárdex', 'ambito' => 'operativo', 'motivo' => 'si'],
         'periodo.cierre' => ['etiqueta' => 'Cierre de período contable', 'ambito' => 'contable', 'motivo' => 'si'],
+        // Precios (el costo de inventario no se edita: lo dicta el ledger y cambia solo por compras, mermas y apertura).
+        // 'condicional': el alta se registra sin motivo; un CAMBIO de precio lo exige el controlador (mín. 5).
+        'inventario.precio' => ['etiqueta' => 'Precio de artículo (alta o cambio)', 'ambito' => 'operativo', 'motivo' => 'condicional'],
+        'servicio.precio' => ['etiqueta' => 'Precio de servicio o variante (alta o cambio)', 'ambito' => 'operativo', 'motivo' => 'condicional'],
+        'servicio.eliminar' => ['etiqueta' => 'Baja de servicio', 'ambito' => 'operativo', 'motivo' => 'si'],
+        'servicio.formula' => ['etiqueta' => 'Cambio de fórmula (consumo estándar) de un servicio', 'ambito' => 'operativo', 'motivo' => 'opcional'],
+        // Usuarios, roles y PIN: nunca se guarda el PIN ni la contraseña, solo que cambiaron.
+        'usuario.crear' => ['etiqueta' => 'Alta de usuario', 'ambito' => 'operativo', 'motivo' => 'opcional'],
+        'usuario.editar' => ['etiqueta' => 'Cambio de usuario, rol, contraseña o PIN', 'ambito' => 'operativo', 'motivo' => 'condicional'],
+        'usuario.baja' => ['etiqueta' => 'Baja de usuario', 'ambito' => 'operativo', 'motivo' => 'si'],
         'cita.estado' => ['etiqueta' => 'Cambio de estado de cita', 'ambito' => 'operativo', 'motivo' => 'opcional'],
         'autorizadores.editar' => ['etiqueta' => 'Cambio de autorizadores', 'ambito' => 'operativo', 'motivo' => 'opcional'],
     ],

@@ -95,7 +95,7 @@ class CatalogInventoryProtectionTest extends TestCase
         StockLedger::registrarApertura($item, auth()->id());
         $before = DB::table('stock_ledger_entries')->where('item_id', $item->id)->get()->toJson();
         $lotBefore = $lot->refresh()->getAttributes();
-        $this->putJson('/inventario/'.$item->id, $this->payload(['producto' => 'Nuevo nombre', 'precio_c' => 200, 'categoria' => 'Nueva',
+        $this->putJson('/inventario/'.$item->id, $this->payload(['producto' => 'Nuevo nombre', 'precio_c' => 200, 'motivo' => 'Ajuste de precio de prueba', 'categoria' => 'Nueva',
             'marca' => 'Marca', 'ubicacion' => 'Estante', 'total_volume' => '1000.00', 'is_fractionable' => 1, 'costo_promedio' => 999]))->assertOk();
         $item->refresh();
         $this->assertSame('Nuevo nombre', $item->producto);
@@ -178,7 +178,7 @@ class CatalogInventoryProtectionTest extends TestCase
     {
         $this->postJson('/inventario', $this->payload(['total_volume' => 0]))->assertUnprocessable()->assertJsonValidationErrors('total_volume');
         $item = $this->item(['total_volume' => 0, 'existencia_actual' => 2]);
-        $this->putJson('/inventario/'.$item->id, ['producto' => 'Histórico', 'precio_c' => 130])->assertOk();
+        $this->putJson('/inventario/'.$item->id, ['producto' => 'Histórico', 'precio_c' => 130, 'motivo' => 'Ajuste de precio de prueba'])->assertOk();
         $this->assertSame(2, (int) $item->fresh()->existencia_actual);
     }
 

@@ -49,16 +49,37 @@ class InventarioController extends Controller
         if(\App\Services\CapturaConsumoService::activa()&&$item->is_fractionable) {
             $item->forceFill(['inventory_representation_version'=>2]);
         }
-        $item->save();
+        DB::transaction(function () use ($item, $request) {
+            $item->save();
+
+            // Fase D: el precio inicial queda en la bitácora (alta: sin valores "antes", motivo opcional).
+            app(BitacoraService::class)->registrar('inventario.precio', [
+                'documento_tipo' => 'articulo',
+                'documento_id' => $item->id,
+                'motivo' => $request->input('motivo'),
+                'antes' => null,
+                'despues' => $this->preciosArticulo($item) + ['producto' => $item->producto],
+            ]);
+        });
 
         return response()->json(['message' => 'Producto agregado exitosamente']);
+    }
+
+    /** Precios de venta del artículo con dos decimales (lo único comparable que edita el catálogo). */
+    private function preciosArticulo(Articulo $articulo): array
+    {
+        return [
+            'precio_c' => round((float) $articulo->precio_c, 2),
+            'precio_usd' => round((float) $articulo->precio_usd, 2),
+        ];
     }
 
     // Catálogo comercial; las cantidades físicas pertenecen a operaciones documentadas.
     public function update(Request $request, $id)
     {
         $data = $this->datosCatalogo($request, (int) $id);
-        DB::transaction(function () use ($id, $data) {
+        $request->validate(['motivo' => 'nullable|string|max:255']);
+        DB::transaction(function () use ($id, $data, $request) {
             $articulo = Articulo::lockForUpdate()->findOrFail($id);
             $cambios = [];
             foreach (['type', 'unit_measure', 'is_fractionable', 'total_volume'] as $field) {
@@ -94,10 +115,38 @@ class InventarioController extends Controller
             if ($cambios && (int)$articulo->inventory_representation_version === 2 && !($data['is_fractionable'] ?? $articulo->is_fractionable)) {
                 $articulo->inventory_representation_version = null;
             }
+            $preciosAntes = $this->preciosArticulo($articulo);
             $articulo->update($data);
+            $preciosDespues = $this->preciosArticulo($articulo);
+
+            // Fase D: un cambio de precio exige motivo y queda en la bitácora con antes y después.
+            // Si falta el motivo, la ValidationException revierte toda la transacción (nada se guarda).
+            if ($preciosAntes !== $preciosDespues) {
+                app(BitacoraService::class)->registrar('inventario.precio', [
+                    'documento_tipo' => 'articulo',
+                    'documento_id' => $articulo->id,
+                    'motivo' => $this->motivoDeCambio($request),
+                    'antes' => $preciosAntes + ['producto' => $articulo->producto],
+                    'despues' => $preciosDespues,
+                ]);
+            }
         });
 
         return response()->json(['message' => 'Producto actualizado correctamente']);
+    }
+
+    /** Motivo de un cambio de precio: obligatorio (mín. config bitacora.motivo_minimo). */
+    private function motivoDeCambio(Request $request): string
+    {
+        $motivo = trim((string) $request->input('motivo'));
+        $minimo = (int) config('bitacora.motivo_minimo', 5);
+        if (mb_strlen($motivo) < $minimo) {
+            throw ValidationException::withMessages([
+                'motivo' => "Un cambio de precio exige el motivo (mínimo {$minimo} caracteres).",
+            ]);
+        }
+
+        return $motivo;
     }
 
     private function datosCatalogo(Request $request, ?int $id = null): array

@@ -237,6 +237,7 @@
             editMode: false, 
             editId: null,    
             physical: { existencia_actual: 0, current_volume: 0 },
+            preciosOriginales: null,
             
             form: {
                 codigo: '', producto: '', categoria: '', marca: '', ubicacion: '',
@@ -266,6 +267,7 @@
                 this.editMode = false;
                 this.editId = null;
                 this.physical = { existencia_actual: 0, current_volume: 0 };
+                this.preciosOriginales = null;
                 this.form = {
                     codigo: '', producto: '', categoria: '', marca: '', ubicacion: '',
                     type: 'producto_venta', precio_c: 0, precio_usd: 0, stock_min: 5,
@@ -282,6 +284,8 @@
                 this.editMode = true;
                 this.editId = product.id;
                 this.physical = { existencia_actual: product.existencia_actual ?? 0, current_volume: product.current_volume ?? 0 };
+                // Precios originales: si cambian al guardar, se pide el motivo (queda en la bitácora).
+                this.preciosOriginales = { precio_c: Number(product.precio_c || 0), precio_usd: Number(product.precio_usd || 0) };
                 this.form = {
                     codigo: product.codigo || '',
                     producto: product.producto || '',
@@ -309,15 +313,27 @@
                 let url = this.editMode ? `/inventario/${this.editId}` : '/inventario';
                 let method = this.editMode ? 'PUT' : 'POST';
 
+                let payload = { ...this.form };
+                if (this.editMode && this.preciosOriginales &&
+                    (Math.round(Number(this.form.precio_c || 0) * 100) !== Math.round(this.preciosOriginales.precio_c * 100) ||
+                     Math.round(Number(this.form.precio_usd || 0) * 100) !== Math.round(this.preciosOriginales.precio_usd * 100))) {
+                    const motivo = (prompt('Motivo del cambio de precio (obligatorio, mínimo 5 caracteres):') || '').trim();
+                    if (motivo.length < 5) {
+                        if (motivo !== '') alert('El motivo debe tener al menos 5 caracteres.');
+                        return;
+                    }
+                    payload.motivo = motivo;
+                }
+
                 try {
                     let response = await fetch(url, {
                         method: method,
                         headers: {
                             'Content-Type': 'application/json',
                             'Accept': 'application/json',
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}' 
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
                         },
-                        body: JSON.stringify(this.form)
+                        body: JSON.stringify(payload)
                     });
 
                     if (response.ok) {
