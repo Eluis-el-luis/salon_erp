@@ -20,89 +20,14 @@ use Illuminate\Validation\ValidationException;
  * anulaciones y aprobaciones. El PIN (4-6 dígitos) se define en el perfil
  * del usuario y se guarda hasheado en users.pin_seguridad.
  *
- * Reglas de autorización:
- *  - Modo estándar: vale el PIN del propio usuario autenticado O el de
- *    cualquier rol supervisor (config('salon.seguridad.roles_supervisor')).
- *  - Modo estricto (soloSupervisor = true): SOLO vale el PIN de un rol
- *    supervisor; el propio PIN de un cajero NO desbloquea la acción
- *    (ej. anulación de facturas).
- *
- * Cada intento fallido alimenta un limitador (5 por minuto por usuario)
- * y cada uso exitoso queda registrado en el log de aplicación para auditoría.
+ * Única puerta: autorizarAccion(). La política de cada acción (si vale el PIN propio,
+ * si Álvaro queda exento) vive en config/bitacora.php y los autorizadores delegados
+ * en `accion_autorizadores`. Cada intento fallido alimenta un limitador (5 por minuto
+ * por usuario) y queda como `pin_fallido` en la bitácora; el éxito lo registra la
+ * acción dentro de su transacción. El antiguo autorizarPin() se retiró en la fase D.
  */
 trait AutorizaPinSupervisor
 {
-    /**
-     * Valida el PIN enviado en 'pin_supervisor' y devuelve el usuario que
-     * autoriza la acción. Lanza ValidationException si no es válido.
-     */
-    protected function autorizarPin(Request $request, bool $soloSupervisor = false): Usuario
-    {
-        $pin = trim((string) $request->input('pin_supervisor'));
-
-        if ($pin === '') {
-            throw ValidationException::withMessages([
-                'pin_supervisor' => $soloSupervisor
-                    ? 'Esta acción requiere el PIN de autorización de un supervisor ('.implode(' / ', config('salon.seguridad.roles_supervisor', ['alvaro', 'admin'])).').'
-                    : 'Confirma esta acción con tu PIN de seguridad o el PIN de un supervisor.',
-            ]);
-        }
-
-        if (! preg_match('/^\d{4,6}$/', $pin)) {
-            throw ValidationException::withMessages([
-                'pin_supervisor' => 'El PIN de autorización debe tener entre 4 y 6 dígitos.',
-            ]);
-        }
-
-        $claveLimite = 'pin-supervisor:'.auth()->id();
-
-        if (RateLimiter::tooManyAttempts($claveLimite, 5)) {
-            throw ValidationException::withMessages([
-                'pin_supervisor' => 'Demasiados intentos fallidos. Espera '.RateLimiter::availableIn($claveLimite).' segundos antes de reintentar.',
-            ]);
-        }
-
-        $rolesSupervisor = config('salon.seguridad.roles_supervisor', ['alvaro', 'admin']);
-
-        $candidatos = Usuario::query()
-            ->where('is_active', true)
-            ->whereNotNull('pin_seguridad')
-            ->whereIn('role', $rolesSupervisor)
-            ->when(! $soloSupervisor && auth()->check(), function ($q) {
-                // Modo estándar: también se acepta el PIN propio del usuario
-                $q->orWhere('id', auth()->id());
-            })
-            ->get();
-
-        foreach ($candidatos as $candidato) {
-            if (Hash::check($pin, $candidato->pin_seguridad)) {
-                $esSupervisor = in_array($candidato->role, $rolesSupervisor, true);
-                $esPropio = ! $soloSupervisor && $candidato->id === (int) auth()->id();
-
-                if ($esSupervisor || $esPropio) {
-                    RateLimiter::clear($claveLimite);
-
-                    Log::info('Acción crítica autorizada con PIN de supervisor', [
-                        'usuario_accion' => auth()->id(),
-                        'rol_usuario_accion' => auth()->user()->role ?? null,
-                        'autorizado_por' => $candidato->id,
-                        'rol_autorizador' => $candidato->role,
-                        'modo' => $soloSupervisor ? 'solo_supervisor' : 'estandar',
-                        'ruta' => $request->path(),
-                    ]);
-
-                    return $candidato;
-                }
-            }
-        }
-
-        RateLimiter::hit($claveLimite, 60);
-
-        throw ValidationException::withMessages([
-            'pin_supervisor' => 'PIN de autorización incorrecto. La acción no fue ejecutada.',
-        ]);
-    }
-
     /**
      * Fase D: autoriza una acción según su política en config('bitacora.pin') (D7, D8, D10).
      *

@@ -61,7 +61,7 @@
                                 <form action="{{ route('aprobaciones.venta.aprobar', $venta->id) }}" method="POST" class="inline">
                                     @csrf
                                     <button type="button"
-                                            @click="window.dispatchEvent(new CustomEvent('open-pin', { detail: { mensaje: 'Aprobar una venta retenida exige el PIN de Álvaro (supervisor).', form: $event.target.closest('form') } }))"
+                                            @click="window.dispatchEvent(new CustomEvent('open-pin', { detail: { mensaje: 'Aprobar una venta retenida exige el PIN de un autorizador (Álvaro o su delegado).', form: $event.target.closest('form') } }))"
                                             class="text-emerald-600 hover:text-emerald-800 font-bold text-sm transition">
                                         Aprobar
                                     </button>
@@ -134,7 +134,7 @@
                                 <form action="{{ route('aprobaciones.compra.aprobar', $compra->id) }}" method="POST" class="inline">
                                     @csrf
                                     <button type="button"
-                                            @click="window.dispatchEvent(new CustomEvent('open-pin', { detail: { mensaje: 'Aprobar una compra retenida exige el PIN de Álvaro (supervisor).', form: $event.target.closest('form') } }))"
+                                            @click="window.dispatchEvent(new CustomEvent('open-pin', { detail: { mensaje: 'Aprobar una compra retenida exige el PIN de un autorizador (Álvaro o su delegado).', form: $event.target.closest('form') } }))"
                                             class="text-emerald-600 hover:text-emerald-800 font-bold text-sm transition">
                                         Aprobar
                                     </button>
@@ -184,7 +184,7 @@
                     <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex flex-row-reverse gap-3">
                         {{-- DOBLE CONFIRMACIÓN: rechazar exige PIN de supervisor --}}
                         <button type="button"
-                                @click="window.dispatchEvent(new CustomEvent('open-pin', { detail: { mensaje: 'Rechazar una transacción retenida exige el PIN de Álvaro (supervisor).', form: $event.target.closest('form') } }))"
+                                @click="window.dispatchEvent(new CustomEvent('open-pin', { detail: { mensaje: 'Rechazar una transacción retenida exige el PIN de un autorizador (Álvaro o su delegado).', form: $event.target.closest('form') } }))"
                                 class="btn bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-xl w-full">
                             Confirmar Rechazo
                         </button>
