@@ -271,7 +271,8 @@ class CatalogoActualTest extends TestCase
         $this->prepararInventarioParaVender();
 
         // Descuento 130 sobre 1300: 100 a servicios y 30 a productos (reparto proporcional).
-        $id = $this->vender(['cart' => $this->carritoServicioMasProducto(), 'discount' => 130, 'action' => 'pagar']);
+        // Fase D: el descuento manual exige motivo (Álvaro, exento del PIN, no lo está del motivo).
+        $id = $this->vender(['cart' => $this->carritoServicioMasProducto(), 'discount' => 130, 'motivo_descuento' => 'Caracterización del descuento', 'action' => 'pagar']);
 
         $this->assertAsiento([
             ['1.1.1', 1170, 0],

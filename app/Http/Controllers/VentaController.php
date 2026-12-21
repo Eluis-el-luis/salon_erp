@@ -67,6 +67,9 @@ class VentaController extends Controller
             return response()->json(['error' => 'Para cobrar USD indique payments con el importe realmente recibido y su tasa, o utilice el POS.'], 422);
         }
 
+        // D7: descuento manual = motivo + PIN de autorizador (Álvaro exento), antes de abrir la transacción.
+        $autorizacionDescuento = $this->autorizarDescuentoManual($request);
+
         \Illuminate\Support\Facades\DB::beginTransaction();
 
         try {
@@ -111,6 +114,8 @@ class VentaController extends Controller
                 
                 'status' => $requiereAprobacion ? \App\Models\Venta::ESTADO_PENDIENTE_APROBACION : \App\Models\Venta::ESTADO_PAGADA
             ]);
+
+            $this->registrarDescuentoManual($autorizacionDescuento, $venta, $subtotal, $descuento, $total);
 
             // Soporte multi-estilista: un detalle de venta por estilista,
             // dividiendo el precio del servicio entre todos los estilistas asignados.
@@ -264,6 +269,17 @@ class VentaController extends Controller
             ], 422);
         }
 
+        // D7: un descuento manual exige motivo y, salvo Álvaro, el PIN de un autorizador. Se resuelve ANTES de
+        // abrir la transacción para que un PIN fallido quede en la bitácora. Una cotización no tiene efectos.
+        $autorizacionDescuento = null;
+        if ($accion !== 'cotizar') {
+            try { $autorizacionDescuento = $this->autorizarDescuentoManual($request); }
+            catch (\Illuminate\Validation\ValidationException $e) {
+                if ($request->expectsJson()) return response()->json(['message' => 'Revise los datos de la venta.', 'errors' => $e->errors()], 422);
+                throw $e;
+            }
+        }
+
         // PAGOS MIXTOS: normalizamos el arreglo de pagos (compatibilidad con pago único legacy)
         $pagosRaw = ($request->has('payments') && is_array($request->payments) && count($request->payments) > 0)
             ? $request->payments
@@ -412,6 +428,8 @@ class VentaController extends Controller
                 if ($unitInventory) app(\App\Services\UnitInventoryService::class)->markNew($venta);
             if ($refundSession) app(\App\Services\CashRefundService::class)->markNew($venta, $refundSession);
             }
+
+            $this->registrarDescuentoManual($autorizacionDescuento, $venta, $subtotal, $descuento, $total);
 
             $detallesCreados = [];
             foreach ($cart as $index => $cartItem) {
@@ -567,6 +585,10 @@ class VentaController extends Controller
             if ($replay = $service->repeticion($data, false)) return response()->json($service->respuestaRepeticion($replay));
         } catch (\Illuminate\Validation\ValidationException $e) { return response()->json(['errors' => $e->errors()], 422); }
         catch (\App\Exceptions\ContabilidadException $e) { return response()->json(['error' => $e->getMessage()], $e->getCode() === 409 ? 409 : 422); }
+        // D7: se autoriza el descuento manual antes de la transacción; store() reutiliza el resultado
+        // (el replace() de abajo descarta motivo y PIN del request).
+        try { $request->attributes->set('descuento_autorizacion', $this->autorizarDescuentoManual($request)); }
+        catch (\Illuminate\Validation\ValidationException $e) { return response()->json(['errors' => $e->errors()], 422); }
         $level = DB::transactionLevel(); DB::beginTransaction();
         try {
             $cita = app(AgendaService::class)->bloquearCitas([$id])->get($id);
@@ -929,6 +951,42 @@ class VentaController extends Controller
             ]);
             return back()->with('error', 'Error al anular la factura. Contacte al administrador.');
         }
+    }
+
+    /**
+     * D7: un `discount` explícito mayor que cero es un descuento manual: exige `motivo_descuento` (mín. 5) y el
+     * PIN de un autorizador; Álvaro queda exento del PIN pero no del motivo. El descuento automático del grupo
+     * (discount null) y el descuento 0 no cuentan. Devuelve null si no hay descuento manual.
+     */
+    private function autorizarDescuentoManual(Request $request): ?\App\Support\Autorizacion
+    {
+        if ($request->attributes->has('descuento_autorizacion')) {
+            return $request->attributes->get('descuento_autorizacion');
+        }
+        $valor = $request->input('discount');
+        if (! is_numeric($valor) || (float) $valor <= 0) {
+            return null;
+        }
+        $request->validate(['motivo_descuento' => 'required|string|min:5|max:255']);
+        // El motivo viaja en un atributo: facturarCompartida() hace replace() del request antes de llegar a store().
+        $request->attributes->set('descuento_motivo', trim((string) $request->input('motivo_descuento')));
+
+        return $this->autorizarAccion($request, 'descuento.manual', ['documento_tipo' => 'venta']);
+    }
+
+    /** D7/D3: deja el descuento manual en la bitácora, dentro de la transacción de la venta. */
+    private function registrarDescuentoManual(?\App\Support\Autorizacion $autorizacion, Venta $venta, $subtotal, $descuento, $total): void
+    {
+        if ($autorizacion === null) {
+            return;
+        }
+        app(\App\Services\BitacoraService::class)->registrar('descuento.manual', $autorizacion->paraBitacora() + [
+            'documento_tipo' => 'venta',
+            'documento_id' => $venta->id,
+            'motivo' => request()->attributes->get('descuento_motivo'),
+            'antes' => ['discount' => '0.00', 'total' => (string) $subtotal],
+            'despues' => ['discount' => (string) $descuento, 'subtotal' => (string) $subtotal, 'total' => (string) $total],
+        ]);
     }
 
     /** Fase D: registra la anulación en la bitácora, dentro de la transacción de anular(). */

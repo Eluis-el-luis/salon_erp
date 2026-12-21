@@ -161,6 +161,13 @@
                            class="w-28 text-right shadow-sm border border-gray-300 rounded py-1 px-2 text-gray-800 font-bold focus:ring-2 focus:ring-emerald-500 disabled:bg-gray-100"
                            placeholder="0.00">
                 </div>
+                {{-- D7: un descuento manual exige motivo (y el PIN de un autorizador, salvo Álvaro) --}}
+                <div x-show="parseFloat(discount) > 0 && !cobroId" x-cloak class="mt-1">
+                    <input type="text" x-model="discountMotivo" maxlength="255"
+                           class="w-full shadow-sm border border-amber-300 rounded py-1 px-2 text-sm text-gray-800 focus:ring-2 focus:ring-amber-500"
+                           placeholder="Motivo del descuento (obligatorio, mín. 5 caracteres)">
+                    <p class="text-[11px] text-gray-500 mt-1" x-show="requierePinDescuento">Al cobrar se pedirá el PIN de un autorizador (Álvaro o su delegado).</p>
+                </div>
 
                 <div class="flex justify-between text-xl font-black text-gray-900 border-t border-b py-3 my-2 bg-gray-50 px-2 rounded">
                     <span>TOTAL:</span>
@@ -466,6 +473,32 @@
                 return { service_contract_version: 1, creation_key: this.creationKey, document_revision: this.documentRevision };
             },
             discount: 0,
+            discountMotivo: '',
+            // D7: Álvaro (propietario) solo escribe el motivo; los demás roles además teclean el PIN de un autorizador.
+            requierePinDescuento: @json(auth()->user()->role !== 'alvaro'),
+            /**
+             * Devuelve los campos extra del envío ({} si no hay descuento manual), o null si se cancela/falta el motivo.
+             * El PIN se pide con el modal global y nunca se guarda: viaja solo en este envío.
+             */
+            autorizarDescuento() {
+                return new Promise((resolve) => {
+                    if (this.cobroId || !(parseFloat(this.discount) > 0)) return resolve({});
+                    const motivo = String(this.discountMotivo || '').trim();
+                    if (motivo.length < 5) {
+                        window.dispatchEvent(new CustomEvent('notify', { detail: 'Escribe el motivo del descuento (mínimo 5 caracteres).' }));
+                        return resolve(null);
+                    }
+                    if (!this.requierePinDescuento) return resolve({ motivo_descuento: motivo });
+                    window.dispatchEvent(new CustomEvent('open-pin', { detail: {
+                        mensaje: 'Un descuento manual requiere el PIN de un autorizador (Álvaro o su delegado).',
+                        callback: (pin) => resolve({ motivo_descuento: motivo, pin_supervisor: pin }),
+                    } }));
+                });
+            },
+            mensajeDeError(data, base) {
+                const primero = data && data.errors ? Object.values(data.errors).flat()[0] : null;
+                return (data && data.error) || primero || base;
+            },
             clientId: '',
 
             // FASE 1 ADMINISTRACIÓN: catálogo con variantes y fórmulas para el POS
@@ -672,6 +705,8 @@
             },
 
             async enviarCredito() {
+                const autorizacion = await this.autorizarDescuento();
+                if (autorizacion === null) return;
                 try {
                     let response = await fetch('/sales', {
                         method: 'POST',
@@ -687,7 +722,8 @@
                             discount: this.discount,
                             client_id: this.clientId,
                             action: 'credito',
-                            draft_id: this.draftId
+                            draft_id: this.draftId,
+                            ...autorizacion
                         })
                     });
                     let data = await response.json();
@@ -714,7 +750,7 @@
                         this.limpiarCaja();
                         window.open('/ventas/' + data.sale_id + '/ticket', '_blank');
                     } else {
-                        window.dispatchEvent(new CustomEvent('notify', { detail: 'Error: ' + (data.error || 'Verifica los datos.') }));
+                        window.dispatchEvent(new CustomEvent('notify', { detail: 'Error: ' + this.mensajeDeError(data, 'Verifica los datos.') }));
                     }
                 } catch (error) { console.error(error); }
             },
@@ -722,6 +758,7 @@
             limpiarCaja() {
                 this.cart = [];
                 this.discount = 0;
+                this.discountMotivo = '';
                 this.clientId = '';
                 this.currency = 'nio';
                 this.payments = [];
@@ -890,6 +927,10 @@
                     return;
                 }
 
+                // D7: descuento manual = motivo + PIN de autorizador (Álvaro solo motivo). Nada se envía sin ello.
+                const autorizacion = await this.autorizarDescuento();
+                if (autorizacion === null) return;
+
                 // Pago principal (legacy) derivado del primer pago
                 let primario = this.payments[0];
 
@@ -912,6 +953,7 @@
                         client_id: this.clientId !== '' ? this.clientId : null,
                         action: 'pagar',
                         draft_id: this.draftId,
+                        ...autorizacion,
 
                         // PAGOS MIXTOS: arreglo de pagos
                         payments: payloadPagos,
@@ -972,7 +1014,7 @@
                         window.open('/ventas/' + data.sale_id + '/ticket', '_blank');
                     } else {
                         let data = await response.json();
-                        window.dispatchEvent(new CustomEvent('notify', { detail: 'Error al guardar: ' + (data.error || 'Verifica los datos.') }));
+                        window.dispatchEvent(new CustomEvent('notify', { detail: 'Error al guardar: ' + this.mensajeDeError(data, 'Verifica los datos.') }));
                     }
                 } catch (error) {
                     console.error('Error:', error);

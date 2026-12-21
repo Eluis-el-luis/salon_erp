@@ -98,6 +98,9 @@ final class PrestacionCompartidaTest extends TestCase
     private function request(array $data): Request
     {
         $r = new class extends Request { public Factory $factory; public function validate(array $rules, ...$params): array { return $this->factory->make($this->all(), $rules)->validate(); } };
+        // Fase D: este harness simulado no tiene usuarios ni PIN; la autorización del descuento manual
+        // (motivo + PIN) se prueba en Feature\Permisos\DescuentoManualTest. Aquí se declara resuelta.
+        $r->attributes->set('descuento_autorizacion', null);
         $r->factory = $this->validator; $r->replace($data); return $r;
     }
     private function payload(array $line = [], array $root = []): array

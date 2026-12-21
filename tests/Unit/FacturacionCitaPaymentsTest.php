@@ -93,6 +93,9 @@ final class FacturacionCitaPaymentsTest extends TestCase
             public Factory $factory;
             public function validate(array $rules, ...$params): array { return $this->factory->make($this->all(), $rules)->validate(); }
         };
+        // Fase D: este harness simulado no tiene usuarios ni PIN; la autorización del descuento manual
+        // (motivo + PIN) se prueba en Feature\Permisos\DescuentoManualTest. Aquí se declara resuelta.
+        $request->attributes->set('descuento_autorizacion', null);
         $request->factory = new Factory(new Translator(new ArrayLoader, 'es'));
         $presence = Mockery::mock(PresenceVerifierInterface::class); $presence->shouldReceive('getCount')->andReturn(1);
         $request->factory->setPresenceVerifier($presence);

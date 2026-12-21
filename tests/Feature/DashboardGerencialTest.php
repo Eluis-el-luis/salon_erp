@@ -53,6 +53,7 @@ class DashboardGerencialTest extends TestCase
         $this->admin = $this->crearUsuario('admin@t.com', 'admin', Rol::where('name', 'Administrador')->first()->id);
         $this->recepcion = $this->crearUsuario('recepcion@t.com', 'recepcion', Rol::where('name', 'Recepción / Caja')->first()->id);
         $this->alvaro = $this->crearUsuario('alvaro@t.com', 'alvaro', Rol::where('name', 'Álvaro (Propietario)')->first()->id);
+        $this->alvaro->forceFill(['pin_seguridad' => \Illuminate\Support\Facades\Hash::make('4826')])->save();
 
         // Periodo contable ABIERTO que cubre el mes en curso (el seeder base
         // solo cubre agosto 2026). El ledger del dashboard filtra por fecha.
@@ -342,6 +343,9 @@ class DashboardGerencialTest extends TestCase
                 'type' => 'servicio',
             ]],
             'discount' => 100,
+            // Fase D: el descuento manual exige motivo y el PIN de un autorizador (recepción no es exenta).
+            'motivo_descuento' => 'Descuento de prueba del panel',
+            'pin_supervisor' => '4826',
             'payments' => [
                 ['metodo' => 'efectivo', 'moneda' => 'nio', 'monto' => 6900, 'tasa' => 1],
             ],
