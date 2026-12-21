@@ -125,7 +125,8 @@
             @if($asiento->modulo_origen !== 'reversion')
                 <form action="{{ route('asientos.reversar', $asiento->id) }}" method="POST" class="inline">
                     @csrf
-                    <button type="submit" onclick="return confirm('¿Crear asiento de reversión para anular este asiento? Se generará un asiento inverso que anulará el efecto financiero.')" class="btn btn-danger">
+                    <input type="hidden" name="motivo">
+                    <button type="submit" onclick="const m = (prompt('Se generará un asiento inverso que anulará el efecto financiero.\nMotivo de la reversión (obligatorio, mínimo 5 caracteres):') || '').trim(); if (m.length < 5) return false; this.form.motivo.value = m; return true;" class="btn btn-danger">
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m-1 11v-5m0 0l12-12m0 0l-.065 4.021A2 2 0 016.24 14H6.5a1 1 0 01-.328-.95l3.573-3.572a1 1 0 011.414 0l4.586 4.586a1 1 0 001.414 0l1.75-1.75a1 1 0 011.414 0l3.5-3.5a1 1 0 011.414 0l1.5 1.5a1 1 0 010 1.414z"></path></svg>
                         Reversar (Crear Asiento Inverso)
                     </button>

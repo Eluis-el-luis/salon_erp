@@ -93,7 +93,7 @@ class AccountingBankChargeSimulationTest extends TestCase
         $this->post('/bancos/cargo',$this->charge($b)+['contract'=>Boundary::CONTRACT,'authorization_id'=>$g->id,'uuid'=>$p['uuid']])->assertSessionHas('success');
         $this->assertSame($before,DB::table('accounting_event_operations')->count());$old=DB::table('movimientos_bancarios')->where('cuenta_bancaria_id',$b->id)->first();
         $this->assertNull(DB::table('asientos_contables')->find($old->asiento_contable_id)->accounting_policy_version_id);
-        $op=$this->runPilot($g,$p);$this->post('/asientos/'.$op->result_asiento_id.'/reversar')->assertSessionHasErrors();
+        $op=$this->runPilot($g,$p);$this->post('/asientos/'.$op->result_asiento_id.'/reversar',['motivo'=>'Reversión de prueba'])->assertSessionHasErrors();
         $this->assertSame(900.0,(float)$b->refresh()->saldo_actual);
     }
     public function test_demo_or_missing_pilot_coverage_cannot_issue_a_simulation_grant(): void {

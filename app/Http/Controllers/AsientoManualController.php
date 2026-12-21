@@ -7,6 +7,7 @@ use App\Models\AsientoContable;
 use App\Models\DetalleAsiento;
 use App\Models\CuentaContable;
 use App\Models\CentroCosto;
+use App\Services\BitacoraService;
 use App\Services\ContabilidadService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -43,6 +44,12 @@ class AsientoManualController extends Controller
         $request->validate([
             'fecha' => 'required|date',
             'concepto' => 'required|string|max:255',
+            // D3: el motivo (por qué se hace el ajuste) es distinto del concepto (qué dice el asiento).
+            'motivo' => ['required', 'string', 'min:5', 'max:255', function ($atributo, $valor, $fallar) use ($request) {
+                if (mb_strtolower(trim((string) $valor)) === mb_strtolower(trim((string) $request->input('concepto')))) {
+                    $fallar('El motivo debe explicar por qué se hace el asiento; no puede ser igual al concepto.');
+                }
+            }],
             'lineas' => 'required|array|min:2',
             'lineas.*.cuenta_id' => 'required|exists:cuentas_contables,id',
             'lineas.*.debe' => 'nullable|numeric|min:0',
@@ -96,6 +103,24 @@ class AsientoManualController extends Controller
             }
 
             $this->validarCuadre($asiento->id);
+
+            $codigos = CuentaContable::whereIn('id', collect($request->lineas)->pluck('cuenta_id'))->pluck('codigo', 'id');
+            app(BitacoraService::class)->registrar('asiento.manual', [
+                'documento_tipo' => 'asiento',
+                'documento_id' => $asiento->id,
+                'motivo' => $request->motivo,
+                'despues' => [
+                    'numero_asiento' => $asiento->numero_asiento,
+                    'fecha' => (string) $request->fecha,
+                    'concepto' => $request->concepto,
+                    'total' => round((float) $totalDebe, 2),
+                    'lineas' => $asiento->detalles()->orderBy('id')->get()->map(fn ($d) => [
+                        'cuenta' => $codigos[$d->cuenta_id] ?? $d->cuenta_id,
+                        'debe' => (float) $d->debe,
+                        'haber' => (float) $d->haber,
+                    ])->all(),
+                ],
+            ]);
             DB::commit();
 
             return redirect()->route('asientos.show', $asiento->id)
@@ -121,6 +146,7 @@ class AsientoManualController extends Controller
     public function reversar(Request $request, $id)
     {
         \App\Services\CashDemoBoundary::rejectLegacy();
+        $request->validate(['motivo' => 'required|string|min:5|max:255']);
         DB::beginTransaction();
 
         try {
@@ -157,6 +183,14 @@ class AsientoManualController extends Controller
             }
 
             app(ContabilidadService::class)->validarCuadre($asientoReversion->id, $asientoOriginal->id);
+
+            app(BitacoraService::class)->registrar('asiento.reversar', [
+                'documento_tipo' => 'asiento',
+                'documento_id' => $asientoOriginal->id,
+                'motivo' => $request->motivo,
+                'antes' => ['numero_asiento' => $asientoOriginal->numero_asiento, 'estado' => $asientoOriginal->estado, 'concepto' => $asientoOriginal->concepto],
+                'despues' => ['asiento_reversion' => $asientoReversion->numero_asiento, 'reversion_id' => $asientoReversion->id],
+            ]);
             DB::commit();
 
             return back()->with('success', 'Asiento revertido exitosamente. Se creó el asiento de reversión.');

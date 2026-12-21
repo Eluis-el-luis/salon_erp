@@ -160,7 +160,7 @@ class AccountingReportCharacterizationTest extends TestCase
         $this->assertSame($before,array_values($c['details']));$this->assertSame($before,$this->originals());
         $this->assertSame(4,app(ContabilidadController::class)->diario()->getData()['asientos']->whereIn('id',$this->ids)->count());
         $this->reading=false;
-        $response=$this->post('/asientos/'.$charge->id.'/reversar');$response->assertSessionHasErrors();
+        $response=$this->post('/asientos/'.$charge->id.'/reversar',['motivo'=>'Reversión de prueba']);$response->assertSessionHasErrors();
         $this->assertSame($before,$this->originals());
     }
 
@@ -196,7 +196,7 @@ class AccountingReportCharacterizationTest extends TestCase
             app(AccountIntegrityService::class)->save(array_replace($g->getAttributes(),['tipo'=>'costo']),$g->id);
             $this->fail('Used classification must remain protected.');
         } catch(\Illuminate\Validation\ValidationException $e){$this->assertSame('gasto',$g->refresh()->tipo);}
-        $this->post('/asientos/'.$entry->id.'/reversar')->assertSessionHasNoErrors();
+        $this->post('/asientos/'.$entry->id.'/reversar',['motivo'=>'Reversión de prueba'])->assertSessionHasNoErrors();
         $reverse=AsientoContable::where('modulo_origen','reversion')->where('referencia_id',$entry->id)->firstOrFail();
         $this->ids[]=$reverse->id;$this->reading=true;
         $r=$this->classified([$a->id=>'asset',$g->id=>'operating_expense'],'balance');

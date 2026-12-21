@@ -43,6 +43,11 @@
                     <label class="label">Concepto *</label>
                     <input type="text" name="concepto" x-model="concepto" placeholder="Descripción del asiento..." required class="input" maxlength="255">
                 </div>
+                <div class="md:col-span-3">
+                    <label class="label">Motivo del asiento *</label>
+                    <input type="text" name="motivo" value="{{ old('motivo') }}" placeholder="¿Por qué se hace este ajuste? (distinto del concepto, mín. 5 caracteres)" required minlength="5" class="input" maxlength="255">
+                    @error('motivo')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                </div>
             </div>
         </div>
 

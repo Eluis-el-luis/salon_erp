@@ -36,7 +36,7 @@ class AccountIntegrityTest extends TestCase
 
     protected function manual(int $id,string $date): array
     {
-        return ['fecha'=>$date,'concepto'=>'AC02 manual fixture','lineas'=>[
+        return ['fecha'=>$date,'concepto'=>'AC02 manual fixture','motivo'=>'Ajuste de prueba AC02','lineas'=>[
             ['cuenta_id'=>$id,'debe'=>'12.50','haber'=>0],
             ['cuenta_id'=>CuentaContable::where('codigo','1.1.1')->value('id'),'debe'=>0,'haber'=>'12.50']]];
     }
@@ -136,7 +136,7 @@ class AccountIntegrityTest extends TestCase
         foreach (['ventas','compras','inventario','nomina','caja_chica'] as $module) {
             DB::table('asientos_contables')->where('id',$entry->id)->update(['modulo_origen'=>$module]);
             $before=AsientoContable::count();
-            $this->post('/asientos/'.$entry->id.'/reversar')->assertSessionHasErrors();
+            $this->post('/asientos/'.$entry->id.'/reversar',['motivo'=>'Reversión de prueba'])->assertSessionHasErrors();
             $this->assertSame($before,AsientoContable::count());
         }
     }
@@ -146,10 +146,10 @@ class AccountIntegrityTest extends TestCase
         $a=$this->account();$this->post('/asientos',$this->manual($a->id,today()->toDateString()))->assertSessionHasNoErrors();
         $entry=AsientoContable::where('modulo_origen','manual')->orderByDesc('id')->first();
         $this->putJson('/catalogo/'.$a->id,$this->data(['activa'=>false]))->assertOk();
-        $this->post('/asientos/'.$entry->id.'/reversar')->assertSessionHasNoErrors();
+        $this->post('/asientos/'.$entry->id.'/reversar',['motivo'=>'Reversión de prueba'])->assertSessionHasNoErrors();
         $r=AsientoContable::where('modulo_origen','reversion')->where('referencia_id',$entry->id)->firstOrFail();
         $this->assertSame('12.50',DB::table('detalle_asientos')->where('asiento_id',$r->id)->where('cuenta_id',$a->id)->value('haber'));
-        $before=AsientoContable::count();$this->post('/asientos/'.$entry->id.'/reversar')->assertSessionHasErrors();
+        $before=AsientoContable::count();$this->post('/asientos/'.$entry->id.'/reversar',['motivo'=>'Reversión de prueba'])->assertSessionHasErrors();
         $this->assertSame($before,AsientoContable::count());
     }
 

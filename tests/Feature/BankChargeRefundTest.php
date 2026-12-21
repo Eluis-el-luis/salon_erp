@@ -22,7 +22,7 @@ class BankChargeRefundTest extends TestCase
         $this->get('/contabilidad')->assertOk();$this->get('/contabilidad/mayor?cuenta_id='.$b->cuenta_contable_id)->assertOk();$this->assertSame(1000.0,(float)$this->get('/bancos/'.$b->id.'/libro')->viewData('movimientos')->first()->saldo_corriendo);$this->assertBankReconciled($b,0);
         $e=json_decode($d->evidence,true);$this->assertTrue($e['synthetic']);$this->assertFalse($e['economic_authority']);$this->assertSame((int)auth()->id(),$e['actor_id']);
         $this->assertNull(DB::table('asientos_contables')->find($d->result_asiento_id)->accounting_policy_version_id);
-        $this->post('/asientos/'.$d->result_asiento_id.'/reversar')->assertSessionHasErrors();
+        $this->post('/asientos/'.$d->result_asiento_id.'/reversar',['motivo'=>'Reversión de prueba'])->assertSessionHasErrors();
     }
     public function test_idempotent_result_and_different_uuid_for_same_original_is_rejected(): void {
         [$b,$o,$p]=$this->refundCase();$d=$this->refund($o,$p);$this->assertSame($d->id,$this->refund($o,array_replace($p,['uuid'=>strtoupper($p['uuid'])]))->id);
