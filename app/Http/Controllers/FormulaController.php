@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\BitacoraService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Servicio;
 use App\Models\Articulo;
@@ -58,28 +60,50 @@ class FormulaController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        // Verificamos si este producto ya estaba en la receta de este servicio
-        $existente = FormulaServicio::where('service_id', $request->service_id)
-            ->where('item_id', $request->item_id)
-            ->first();
+        // Fase D: el cambio de receta y su rastro en la bitácora son una sola operación atómica.
+        return DB::transaction(function () use ($request) {
+            // Verificamos si este producto ya estaba en la receta de este servicio
+            $existente = FormulaServicio::where('service_id', $request->service_id)
+                ->where('item_id', $request->item_id)
+                ->lockForUpdate()
+                ->first();
 
-        if ($existente) {
-            // Si ya existe, le sumamos la cantidad
-            $existente->quantity_used += (float) $request->quantity_used;
-            $existente->save();
+            if ($existente) {
+                // Si ya existe, le sumamos la cantidad
+                $antes = (float) $existente->quantity_used;
+                $existente->quantity_used += (float) $request->quantity_used;
+                $existente->save();
 
-            return response()->json(['message' => 'El insumo ya estaba en la receta; se sumó la cantidad.']);
-        }
+                $this->registrarCambio($request, $existente, ['quantity_used' => $antes], ['quantity_used' => (float) $existente->quantity_used]);
 
-        FormulaServicio::create([
-            'service_id' => (int) $request->service_id,
-            'item_id' => (int) $request->item_id,
-            'quantity_used' => (float) $request->quantity_used,
-            'notes' => $request->notes,
-            'sort_order' => (int) FormulaServicio::where('service_id', $request->service_id)->max('sort_order') + 1,
+                return response()->json(['message' => 'El insumo ya estaba en la receta; se sumó la cantidad.']);
+            }
+
+            $formula = FormulaServicio::create([
+                'service_id' => (int) $request->service_id,
+                'item_id' => (int) $request->item_id,
+                'quantity_used' => (float) $request->quantity_used,
+                'notes' => $request->notes,
+                'sort_order' => (int) FormulaServicio::where('service_id', $request->service_id)->max('sort_order') + 1,
+            ]);
+
+            $this->registrarCambio($request, $formula, null, ['quantity_used' => (float) $formula->quantity_used]);
+
+            return response()->json(['message' => 'Ingrediente agregado a la receta con éxito.'], 201);
+        });
+    }
+
+    /** Fase D: quién cambió la receta de qué servicio, con el consumo antes y después (motivo opcional). */
+    private function registrarCambio(Request $request, FormulaServicio $formula, ?array $antes, ?array $despues): void
+    {
+        $contexto = ['service_id' => (int) $formula->service_id, 'item_id' => (int) $formula->item_id];
+        app(BitacoraService::class)->registrar('servicio.formula', [
+            'documento_tipo' => 'formula_servicio',
+            'documento_id' => $formula->id,
+            'motivo' => $request->input('motivo'),
+            'antes' => $antes === null ? null : $contexto + $antes,
+            'despues' => $despues === null ? null : $contexto + $despues,
         ]);
-
-        return response()->json(['message' => 'Ingrediente agregado a la receta con éxito.'], 201);
     }
 
     /**
@@ -99,19 +123,28 @@ class FormulaController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $formula->update([
-            'quantity_used' => (float) $request->quantity_used,
-            'notes' => $request->notes ?? $formula->notes,
-        ]);
+        DB::transaction(function () use ($request, $formula) {
+            $antes = ['quantity_used' => (float) $formula->quantity_used];
+            $formula->update([
+                'quantity_used' => (float) $request->quantity_used,
+                'notes' => $request->notes ?? $formula->notes,
+            ]);
+            $this->registrarCambio($request, $formula, $antes, ['quantity_used' => (float) $formula->quantity_used]);
+        });
 
         return response()->json(['message' => 'Consumo estándar actualizado']);
     }
 
     // Eliminar un ingrediente de la receta
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $formula = FormulaServicio::findOrFail($id);
-        $formula->delete();
+
+        DB::transaction(function () use ($request, $formula) {
+            $antes = ['quantity_used' => (float) $formula->quantity_used];
+            $formula->delete();
+            $this->registrarCambio($request, $formula, $antes, ['eliminada' => true]);
+        });
 
         return response()->json(['message' => 'Ingrediente removido de la receta.']);
     }

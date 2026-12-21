@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\BitacoraService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use App\Models\Servicio;
 use App\Models\ServicioCategoria;
 use App\Models\ServicioVariante;
@@ -44,6 +46,15 @@ class ServicioController extends Controller
             $servicio = Servicio::create($this->datos($request));
             $this->guardarVariantes($servicio, $request->input('variantes'));
 
+            // Fase D: el precio inicial (y el de sus variantes) queda en la bitácora; el motivo es opcional en el alta.
+            app(BitacoraService::class)->registrar('servicio.precio', [
+                'documento_tipo' => 'servicio',
+                'documento_id' => $servicio->id,
+                'motivo' => $request->input('motivo'),
+                'antes' => null,
+                'despues' => $this->preciosServicio($servicio) + ['name' => $servicio->name],
+            ]);
+
             DB::commit();
 
             return response()->json(['message' => 'Servicio creado exitosamente'], 201);
@@ -68,12 +79,31 @@ class ServicioController extends Controller
         DB::beginTransaction();
 
         try {
+            $preciosAntes = $this->preciosServicio($servicio);
             $servicio->update($this->datos($request));
             $this->guardarVariantes($servicio, $request->input('variantes'));
+            $preciosDespues = $this->preciosServicio($servicio);
+
+            // Fase D: un cambio del precio base o de las variantes (precio, alta o baja) exige motivo.
+            // Sin motivo se revierte todo y responde 422.
+            if ($preciosAntes !== $preciosDespues) {
+                app(BitacoraService::class)->registrar('servicio.precio', [
+                    'documento_tipo' => 'servicio',
+                    'documento_id' => $servicio->id,
+                    'motivo' => $this->motivoDeCambio($request),
+                    'antes' => $preciosAntes + ['name' => $servicio->name],
+                    'despues' => $preciosDespues,
+                ]);
+            }
 
             DB::commit();
 
             return response()->json(['message' => 'Servicio actualizado correctamente']);
+        } catch (ValidationException $e) {
+            // /servicios no está en shouldRenderJsonWhen (bootstrap/app.php): se responde el 422 JSON a mano.
+            DB::rollBack();
+
+            return response()->json(['errors' => $e->errors()], 422);
         } catch (\Throwable $e) {
             DB::rollBack();
             report($e);
@@ -82,15 +112,64 @@ class ServicioController extends Controller
         }
     }
 
-    public function destroy($id)
+    /**
+     * Baja de un servicio (lógica: las facturas viejas conservan su servicio). Fase D: motivo obligatorio
+     * y rastro en la bitácora con la ficha antes de la baja. No pide PIN (decisión pendiente del propietario:
+     * se activaría agregando 'servicio.eliminar' a config/bitacora.php → pin).
+     */
+    public function destroy(Request $request, $id)
     {
-        $servicio = Servicio::findOrFail($id);
+        $validator = Validator::make($request->all(), ['motivo' => 'required|string|min:5|max:255']);
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
 
-        // En lugar de borrarlo físicamente (lo que rompería facturas viejas),
-        // lo desactivamos para que ya no salga en la caja registradora.
-        $servicio->update(['is_active' => false]);
+        DB::transaction(function () use ($id, $request) {
+            $servicio = Servicio::whereKey($id)->lockForUpdate()->firstOrFail();
+
+            // Ya dado de baja: nada cambia, nada se registra.
+            if (! $servicio->is_active) {
+                return;
+            }
+
+            $ficha = ['name' => $servicio->name, 'price' => round((float) $servicio->price, 2), 'is_active' => true];
+            $servicio->update(['is_active' => false]);
+
+            app(BitacoraService::class)->registrar('servicio.eliminar', [
+                'documento_tipo' => 'servicio',
+                'documento_id' => $servicio->id,
+                'motivo' => $request->input('motivo'),
+                'antes' => $ficha,
+                'despues' => ['is_active' => false],
+            ]);
+        });
 
         return response()->json(['message' => 'Servicio dado de baja']);
+    }
+
+    /** Precio base y precio/nombre de cada variante (lo comparable de un cambio de precios). */
+    private function preciosServicio(Servicio $servicio): array
+    {
+        $servicio->refresh();
+
+        return [
+            'price' => round((float) $servicio->price, 2),
+            'variantes' => ServicioVariante::where('service_id', $servicio->id)->orderBy('id')->get()
+                ->mapWithKeys(fn ($v) => [$v->id => ['name' => $v->name, 'price' => round((float) $v->price, 2)]])->all(),
+        ];
+    }
+
+    private function motivoDeCambio(Request $request): string
+    {
+        $motivo = trim((string) $request->input('motivo'));
+        $minimo = (int) config('bitacora.motivo_minimo', 5);
+        if (mb_strlen($motivo) < $minimo) {
+            throw ValidationException::withMessages([
+                'motivo' => "Un cambio de precio exige el motivo (mínimo {$minimo} caracteres).",
+            ]);
+        }
+
+        return $motivo;
     }
 
     /** Alta rápida de categorías desde el catálogo de servicios */
@@ -123,6 +202,7 @@ class ServicioController extends Controller
             'duration' => 'required|integer|min:5', // Mínimo 5 minutos
             'description' => 'nullable|string|max:255',
             'is_active' => 'nullable|boolean',
+            'motivo' => 'nullable|string|max:255', // Fase D: obligatorio solo si cambia un precio (se exige en update)
             'service_category_id' => 'nullable|integer|exists:service_categories,id',
             'tax_template_id' => 'nullable|integer|exists:tax_templates,id',
             'cleanup_minutes' => 'nullable|integer|min:0|max:480',

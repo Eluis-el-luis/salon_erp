@@ -261,6 +261,19 @@
                 this.openModal = true;
             },
 
+            preciosOriginales: null,
+
+            // Huella comparable de los precios: base + (id|nombre|precio) de cada variante, en centavos.
+            huellaPrecios(base, variantes) {
+                const centavos = (n) => Math.round(Number(n || 0) * 100);
+                return JSON.stringify({
+                    base: centavos(base),
+                    variantes: (variantes || [])
+                        .filter(v => v.name && v.price !== '' && v.price !== undefined)
+                        .map(v => [v.id || null, v.name, centavos(v.price)])
+                });
+            },
+
             addVariante() {
                 this.form.variantes.push({ id: null, name: '', price: '', duration: '' });
             },
@@ -268,6 +281,8 @@
             editService(service) {
                 this.editMode = true;
                 this.editId = service.id;
+                // Precios originales (base y variantes): si cambian al guardar, se pide el motivo (bitácora).
+                this.preciosOriginales = this.huellaPrecios(service.price, service.variantes || []);
                 this.form = {
                     name: service.name,
                     price: service.price,
@@ -337,6 +352,17 @@
                     return v.name && v.price !== '' && v.price !== undefined;
                 });
 
+                // Un cambio de precio (base o variantes) exige el motivo; queda en la bitácora.
+                if (this.editMode && this.preciosOriginales !== null
+                    && this.huellaPrecios(payload.price, payload.variantes) !== this.preciosOriginales) {
+                    const motivo = (prompt('Motivo del cambio de precio (obligatorio, mínimo 5 caracteres):') || '').trim();
+                    if (motivo.length < 5) {
+                        if (motivo !== '') alert('El motivo debe tener al menos 5 caracteres.');
+                        return;
+                    }
+                    payload.motivo = motivo;
+                }
+
                 try {
                     let response = await fetch(url, {
                         method: method,
@@ -365,17 +391,27 @@
             },
 
             deleteService(id) {
+                // Fase D: motivo obligatorio para dar de baja un servicio (queda en la bitácora).
+                const motivo = (prompt('Motivo de la baja del servicio (obligatorio, mínimo 5 caracteres):') || '').trim();
+                if (motivo.length < 5) {
+                    if (motivo !== '') alert('El motivo debe tener al menos 5 caracteres.');
+                    return;
+                }
                 window.dispatchEvent(new CustomEvent('open-confirm', {
                     detail: {
                         message: '¿Dar de baja este servicio? Ya no aparecerá en la caja para facturar.',
                         action: async () => {
                             let response = await fetch(`/servicios/${id}`, {
                                 method: 'DELETE',
-                                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
+                                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                                body: JSON.stringify({ motivo: motivo })
                             });
                             if (response.ok) {
                                 window.dispatchEvent(new CustomEvent('notify', { detail: '¡Servicio dado de baja!' }));
                                 setTimeout(() => { window.location.reload(); }, 1000);
+                            } else {
+                                let data = await response.json().catch(() => ({}));
+                                window.dispatchEvent(new CustomEvent('notify', { detail: data.errors ? Object.values(data.errors)[0][0] : (data.message || 'No se pudo dar de baja el servicio.') }));
                             }
                         }
                     }
