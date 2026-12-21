@@ -196,7 +196,7 @@ class AccountIntegrityTest extends TestCase
         $p=DB::table('periodos_contables')->where('fecha_inicio','2025-01-01')->first();
         $this->assertNotNull($p);
         $before=$this->get('/contabilidad/resultados?mes=2025-01')->assertOk()->viewData('utilidadNeta');
-        $this->post('/periodos/'.$p->id.'/cierre')->assertSessionHasNoErrors();
+        $this->post('/periodos/'.$p->id.'/cierre',['motivo'=>'Cierre de enero de prueba'])->assertSessionHasNoErrors();
         $this->assertSame('cerrado',DB::table('periodos_contables')->where('id',$p->id)->value('estado'));
         $this->assertSame($before,$this->get('/contabilidad/resultados?mes=2025-01')->assertOk()->viewData('utilidadNeta'));
         $count=AsientoContable::count();

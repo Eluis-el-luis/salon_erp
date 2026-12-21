@@ -24,6 +24,8 @@ class FiscalClosingSignsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();$this->policyActor();Carbon::setTestNow('2036-11-15');
+        // Fase D: el cierre de periodo exige motivo (dato de entrada; ninguna aserción cambia).
+        request()->merge(['motivo'=>'Cierre sintetico de prueba']);
         $this->period=PeriodoContable::create(['nombre'=>'AC05C0 TRANSACTIONAL SYNTHETIC ONLY',
             'fecha_inicio'=>'2036-10-01','fecha_fin'=>'2036-10-31','estado'=>'abierto']);
         $this->asset=$this->account('1','activo');

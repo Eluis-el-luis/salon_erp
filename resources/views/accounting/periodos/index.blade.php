@@ -63,8 +63,9 @@
                                     <a href="{{ route('periodos.show', $periodo) }}" class="text-emerald-600 hover:text-emerald-900 font-semibold text-sm">Ver</a>
                                     
                                     @if($periodo->estado === 'abierto')
-                                        <form action="{{ route('periodos.cierre', $periodo) }}" method="POST" class="inline" onsubmit="return confirm('¿Cerrar definitivamente este periodo fiscal? Se generará el asiento de cierre y no se podrán registrar más operaciones en este periodo.')">
+                                        <form action="{{ route('periodos.cierre', $periodo) }}" method="POST" class="inline" onsubmit="var m = (prompt('Motivo del cierre del periodo (obligatorio, mínimo 5 caracteres):') || '').trim(); if (m.length < 5) { if (m !== '') alert('El motivo debe tener al menos 5 caracteres.'); return false; } this.motivo.value = m; return confirm('¿Cerrar definitivamente este periodo fiscal? Se generará el asiento de cierre y no se podrán registrar más operaciones en este periodo.')">
                                             @csrf
+                                            <input type="hidden" name="motivo" value="">
                                             <button type="submit" class="text-red-600 hover:text-red-900 font-semibold text-sm">Cerrar</button>
                                         </form>
                                     @else

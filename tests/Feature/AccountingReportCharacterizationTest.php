@@ -24,6 +24,8 @@ class AccountingReportCharacterizationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();$this->policyActor();Carbon::setTestNow('2037-04-15 12:00:00');
+        // Fase D: el cierre de periodo exige motivo (dato de entrada; ninguna aserción cambia).
+        request()->merge(['motivo'=>'Cierre sintetico de prueba']);
         $this->period=PeriodoContable::create(['nombre'=>'AC05B1 SYNTHETIC transaction only','fecha_inicio'=>'2037-04-01','fecha_fin'=>'2037-04-30','estado'=>'abierto']);
         DB::connection()->beforeExecuting(function($sql){
             if($this->reading && !preg_match('/^\s*(select|show)\b/i',$sql))throw new \LogicException('Presentation may only read.');

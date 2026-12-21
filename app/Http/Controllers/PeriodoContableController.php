@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CuentaContable;
 use App\Models\DetalleAsiento;
 use App\Models\PeriodoContable;
+use App\Services\BitacoraService;
 use App\Support\Cuentas;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -182,6 +183,9 @@ class PeriodoContableController extends Controller
      */
     public function cierreFiscal(PeriodoContable $periodo)
     {
+        // Fase D: cerrar un período es irreversible; el motivo es obligatorio y queda en la bitácora.
+        $motivo = trim((string) request()->validate(['motivo' => 'required|string|min:5|max:255'])['motivo']);
+
         if ($periodo->estado === 'cerrado') {
             return back()->withErrors(['error' => 'Este periodo ya está cerrado.']);
         }
@@ -295,7 +299,23 @@ class PeriodoContableController extends Controller
 
             $this->validarCuadre($asientoCierre->id);
 
+            $antes = ['estado' => $periodo->estado, 'nombre' => $periodo->nombre,
+                'fecha_inicio' => (string) $periodo->fecha_inicio, 'fecha_fin' => (string) $periodo->fecha_fin];
             $periodo->update(['estado' => 'cerrado']);
+
+            app(BitacoraService::class)->registrar('periodo.cierre', [
+                'documento_tipo' => 'periodo_contable',
+                'documento_id' => $periodo->id,
+                'motivo' => $motivo,
+                'antes' => $antes,
+                'despues' => [
+                    'estado' => 'cerrado',
+                    'asiento' => $asientoCierre->numero_asiento,
+                    'ingresos' => number_format($ingresos / 100, 2, '.', ''),
+                    'egresos' => number_format($egresos / 100, 2, '.', ''),
+                    'utilidad_neta' => number_format($utilidadNeta / 100, 2, '.', ''),
+                ],
+            ]);
 
             DB::commit();
 
