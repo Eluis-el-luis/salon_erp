@@ -178,6 +178,23 @@ class CajaController extends Controller
                 \App\Services\CashRefundFunds::requireExactClose($cents, $physical);
                 $sesion->update(['fecha_cierre' => now(), 'monto_teorico' => \App\Support\InventoryDecimal::text($cents), 'monto_fisico' => \App\Support\InventoryDecimal::text($physical), 'diferencia' => \App\Support\InventoryDecimal::text($physical - $cents), 'estado' => 'cerrada']);
                 app(ContabilidadService::class)->contabilizarArqueo($sesion);
+
+                // Fase D: la rama prospectiva también deja rastro (siempre cierre exacto: no hay diferencia ni motivo).
+                $motivoProspectivo = trim((string) $request->input('motivo'));
+                app(BitacoraService::class)->registrar('caja.cerrar', $autorizacion->paraBitacora() + [
+                    'documento_tipo' => 'sesion_caja',
+                    'documento_id' => $sesion->id,
+                    'motivo' => $motivoProspectivo !== '' ? $motivoProspectivo : null,
+                    'antes' => ['estado' => 'abierta', 'monto_apertura' => round((float) $sesion->monto_apertura, 2), 'fondo_prospectivo' => true],
+                    'despues' => [
+                        'estado' => 'cerrada',
+                        'fondo_prospectivo' => true,
+                        'monto_teorico' => \App\Support\InventoryDecimal::text($cents),
+                        'monto_fisico' => \App\Support\InventoryDecimal::text($physical),
+                        'diferencia' => \App\Support\InventoryDecimal::text($physical - $cents),
+                    ],
+                ]);
+
                 DB::commit();
                 return back()->with('success', 'Turno prospectivo cerrado usando su libro operativo una sola vez.');
             }

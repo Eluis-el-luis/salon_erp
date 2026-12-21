@@ -189,6 +189,86 @@ class CajaAperturaCierreBitacoraTest extends TestCase
         $this->assertSame(1, BitacoraAccion::where('accion', 'caja.cerrar')->where('resultado', 'pin_fallido')->where('usuario_id', $admin->id)->count());
     }
 
+    // ------------------------------------------------- cierre con fondo prospectivo
+
+    /**
+     * Admin con un turno marcado como fondo prospectivo (cash_refund_version = 1). El escritor real del
+     * fondo exige el contexto de demostración (solo disponible en el laboratorio); se sustituye por uno
+     * que devuelve el teórico (C$ 500) para ejercitar la rama del controlador.
+     */
+    private function adminConFondoProspectivo(): array
+    {
+        $this->seed(\Database\Seeders\ContabilidadBaseSeeder::class);
+        $this->seed(\Database\Seeders\CuentasComplementariasSeeder::class);
+        $admin = $this->usuario('admin');
+        $sesion = SesionCaja::create([
+            'user_id' => $admin->id, 'monto_apertura' => 500, 'estado' => 'abierta', 'fecha_apertura' => now()->subHour(),
+            'cash_refund_version' => 1,
+            'fund_evidence' => ['version' => 1, 'mode' => 'synthetic', 'reference' => 'Fondo de prueba D6', 'actor' => $admin->id, 'confirmed' => true],
+        ]);
+        $this->app->instance(\App\Services\CashRefundFunds::class, new class extends \App\Services\CashRefundFunds
+        {
+            public function lock(int $id, array $users): SesionCaja
+            {
+                return SesionCaja::findOrFail($id);
+            }
+
+            public function position(SesionCaja $session): array
+            {
+                return ['cents' => 50000, 'payment_deltas' => [], 'refund_deltas' => []];
+            }
+        });
+
+        return [$admin, $sesion];
+    }
+
+    public function test_el_cierre_con_fondo_prospectivo_queda_en_la_bitacora(): void
+    {
+        $this->alvaro();
+        [$admin, $sesion] = $this->adminConFondoProspectivo();
+        $this->actingAs($admin);
+
+        $this->post('/caja/cerrar', ['monto_fisico' => '500.00', 'pin_supervisor' => self::PIN_PROPIO])
+            ->assertSessionHasNoErrors()->assertSessionHas('success');
+
+        $this->assertSame('cerrada', $sesion->fresh()->estado);
+        $fila = BitacoraAccion::where('accion', 'caja.cerrar')->where('documento_id', $sesion->id)->sole();
+        $this->assertSame($admin->id, $fila->usuario_id);
+        $this->assertSame('pin_propio', $fila->modo_autorizacion);
+        $this->assertTrue($fila->antes['fondo_prospectivo']);
+        $this->assertTrue($fila->despues['fondo_prospectivo']);
+        $this->assertEquals(500, $fila->despues['monto_teorico']);
+        $this->assertEquals(500, $fila->despues['monto_fisico']);
+        $this->assertEquals(0, $fila->despues['diferencia']);
+    }
+
+    public function test_el_cierre_prospectivo_con_diferencia_se_rechaza_sin_bitacora_ni_cierre(): void
+    {
+        $this->alvaro();
+        [$admin, $sesion] = $this->adminConFondoProspectivo();
+        $this->actingAs($admin);
+
+        $this->post('/caja/cerrar', ['monto_fisico' => '480.00', 'motivo' => 'Faltante en el fondo', 'pin_supervisor' => self::PIN_PROPIO])
+            ->assertSessionHasErrors('error');
+
+        $this->assertSame('abierta', $sesion->fresh()->estado);
+        $this->assertSame(0, BitacoraAccion::where('accion', 'caja.cerrar')->where('resultado', 'ejecutada')->where('documento_id', $sesion->id)->count());
+    }
+
+    public function test_si_la_bitacora_falla_el_cierre_prospectivo_se_revierte(): void
+    {
+        $this->alvaro();
+        [$admin, $sesion] = $this->adminConFondoProspectivo();
+        $this->actingAs($admin);
+        BitacoraAccion::creating(function () {
+            throw new \RuntimeException('fallo simulado de la bitácora');
+        });
+
+        $this->post('/caja/cerrar', ['monto_fisico' => '500.00', 'pin_supervisor' => self::PIN_PROPIO])->assertSessionHasErrors('error');
+
+        $this->assertSame('abierta', $sesion->fresh()->estado);
+    }
+
     public function test_si_la_apertura_falla_no_queda_bitacora_ejecutada(): void
     {
         $this->alvaro();
