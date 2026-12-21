@@ -278,15 +278,142 @@ $fuentesMeta = [
     </div>
 
     <!-- Últimos Movimientos (drill-down: clic = Quick View) -->
-    <div class="card overflow-hidden">
+    <div class="card overflow-hidden" x-data="{ pestana: 'ventas' }">
         <div class="card-header">
             <div>
-                <h3 class="text-lg font-bold text-gray-800">Últimos Movimientos</h3>
-                <p class="text-xs text-gray-500 mt-1">Clic en una fila para ver el ticket y su asiento contable.</p>
+                <h3 class="text-lg font-bold text-gray-800">Movimientos</h3>
+                <p class="text-xs text-gray-500 mt-1" x-show="pestana === 'ventas'">Clic en una fila para ver el ticket y su asiento contable.</p>
+                <p class="text-xs text-gray-500 mt-1" x-show="pestana === 'bitacora'" x-cloak>
+                    @if($puedeFinanzas && auth()->user()->role === 'alvaro')
+                        Quién, cuándo, desde qué pantalla y por qué: todas las acciones sensibles.
+                    @else
+                        Acciones contables: quién las hizo, quién las autorizó y por qué.
+                    @endif
+                </p>
             </div>
-            <a href="{{ url('/historial-ventas') }}" class="btn btn-secondary py-2 text-sm">Ver historial &rarr;</a>
+            <div class="flex items-center gap-2">
+                <div class="inline-flex rounded-lg border border-gray-200 overflow-hidden text-sm font-bold" role="tablist">
+                    <button type="button" role="tab" @click="pestana = 'ventas'" :aria-selected="pestana === 'ventas'"
+                        :class="pestana === 'ventas' ? 'bg-emerald-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'" class="px-4 py-2 transition">Ventas</button>
+                    <button type="button" role="tab" @click="pestana = 'bitacora'" :aria-selected="pestana === 'bitacora'"
+                        :class="pestana === 'bitacora' ? 'bg-emerald-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'" class="px-4 py-2 transition">Bitácora</button>
+                </div>
+                <a href="{{ url('/historial-ventas') }}" x-show="pestana === 'ventas'" class="btn btn-secondary py-2 text-sm">Ver historial &rarr;</a>
+            </div>
         </div>
-        <div class="overflow-x-auto">
+
+        {{-- PESTAÑA BITÁCORA (D4): lee /panel/api/bitacora; el alcance del contador lo fuerza el servidor. --}}
+        <div x-show="pestana === 'bitacora'" x-cloak
+             x-data="bitacoraPanel(@js(auth()->user()->role === 'alvaro'), @js($rango))"
+             x-effect="if (pestana === 'bitacora' && !cargado) cargar(true)">
+            <div class="px-6 py-3 bg-gray-50 border-b border-gray-100 flex flex-wrap gap-2 items-center text-sm">
+                <select x-model="filtro.rango" @change="cargar(true)" class="input py-1.5 w-auto" aria-label="Periodo">
+                    <option value="hoy">Hoy</option>
+                    <option value="semana">Semana</option>
+                    <option value="mes">Mes</option>
+                    <option value="anio">Año</option>
+                </select>
+                <select x-model="filtro.accion" @change="cargar(true)" class="input py-1.5 w-auto" aria-label="Acción">
+                    <option value="">Todas las acciones</option>
+                    <template x-for="a in acciones" :key="a.clave"><option :value="a.clave" x-text="a.etiqueta"></option></template>
+                </select>
+                <template x-if="esPropietario">
+                    <span class="contents">
+                        <select x-model="filtro.ambito" @change="cargar(true)" class="input py-1.5 w-auto" aria-label="Ámbito">
+                            <option value="">Contable y operativo</option>
+                            <option value="contable">Solo contable</option>
+                            <option value="operativo">Solo operativo</option>
+                        </select>
+                        <select x-model="filtro.resultado" @change="cargar(true)" class="input py-1.5 w-auto" aria-label="Resultado">
+                            <option value="">Ejecutadas y PIN fallido</option>
+                            <option value="ejecutada">Solo ejecutadas</option>
+                            <option value="pin_fallido">Solo PIN fallido</option>
+                        </select>
+                    </span>
+                </template>
+            </div>
+
+            <p x-show="error" x-text="error" class="px-6 py-4 text-sm text-red-600 font-semibold" x-cloak></p>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-100">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Cuándo</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Acción</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Quién</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Autorizó</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Motivo</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 bg-white">
+                        <template x-for="f in filas" :key="f.id">
+                            <tr @click="detalle = f" @keydown.enter="detalle = f" tabindex="0"
+                                class="hover:bg-emerald-50/40 transition cursor-pointer focus:outline-none focus:bg-emerald-50">
+                                <td class="px-6 py-3 whitespace-nowrap text-sm text-gray-700"><span x-text="f.fecha"></span> <span class="text-gray-400" x-text="f.hora"></span></td>
+                                <td class="px-6 py-3 whitespace-nowrap text-sm font-semibold text-gray-900">
+                                    <span x-text="f.etiqueta"></span>
+                                    <span x-show="f.resultado === 'pin_fallido'" class="ml-2 px-2 py-0.5 text-[11px] font-bold rounded-full bg-red-50 text-red-700 border border-red-200">PIN fallido</span>
+                                </td>
+                                <td class="px-6 py-3 whitespace-nowrap text-sm text-gray-600" x-text="f.usuario ?? '—'"></td>
+                                <td class="px-6 py-3 whitespace-nowrap text-sm text-gray-600" x-text="textoAutorizacion(f)"></td>
+                                <td class="px-6 py-3 text-sm text-gray-600 max-w-xs truncate" x-text="f.motivo ?? '—'"></td>
+                            </tr>
+                        </template>
+                        <tr x-show="!cargando && filas.length === 0 && !error">
+                            <td colspan="5" class="px-6 py-10 text-center text-gray-500 text-sm font-medium">No hay acciones registradas con estos filtros.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="px-6 py-3 border-t border-gray-100 flex justify-between items-center">
+                <span class="text-xs text-gray-400" x-show="cargando" x-cloak>Cargando…</span>
+                <span x-show="!cargando"></span>
+                <button type="button" x-show="siguiente" @click="cargar(false)" class="btn btn-secondary py-2 text-sm" x-cloak>Cargar más</button>
+            </div>
+
+            {{-- Detalle: quién, cuándo, cómo (pantalla y antes/después) y por qué --}}
+            <div x-show="detalle" x-cloak class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" @keydown.escape.window="detalle = null">
+                <div class="flex items-center justify-center min-h-screen px-4">
+                    <div class="fixed inset-0 bg-gray-900/60" @click="detalle = null"></div>
+                    <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl z-10 max-h-[90vh] overflow-y-auto" x-show="detalle">
+                        <template x-if="detalle">
+                            <div>
+                                <div class="px-6 py-4 border-b border-gray-100">
+                                    <h4 class="text-lg font-bold text-gray-900" x-text="detalle.etiqueta"></h4>
+                                    <p class="text-xs text-gray-500" x-text="detalle.fecha + ' ' + detalle.hora"></p>
+                                </div>
+                                <dl class="px-6 py-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
+                                    <div><dt class="text-xs font-black text-gray-400 uppercase">Quién la hizo</dt><dd class="text-gray-800" x-text="detalle.usuario ?? '—'"></dd></div>
+                                    <div><dt class="text-xs font-black text-gray-400 uppercase">Autorización</dt><dd class="text-gray-800" x-text="textoAutorizacion(detalle)"></dd></div>
+                                    <div><dt class="text-xs font-black text-gray-400 uppercase">Pantalla</dt><dd class="text-gray-800 break-all" x-text="detalle.pantalla ?? '—'"></dd></div>
+                                    <div><dt class="text-xs font-black text-gray-400 uppercase">Resultado</dt><dd class="text-gray-800" x-text="detalle.resultado === 'pin_fallido' ? 'PIN fallido (no se ejecutó)' : 'Ejecutada'"></dd></div>
+                                    <div class="sm:col-span-2"><dt class="text-xs font-black text-gray-400 uppercase">Motivo</dt><dd class="text-gray-800" x-text="detalle.motivo ?? 'Sin motivo registrado'"></dd></div>
+                                </dl>
+                                <div class="px-6 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                                    <div>
+                                        <p class="text-xs font-black text-gray-400 uppercase mb-1">Antes</p>
+                                        <template x-for="[k, v] in pares(detalle.antes)" :key="'a' + k"><p class="break-words"><span class="font-semibold text-gray-600" x-text="k + ': '"></span><span x-text="v"></span></p></template>
+                                        <p x-show="pares(detalle.antes).length === 0" class="text-gray-400">—</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-black text-gray-400 uppercase mb-1">Después</p>
+                                        <template x-for="[k, v] in pares(detalle.despues)" :key="'d' + k"><p class="break-words"><span class="font-semibold text-gray-600" x-text="k + ': '"></span><span x-text="v"></span></p></template>
+                                        <p x-show="pares(detalle.despues).length === 0" class="text-gray-400">—</p>
+                                    </div>
+                                </div>
+                                <div class="px-6 py-4 border-t border-gray-100 bg-gray-50/60 flex justify-between items-center rounded-b-2xl">
+                                    <a :href="detalle.enlace" target="_blank" x-show="detalle.enlace" class="btn btn-secondary py-2 text-sm">Ver documento &rarr;</a>
+                                    <span x-show="!detalle.enlace"></span>
+                                    <button type="button" @click="detalle = null" class="btn bg-gray-800 text-white py-2 text-sm">Cerrar</button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto" x-show="pestana === 'ventas'">
             <table class="min-w-full divide-y divide-gray-100">
                 <thead class="bg-gray-50">
                     <tr>
@@ -485,3 +612,54 @@ $fuentesMeta = [
 
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    // Pestaña «Bitácora» de Movimientos (D4). Lee GET /panel/api/bitacora (paginación por cursor).
+    // El servidor decide qué filas puede ver cada rol; aquí solo se pintan.
+    window.bitacoraPanel = function (esPropietario, rangoInicial) {
+        return {
+            esPropietario,
+            cargado: false, cargando: false, error: null,
+            filas: [], siguiente: null, acciones: [], detalle: null,
+            filtro: { rango: rangoInicial || 'hoy', accion: '', ambito: '', resultado: '' },
+
+            async cargar(reiniciar) {
+                if (this.cargando) return;
+                this.cargando = true; this.error = null;
+                if (reiniciar) { this.filas = []; this.siguiente = null; }
+                const q = new URLSearchParams();
+                for (const [k, v] of Object.entries(this.filtro)) if (v) q.set(k, v);
+                if (!reiniciar && this.siguiente) q.set('cursor', this.siguiente);
+                try {
+                    const r = await fetch('/panel/api/bitacora?' + q.toString(), {
+                        credentials: 'same-origin', headers: { 'Accept': 'application/json' },
+                    });
+                    if (!r.ok) throw new Error(r.status === 403 ? 'No tienes acceso a la bitácora.' : 'No se pudo cargar la bitácora.');
+                    const d = await r.json();
+                    this.filas = this.filas.concat(d.items);
+                    this.siguiente = d.siguiente;
+                    this.acciones = d.acciones;
+                } catch (e) {
+                    this.error = e.message;
+                } finally {
+                    this.cargando = false; this.cargado = true;
+                }
+            },
+
+            textoAutorizacion(f) {
+                if (f.modo === 'pin_autorizador') return f.autorizado_por ? 'PIN de ' + f.autorizado_por : 'PIN de autorizador';
+                if (f.modo === 'pin_propio') return 'PIN propio';
+                if (f.modo === 'sin_pin_propietario') return 'Propietario (sin PIN)';
+                return 'Sin PIN';
+            },
+
+            // Antes/después: claves legibles; los valores anidados (p. ej. líneas de un asiento) se muestran en JSON.
+            pares(obj) {
+                if (!obj || typeof obj !== 'object') return [];
+                return Object.entries(obj).map(([k, v]) => [k.replaceAll('_', ' '), (v !== null && typeof v === 'object') ? JSON.stringify(v) : String(v)]);
+            },
+        };
+    };
+</script>
+@endpush

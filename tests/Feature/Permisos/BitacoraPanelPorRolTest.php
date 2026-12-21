@@ -113,6 +113,26 @@ class BitacoraPanelPorRolTest extends TestCase
         $this->assertEquals(10, $fila['despues']['total']);
     }
 
+    #[DataProvider('rolesConDashboard')]
+    public function test_el_panel_renderiza_la_pestana_bitacora_con_el_texto_de_su_rol(string $role, string $texto): void
+    {
+        $this->actingAs($this->usuario($role));
+
+        $this->get('/')->assertOk()
+            ->assertSee('bitacoraPanel(', false)
+            ->assertSee('Bitácora')
+            ->assertSee($texto);
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function rolesConDashboard(): array
+    {
+        return [
+            'alvaro' => ['alvaro', 'todas las acciones sensibles'],
+            'contador' => ['contador', 'Acciones contables'],
+        ];
+    }
+
     public function test_la_paginacion_por_cursor_no_repite_ni_pierde_filas(): void
     {
         $alvaro = $this->usuario('alvaro');
