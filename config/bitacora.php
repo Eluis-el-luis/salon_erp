@@ -33,4 +33,28 @@ return [
         'cita.estado' => ['etiqueta' => 'Cambio de estado de cita', 'ambito' => 'operativo', 'motivo' => 'opcional'],
         'autorizadores.editar' => ['etiqueta' => 'Cambio de autorizadores', 'ambito' => 'operativo', 'motivo' => 'opcional'],
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | POLÍTICA DE PIN POR ACCIÓN (D7, D8, D10)
+    |--------------------------------------------------------------------------
+    | Solo las acciones que llevan PIN. Las demás (asiento manual, mermas, cierre de período,
+    | citas...) no aparecen: se registran en la bitácora sin PIN.
+    |
+    | propio:        permite el PIN propio del solicitante además del de un autorizador.
+    | exento_alvaro: si quien actúa es Álvaro, no teclea PIN (descuentos, D7).
+    |
+    | Autorizadores de cada acción: Álvaro siempre, más los delegados de la tabla
+    | accion_autorizadores (los edita solo Álvaro).
+    */
+    'pin' => [
+        'venta.anular' => ['propio' => false, 'exento_alvaro' => false],
+        'producto.eliminar' => ['propio' => false, 'exento_alvaro' => false],
+        'descuento.manual' => ['propio' => false, 'exento_alvaro' => true],
+        'caja.abrir' => ['propio' => false, 'exento_alvaro' => false],   // también Álvaro teclea el suyo (D7)
+        'caja.cerrar' => ['propio' => true, 'exento_alvaro' => false],
+        'caja_chica.gasto' => ['propio' => false, 'exento_alvaro' => false], // D10
+        'aprobacion.venta' => ['propio' => false, 'exento_alvaro' => false],
+        'aprobacion.compra' => ['propio' => false, 'exento_alvaro' => false],
+    ],
 ];
