@@ -878,6 +878,8 @@ class ContabilidadService
 
             $this->validarCuadre($asiento->id);
             DB::commit();
+
+            return $asiento;
         } catch (Exception $e) {
             DB::rollBack();
             throw $e;

@@ -42,6 +42,16 @@ class RetiroController extends Controller
             $contabilidad = new ContabilidadService();
             $contabilidad->contabilizarRetiroPropietario($retiro, $validated['metodo_pago']);
 
+            // Bitácora (regla del 2026-12-22): una fila por retiro, en la misma transacción; si falla, el retiro se revierte.
+            // El asiento RET-* postea el monto tal cual en NIO (no convierte con tasa): se guarda lo solicitado y lo asentado.
+            app(\App\Services\BitacoraService::class)->registrarOperacion('retiro.registrar', 'retiro_propietario', (int) $retiro->id, $validated['monto'], $validated['moneda'], [
+                'metodo_pago' => $validated['metodo_pago'],
+                'concepto' => $validated['concepto'],
+                'fecha' => $validated['fecha'],
+                'monto_asentado_nio' => number_format((float) $validated['monto'], 2, '.', ''),
+                'asiento' => 'RET-'.str_pad($retiro->id, 5, '0', STR_PAD_LEFT),
+            ]);
+
             DB::commit();
 
             return back()->with('success', 'Retiro de propietario registrado y contabilizado contra Patrimonio.');

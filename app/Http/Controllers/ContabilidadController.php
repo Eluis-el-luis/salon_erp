@@ -44,12 +44,20 @@ class ContabilidadController extends Controller
 
         try {
             $contabilidad = new ContabilidadService;
-            $contabilidad->contabilizarGasto(
+            $asiento = $contabilidad->contabilizarGasto(
                 $request->descripcion,
                 $request->monto,
                 $request->cuenta_id,
                 $request->metodo_pago
             );
+
+            // Bitácora (regla del 2026-12-22): una fila por gasto, en la misma transacción; si falla, el gasto se revierte.
+            app(\App\Services\BitacoraService::class)->registrarOperacion('gasto.registrar', 'asiento_contable', (int) $asiento->id, $request->monto, 'NIO', [
+                'descripcion' => $request->descripcion,
+                'cuenta_id' => (int) $request->cuenta_id,
+                'metodo_pago' => $request->metodo_pago,
+                'asiento' => $asiento->numero_asiento,
+            ]);
 
             DB::commit(); // SI EL CANDADO NO DETONA, GUARDAMOS
 

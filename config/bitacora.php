@@ -65,6 +65,9 @@ return [
         'compra.anular' => ['etiqueta' => 'Anulación de compra de inventario', 'ambito' => 'contable', 'motivo' => 'si'],
         // Pago a proveedores: cada abono a una cuenta por pagar (efectivo o banco).
         'cxp.abono' => ['etiqueta' => 'Abono a cuenta por pagar de proveedor', 'ambito' => 'contable', 'motivo' => 'opcional'],
+        // Salidas de fondos sin documento propio de compra: retiro del propietario (contra patrimonio 3.3) y gasto contable.
+        'retiro.registrar' => ['etiqueta' => 'Retiro del propietario', 'ambito' => 'contable', 'motivo' => 'opcional'],
+        'gasto.registrar' => ['etiqueta' => 'Gasto contable (efectivo o banco)', 'ambito' => 'contable', 'motivo' => 'opcional'],
     ],
 
     /*
