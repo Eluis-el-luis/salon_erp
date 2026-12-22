@@ -55,26 +55,32 @@ trait AutorizaPinSupervisor
         }
 
         $etiqueta = config('bitacora.acciones')[$accion]['etiqueta'] ?? $accion;
-        $pin = trim((string) $request->input('pin_supervisor'));
+        // `campo`: una acción que se autoriza junto a otra (el reconteo dentro del cierre) lee su PIN de otro campo.
+        $campo = $politica['campo'] ?? 'pin_supervisor';
+        // `distinto`: el autorizador no puede ser quien pide la acción, salvo Álvaro (siempre autoriza).
+        $excluirActor = ($politica['distinto'] ?? false) && ! in_array($actor->role, $rolesSupervisor, true);
+        $pin = trim((string) $request->input($campo));
 
         if ($pin === '') {
             throw ValidationException::withMessages([
-                'pin_supervisor' => $politica['propio']
-                    ? "{$etiqueta}: confirma con tu PIN de seguridad o el PIN de un autorizador."
-                    : "{$etiqueta}: requiere el PIN de un autorizador (Álvaro o su delegado).",
+                $campo => $excluirActor
+                    ? "{$etiqueta}: requiere el PIN de un autorizador distinto de ti (Álvaro o su delegado)."
+                    : ($politica['propio']
+                        ? "{$etiqueta}: confirma con tu PIN de seguridad o el PIN de un autorizador."
+                        : "{$etiqueta}: requiere el PIN de un autorizador (Álvaro o su delegado)."),
             ]);
         }
 
         if (! preg_match('/^\d{4,6}$/', $pin)) {
             throw ValidationException::withMessages([
-                'pin_supervisor' => 'El PIN de autorización debe tener entre 4 y 6 dígitos.',
+                $campo => 'El PIN de autorización debe tener entre 4 y 6 dígitos.',
             ]);
         }
 
         $claveLimite = 'pin-supervisor:'.$actor->id;
         if (RateLimiter::tooManyAttempts($claveLimite, 5)) {
             throw ValidationException::withMessages([
-                'pin_supervisor' => 'Demasiados intentos fallidos. Espera '.RateLimiter::availableIn($claveLimite).' segundos antes de reintentar.',
+                $campo => 'Demasiados intentos fallidos. Espera '.RateLimiter::availableIn($claveLimite).' segundos antes de reintentar.',
             ]);
         }
 
@@ -88,6 +94,7 @@ trait AutorizaPinSupervisor
                     $q->orWhere('id', $actor->id);
                 }
             })
+            ->when($excluirActor, fn ($q) => $q->where('id', '!=', $actor->id))
             ->get();
 
         foreach ($candidatos as $candidato) {
@@ -120,7 +127,9 @@ trait AutorizaPinSupervisor
         ]);
 
         throw ValidationException::withMessages([
-            'pin_supervisor' => 'PIN de autorización incorrecto. La acción no fue ejecutada.',
+            $campo => $excluirActor
+                ? 'PIN de autorización incorrecto o propio (esta acción exige el PIN de otra persona). La acción no fue ejecutada.'
+                : 'PIN de autorización incorrecto. La acción no fue ejecutada.',
         ]);
     }
 }

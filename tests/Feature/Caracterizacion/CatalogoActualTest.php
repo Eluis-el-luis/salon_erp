@@ -609,7 +609,8 @@ class CatalogoActualTest extends TestCase
         ]);
 
         // Fase D: un cierre con diferencia exige motivo (dato de entrada nuevo; los montos y asientos no cambian).
-        $this->post('/caja/cerrar', ['monto_fisico' => $fisico, 'motivo' => 'Caracterización del arqueo', 'pin_supervisor' => '1234'])->assertSessionHas('success');
+        // CAJ-01: el conteo es obligatorio en ambas monedas (aquí sin dólares); los montos y asientos no cambian.
+        $this->post('/caja/cerrar', ['monto_fisico' => $fisico, 'monto_fisico_usd' => 0, 'motivo' => 'Caracterización del arqueo', 'pin_supervisor' => '1234'])->assertSessionHas('success');
 
         return $sesion->fresh();
     }

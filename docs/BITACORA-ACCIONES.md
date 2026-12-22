@@ -12,15 +12,15 @@ Motivo: **si** = el servicio lo exige siempre; **cond.** = lo exige el controlad
 
 Lo hace cumplir `BitacoraCoberturaRutasTest`: tiene una lista cerrada de 30 rutas que mueven dinero o inventario (`MUEVEN_DINERO_O_INVENTARIO`), cada una con la acción que debe registrar. Una ruta de esa lista **no puede figurar como excepción ni como hueco**; el tipo de excepción `documento` se retiró; y un guardia falla si el método de controlador de cualquier excepción llama a servicios financieros o de inventario. **Límite:** el guardia solo ve llamadas directas desde el método del controlador; una llamada indirecta (a través de otra clase propia) no se detecta. Una ruta nueva que mueva dinero o inventario debe agregarse a esa lista.
 
-## Las 40 acciones del catálogo
+## Las 41 acciones del catálogo
 
 | # | Acción | Ámbito | Motivo | PIN | Dónde se registra | Prueba que la cubre |
 |---|---|---|---|---|---|---|
 | 1 | `venta.anular` | contable | sí | autorizador | `VentaController::anular` | `AnularVentaPorRolTest`, `AutorizacionPorAccionTest` |
 | 2 | `producto.eliminar` | operativo | sí | autorizador | `InventarioController::destroy` | `EliminarProductoTest` |
 | 3 | `descuento.manual` | operativo | sí | autorizador (Álvaro exento) | `VentaController` (`store`, `facturarCita`) | `DescuentoManualTest` |
-| 4 | `caja.abrir` | operativo | opc. | autorizador (también Álvaro) | `CajaController::open` | `CajaAperturaCierreBitacoraTest` |
-| 5 | `caja.cerrar` | contable | cond. (con diferencia) | propio o autorizador | `CajaController::close`, **incluida la rama de fondo prospectivo** | `CajaAperturaCierreBitacoraTest` |
+| 4 | `caja.abrir` | operativo | cond. (conteo distinto del cierre recibido) | autorizador (también Álvaro) | `CajaController::open`: conteo NIO y USD, cierre heredado, diferencia, `ARQ-AP-*` y `responsable_diferencia_id` (quien entregó la caja) | `CajaAperturaCierreBitacoraTest`, `ArqueoCiegoPorMonedaTest` |
+| 5 | `caja.cerrar` | contable | cond. (con diferencia en NIO o USD) | propio o autorizador | `CajaController::close`, **incluida la rama de fondo prospectivo**; guarda esperado, contado y diferencia por moneda y el desglose del esperado | `CajaAperturaCierreBitacoraTest`, `ArqueoCiegoPorMonedaTest` |
 | 6 | `caja_chica.gasto` | contable | opc. | autorizador | `CajaChicaController::store` | `CajaChicaPorRolTest` |
 | 7 | `aprobacion.venta` | operativo | cond. (rechazo) | autorizador | `AprobacionController` (aprobar y rechazar venta) | `AprobacionBitacoraTest` |
 | 8 | `aprobacion.compra` | operativo | cond. (rechazo) | autorizador | `AprobacionController` (aprobar y rechazar compra) | `AprobacionCompraBitacoraTest` |
@@ -56,6 +56,7 @@ Lo hace cumplir `BitacoraCoberturaRutasTest`: tiene una lista cerrada de 30 ruta
 | 38 | `adelanto.crear` | contable | opc. | no | `AdelantoController::store` (adelanto, crédito o abono de CxC; el asiento se enlaza por `modulo_origen` y `referencia_id`) | `AdelantoCrearBitacoraTest` (2026-12-22) |
 | 39 | `nomina.procesar` | contable | opc. | no | `NominaService::procesar` (neto, periodo, colillas y asientos de la corrida) | `NominaProcesarBitacoraTest` (2026-12-22) |
 | 40 | `propina.registrar` | contable | opc. | no | `RrhhController::propinasStore` (custodia `1.1.1.3` / `2.1.6`) | `NominaProcesarBitacoraTest` (2026-12-22) |
+| 41 | `caja.reconteo` | contable | sí | **autorizador distinto de quien cierra** (Álvaro sí autoriza el suyo); PIN en el campo `pin_reconteo` | `CajaController::close`, cuando el conteo cambia el primer conteo congelado; antes = primer conteo, después = el nuevo | `ArqueoCiegoPorMonedaTest` (2026-12-22) |
 
 Las pruebas nuevas comprueban, por acción: sin motivo o con motivo corto no se guarda nada y no queda fila; con motivo queda la fila con antes y después; si falla la bitácora se revierte la operación completa; y que cada una falla contra el controlador anterior.
 

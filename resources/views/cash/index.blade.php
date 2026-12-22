@@ -32,20 +32,22 @@
             <form action="{{ url('/caja/abrir') }}" method="POST" class="space-y-4">
                 @csrf
 
-                @if($puedeGestionarMontos)
+                {{-- Decisión 6: todos cuentan al abrir, sin ver lo que entregó el turno anterior. --}}
+                <p class="text-sm text-gray-600">Cuenta el efectivo que recibes en la caja. Si no coincide con el cierre anterior, se pedirá el motivo.</p>
+                <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="label" for="monto_apertura">Fondo Inicial (C$)</label>
-                        <input id="monto_apertura" type="number" name="monto_apertura" step="0.01" min="0" value="0.00" class="input text-lg font-bold">
-                        <p class="text-xs text-gray-400 mt-1">Administrador / Contador: ingresa el fondo manualmente.</p>
+                        <label class="label" for="monto_apertura">Córdobas contados (C$)</label>
+                        <input id="monto_apertura" type="number" name="monto_apertura" step="0.01" min="0" required value="{{ old('monto_apertura') }}" class="input text-lg font-bold" inputmode="decimal">
                     </div>
-                @else
-                    <input type="hidden" name="monto_apertura" value="{{ $autoApertura }}">
-                    <div class="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-lg px-4 py-3">
-                        <span class="text-sm text-gray-600 font-medium">Fondo inicial automático (último cierre)</span>
-                        <span class="text-lg font-black text-emerald-700">C$ {{ number_format($autoApertura, 2) }}</span>
+                    <div>
+                        <label class="label" for="monto_apertura_usd">Dólares contados (US$)</label>
+                        <input id="monto_apertura_usd" type="number" name="monto_apertura_usd" step="0.01" min="0" required value="{{ old('monto_apertura_usd') }}" class="input text-lg font-bold" inputmode="decimal">
                     </div>
-                    <p class="text-xs text-gray-400 -mt-2">El fondo se calcula automáticamente según el último arqueo cerrado (caja compartida).</p>
-                @endif
+                </div>
+                <div>
+                    <label class="label" for="motivo_apertura">Motivo de la diferencia</label>
+                    <input id="motivo_apertura" type="text" name="motivo" maxlength="500" value="{{ old('motivo') }}" placeholder="Solo si tu conteo no coincide con el cierre anterior" class="input">
+                </div>
 
                 {{-- DOBLE CONFIRMACIÓN: abrir turno exige PIN propio o de supervisor --}}
                 <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-pin', { detail: { mensaje: 'Abrir un turno de caja requiere el PIN de un autorizador (Álvaro o su delegado).', form: this.closest('form') } }))" class="btn btn-primary w-full py-3">Iniciar Turno de Caja</button>
@@ -56,6 +58,7 @@
         <!-- ===== ARQUEO Y CIERRE ===== -->
         @php
             $montoTeorico = round($sesion->monto_apertura + $ventasEfectivo, 2);
+            $conteoCongelado = !$prospectiva && $sesion->conteo_inicial !== null;
         @endphp
 
         <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-lg">
@@ -74,7 +77,8 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Resumen del Sistema -->
+            @if($prospectiva)
+            <!-- Resumen del Sistema (solo fondo prospectivo; la caja ordinaria se cuenta a ciegas) -->
             <div class="bg-gray-900 text-white p-6 rounded-xl shadow relative overflow-hidden">
                 <div class="absolute top-0 right-0 bg-emerald-500 text-xs font-black px-3 py-1 rounded-bl-lg uppercase tracking-widest">Turno Activo</div>
                 <h3 class="text-lg font-bold text-gray-400 uppercase tracking-wider mb-6">Resumen del Sistema</h3>
@@ -93,22 +97,52 @@
                     </div>
                 </div>
             </div>
+            @else
+            <div class="card p-6 space-y-2">
+                <h3 class="text-lg font-bold text-gray-900">Conteo a ciegas</h3>
+                <p class="text-sm text-gray-600">Cuenta los billetes y monedas de la caja, córdobas y dólares por separado, e ingresa lo que contaste. El sistema compara con lo esperado al cerrar.</p>
+                <p class="text-sm text-gray-600">Fondo con que abriste: <span class="font-bold">C$ {{ number_format($sesion->monto_apertura, 2) }}</span>@if((float) $sesion->monto_apertura_usd > 0) y <span class="font-bold">US$ {{ number_format($sesion->monto_apertura_usd, 2) }}</span>@endif.</p>
+            </div>
+            @endif
 
             <!-- Formulario de Arqueo -->
             <div class="card p-6">
                 <h3 class="text-xl font-bold text-gray-900 mb-2">Arqueo y Cierre</h3>
-                <p class="text-sm text-gray-500 mb-6">
-                    @if($puedeGestionarMontos)
-                        Cuenta los billetes en caja e ingresa el monto total exacto.
-                    @else
-                        El cierre se calculará automáticamente con el total teórico.
-                    @endif
-                </p>
 
                 <form action="{{ url('/caja/cerrar') }}" method="POST" class="space-y-4">
                     @csrf
 
-                    @if($puedeGestionarMontos)
+                    @if(!$prospectiva)
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="label" for="monto_fisico">Córdobas contados (C$)</label>
+                                <input id="monto_fisico" type="number" name="monto_fisico" step="0.01" min="0" required value="{{ old('monto_fisico', $conteoCongelado ? $sesion->conteo_inicial : null) }}" class="input text-xl font-black text-center" inputmode="decimal">
+                            </div>
+                            <div>
+                                <label class="label" for="monto_fisico_usd">Dólares contados (US$)</label>
+                                <input id="monto_fisico_usd" type="number" name="monto_fisico_usd" step="0.01" min="0" required value="{{ old('monto_fisico_usd', $conteoCongelado ? $sesion->conteo_inicial_usd : null) }}" class="input text-xl font-black text-center" inputmode="decimal">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="label" for="motivo">Motivo de la diferencia</label>
+                            <input id="motivo" type="text" name="motivo" maxlength="500" value="{{ old('motivo') }}" placeholder="Obligatorio si el conteo no coincide con lo esperado" class="input">
+                        </div>
+                        @if($conteoCongelado)
+                            <div class="rounded-lg border border-amber-200 bg-amber-50 p-3 space-y-3">
+                                <p class="text-sm text-amber-800">Tu primer conteo quedó registrado: <span class="font-bold">C$ {{ number_format($sesion->conteo_inicial, 2) }}</span> y <span class="font-bold">US$ {{ number_format($sesion->conteo_inicial_usd, 2) }}</span>. Si te equivocaste al teclear, cambia las cifras y pide un reconteo: el PIN de un autorizador distinto de ti y el motivo.</p>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="label" for="pin_reconteo">PIN del autorizador</label>
+                                        <input id="pin_reconteo" type="password" name="pin_reconteo" inputmode="numeric" autocomplete="off" maxlength="6" class="input">
+                                    </div>
+                                    <div>
+                                        <label class="label" for="motivo_reconteo">Motivo del reconteo</label>
+                                        <input id="motivo_reconteo" type="text" name="motivo_reconteo" maxlength="500" value="{{ old('motivo_reconteo') }}" class="input">
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+                    @elseif($puedeGestionarMontos)
                         <div>
                             <label class="label" for="monto_fisico">Total Físico Contado (C$)</label>
                             <input id="monto_fisico" type="number" name="monto_fisico" step="0.01" min="0" value="{{ $montoTeorico }}" class="input text-2xl font-black text-center">
@@ -164,14 +198,25 @@
                                 {{ \Carbon\Carbon::parse($turno->fecha_cierre)->format('d/m/y') }}<br>
                                 <span class="text-xs font-bold">{{ \Carbon\Carbon::parse($turno->fecha_cierre)->format('h:i A') }}</span>
                             </td>
-                            <td class="px-6 py-3 text-right text-gray-900 font-semibold">C$ {{ number_format($turno->monto_fisico ?? 0, 2) }}</td>
-                            <td class="px-6 py-3 text-right">
-                                @if($turno->diferencia == 0)
-                                    <span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-xs font-bold">Cuadre Exacto</span>
-                                @elseif($turno->diferencia < 0)
-                                    <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs font-bold">Faltante: C$ {{ number_format(abs($turno->diferencia), 2) }}</span>
-                                @else
-                                    <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-bold">Sobrante: C$ {{ number_format(abs($turno->diferencia), 2) }}</span>
+                            <td class="px-6 py-3 text-right text-gray-900 font-semibold">
+                                C$ {{ number_format($turno->monto_fisico ?? 0, 2) }}
+                                @if($turno->monto_fisico_usd !== null)<br><span class="text-xs">US$ {{ number_format($turno->monto_fisico_usd, 2) }}</span>@endif
+                            </td>
+                            <td class="px-6 py-3 text-right space-y-1">
+                                @foreach([['C$', $turno->diferencia], ['US$', $turno->diferencia_usd]] as [$simbolo, $dif])
+                                    @if($simbolo === 'US$' && ($dif === null || $dif == 0))
+                                        @continue
+                                    @endif
+                                    @if($dif == 0)
+                                        <span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-xs font-bold">Cuadre Exacto</span>
+                                    @elseif($dif < 0)
+                                        <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs font-bold">Faltante: {{ $simbolo }} {{ number_format(abs($dif), 2) }}</span>
+                                    @else
+                                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-bold">Sobrante: {{ $simbolo }} {{ number_format(abs($dif), 2) }}</span>
+                                    @endif
+                                @endforeach
+                                @if($turno->conteo_inicial !== null && $turno->reconteo_autorizado_por)
+                                    <div class="text-xs text-amber-700">Reconteo (primer conteo C$ {{ number_format($turno->conteo_inicial, 2) }} / US$ {{ number_format($turno->conteo_inicial_usd, 2) }})</div>
                                 @endif
                             </td>
                         </tr>

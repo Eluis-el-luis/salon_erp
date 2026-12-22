@@ -77,7 +77,7 @@ class LogsSinSecretosTest extends TestCase
         });
         Log::spy();
 
-        $this->actingAs($recepcion)->post('/caja/abrir', ['pin_supervisor' => self::PIN])
+        $this->actingAs($recepcion)->post('/caja/abrir', ['pin_supervisor' => self::PIN, 'monto_apertura' => 0, 'monto_apertura_usd' => 0])
             ->assertSessionHasErrors('error');
 
         $this->assertSinSecretos($this->contextos('error', 'Error al abrir turno de caja'));
@@ -88,7 +88,7 @@ class LogsSinSecretosTest extends TestCase
         $recepcion = $this->usuario('recepcion'); // sin turno abierto: el cierre falla en el controlador
         Log::spy();
 
-        $this->actingAs($recepcion)->post('/caja/cerrar', ['pin_supervisor' => self::PIN])
+        $this->actingAs($recepcion)->post('/caja/cerrar', ['pin_supervisor' => self::PIN, 'monto_fisico' => 0, 'monto_fisico_usd' => 0])
             ->assertSessionHasErrors('error');
 
         $this->assertSinSecretos($this->contextos('error', 'Error al cerrar arqueo de caja'));

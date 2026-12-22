@@ -10,6 +10,7 @@ use App\Models\CuentaContable;
 use App\Models\DetalleAsiento;
 use App\Models\FacturaCompra;
 use App\Models\Servicio;
+use App\Models\SesionCaja;
 use App\Models\StockLedger;
 use App\Support\Cuentas;
 use App\Support\InventoryDecimal as D;
@@ -908,59 +909,92 @@ class ContabilidadService
         }
     }
 
-    public function contabilizarArqueo($cashSession)
+    /**
+     * ARQ-<sesión>: diferencia del conteo al cerrar. Córdobas contra 1.1.1 y, si la hubo, la diferencia en dólares
+     * contra 1.1.1.2 valorada al costo promedio de la caja ($ajusteUsdNio, con signo: positivo = sobrante).
+     */
+    public function contabilizarArqueo($cashSession, float $ajusteUsdNio = 0.0)
     {
         \App\Services\CashDemoBoundary::entry(\App\Support\CashDemoOperation::Close);
         if (app(CashDemoBoundary::class)->active()) {
             app(CashDemoBoundary::class)->requireContext(DB::connection(), \App\Support\CashDemoOperation::Close, (int) $cashSession->id);
             if (! CashRefundFunds::marked($cashSession) || (float) $cashSession->diferencia != 0) CashDemoBoundary::rejectLegacy();
         }
-        if ($cashSession->diferencia == 0) {
-            return;
+
+        return $this->asientoDiferenciaCaja(
+            'ARQ-'.str_pad($cashSession->id, 5, '0', STR_PAD_LEFT),
+            'Ajuste por arqueo de caja (Sesión #'.$cashSession->id.')',
+            (int) $cashSession->id, (int) $cashSession->user_id, (float) $cashSession->diferencia, $ajusteUsdNio
+        );
+    }
+
+    /**
+     * ARQ-AP-<sesión>: diferencia entre lo contado al abrir un turno y el cierre que hereda (decisión 6). El responsable
+     * de la diferencia es quien entregó la caja ($responsableId), no quien abre.
+     */
+    public function contabilizarArqueoApertura(SesionCaja $sesion, float $diferenciaNio, float $ajusteUsdNio, ?int $responsableId): ?AsientoContable
+    {
+        return $this->asientoDiferenciaCaja(
+            'ARQ-AP-'.str_pad($sesion->id, 5, '0', STR_PAD_LEFT),
+            'Diferencia al abrir la caja (Sesión #'.$sesion->id.($sesion->hereda_de_sesion_id ? ', hereda el cierre #'.$sesion->hereda_de_sesion_id : '').')',
+            (int) $sesion->id, $responsableId ?? (int) $sesion->user_id, $diferenciaNio, $ajusteUsdNio
+        );
+    }
+
+    /** Faltante a 7.4 / sobrante a 7.3 contra la caja de cada moneda. Sin diferencia no hay asiento. */
+    protected function asientoDiferenciaCaja(string $numero, string $concepto, int $sesionId, int $usuarioId, float $diferenciaNio, float $ajusteUsdNio): ?AsientoContable
+    {
+        $lineas = [];
+        foreach ([['caja', round($diferenciaNio, 2), ''], ['caja_usd', round($ajusteUsdNio, 2), ' (USD al costo promedio)']] as [$cuenta, $importe, $nota]) {
+            if ($importe != 0) {
+                $lineas[] = [$this->cuentaId($cuenta), $importe, $nota];
+            }
+        }
+        if ($lineas === []) {
+            return null;
         }
 
         $periodo = $this->resolverPeriodo(now());
-
-        $cuentaCaja = $this->cuentaId('caja');
         $monedaBase = DB::table('monedas')->where('es_base', true)->first()->id;
 
         DB::beginTransaction();
         try {
             $asiento = AsientoContable::create([
-                'numero_asiento' => 'ARQ-'.str_pad($cashSession->id, 5, '0', STR_PAD_LEFT),
+                'numero_asiento' => $numero,
                 'fecha' => Carbon::now(),
-                'concepto' => 'Ajuste por arqueo de caja (Sesión #'.$cashSession->id.')',
+                'concepto' => $concepto,
                 'modulo_origen' => 'caja',
-                'referencia_id' => $cashSession->id,
+                'referencia_id' => $sesionId,
                 'periodo_id' => $periodo->id,
-                'usuario_id' => $cashSession->user_id,
+                'usuario_id' => $usuarioId,
             ]);
 
-            if ($cashSession->diferencia < 0) {
-                $cuentaPerdida = $this->cuentaId('faltante_caja');
-
-                DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => $cuentaPerdida, 'moneda_id' => $monedaBase,
-                    'debe' => abs($cashSession->diferencia), 'haber' => 0, 'descripcion' => 'Faltante de caja',
-                ]);
-                DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => $cuentaCaja, 'moneda_id' => $monedaBase,
-                    'debe' => 0, 'haber' => abs($cashSession->diferencia), 'descripcion' => 'Salida de caja para cuadre físico',
-                ]);
-            } else {
-                $cuentaSobrante = $this->cuentaId('sobrante_caja');
-
-                DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => $cuentaCaja, 'moneda_id' => $monedaBase,
-                    'debe' => abs($cashSession->diferencia), 'haber' => 0, 'descripcion' => 'Entrada a caja por sobrante',
-                ]);
-                DetalleAsiento::create([
-                    'asiento_id' => $asiento->id, 'cuenta_id' => $cuentaSobrante, 'moneda_id' => $monedaBase,
-                    'debe' => 0, 'haber' => abs($cashSession->diferencia), 'descripcion' => 'Sobrante de caja',
-                ]);
+            foreach ($lineas as [$cuentaCaja, $importe, $nota]) {
+                $monto = abs($importe);
+                if ($importe < 0) {
+                    DetalleAsiento::create([
+                        'asiento_id' => $asiento->id, 'cuenta_id' => $this->cuentaId('faltante_caja'), 'moneda_id' => $monedaBase,
+                        'debe' => $monto, 'haber' => 0, 'descripcion' => 'Faltante de caja'.$nota,
+                    ]);
+                    DetalleAsiento::create([
+                        'asiento_id' => $asiento->id, 'cuenta_id' => $cuentaCaja, 'moneda_id' => $monedaBase,
+                        'debe' => 0, 'haber' => $monto, 'descripcion' => 'Salida de caja para cuadre físico'.$nota,
+                    ]);
+                } else {
+                    DetalleAsiento::create([
+                        'asiento_id' => $asiento->id, 'cuenta_id' => $cuentaCaja, 'moneda_id' => $monedaBase,
+                        'debe' => $monto, 'haber' => 0, 'descripcion' => 'Entrada a caja por sobrante'.$nota,
+                    ]);
+                    DetalleAsiento::create([
+                        'asiento_id' => $asiento->id, 'cuenta_id' => $this->cuentaId('sobrante_caja'), 'moneda_id' => $monedaBase,
+                        'debe' => 0, 'haber' => $monto, 'descripcion' => 'Sobrante de caja'.$nota,
+                    ]);
+                }
             }
             $this->validarCuadre($asiento->id);
             DB::commit();
+
+            return $asiento;
         } catch (Exception $e) {
             DB::rollBack();
             throw $e;

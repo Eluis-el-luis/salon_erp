@@ -91,7 +91,7 @@ class CalculoUnicoEfectivoTest extends TestCase
 
         $this->assertEquals(5670, app(FondosService::class)->efectivoNioDisponible($this->caja->fresh()));
 
-        $this->post('/caja/cerrar', ['pin_supervisor' => self::PIN_ALVARO])->assertSessionHasNoErrors();
+        $this->post('/caja/cerrar', ['pin_supervisor' => self::PIN_ALVARO, 'monto_fisico' => 5670, 'monto_fisico_usd' => 5])->assertSessionHasNoErrors();
         $fila = BitacoraAccion::where('accion', 'caja.cerrar')->where('documento_id', $this->caja->id)->sole();
         $this->assertEquals(5670, $fila->despues['monto_teorico']);
     }

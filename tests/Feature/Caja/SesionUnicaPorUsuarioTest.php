@@ -38,10 +38,10 @@ class SesionUnicaPorUsuarioTest extends TestCase
         $recepcion = $this->usuario('recepcion');
         $this->actingAs($recepcion);
 
-        $this->post('/caja/abrir', ['pin_supervisor' => self::PIN_ALVARO])->assertSessionHasNoErrors();
+        $this->post('/caja/abrir', ['pin_supervisor' => self::PIN_ALVARO, 'monto_apertura' => 0, 'monto_apertura_usd' => 0])->assertSessionHasNoErrors();
         $primera = SesionCaja::where('user_id', $recepcion->id)->sole();
 
-        $this->post('/caja/abrir', ['pin_supervisor' => self::PIN_ALVARO])
+        $this->post('/caja/abrir', ['pin_supervisor' => self::PIN_ALVARO, 'monto_apertura' => 0, 'monto_apertura_usd' => 0])
             ->assertSessionHasErrors(['error' => 'Ya tienes una caja abierta (turno #'.$primera->id.'). Ciérrala antes de abrir otra.']);
 
         $this->assertSame(1, SesionCaja::where('user_id', $recepcion->id)->count());

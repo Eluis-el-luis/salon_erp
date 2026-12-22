@@ -22,6 +22,9 @@ class CajaAperturaCierreBitacoraTest extends TestCase
 
     private const PIN_PROPIO = '9137';
 
+    /** Conteo de apertura obligatorio para todos (decisión 6): sin cierre previo, la caja está vacía. */
+    private const CONTEO_VACIO = ['monto_apertura' => 0, 'monto_apertura_usd' => 0];
+
     private function usuario(string $role, ?string $pin = self::PIN_PROPIO): Usuario
     {
         return Usuario::create([
@@ -48,7 +51,7 @@ class CajaAperturaCierreBitacoraTest extends TestCase
         $recepcion = $this->usuario('recepcion');
         $this->actingAs($recepcion);
 
-        $this->post('/caja/abrir', ['pin_supervisor' => self::PIN_ALVARO])->assertSessionHasNoErrors()->assertSessionHas('success');
+        $this->post('/caja/abrir', ['pin_supervisor' => self::PIN_ALVARO] + self::CONTEO_VACIO)->assertSessionHasNoErrors()->assertSessionHas('success');
 
         $sesion = SesionCaja::where('user_id', $recepcion->id)->where('estado', 'abierta')->sole();
         $fila = BitacoraAccion::where('accion', 'caja.abrir')->where('documento_id', $sesion->id)->sole();
@@ -56,7 +59,8 @@ class CajaAperturaCierreBitacoraTest extends TestCase
         $this->assertSame($alvaro->id, $fila->autorizado_por);
         $this->assertSame('pin_autorizador', $fila->modo_autorizacion);
         $this->assertSame('sesion_caja', $fila->documento_tipo);
-        $this->assertSame('heredado', $fila->despues['origen_monto']);
+        // CAJ-01 / decisión 6: todos cuentan al abrir (antes recepción heredaba el monto sin contarlo).
+        $this->assertSame('contado', $fila->despues['origen_monto']);
     }
 
     public function test_el_pin_propio_no_abre_la_caja_y_queda_pin_fallido(): void
@@ -65,7 +69,7 @@ class CajaAperturaCierreBitacoraTest extends TestCase
         $recepcion = $this->usuario('recepcion');
         $this->actingAs($recepcion);
 
-        $this->post('/caja/abrir', ['pin_supervisor' => self::PIN_PROPIO])->assertSessionHasErrors('pin_supervisor');
+        $this->post('/caja/abrir', ['pin_supervisor' => self::PIN_PROPIO] + self::CONTEO_VACIO)->assertSessionHasErrors('pin_supervisor');
 
         $this->assertSame(0, SesionCaja::where('user_id', $recepcion->id)->count());
         $this->assertSame(1, BitacoraAccion::where('accion', 'caja.abrir')->where('resultado', 'pin_fallido')->where('usuario_id', $recepcion->id)->count());
@@ -78,7 +82,7 @@ class CajaAperturaCierreBitacoraTest extends TestCase
         $recepcion = $this->usuario('recepcion');
         $this->actingAs($recepcion);
 
-        $this->post('/caja/abrir', [])->assertSessionHasErrors('pin_supervisor');
+        $this->post('/caja/abrir', self::CONTEO_VACIO)->assertSessionHasErrors('pin_supervisor');
 
         $this->assertSame(0, SesionCaja::where('user_id', $recepcion->id)->count());
     }
@@ -88,10 +92,10 @@ class CajaAperturaCierreBitacoraTest extends TestCase
         $alvaro = $this->alvaro();
         $this->actingAs($alvaro);
 
-        $this->post('/caja/abrir', [])->assertSessionHasErrors('pin_supervisor');
+        $this->post('/caja/abrir', self::CONTEO_VACIO)->assertSessionHasErrors('pin_supervisor');
         $this->assertSame(0, SesionCaja::where('user_id', $alvaro->id)->count());
 
-        $this->post('/caja/abrir', ['pin_supervisor' => self::PIN_ALVARO])->assertSessionHasNoErrors();
+        $this->post('/caja/abrir', ['pin_supervisor' => self::PIN_ALVARO] + self::CONTEO_VACIO)->assertSessionHasNoErrors();
         $this->assertSame(1, SesionCaja::where('user_id', $alvaro->id)->where('estado', 'abierta')->count());
         $this->assertSame($alvaro->id, BitacoraAccion::where('accion', 'caja.abrir')->where('resultado', 'ejecutada')->latest('id')->first()->autorizado_por);
     }
@@ -117,7 +121,7 @@ class CajaAperturaCierreBitacoraTest extends TestCase
         $filas = BitacoraAccion::where('accion', 'caja.cerrar')->count();
 
         foreach ([null, '', '  ', 'abc'] as $motivo) {
-            $this->post('/caja/cerrar', ['monto_fisico' => 480, 'motivo' => $motivo, 'pin_supervisor' => self::PIN_PROPIO])
+            $this->post('/caja/cerrar', ['monto_fisico' => 480, 'monto_fisico_usd' => 0, 'motivo' => $motivo, 'pin_supervisor' => self::PIN_PROPIO])
                 ->assertSessionHasErrors('motivo');
         }
 
@@ -133,7 +137,7 @@ class CajaAperturaCierreBitacoraTest extends TestCase
         $admin = $this->adminConTurno();
         $this->actingAs($admin);
 
-        $this->post('/caja/cerrar', ['monto_fisico' => 480, 'motivo' => 'Faltante por vuelto mal dado', 'pin_supervisor' => self::PIN_PROPIO])
+        $this->post('/caja/cerrar', ['monto_fisico' => 480, 'monto_fisico_usd' => 0, 'motivo' => 'Faltante por vuelto mal dado', 'pin_supervisor' => self::PIN_PROPIO])
             ->assertSessionHasNoErrors()->assertSessionHas('success');
 
         $sesion = SesionCaja::where('user_id', $admin->id)->sole();
@@ -155,7 +159,7 @@ class CajaAperturaCierreBitacoraTest extends TestCase
         $admin = $this->adminConTurno();
         $this->actingAs($admin);
 
-        $this->post('/caja/cerrar', ['monto_fisico' => 500, 'pin_supervisor' => self::PIN_PROPIO])->assertSessionHasNoErrors();
+        $this->post('/caja/cerrar', ['monto_fisico' => 500, 'monto_fisico_usd' => 0, 'pin_supervisor' => self::PIN_PROPIO])->assertSessionHasNoErrors();
 
         $sesion = SesionCaja::where('user_id', $admin->id)->sole();
         $this->assertSame('cerrada', $sesion->estado);
@@ -170,7 +174,7 @@ class CajaAperturaCierreBitacoraTest extends TestCase
         $admin = $this->adminConTurno();
         $this->actingAs($admin);
 
-        $this->post('/caja/cerrar', ['monto_fisico' => 500, 'pin_supervisor' => self::PIN_ALVARO])->assertSessionHasNoErrors();
+        $this->post('/caja/cerrar', ['monto_fisico' => 500, 'monto_fisico_usd' => 0, 'pin_supervisor' => self::PIN_ALVARO])->assertSessionHasNoErrors();
 
         $fila = BitacoraAccion::where('accion', 'caja.cerrar')->where('usuario_id', $admin->id)->sole();
         $this->assertSame($alvaro->id, $fila->autorizado_por);
@@ -183,7 +187,7 @@ class CajaAperturaCierreBitacoraTest extends TestCase
         $admin = $this->adminConTurno();
         $this->actingAs($admin);
 
-        $this->post('/caja/cerrar', ['monto_fisico' => 500, 'pin_supervisor' => '0000'])->assertSessionHasErrors('pin_supervisor');
+        $this->post('/caja/cerrar', ['monto_fisico' => 500, 'monto_fisico_usd' => 0, 'pin_supervisor' => '0000'])->assertSessionHasErrors('pin_supervisor');
 
         $this->assertSame('abierta', SesionCaja::where('user_id', $admin->id)->sole()->estado);
         $this->assertSame(1, BitacoraAccion::where('accion', 'caja.cerrar')->where('resultado', 'pin_fallido')->where('usuario_id', $admin->id)->count());
@@ -278,7 +282,7 @@ class CajaAperturaCierreBitacoraTest extends TestCase
         });
         $this->actingAs($recepcion);
 
-        $this->post('/caja/abrir', ['pin_supervisor' => self::PIN_ALVARO])->assertSessionHasErrors('error');
+        $this->post('/caja/abrir', ['pin_supervisor' => self::PIN_ALVARO] + self::CONTEO_VACIO)->assertSessionHasErrors('error');
 
         $this->assertSame(0, BitacoraAccion::where('accion', 'caja.abrir')->where('resultado', 'ejecutada')->where('usuario_id', $recepcion->id)->count());
     }

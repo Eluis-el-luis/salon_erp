@@ -22,6 +22,7 @@ return [
         'descuento.manual' => ['etiqueta' => 'Descuento manual', 'ambito' => 'operativo', 'motivo' => 'si'],
         'caja.abrir' => ['etiqueta' => 'Apertura de caja', 'ambito' => 'operativo', 'motivo' => 'opcional'],
         'caja.cerrar' => ['etiqueta' => 'Cierre de caja', 'ambito' => 'contable', 'motivo' => 'condicional'],
+        'caja.reconteo' => ['etiqueta' => 'Reconteo del arqueo', 'ambito' => 'contable', 'motivo' => 'si'],
         'caja_chica.gasto' => ['etiqueta' => 'Gasto de caja chica', 'ambito' => 'contable', 'motivo' => 'opcional'],
         'aprobacion.venta' => ['etiqueta' => 'Aprobación o rechazo de venta', 'ambito' => 'operativo', 'motivo' => 'condicional'],
         'aprobacion.compra' => ['etiqueta' => 'Aprobación o rechazo de compra', 'ambito' => 'operativo', 'motivo' => 'condicional'],
@@ -95,6 +96,9 @@ return [
         'descuento.manual' => ['propio' => false, 'exento_alvaro' => true],
         'caja.abrir' => ['propio' => false, 'exento_alvaro' => false],   // también Álvaro teclea el suyo (D7)
         'caja.cerrar' => ['propio' => true, 'exento_alvaro' => false],
+        // Reconteo de un arqueo congelado (error de tecleo): PIN de un autorizador DISTINTO de quien cierra (salvo
+        // Álvaro), en su propio campo porque viaja junto al PIN del cierre.
+        'caja.reconteo' => ['propio' => false, 'exento_alvaro' => false, 'distinto' => true, 'campo' => 'pin_reconteo'],
         'caja_chica.gasto' => ['propio' => false, 'exento_alvaro' => false], // D10
         'aprobacion.venta' => ['propio' => false, 'exento_alvaro' => false],
         'aprobacion.compra' => ['propio' => false, 'exento_alvaro' => false],
