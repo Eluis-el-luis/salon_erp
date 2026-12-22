@@ -10,8 +10,10 @@ use App\Models\Empleado;
 use App\Models\EstructuraSalarial;
 use App\Models\Nomina;
 use App\Models\Propina;
+use App\Services\BitacoraService;
 use App\Services\NominaService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -153,9 +155,27 @@ class NominaController extends Controller
         $datos = $request->validate(['motivo' => 'required|string|min:5|max:500']);
 
         $corrida = CorridaNomina::findOrFail($id);
+        $antes = [
+            'estado' => $corrida->estado,
+            'periodo_inicio' => $corrida->periodo_inicio?->toDateString(),
+            'periodo_fin' => $corrida->periodo_fin?->toDateString(),
+            'total_neto' => (string) $corrida->total_neto,
+        ];
 
         try {
-            $this->nominaService->anular($corrida, $datos['motivo']);
+            // La bitácora se escribe en la MISMA transacción que la anulación: el servicio se une a esta
+            // transacción (savepoint) y, si la bitácora falla, se revierten también los asientos REV-NOM-*.
+            DB::transaction(function () use ($corrida, $datos, $antes) {
+                $this->nominaService->anular($corrida, $datos['motivo']);
+
+                app(BitacoraService::class)->registrar('nomina.anular', [
+                    'documento_tipo' => 'corrida_nomina',
+                    'documento_id' => $corrida->id,
+                    'motivo' => $datos['motivo'],
+                    'antes' => $antes,
+                    'despues' => ['estado' => CorridaNomina::findOrFail($corrida->id)->estado, 'asientos' => 'REV-NOM-*'],
+                ]);
+            });
         } catch (\Throwable $e) {
             return redirect('/nomina/corrida/'.$id)->withErrors(['error' => 'No se pudo anular la corrida: '.$e->getMessage()]);
         }

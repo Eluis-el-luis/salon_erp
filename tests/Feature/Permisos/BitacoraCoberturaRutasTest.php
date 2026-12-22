@@ -69,6 +69,8 @@ class BitacoraCoberturaRutasTest extends TestCase
         'PUT empleados/{id}' => ['usuario.editar'],
         'DELETE empleados/{id}' => ['usuario.baja'],
         'POST autorizaciones' => ['autorizadores.editar'],
+        // nomina
+        'POST nomina/corrida/{id}/anular' => ['nomina.anular'],
     ];
 
     /** ruta => [tipo, justificacion]. */
@@ -107,7 +109,6 @@ class BitacoraCoberturaRutasTest extends TestCase
         // ---- nomina
         'POST nomina/previsualizar' => ['sin_efecto', 'Paso de vista previa del wizard: calcula y no persiste (el paso que escribe es procesar).'],
         'POST nomina/procesar' => ['documento', 'La corrida guarda creado_por y genera colillas y asiento NOM-*; no se borra, se corrige con anulacion (REV-NOM-*).'],
-        'POST nomina/corrida/{id}/anular' => ['pendiente', 'Guarda motivo_anulacion y el asiento REV-NOM-*, pero no registra en la bitacora quien anulo; candidata a nomina.anular.'],
         'POST nomina/estructuras' => ['pendiente', 'Alta de estructura salarial (define como se calcula la nomina) sin bitacora.'],
         'POST nomina/estructuras/{id}/toggle' => ['pendiente', 'Activa o desactiva una estructura salarial sin bitacora.'],
         'POST rrhh/propinas' => ['pendiente', 'Registro de propinas (custodia 1.1.1.3 / 2.1.6) sin bitacora.'],
@@ -250,6 +251,6 @@ class BitacoraCoberturaRutasTest extends TestCase
 
         // Si esta cifra baja es porque se instrumento un hueco (bien: ajustar y quitarlo de EXCEPCIONES).
         // Si sube, alguien agrego un hueco nuevo: debe quedar documentado en docs/PLAN-ACTIVO.md.
-        $this->assertCount(16, $pendientes, "Huecos pendientes:\n  ".implode("\n  ", $pendientes));
+        $this->assertCount(15, $pendientes, "Huecos pendientes:\n  ".implode("\n  ", $pendientes));
     }
 }

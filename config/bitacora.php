@@ -42,6 +42,8 @@ return [
         'usuario.baja' => ['etiqueta' => 'Baja de usuario', 'ambito' => 'operativo', 'motivo' => 'si'],
         'cita.estado' => ['etiqueta' => 'Cambio de estado de cita', 'ambito' => 'operativo', 'motivo' => 'opcional'],
         'autorizadores.editar' => ['etiqueta' => 'Cambio de autorizadores', 'ambito' => 'operativo', 'motivo' => 'opcional'],
+        // Cierre de huecos de la bitácora (2026-12-22). Anular o revertir exige motivo.
+        'nomina.anular' => ['etiqueta' => 'Anulación de corrida de nómina', 'ambito' => 'contable', 'motivo' => 'si'],
     ],
 
     /*
