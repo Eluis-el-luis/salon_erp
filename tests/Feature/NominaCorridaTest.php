@@ -353,6 +353,122 @@ class NominaCorridaTest extends TestCase
     }
 
     // =====================================================================
+    // ANULACIÓN POR LA RUTA REAL (punta a punta): controlador + transacción
+    // externa + NominaService real + bitácora. Los tests de arriba llaman al
+    // servicio directo; NominaAnularBitacoraTest simula el servicio.
+    // =====================================================================
+
+    /** @return array{0: CorridaNomina, 1: AdelantoCuota} */
+    protected function corridaProcesadaConFuentes(): array
+    {
+        $this->crearComision(3000);
+        $this->crearPropina(500);
+        $cuota = $this->crearAdelantoConCuota(2000, '2026-10-10');
+
+        return [$this->nomina->procesar($this->datosProcesar()), $cuota];
+    }
+
+    public function test_anular_por_la_ruta_revierte_asientos_reabre_fuentes_y_deja_una_fila_en_la_bitacora(): void
+    {
+        [$corrida, $cuota] = $this->corridaProcesadaConFuentes();
+        $colilla = $corrida->colillas()->first();
+        $asientoOriginal = $colilla->asiento->numero_asiento;
+        $filasAntes = DB::table('bitacora_acciones')->where('accion', 'nomina.anular')->count();
+
+        $respuesta = $this->post('/nomina/corrida/'.$corrida->id.'/anular', ['motivo' => 'Periodo duplicado por error']);
+
+        $respuesta->assertRedirect('/nomina');
+        $respuesta->assertSessionHas('success');
+        $respuesta->assertSessionHasNoErrors();
+
+        // Corrida y colilla anuladas; nada se borra.
+        $this->assertSame('anulada', $corrida->fresh()->estado);
+        $this->assertSame('anulada', $colilla->fresh()->estado);
+        $this->assertSame(1, CorridaNomina::count());
+
+        // Asiento espejo cuadrado a centavos y vinculado al original.
+        $reversa = DB::table('asientos_contables')->where('numero_asiento', 'REV-'.$asientoOriginal)->first();
+        $this->assertNotNull($reversa, 'La ruta debe dejar el asiento espejo REV-*.');
+        [$debeRev, $haberRev] = $this->totalDebeHaber($reversa->id);
+        $this->assertSame($debeRev, $haberRev);
+        $this->assertEquals(13500.0, $debeRev);
+        $this->assertNotNull(DB::table('asientos_contables')->where('id', $colilla->asiento_contable_id)->first(), 'El asiento original no se borra.');
+
+        // Fuentes reabiertas.
+        $this->assertSame('pendiente', ComisionGenerada::first()->fresh()->estado);
+        $this->assertNull(ComisionGenerada::first()->fresh()->salary_slip_id);
+        $this->assertSame('pendiente', $cuota->fresh()->estado);
+        $this->assertEquals(0.0, (float) $cuota->fresh()->monto_pagado);
+        $this->assertSame('pendiente', Propina::first()->fresh()->estado);
+        $this->assertNull(Propina::first()->fresh()->salary_slip_id);
+
+        // Una sola fila de bitácora, con quién, qué documento, motivo y antes/después.
+        $filas = DB::table('bitacora_acciones')->where('accion', 'nomina.anular')->get();
+        $this->assertCount($filasAntes + 1, $filas);
+        $fila = $filas->last();
+        $this->assertSame($this->admin->id, (int) $fila->usuario_id);
+        $this->assertSame('corrida_nomina', $fila->documento_tipo);
+        $this->assertSame($corrida->id, (int) $fila->documento_id);
+        $this->assertSame('Periodo duplicado por error', $fila->motivo);
+        $this->assertSame('contabilizada', json_decode($fila->antes, true)['estado']);
+        $this->assertSame('anulada', json_decode($fila->despues, true)['estado']);
+    }
+
+    public function test_anular_por_la_ruta_sin_motivo_no_cambia_nada(): void
+    {
+        [$corrida, $cuota] = $this->corridaProcesadaConFuentes();
+        $asientos = DB::table('asientos_contables')->count();
+
+        $respuesta = $this->post('/nomina/corrida/'.$corrida->id.'/anular', ['motivo' => 'ok']);
+
+        $respuesta->assertSessionHasErrors('motivo');
+        $this->assertSame('contabilizada', $corrida->fresh()->estado);
+        $this->assertSame('pagada', $cuota->fresh()->estado);
+        $this->assertSame($asientos, DB::table('asientos_contables')->count());
+        $this->assertSame(0, DB::table('bitacora_acciones')->where('accion', 'nomina.anular')->count());
+    }
+
+    public function test_si_falla_la_bitacora_la_anulacion_por_la_ruta_se_revierte_completa(): void
+    {
+        [$corrida, $cuota] = $this->corridaProcesadaConFuentes();
+        $colilla = $corrida->colillas()->first();
+        $asientos = DB::table('asientos_contables')->count();
+
+        // El servicio y la transacción externa son los reales; solo la bitácora falla, después de que el
+        // servicio ya escribió los asientos REV-*: el rollback debe llevarse todo.
+        $this->mock(\App\Services\BitacoraService::class, function ($mock) {
+            $mock->shouldReceive('registrar')->once()->andThrow(new \RuntimeException('bitacora caida'));
+        });
+
+        $respuesta = $this->post('/nomina/corrida/'.$corrida->id.'/anular', ['motivo' => 'Periodo duplicado por error']);
+
+        $respuesta->assertRedirect('/nomina/corrida/'.$corrida->id);
+        $respuesta->assertSessionHasErrors('error');
+        $this->assertSame('contabilizada', $corrida->fresh()->estado);
+        $this->assertSame('pagada', $colilla->fresh()->estado);
+        $this->assertSame('pagada', $cuota->fresh()->estado);
+        $this->assertSame('pagada', ComisionGenerada::first()->fresh()->estado);
+        $this->assertSame('pagada', Propina::first()->fresh()->estado);
+        $this->assertSame($asientos, DB::table('asientos_contables')->count(), 'No debe quedar ningún asiento REV-* si la bitácora falla.');
+        $this->assertSame(0, DB::table('asientos_contables')->where('numero_asiento', 'like', 'REV-%')->count());
+    }
+
+    public function test_anular_dos_veces_por_la_ruta_no_duplica_la_reversion(): void
+    {
+        [$corrida] = $this->corridaProcesadaConFuentes();
+
+        $this->post('/nomina/corrida/'.$corrida->id.'/anular', ['motivo' => 'Periodo duplicado por error']);
+        $reversas = DB::table('asientos_contables')->where('numero_asiento', 'like', 'REV-%')->count();
+        $filas = DB::table('bitacora_acciones')->where('accion', 'nomina.anular')->count();
+
+        $segunda = $this->post('/nomina/corrida/'.$corrida->id.'/anular', ['motivo' => 'Segundo intento del mismo dia']);
+
+        $segunda->assertSessionHasErrors('error');
+        $this->assertSame($reversas, DB::table('asientos_contables')->where('numero_asiento', 'like', 'REV-%')->count());
+        $this->assertSame($filas, DB::table('bitacora_acciones')->where('accion', 'nomina.anular')->count(), 'Una anulación rechazada no deja fila de bitácora.');
+    }
+
+    // =====================================================================
     // PERMISOS: RRHH/NÓMINA ES TERRITORIO EXCLUSIVO DEL ADMIN
     // =====================================================================
 
