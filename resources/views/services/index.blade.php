@@ -388,28 +388,33 @@
             },
 
             async deleteService(id) {
-                // Fase D: motivo obligatorio para dar de baja un servicio (queda en la bitácora).
+                // Motivo obligatorio (queda en la bitácora) + PIN de un autorizador (Álvaro o su delegado).
                 const motivo = await Dialogo.motivo('Indique el motivo de la baja del servicio.', { titulo: 'Baja de servicio' });
                 if (motivo === null) return;
-                window.dispatchEvent(new CustomEvent('open-confirm', {
-                    detail: {
-                        message: '¿Dar de baja este servicio? Ya no aparecerá en la caja para facturar.',
-                        action: async () => {
-                            let response = await fetch(`/servicios/${id}`, {
-                                method: 'DELETE',
-                                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-                                body: JSON.stringify({ motivo: motivo })
-                            });
-                            if (response.ok) {
-                                window.dispatchEvent(new CustomEvent('notify', { detail: '¡Servicio dado de baja!' }));
-                                setTimeout(() => { window.location.reload(); }, 1000);
-                            } else {
-                                let data = await response.json().catch(() => ({}));
-                                window.dispatchEvent(new CustomEvent('notify', { detail: data.errors ? Object.values(data.errors)[0][0] : (data.message || 'No se pudo dar de baja el servicio.') }));
-                            }
-                        }
+                window.dispatchEvent(new CustomEvent('open-pin', { detail: {
+                    mensaje: 'Dar de baja un servicio requiere el PIN de un autorizador (Álvaro o su delegado). Ya no aparecerá en la caja para facturar.',
+                    callback: (pin) => this.enviarBaja(id, motivo, pin),
+                } }));
+            },
+
+            async enviarBaja(id, motivo, pin) {
+                try {
+                    let response = await fetch(`/servicios/${id}`, {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                        body: JSON.stringify({ motivo: motivo, pin_supervisor: pin })
+                    });
+                    if (response.ok) {
+                        window.dispatchEvent(new CustomEvent('notify', { detail: '¡Servicio dado de baja!' }));
+                        setTimeout(() => { window.location.reload(); }, 1000);
+                    } else {
+                        let data = await response.json().catch(() => ({}));
+                        Dialogo.aviso(data.errors ? Object.values(data.errors).flat().join('\n') : (data.message || 'No se pudo dar de baja el servicio.'), { tipo: 'error' });
                     }
-                }));
+                } catch (error) {
+                    console.error('Error de conexión:', error);
+                    window.dispatchEvent(new CustomEvent('notify', { detail: 'Error de conexión con el servidor.' }));
+                }
             }
         }
     }

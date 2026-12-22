@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\BitacoraService;
+use App\Traits\AutorizaPinSupervisor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -20,6 +21,8 @@ use App\Models\PlantillaImpuesto;
  */
 class ServicioController extends Controller
 {
+    use AutorizaPinSupervisor;
+
     public function index()
     {
         $servicios = Servicio::with(['categoria', 'plantillaImpuesto', 'variantes', 'formulas.articulo'])
@@ -113,9 +116,9 @@ class ServicioController extends Controller
     }
 
     /**
-     * Baja de un servicio (lógica: las facturas viejas conservan su servicio). Fase D: motivo obligatorio
-     * y rastro en la bitácora con la ficha antes de la baja. No pide PIN (decisión pendiente del propietario:
-     * se activaría agregando 'servicio.eliminar' a config/bitacora.php → pin).
+     * Baja de un servicio (lógica: las facturas viejas conservan su servicio). Fase D: motivo obligatorio y
+     * rastro en la bitácora con la ficha antes de la baja. Exige además el PIN de un autorizador (Álvaro o su
+     * delegado; también Álvaro teclea el suyo), igual que eliminar un producto: el servicio sale de la caja.
      */
     public function destroy(Request $request, $id)
     {
@@ -124,7 +127,15 @@ class ServicioController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        DB::transaction(function () use ($id, $request) {
+        // Antes de abrir la transacción: un pin_fallido queda en la bitácora aunque la baja no ocurra. /servicios no
+        // está en shouldRenderJsonWhen (bootstrap/app.php): el 422 del PIN se responde en JSON a mano.
+        try {
+            $autorizacion = $this->autorizarAccion($request, 'servicio.eliminar', ['documento_tipo' => 'servicio', 'documento_id' => (int) $id]);
+        } catch (ValidationException $e) {
+            return response()->json(['errors' => $e->errors()], 422);
+        }
+
+        DB::transaction(function () use ($id, $request, $autorizacion) {
             $servicio = Servicio::whereKey($id)->lockForUpdate()->firstOrFail();
 
             // Ya dado de baja: nada cambia, nada se registra.
@@ -135,7 +146,7 @@ class ServicioController extends Controller
             $ficha = ['name' => $servicio->name, 'price' => round((float) $servicio->price, 2), 'is_active' => true];
             $servicio->update(['is_active' => false]);
 
-            app(BitacoraService::class)->registrar('servicio.eliminar', [
+            app(BitacoraService::class)->registrar('servicio.eliminar', $autorizacion->paraBitacora() + [
                 'documento_tipo' => 'servicio',
                 'documento_id' => $servicio->id,
                 'motivo' => $request->input('motivo'),

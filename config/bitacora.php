@@ -70,6 +70,7 @@ return [
     'pin' => [
         'venta.anular' => ['propio' => false, 'exento_alvaro' => false],
         'producto.eliminar' => ['propio' => false, 'exento_alvaro' => false],
+        'servicio.eliminar' => ['propio' => false, 'exento_alvaro' => false],   // igual que eliminar un producto (también Álvaro teclea el suyo)
         'descuento.manual' => ['propio' => false, 'exento_alvaro' => true],
         'caja.abrir' => ['propio' => false, 'exento_alvaro' => false],   // también Álvaro teclea el suyo (D7)
         'caja.cerrar' => ['propio' => true, 'exento_alvaro' => false],

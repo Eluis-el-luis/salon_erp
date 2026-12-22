@@ -9,6 +9,7 @@ use App\Models\Rol;
 use App\Models\Servicio;
 use App\Models\Usuario;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 /**
@@ -29,8 +30,16 @@ class ServicioBitacoraTest extends TestCase
             'name' => 'D6 admin', 'email' => uniqid('d6s').'@d6.test', 'password' => 'clave-segura-1',
             'role' => 'admin', 'role_id' => Rol::firstOrCreate(['name' => 'D6 admin'])->id, 'is_active' => true,
         ]);
+        // La baja de un servicio exige el PIN de un autorizador (EliminarServicioPinTest prueba el PIN en detalle).
+        Usuario::create([
+            'name' => 'D6 alvaro', 'email' => uniqid('d6a').'@d6.test', 'password' => 'clave-segura-1',
+            'pin_seguridad' => Hash::make(self::PIN_ALVARO),
+            'role' => 'alvaro', 'role_id' => Rol::firstOrCreate(['name' => 'D6 alvaro'])->id, 'is_active' => true,
+        ]);
         $this->actingAs($this->admin);
     }
+
+    private const PIN_ALVARO = '4826';
 
     private function servicio(array $extra = []): Servicio
     {
@@ -129,7 +138,7 @@ class ServicioBitacoraTest extends TestCase
         $s = $this->servicio();
 
         foreach ([[], ['motivo' => ''], ['motivo' => 'abc']] as $cuerpo) {
-            $this->deleteJson('/servicios/'.$s->id, $cuerpo)->assertStatus(422)->assertJsonValidationErrors('motivo');
+            $this->deleteJson('/servicios/'.$s->id, $cuerpo + ['pin_supervisor' => self::PIN_ALVARO])->assertStatus(422)->assertJsonValidationErrors('motivo');
         }
 
         $this->assertTrue($s->fresh()->is_active);
@@ -140,7 +149,7 @@ class ServicioBitacoraTest extends TestCase
     {
         $s = $this->servicio();
 
-        $this->deleteJson('/servicios/'.$s->id, ['motivo' => 'Ya no se ofrece este servicio'])->assertOk();
+        $this->deleteJson('/servicios/'.$s->id, ['motivo' => 'Ya no se ofrece este servicio', 'pin_supervisor' => self::PIN_ALVARO])->assertOk();
 
         $this->assertFalse($s->fresh()->is_active);
         $this->assertNotNull(Servicio::find($s->id), 'La baja es lógica: el servicio y su historial se conservan.');
@@ -155,9 +164,9 @@ class ServicioBitacoraTest extends TestCase
     public function test_dar_de_baja_dos_veces_no_duplica_el_registro(): void
     {
         $s = $this->servicio();
-        $this->deleteJson('/servicios/'.$s->id, ['motivo' => 'Primera baja válida'])->assertOk();
+        $this->deleteJson('/servicios/'.$s->id, ['motivo' => 'Primera baja válida', 'pin_supervisor' => self::PIN_ALVARO])->assertOk();
 
-        $this->deleteJson('/servicios/'.$s->id, ['motivo' => 'Segunda baja repetida'])->assertOk();
+        $this->deleteJson('/servicios/'.$s->id, ['motivo' => 'Segunda baja repetida', 'pin_supervisor' => self::PIN_ALVARO])->assertOk();
 
         $this->assertSame(1, BitacoraAccion::where('accion', 'servicio.eliminar')->where('documento_id', $s->id)->count());
     }
@@ -169,7 +178,7 @@ class ServicioBitacoraTest extends TestCase
             throw new \RuntimeException('fallo simulado de la bitácora');
         });
 
-        $this->deleteJson('/servicios/'.$s->id, ['motivo' => 'Baja que debe revertirse'])->assertStatus(500);
+        $this->deleteJson('/servicios/'.$s->id, ['motivo' => 'Baja que debe revertirse', 'pin_supervisor' => self::PIN_ALVARO])->assertStatus(500);
 
         $this->assertTrue($s->fresh()->is_active);
     }

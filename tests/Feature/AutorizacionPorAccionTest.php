@@ -294,7 +294,7 @@ class AutorizacionPorAccionTest extends TestCase
         // D10: el gasto de caja chica nunca admite el PIN propio.
         $this->assertFalse(config('bitacora.pin')['caja_chica.gasto']['propio']);
         // D7: Álvaro teclea PIN en apertura, anulación y eliminar producto; solo en descuentos queda exento.
-        foreach (['caja.abrir', 'venta.anular', 'producto.eliminar'] as $clave) {
+        foreach (['caja.abrir', 'venta.anular', 'producto.eliminar', 'servicio.eliminar'] as $clave) {
             $this->assertFalse(config('bitacora.pin')[$clave]['exento_alvaro'], $clave);
         }
         $this->assertTrue(config('bitacora.pin')['descuento.manual']['exento_alvaro']);
