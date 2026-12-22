@@ -57,11 +57,14 @@ class AutenticacionController extends Controller
             ->where('estado', 'abierta')
             ->exists();
 
-        // Si hay caja abierta, BLOQUEAR el logout y redirigir de vuelta con error
+        // Si hay caja abierta, BLOQUEAR el logout y redirigir de vuelta con el aviso. Se envía como
+        // flash de sesión (igual que la demo) y no como error de validación: la plantilla lo muestra
+        // en cualquier pantalla, con el enlace al arqueo (cerrar_caja_url), aunque la vista de origen
+        // no imprima $errors.
         if ($cajaAbierta) {
-            return redirect()->back()->withErrors([
-                'error' => 'Tienes una caja abierta. Debes cerrar tu turno (arqueo) antes de cerrar sesión.'
-            ]);
+            return redirect()->back()
+                ->with('error', 'Tienes una caja abierta. Debes cerrar tu turno (arqueo) antes de cerrar sesión.')
+                ->with('cerrar_caja_url', url('/caja/arqueo'));
         }
 
         // Cerramos la sesión solo si no hay caja abierta

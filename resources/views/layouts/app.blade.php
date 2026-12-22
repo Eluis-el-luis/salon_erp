@@ -263,6 +263,16 @@
         </div>
     </nav>
 
+    {{-- Aviso del logout bloqueado por una caja abierta: visible en cualquier pantalla, con enlace al arqueo. --}}
+    @if(session('cerrar_caja_url'))
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6" role="alert">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-800 rounded-xl px-5 py-4">
+                <p class="text-sm font-semibold">{{ session('error') }}</p>
+                <a href="{{ session('cerrar_caja_url') }}" class="btn btn-primary text-sm whitespace-nowrap">Cerrar mi caja</a>
+            </div>
+        </div>
+    @endif
+
     <!-- Contenido Principal -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         @yield('content')
@@ -322,7 +332,7 @@
             @if(session('success'))
                 window.dispatchEvent(new CustomEvent('notify', { detail: @json(session('success')) }));
             @endif
-            @if(session('error'))
+            @if(session('error') && ! session('cerrar_caja_url'))
                 window.dispatchEvent(new CustomEvent('notify', { detail: @json(session('error')) }));
             @endif
         });
