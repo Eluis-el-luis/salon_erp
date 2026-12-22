@@ -14,18 +14,78 @@ use Tests\TestCase;
  * config/bitacora.php que registra) o en EXCEPCIONES (con tipo y justificacion). Una ruta nueva sin clasificar
  * hace fallar la prueba: obliga a decidir si deja rastro o por que no.
  *
- * Tipos de excepcion:
- *  - documento:  la operacion crea un documento/asiento inmutable que guarda al actor y se corrige solo con reversion.
+ * Tipos de excepcion (solo para rutas que NO mueven dinero ni inventario):
  *  - sin_efecto: no persiste nada relevante o el controlador es un esqueleto vacio.
  *  - pendiente:  HUECO CONOCIDO. No deja rastro en la bitacora; se declara aqui para que sea visible y se cierre
  *                en un bloque posterior (ver docs/PLAN-ACTIVO.md, "Bitacora: huecos pendientes").
+ *  El tipo "documento" (la operacion guarda su usuario y basta) se RETIRO el 2026-12-22: regla del propietario, toda
+ *  accion que mueve dinero o inventario deja su fila en la bitacora aunque el documento guarde su usuario.
+ *
+ * Regla del 2026-12-22 (endurecida): las rutas de MUEVEN_DINERO_O_INVENTARIO deben estar instrumentadas con la accion
+ * indicada y no pueden figurar como excepcion ni como hueco. Ademas, ninguna excepcion puede llamar desde su metodo de
+ * controlador a servicios que muevan dinero o inventario (test_ninguna_excepcion_llama_a_servicios_financieros).
  *
  * Limite honesto de la comprobacion: verifica que la accion exista en el catalogo y que el archivo del controlador
- * la registre (literal de la accion + BitacoraService). Que la accion se ejecute con sus datos lo prueban las
- * pruebas por accion (ver test_cada_accion_del_catalogo_tiene_una_prueba).
+ * (o el servicio declarado en REGISTRA_EN_SERVICIO) la registre. Que la accion se ejecute con sus datos lo prueban las
+ * pruebas por accion (ver test_cada_accion_del_catalogo_tiene_una_prueba). El guardia de excepciones solo ve llamadas
+ * directas desde el metodo del controlador: una llamada indirecta (a traves de otra clase propia) no se detecta.
  */
 class BitacoraCoberturaRutasTest extends TestCase
 {
+    /**
+     * Rutas que mueven dinero o inventario => acciones que DEBEN registrar (todas deben estar en INSTRUMENTADAS).
+     * Agregar aqui toda ruta nueva que toque caja, bancos, divisas, inventario, CxC/CxP, compras, ventas o nomina.
+     */
+    private const MUEVEN_DINERO_O_INVENTARIO = [
+        'POST sales' => ['venta.crear'],
+        'POST sales/bill-appointment/{appointment}' => ['venta.crear'],
+        'POST ventas/{id}/cobrar' => ['venta.cobrar'],
+        'POST ventas/{id}/anular' => ['venta.anular'],
+        'POST adelantos' => ['adelanto.crear'],
+        'DELETE adelantos/{id}' => ['adelanto.revertir'],
+        'POST mesa-cambio/operar' => ['cambio.operar'],
+        'POST bancos/depositar' => ['banco.movimiento'],
+        'POST bancos/transferir' => ['banco.movimiento'],
+        'POST bancos/cargo' => ['banco.movimiento'],
+        'POST bancos/abono' => ['banco.movimiento'],
+        'POST inventario/comprar' => ['compra.registrar'],
+        'POST compras/{id}/anular' => ['compra.anular'],
+        'POST cuentas-por-pagar/abonar' => ['cxp.abono'],
+        'POST retiros' => ['retiro.registrar'],
+        'POST contabilidad/gasto' => ['gasto.registrar'],
+        'POST caja-chica/gasto' => ['caja_chica.gasto'],
+        'POST caja/abrir' => ['caja.abrir'],
+        'POST caja/cerrar' => ['caja.cerrar'],
+        'POST nomina/procesar' => ['nomina.procesar'],
+        'POST nomina/corrida/{id}/anular' => ['nomina.anular'],
+        'POST rrhh/propinas' => ['propina.registrar'],
+        'POST mermas' => ['inventario.merma'],
+        'POST inventario/kardex/apertura' => ['inventario.apertura'],
+        'POST aprobaciones/venta/{id}/aprobar' => ['aprobacion.venta'],
+        'POST aprobaciones/venta/{id}/rechazar' => ['aprobacion.venta'],
+        'POST aprobaciones/compra/{id}/aprobar' => ['aprobacion.compra'],
+        'POST aprobaciones/compra/{id}/rechazar' => ['aprobacion.compra'],
+        'POST asientos' => ['asiento.manual'],
+        'POST asientos/{id}/reversar' => ['asiento.reversar'],
+    ];
+
+    /** Acciones de operacion (regla del 2026-12-22) => archivo de servicio donde se registran, si no es el controlador. */
+    private const REGISTRA_EN_SERVICIO = [
+        'compra.registrar' => 'app/Services/CompraService.php',
+        'compra.anular' => 'app/Services/CompraService.php',
+        'cxp.abono' => 'app/Services/PagoProveedorService.php',
+        'nomina.procesar' => 'app/Services/NominaService.php',
+    ];
+
+    /** Acciones de operacion de la regla del 2026-12-22: se registran con registrarOperacion('accion', ...). */
+    private const ACCIONES_DE_OPERACION = [
+        'cambio.operar', 'banco.movimiento', 'venta.crear', 'venta.cobrar', 'compra.registrar', 'compra.anular',
+        'cxp.abono', 'retiro.registrar', 'gasto.registrar', 'adelanto.crear', 'nomina.procesar', 'propina.registrar',
+    ];
+
+    /** Lo que un metodo de controlador exceptuado NO puede llamar: servicios que mueven dinero o inventario. */
+    private const PATRON_SERVICIOS_FINANCIEROS = '/\b(ContabilidadService|DivisaService|InventarioService|CompraService|FondosService|LibroPagosService|PagoProveedorService|AprobacionService|CierreService|StockLedger)\b|->contabilizar\w*\(|[nN]ominaService->(procesar|anular)\(|\bFacturaCompra::create|\bPago(Proveedor)?::create/';
+
     /** Alcance: modulo => prefijos de URI (la URI o cualquier subruta). */
     private const ALCANCE = [
         'contabilidad' => ['asientos', 'periodos', 'contabilidad', 'catalogo', 'retiros', 'bancos', 'cuentas-por-pagar'],
@@ -53,13 +113,16 @@ class BitacoraCoberturaRutasTest extends TestCase
         'POST formulas' => ['servicio.formula'],
         'PUT formulas/{id}' => ['servicio.formula'],
         'DELETE formulas/{id}' => ['servicio.formula'],
-        // caja y ventas (la venta en si es un documento; la bitacora cubre el descuento manual y la anulacion)
+        // caja y ventas: cada venta, cada cobro y cada anulacion dejan fila (ademas del descuento manual)
         'POST caja/abrir' => ['caja.abrir'],
         'POST caja/cerrar' => ['caja.cerrar'],
         'POST caja-chica/gasto' => ['caja_chica.gasto'],
         'POST ventas/{id}/anular' => ['venta.anular'],
-        'POST sales' => ['descuento.manual'],
-        'POST sales/bill-appointment/{appointment}' => ['descuento.manual'],
+        'POST ventas/{id}/cobrar' => ['venta.cobrar'],
+        'POST sales' => ['venta.crear', 'descuento.manual'],
+        'POST sales/bill-appointment/{appointment}' => ['venta.crear', 'descuento.manual'],
+        'POST adelantos' => ['adelanto.crear'],
+        'POST mesa-cambio/operar' => ['cambio.operar'],
         'POST aprobaciones/venta/{id}/aprobar' => ['aprobacion.venta'],
         'POST aprobaciones/venta/{id}/rechazar' => ['aprobacion.venta'],
         'POST aprobaciones/compra/{id}/aprobar' => ['aprobacion.compra'],
@@ -71,10 +134,21 @@ class BitacoraCoberturaRutasTest extends TestCase
         'DELETE empleados/{id}' => ['usuario.baja'],
         'POST autorizaciones' => ['autorizadores.editar'],
         // nomina
+        'POST nomina/procesar' => ['nomina.procesar'],
         'POST nomina/corrida/{id}/anular' => ['nomina.anular'],
+        'POST rrhh/propinas' => ['propina.registrar'],
         'DELETE adelantos/{id}' => ['adelanto.revertir'],
-        // bancos
+        // bancos, compras, pagos a proveedores y salidas de fondos
         'POST bancos/{cuenta_bancaria}/conciliacion' => ['banco.conciliacion'],
+        'POST bancos/depositar' => ['banco.movimiento'],
+        'POST bancos/transferir' => ['banco.movimiento'],
+        'POST bancos/cargo' => ['banco.movimiento'],
+        'POST bancos/abono' => ['banco.movimiento'],
+        'POST inventario/comprar' => ['compra.registrar'],
+        'POST compras/{id}/anular' => ['compra.anular'],
+        'POST cuentas-por-pagar/abonar' => ['cxp.abono'],
+        'POST retiros' => ['retiro.registrar'],
+        'POST contabilidad/gasto' => ['gasto.registrar'],
         'POST mesa-cambio/tasa-oficial' => ['tasa.oficial'],
         // proveedores
         'POST proveedores' => ['proveedor.cambio'],
@@ -91,31 +165,16 @@ class BitacoraCoberturaRutasTest extends TestCase
     private const EXCEPCIONES = [
         // ---- contabilidad
         'POST periodos' => ['sin_efecto', 'Alta de un periodo vacio (nombre, fechas, estado abierto): no mueve saldos ni asientos y rechaza solapamientos. El cierre, que si es irreversible, esta instrumentado (periodo.cierre).'],
-        'POST contabilidad/gasto' => ['documento', 'Genera un asiento contable con usuario_id y fecha; los asientos no se editan ni se borran, se corrigen con asiento.reversar (instrumentado).'],
         'POST contabilidad/politicas/ensayo/{target}/{action}' => ['pendiente', 'Solo opera en modo ensayo (el controlador exige la identidad SQL de ensayo, AC-04B2B1); sin bitacora. Se decide junto con el codigo de modo prueba (PLAN-ACTIVO, fase de entrega, punto 2).'],
-        'POST retiros' => ['documento', 'El retiro del propietario guarda user_id y su asiento contra patrimonio 3.3; no se borra, se corrige con reversion.'],
-        'POST bancos/abono' => ['documento', 'Asiento CBA-* con usuario_id; los movimientos bancarios no se borran (REGLAS-FINANCIERAS 5.7).'],
-        'POST bancos/cargo' => ['documento', 'Asiento CBA-* con usuario_id; los movimientos bancarios no se borran (REGLAS-FINANCIERAS 5.7).'],
-        'POST bancos/depositar' => ['documento', 'Movimiento bancario y asiento con usuario_id; no se borra, se corrige con reversion.'],
-        'POST bancos/transferir' => ['documento', 'Movimiento bancario y asiento con usuario_id (incluye la comision bancaria); no se borra, se corrige con reversion.'],
-        'POST cuentas-por-pagar/abonar' => ['documento', 'El abono a proveedor se registra con el usuario que lo hizo (CuentaPorPagarController pasa auth()->id()) y su asiento; no se borra.'],
         // ---- inventario y catalogos operativos
-        'POST inventario/comprar' => ['documento', 'La factura de compra (CompraService) guarda usuario_id y genera kardex, lotes, CxP y asiento; se corrige solo con compras/{id}/anular.'],
-        'POST compras/{id}/anular' => ['documento', 'La anulacion exige motivo, queda en las notas de auditoria de la factura con el usuario (aprobada_por) y revierte sin borrar.'],
         'POST servicios/categorias' => ['sin_efecto', 'Alta de una etiqueta de agrupacion para reportes; sin precio, saldo ni inventario.'],
         'POST api/items' => ['sin_efecto', 'ArticuloController es un esqueleto vacio (ningun metodo hace nada); el catalogo real es /inventario.'],
         'PUT|PATCH api/items/{item}' => ['sin_efecto', 'ArticuloController es un esqueleto vacio (ningun metodo hace nada); el catalogo real es /inventario.'],
         'DELETE api/items/{item}' => ['sin_efecto', 'ArticuloController es un esqueleto vacio (ningun metodo hace nada); el catalogo real es /inventario.'],
-        // ---- caja
-        'POST adelantos' => ['documento', 'El movimiento CxC y su asiento (ContabilidadService::contabilizarAdelantoCXC) guardan usuario_id; no se borran.'],
-        'POST mesa-cambio/operar' => ['documento', 'La operacion de divisas y su asiento guardan usuario_id; saldos por moneda y ubicacion bajo lockForUpdate; no se borra.'],
-        'POST ventas/{id}/cobrar' => ['documento', 'El cobro entra al libro de pagos de la venta y genera su asiento con usuario_id; se corrige con venta.anular (instrumentado).'],
-        // ---- nomina
-        'POST nomina/previsualizar' => ['sin_efecto', 'Paso de vista previa del wizard: calcula y no persiste (el paso que escribe es procesar).'],
-        'POST nomina/procesar' => ['documento', 'La corrida guarda creado_por y genera colillas y asiento NOM-*; no se borra, se corrige con anulacion (REV-NOM-*).'],
-        'POST nomina/estructuras' => ['pendiente', 'Alta de estructura salarial (define como se calcula la nomina) sin bitacora.'],
-        'POST nomina/estructuras/{id}/toggle' => ['pendiente', 'Activa o desactiva una estructura salarial sin bitacora.'],
-        'POST rrhh/propinas' => ['pendiente', 'Registro de propinas (custodia 1.1.1.3 / 2.1.6) sin bitacora.'],
+        // ---- nomina (las rutas que mueven dinero estan instrumentadas; aqui solo lo que no lo mueve)
+        'POST nomina/previsualizar' => ['sin_efecto', 'Paso de vista previa del wizard: calcula y no persiste (el paso que escribe es procesar, instrumentado como nomina.procesar).'],
+        'POST nomina/estructuras' => ['pendiente', 'Alta de estructura salarial (define como se calcula la nomina) sin bitacora. No mueve dinero: lo mueve procesar, que si deja fila.'],
+        'POST nomina/estructuras/{id}/toggle' => ['pendiente', 'Activa o desactiva una estructura salarial sin bitacora. No mueve dinero: lo mueve procesar, que si deja fila.'],
         // ---- usuarios
     ];
 
@@ -201,11 +260,15 @@ class BitacoraCoberturaRutasTest extends TestCase
             $clase = $rutas[$clave]->getControllerClass();
             $this->assertNotNull($clase, "{$clave} no apunta a un controlador (closure).");
             $archivo = (string) file_get_contents((new \ReflectionClass($clase))->getFileName());
-            $this->assertStringContainsString('BitacoraService', $archivo, "{$clave}: {$clase} no usa BitacoraService.");
-            $this->assertStringContainsString('->registrar(', $archivo, "{$clave}: {$clase} no llama a registrar().");
 
             foreach ($acciones as $accion) {
                 $this->assertArrayHasKey($accion, $catalogo, "{$clave}: la accion {$accion} no esta en config/bitacora.php.");
+                if (in_array($accion, self::ACCIONES_DE_OPERACION, true)) {
+                    // Las acciones de operacion (2026-12-22) las comprueba, con mas rigor, test_las_acciones_de_operacion_se_registran...
+                    continue;
+                }
+                $this->assertStringContainsString('BitacoraService', $archivo, "{$clave}: {$clase} no usa BitacoraService.");
+                $this->assertStringContainsString('->registrar(', $archivo, "{$clave}: {$clase} no llama a registrar().");
                 $this->assertStringContainsString("'{$accion}'", $archivo, "{$clave}: {$clase} no menciona la accion {$accion}.");
             }
         }
@@ -214,9 +277,104 @@ class BitacoraCoberturaRutasTest extends TestCase
     public function test_las_excepciones_tienen_tipo_y_justificacion(): void
     {
         foreach (self::EXCEPCIONES as $clave => [$tipo, $justificacion]) {
-            $this->assertContains($tipo, ['documento', 'sin_efecto', 'pendiente'], "{$clave}: tipo invalido.");
+            // "documento" ya no existe: guardar el usuario en el documento no exime de dejar fila en la bitacora.
+            $this->assertContains($tipo, ['sin_efecto', 'pendiente'], "{$clave}: tipo invalido (el tipo 'documento' se retiro el 2026-12-22).");
             $this->assertGreaterThanOrEqual(40, mb_strlen($justificacion), "{$clave}: la justificacion es demasiado corta.");
         }
+    }
+
+    public function test_toda_ruta_que_mueve_dinero_o_inventario_esta_instrumentada_y_no_es_excepcion_ni_hueco(): void
+    {
+        $rutas = $this->rutasDelAlcance();
+        $problemas = [];
+        foreach (self::MUEVEN_DINERO_O_INVENTARIO as $clave => $esperadas) {
+            if (! array_key_exists($clave, $rutas)) {
+                $problemas[] = "{$clave}: la ruta ya no existe; ajustar MUEVEN_DINERO_O_INVENTARIO.";
+
+                continue;
+            }
+            if (array_key_exists($clave, self::EXCEPCIONES)) {
+                $problemas[] = "{$clave}: mueve dinero o inventario y figura como excepcion ({$this->tipoDeExcepcion($clave)}).";
+            }
+            $registradas = self::INSTRUMENTADAS[$clave] ?? [];
+            foreach ($esperadas as $accion) {
+                if (! in_array($accion, $registradas, true)) {
+                    $problemas[] = "{$clave}: debe registrar {$accion} y no esta instrumentada con ella.";
+                }
+            }
+        }
+
+        $this->assertSame([], $problemas, "Rutas que mueven dinero o inventario sin su fila de bitacora:\n  ".implode("\n  ", $problemas));
+    }
+
+    public function test_ninguna_excepcion_ni_hueco_es_de_tipo_documento_ni_mueve_dinero(): void
+    {
+        $mueven = array_keys(self::MUEVEN_DINERO_O_INVENTARIO);
+        $this->assertSame([], array_values(array_intersect($mueven, array_keys(self::EXCEPCIONES))));
+        $this->assertSame([], array_keys(array_filter(self::EXCEPCIONES, fn ($e) => $e[0] === 'documento')), "El tipo 'documento' se retiro.");
+    }
+
+    public function test_ninguna_excepcion_llama_a_servicios_financieros(): void
+    {
+        $rutas = $this->rutasDelAlcance();
+        $sospechosas = [];
+        foreach (self::EXCEPCIONES as $clave => $_) {
+            $this->assertArrayHasKey($clave, $rutas, "{$clave}: excepcion de una ruta que no existe.");
+            $accion = $rutas[$clave]->getAction();
+            $clase = $rutas[$clave]->getControllerClass();
+            if ($clase === null) {
+                $sospechosas[] = "{$clave}: es un closure; no se puede comprobar que no mueva dinero (moverlo a un controlador o instrumentarlo).";
+
+                continue;
+            }
+            $metodo = str_contains((string) ($accion['uses'] ?? ''), '@') ? explode('@', $accion['uses'])[1] : '__invoke';
+            $cuerpo = $this->cuerpoDelMetodo($clase, $metodo);
+            if (preg_match(self::PATRON_SERVICIOS_FINANCIEROS, $cuerpo, $m)) {
+                $sospechosas[] = "{$clave}: {$clase}::{$metodo} llama a '{$m[0]}' (mueve dinero o inventario: debe instrumentarse, no exceptuarse).";
+            }
+        }
+
+        $this->assertSame([], $sospechosas, "Excepciones que parecen mover dinero o inventario:\n  ".implode("\n  ", $sospechosas));
+    }
+
+    public function test_las_acciones_de_operacion_se_registran_con_registrar_operacion_en_el_controlador_o_servicio_declarado(): void
+    {
+        $rutas = $this->rutasDelAlcance();
+        $catalogo = config('bitacora.acciones');
+        foreach (self::ACCIONES_DE_OPERACION as $accion) {
+            $this->assertArrayHasKey($accion, $catalogo, "{$accion} no esta en config/bitacora.php.");
+            $archivos = [];
+            foreach (self::MUEVEN_DINERO_O_INVENTARIO as $clave => $acciones) {
+                if (in_array($accion, $acciones, true) && isset($rutas[$clave]) && ($clase = $rutas[$clave]->getControllerClass())) {
+                    $archivos[] = (new \ReflectionClass($clase))->getFileName();
+                }
+            }
+            if (isset(self::REGISTRA_EN_SERVICIO[$accion])) {
+                $archivos[] = base_path(self::REGISTRA_EN_SERVICIO[$accion]);
+            }
+            $this->assertNotEmpty($archivos, "{$accion}: ninguna ruta de MUEVEN_DINERO_O_INVENTARIO la usa.");
+
+            $registrada = false;
+            foreach ($archivos as $archivo) {
+                // registrarOperacion('accion' o un auxiliar propio que lo envuelva (registrarOperacionVenta, ...Compra).
+                $registrada = $registrada || preg_match("/->registrarOperacion\w*\(\s*'".preg_quote($accion, '/')."'/", (string) file_get_contents($archivo)) === 1;
+            }
+            $this->assertTrue($registrada, "{$accion}: no se encontro registrarOperacion('{$accion}', ...) en ".implode(', ', array_map('basename', $archivos)).'.');
+        }
+    }
+
+    private function tipoDeExcepcion(string $clave): string
+    {
+        return self::EXCEPCIONES[$clave][0] ?? 'ninguno';
+    }
+
+    /** Codigo fuente de un metodo (de su linea de inicio a la de fin), para buscar llamadas directas. */
+    private function cuerpoDelMetodo(string $clase, string $metodo): string
+    {
+        $reflejo = new \ReflectionMethod($clase, $metodo);
+        $lineas = file($reflejo->getFileName());
+
+        return implode('', array_slice($lineas, $reflejo->getStartLine() - 1, $reflejo->getEndLine() - $reflejo->getStartLine() + 1));
     }
 
     public function test_cada_accion_del_catalogo_tiene_una_prueba(): void
@@ -254,6 +412,7 @@ class BitacoraCoberturaRutasTest extends TestCase
 
         // Si esta cifra baja es porque se instrumento un hueco (bien: ajustar y quitarlo de EXCEPCIONES).
         // Si sube, alguien agrego un hueco nuevo: debe quedar documentado en docs/PLAN-ACTIVO.md.
-        $this->assertCount(4, $pendientes, "Huecos pendientes:\n  ".implode("\n  ", $pendientes));
+        // Hoy son 3 y ninguno mueve dinero ni inventario: la politica de ensayo y las dos operaciones de estructuras salariales.
+        $this->assertCount(3, $pendientes, "Huecos pendientes:\n  ".implode("\n  ", $pendientes));
     }
 }
