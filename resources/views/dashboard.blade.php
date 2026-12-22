@@ -66,6 +66,49 @@ $fuentesMeta = [
         <button type="button" @click="error = null" class="text-red-500 hover:text-red-700 font-black cursor-pointer">&times;</button>
     </div>
 
+    @if($cajasAbiertas !== null)
+        <!-- Efectivo esperado de cada caja abierta (solo Álvaro; operativo, no del mayor) -->
+        <div class="card" data-cajas-abiertas>
+            <div class="card-header bg-gray-50">
+                <h3 class="text-lg font-bold text-gray-900">Efectivo esperado en cajas abiertas</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-100 text-sm">
+                    <thead class="bg-white">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-bold uppercase text-gray-500">Caja</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold uppercase text-gray-500">Responsable</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold uppercase text-gray-500">Apertura</th>
+                            <th class="px-6 py-3 text-right text-xs font-bold uppercase text-gray-500">Esperado C$</th>
+                            <th class="px-6 py-3 text-right text-xs font-bold uppercase text-gray-500">Esperado US$</th>
+                            <th class="px-6 py-3 text-right text-xs font-bold uppercase text-gray-500">Por aprobar</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 bg-white">
+                        @forelse($cajasAbiertas as $c)
+                            <tr>
+                                <td class="px-6 py-3 font-bold">#{{ $c['id'] }}</td>
+                                <td class="px-6 py-3">{{ $c['usuario'] }}</td>
+                                <td class="px-6 py-3 text-gray-600">{{ $c['apertura'] }}</td>
+                                <td class="px-6 py-3 text-right font-semibold">C$ {{ number_format($c['nio'], 2) }}</td>
+                                <td class="px-6 py-3 text-right font-semibold">US$ {{ number_format($c['usd'], 2) }}</td>
+                                <td class="px-6 py-3 text-right text-gray-600">
+                                    @if($c['retenido_nio'] != 0 || $c['retenido_usd'] != 0)
+                                        C$ {{ number_format($c['retenido_nio'], 2) }}@if($c['retenido_usd'] != 0) / US$ {{ number_format($c['retenido_usd'], 2) }}@endif
+                                    @else
+                                        —
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">No hay cajas abiertas.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
+
     <!-- KPIs -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" :class="cargando ? 'opacity-50 transition-opacity' : 'transition-opacity'">
 

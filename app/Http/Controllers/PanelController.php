@@ -109,7 +109,34 @@ class PanelController extends Controller
             'puedeEditarMeta' => in_array($rol, ['alvaro', 'admin']),
             'puedeAprobar' => $puedeAprobar,
             'pendientesAprobacion' => $pendientesAprobacion,
+            'cajasAbiertas' => $rol === 'alvaro' ? $this->cajasAbiertas() : null,
         ]);
+    }
+
+    /**
+     * Fase 1 del arqueo (2026-12-22): solo Álvaro ve el efectivo esperado de cada caja abierta, con el mismo cálculo
+     * del cierre (EfectivoTurnoService). Es información operativa de caja, no un KPI del mayor. El cajero no lo ve
+     * (su conteo es ciego) y ningún otro rol recibe estos datos en la vista.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    protected function cajasAbiertas(): array
+    {
+        $efectivo = app(\App\Services\EfectivoTurnoService::class);
+
+        return \App\Models\SesionCaja::with('usuario')->where('estado', 'abierta')->orderBy('id')->get()
+            ->reject(fn ($s) => \App\Services\CashRefundFunds::marked($s))
+            ->map(function ($s) use ($efectivo) {
+                $posicion = $efectivo->posicion($s);
+                $retenido = $efectivo->retenido($s);
+
+                return [
+                    'id' => $s->id, 'usuario' => $s->usuario->name ?? '—',
+                    'apertura' => Carbon::parse($s->fecha_apertura)->format('d/m/y h:i A'),
+                    'nio' => $posicion['nio'], 'usd' => $posicion['usd'],
+                    'retenido_nio' => $retenido['nio'], 'retenido_usd' => $retenido['usd'],
+                ];
+            })->values()->all();
     }
 
     /**
