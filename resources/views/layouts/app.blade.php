@@ -273,9 +273,27 @@
         </div>
     @endif
 
+    {{-- Errores de validación (back()->withErrors) en TODAS las pantallas. Solo las ~28 vistas que leen $errors los
+         imprimían; en el resto el rechazo era mudo. Si la vista ya imprimió un mensaje, no se repite aquí. --}}
+    @php
+        $contenidoPagina = $__env->yieldContent('content');
+        $erroresSinMostrar = collect($errors->all())->unique()
+            ->reject(fn ($mensaje) => str_contains($contenidoPagina, e($mensaje)))
+            ->values();
+    @endphp
+    @if($erroresSinMostrar->isNotEmpty())
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6" role="alert" data-errores-globales>
+            <div class="bg-red-50 border-l-4 border-red-500 text-red-800 rounded-r-xl px-5 py-4">
+                @foreach($erroresSinMostrar as $mensajeError)
+                    <p class="text-sm font-bold">{{ $mensajeError }}</p>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     <!-- Contenido Principal -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        @yield('content')
+        {!! $contenidoPagina !!}
     </main>
 
     <!-- Notificaciones (Toasts) -->
