@@ -9,8 +9,12 @@ use App\Models\AdelantoCuota;
 use App\Models\PortalColaboradorConfig;
 use App\Models\PortalColaboradorToken;
 use Illuminate\Http\Request;
+use App\Services\BitacoraService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Validator;
 use Carbon\Carbon;
 
 class PortalColaboradorController extends Controller
@@ -190,5 +194,62 @@ class PortalColaboradorController extends Controller
         }
 
         return view('portal.perfil', compact('user'));
+    }
+
+    /**
+     * Cambio de la propia contraseña desde el portal. Exige la contraseña actual (y limita los intentos), una nueva de
+     * 8+ caracteres confirmada y distinta de la actual. Solo cambia la del usuario del portal que además es el usuario
+     * con sesión: nadie cambia la de otro. Ninguna contraseña (ni la actual ni la nueva) se registra: ni en log ni en
+     * bitácora; allí solo queda que `password_cambiada`. Los errores vuelven con `error` porque el layout muestra ese
+     * mensaje (las vistas del portal no imprimen $errors).
+     */
+    public function updatePassword(Request $request)
+    {
+        $user = $this->autenticarPortal($request);
+        if (! $user instanceof Usuario) {
+            return $user;
+        }
+        if ((int) $user->id !== (int) auth()->id()) {
+            abort(403, 'La sesión del portal no corresponde al usuario autenticado.');
+        }
+
+        $validator = Validator::make($request->all(), [
+            'current_password' => 'required|string',
+            'password' => 'required|string|min:8|confirmed|different:current_password',
+        ], [
+            'current_password.required' => 'Escriba su contraseña actual.',
+            'password.required' => 'Escriba la nueva contraseña.',
+            'password.min' => 'La nueva contraseña debe tener al menos 8 caracteres.',
+            'password.confirmed' => 'La confirmación no coincide con la nueva contraseña.',
+            'password.different' => 'La nueva contraseña debe ser distinta de la actual.',
+        ]);
+        if ($validator->fails()) {
+            return back()->with('error', $validator->errors()->first());
+        }
+
+        $clave = 'portal-password:'.$user->id;
+        if (RateLimiter::tooManyAttempts($clave, 5)) {
+            return back()->with('error', 'Demasiados intentos fallidos. Espere '.RateLimiter::availableIn($clave).' segundos antes de reintentar.');
+        }
+
+        if (! Hash::check((string) $request->input('current_password'), $user->password)) {
+            RateLimiter::hit($clave, 60);
+
+            return back()->with('error', 'La contraseña actual no es correcta.');
+        }
+        RateLimiter::clear($clave);
+
+        // El cambio y su rastro en la bitácora van juntos: sin fila no hay cambio. Solo queda que cambió, nunca el valor.
+        DB::transaction(function () use ($user, $request) {
+            $user->forceFill(['password' => (string) $request->input('password')])->save(); // el cast `hashed` la cifra
+            app(BitacoraService::class)->registrar('usuario.editar', [
+                'documento_tipo' => 'usuario',
+                'documento_id' => $user->id,
+                'antes' => ['usuario' => $user->name.' <'.$user->email.'>'],
+                'despues' => ['password_cambiada' => true, 'origen' => 'portal_colaborador'],
+            ]);
+        });
+
+        return back()->with('success', 'Contraseña actualizada.');
     }
 }

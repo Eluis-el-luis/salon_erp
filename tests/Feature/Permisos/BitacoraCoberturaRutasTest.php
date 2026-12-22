@@ -65,6 +65,7 @@ class BitacoraCoberturaRutasTest extends TestCase
         'POST aprobaciones/compra/{id}/aprobar' => ['aprobacion.compra'],
         'POST aprobaciones/compra/{id}/rechazar' => ['aprobacion.compra'],
         // usuarios
+        'POST portal/perfil/password' => ['usuario.editar'],
         'POST empleados' => ['usuario.crear'],
         'PUT empleados/{id}' => ['usuario.editar'],
         'DELETE empleados/{id}' => ['usuario.baja'],
@@ -116,7 +117,6 @@ class BitacoraCoberturaRutasTest extends TestCase
         'POST nomina/estructuras/{id}/toggle' => ['pendiente', 'Activa o desactiva una estructura salarial sin bitacora.'],
         'POST rrhh/propinas' => ['pendiente', 'Registro de propinas (custodia 1.1.1.3 / 2.1.6) sin bitacora.'],
         // ---- usuarios
-        'POST portal/perfil/password' => ['pendiente', 'La ruta apunta a PortalColaboradorController::updatePassword, que no existe (daria 500). Al implementarlo debe registrar el cambio de contrasena (sin guardarla).'],
     ];
 
     private const METODOS_ESCRITURA = ['POST', 'PUT', 'PATCH', 'DELETE'];
@@ -254,6 +254,6 @@ class BitacoraCoberturaRutasTest extends TestCase
 
         // Si esta cifra baja es porque se instrumento un hueco (bien: ajustar y quitarlo de EXCEPCIONES).
         // Si sube, alguien agrego un hueco nuevo: debe quedar documentado en docs/PLAN-ACTIVO.md.
-        $this->assertCount(5, $pendientes, "Huecos pendientes:\n  ".implode("\n  ", $pendientes));
+        $this->assertCount(4, $pendientes, "Huecos pendientes:\n  ".implode("\n  ", $pendientes));
     }
 }
