@@ -25,6 +25,11 @@ class CajaController extends Controller
         return in_array(auth()->user()->role, ['admin', 'contador']);
     }
 
+    public static function mensajeCajaYaAbierta(int $sesionId): string
+    {
+        return 'Ya tienes una caja abierta'.($sesionId > 0 ? ' (turno #'.$sesionId.')' : '').'. Ciérrala antes de abrir otra.';
+    }
+
     // Mostrar la pantalla de Caja
     public function index()
     {
@@ -101,6 +106,11 @@ class CajaController extends Controller
             \App\Models\Usuario::whereKey(auth()->id())->lockForUpdate()->firstOrFail();
             $openSessions = SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->lockForUpdate()->get();
             if ($openSessions->contains(fn ($s) => \App\Services\CashRefundFunds::marked($s))) throw new \App\Exceptions\ContabilidadException('Existe un fondo prospectivo abierto; no se abre un turno paralelo.');
+            // Una sola caja abierta por usuario (doble clic o dos pestañas abrían dos sesiones). El índice único
+            // `cash_sessions_una_abierta_por_usuario` lo garantiza también si dos peticiones llegan a la vez.
+            if ($openSessions->isNotEmpty()) {
+                throw new \App\Exceptions\ContabilidadException(self::mensajeCajaYaAbierta((int) $openSessions->first()->id));
+            }
             if ($request->exists('cash_refund_version')) {
                 $fund = app(\App\Services\CashRefundFunds::class)->open($request);
                 app(BitacoraService::class)->registrar('caja.abrir', $autorizacion->paraBitacora() + [
@@ -135,6 +145,23 @@ class CajaController extends Controller
             DB::commit();
 
             return back()->with('success', 'Caja abierta con éxito. Fondo inicial: C$ ' . number_format($montoApertura, 2));
+        } catch (\App\Exceptions\ContabilidadException $e) {
+            DB::rollBack();
+
+            return back()->withErrors(['error' => $e->getMessage()]);
+        } catch (\Illuminate\Database\QueryException $e) {
+            DB::rollBack();
+            if (str_contains($e->getMessage(), 'cash_sessions_una_abierta_por_usuario')) {
+                $abierta = SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->value('id');
+
+                return back()->withErrors(['error' => self::mensajeCajaYaAbierta((int) $abierta)]);
+            }
+            Log::error('Error al abrir turno de caja', [
+                'exception' => $e->getMessage(),
+                'request' => \App\Support\LogSeguro::peticion($request),
+            ]);
+
+            return back()->withErrors(['error' => 'Error al abrir la caja. Contacte al administrador.']);
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error al abrir turno de caja', [

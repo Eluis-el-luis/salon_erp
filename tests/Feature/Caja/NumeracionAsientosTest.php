@@ -11,7 +11,6 @@ use App\Models\Empleado;
 use App\Models\MovimientoCajaChica;
 use App\Models\Propina;
 use App\Models\TipoGasto;
-use App\Models\Usuario;
 use App\Services\ContabilidadService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
