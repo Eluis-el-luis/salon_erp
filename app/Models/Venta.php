@@ -52,6 +52,7 @@ class Venta extends Model
         'aprobada_por',
         'payload_aprobacion',
         'sesion_caja_id',
+        'clave_envio',
     ];
 
     protected $casts = [

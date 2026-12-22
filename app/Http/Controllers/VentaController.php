@@ -264,9 +264,16 @@ class VentaController extends Controller
             'draft_id' => 'nullable|integer|exists:sales,id',
             // PRE-APROBACIÓN: fuerza la retención de la venta para supervisión
             'requiere_aprobacion' => 'nullable|boolean',
+            // Doble envío: el POS manda una clave por cobro; repetirla devuelve la misma venta (índice único).
+            'clave_envio' => 'nullable|uuid',
         ]); } catch (\Illuminate\Validation\ValidationException $e) {
             if($request->expectsJson())return response()->json(['message'=>'Revise los datos de la venta.','errors'=>$e->errors()],422);
             throw $e;
+        }
+
+        $claveEnvio = $request->filled('clave_envio') ? strtolower((string) $request->input('clave_envio')) : null;
+        if ($claveEnvio && ($repetida = $this->respuestaEnvioRepetido($claveEnvio))) {
+            return $repetida;
         }
 
         $accion = $request->action ?? 'pagar';
@@ -430,7 +437,8 @@ class VentaController extends Controller
                     'exchange_rate' => $exchangeRate,
                     'payment_method' => $paymentMethod,
 
-                    'status' => $nuevoEstado
+                    'status' => $nuevoEstado,
+                    'clave_envio' => $claveEnvio,
                 ]);
                 if ($compartida) { foreach (app(PrestacionCompartidaService::class)->metadatos($compartida) as $key => $value) $venta->$key = $value; $venta->save(); }
                 if ($unitInventory) app(\App\Services\UnitInventoryService::class)->markNew($venta);
@@ -573,6 +581,10 @@ class VentaController extends Controller
             return response()->json(['error' => $e->getMessage()], $e->getCode() === 409 ? 409 : 422);
         } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
             $compartida ? DB::rollBack($nivelInicial) : DB::rollBack();
+            // Dos envíos simultáneos con la misma clave: el segundo choca con el índice único y recibe la venta del primero.
+            if ($claveEnvio && ($repetida = $this->respuestaEnvioRepetido($claveEnvio))) {
+                return $repetida;
+            }
             if ($compartida) {
                 try {
                     if ($replay = app(PrestacionCompartidaService::class)->repeticion($compartida, false)) return response()->json(app(PrestacionCompartidaService::class)->respuestaRepeticion($replay));
@@ -588,6 +600,29 @@ class VentaController extends Controller
             ]);
             return response()->json(['error' => 'Error al guardar la venta. Contacte al administrador.'], 500);
         }
+    }
+
+    /**
+     * Doble envío del POS: si ya existe una venta con esta clave, se responde con ella sin repetir ningún efecto
+     * (inventario, pagos, asiento, bitácora). Una clave de otro cajero es un conflicto, no una repetición.
+     */
+    protected function respuestaEnvioRepetido(string $clave): ?\Illuminate\Http\JsonResponse
+    {
+        $venta = Venta::where('clave_envio', $clave)->first();
+        if (! $venta) {
+            return null;
+        }
+        if ((int) $venta->cashier_id !== (int) auth()->id()) {
+            return response()->json(['error' => 'La clave de envío ya pertenece a otra venta. Recargue el punto de venta.'], 409);
+        }
+        $retenida = $venta->status === Venta::ESTADO_PENDIENTE_APROBACION;
+
+        return response()->json([
+            'message' => 'Esta venta ya se había registrado (factura #'.$venta->id.'); no se registró dos veces.',
+            'sale_id' => $venta->id,
+            'repetida' => true,
+            'notificaciones' => [],
+        ] + ($retenida ? ['pendiente_aprobacion' => true] : []), 200);
     }
 
     /** Adaptador nuevo: una línea de servidor; la aplicación permanece en store. */

@@ -343,7 +343,7 @@
 
                 <!-- Acciones -->
                 <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex flex-row-reverse gap-3">
-                    <button @click="checkout()" :disabled="payments.length === 0 || totalRecibidoNio < parseFloat(calculateTotal())"
+                    <button @click="checkout()" :disabled="procesando || payments.length === 0 || totalRecibidoNio < parseFloat(calculateTotal())"
                             class="btn btn-primary py-3 flex-1 disabled:opacity-50 disabled:cursor-not-allowed">
                         Confirmar Venta
                     </button>
@@ -515,6 +515,10 @@
             currency: 'nio',
             exchangeRate: 36.50,
             paymentMethod: 'efectivo',
+
+            // Doble envío: cobro en curso y clave del cobro (se renueva al terminar o si el servidor lo rechaza)
+            procesando: false,
+            claveEnvio: null,
 
             // === CHECKOUT MODAL (PAGOS MIXTOS) ===
             checkoutOpen: false,
@@ -755,7 +759,16 @@
                 } catch (error) { console.error(error); }
             },
 
+            nuevaClaveEnvio() {
+                if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+                const b = window.crypto.getRandomValues(new Uint8Array(16));
+                b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+                const h = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+                return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+            },
+
             limpiarCaja() {
+                this.claveEnvio = null;
                 this.cart = [];
                 this.discount = 0;
                 this.discountMotivo = '';
@@ -931,6 +944,11 @@
                 const autorizacion = await this.autorizarDescuento();
                 if (autorizacion === null) return;
 
+                // Doble clic o doble envío: un solo cobro en curso y una clave por cobro.
+                if (this.procesando) return;
+                this.procesando = true;
+                if (!this.claveEnvio) this.claveEnvio = this.nuevaClaveEnvio();
+
                 // Pago principal (legacy) derivado del primer pago
                 let primario = this.payments[0];
 
@@ -954,6 +972,9 @@
                         action: 'pagar',
                         draft_id: this.draftId,
                         ...autorizacion,
+
+                        // Doble envío: la misma clave hasta que el cobro termine; el servidor no crea dos ventas.
+                        clave_envio: this.claveEnvio,
 
                         // PAGOS MIXTOS: arreglo de pagos
                         payments: payloadPagos,
@@ -1013,11 +1034,16 @@
 
                         window.open('/ventas/' + data.sale_id + '/ticket', '_blank');
                     } else {
+                        // El servidor rechazó el cobro (no se creó la venta): el próximo intento lleva una clave nueva.
+                        this.claveEnvio = null;
                         let data = await response.json();
                         window.dispatchEvent(new CustomEvent('notify', { detail: 'Error al guardar: ' + this.mensajeDeError(data, 'Verifica los datos.') }));
                     }
                 } catch (error) {
+                    // Sin respuesta (red): se conserva la clave para que reintentar no cree una segunda venta.
                     console.error('Error:', error);
+                } finally {
+                    this.procesando = false;
                 }
             }
         }
