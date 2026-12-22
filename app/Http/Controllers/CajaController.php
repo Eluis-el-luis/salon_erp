@@ -51,12 +51,8 @@ class CajaController extends Controller
                     return ($funds->position($locked)['cents'] - \App\Support\CashRefundMath::cents($locked->getRawOriginal('monto_apertura'))) / 100; // Display boundary only.
                 });
             } else {
-                // Libro histórico: efectivo NIO neto del cajero durante este turno.
-                $ventasEfectivo = Venta::efectivoNioNeto(
-                    Venta::where('status', Venta::ESTADO_PAGADA)
-                        ->where('cashier_id', auth()->id())
-                        ->where('created_at', '>=', $sesion->fecha_apertura)
-                );
+                // Mismo cálculo que el cierre y las salidas de fondos (EfectivoTurnoService): movimientos netos del turno.
+                $ventasEfectivo = round(app(\App\Services\EfectivoTurnoService::class)->esperadoNio($sesion) - (float) $sesion->monto_apertura, 2);
             }
         }
 
@@ -226,15 +222,9 @@ class CajaController extends Controller
                 return back()->with('success', 'Turno prospectivo cerrado usando su libro operativo una sola vez.');
             }
 
-            // MANDAMIENTO: El monto teórico SIEMPRE lo calcula el backend.
-            // PAGOS MIXTOS: se lee del libro de pagos (efectivo NIO neto de vuelto).
-            $ventasEfectivoTurno = Venta::efectivoNioNeto(
-                Venta::where('status', Venta::ESTADO_PAGADA)
-                    ->where('cashier_id', auth()->id())
-                    ->where('created_at', '>=', $sesion->fecha_apertura)
-            );
-
-            $montoTeorico = round((float) $sesion->monto_apertura + (float) $ventasEfectivoTurno, 2);
+            // MANDAMIENTO: El monto teórico SIEMPRE lo calcula el backend, con el mismo cálculo que valida las salidas de
+            // fondos (EfectivoTurnoService): cobros, vueltos, depósitos, transferencias, mesa de cambio y movimientos.
+            $montoTeorico = app(\App\Services\EfectivoTurnoService::class)->esperadoNio($sesion);
 
             if ($privilegiado) {
                 // Admin/Contador registran el arqueo físico real (manual).

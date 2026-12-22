@@ -3,10 +3,7 @@
 namespace App\Services;
 
 use App\Models\CuentaBancaria;
-use App\Models\OperacionCambio;
 use App\Models\SesionCaja;
-use App\Models\Transferencia;
-use App\Models\Venta;
 use App\Support\Cuentas;
 use Illuminate\Support\Facades\DB;
 
@@ -108,33 +105,14 @@ class FondosService
     }
 
     /**
-     * Efectivo NIO disponible en un turno: apertura + cobros netos del libro de
-     * pagos - dinero que ya salió de esa caja (depósitos, pagos bancarios y
-     * compras de divisas). Evita vender dos veces el mismo efectivo.
+     * Efectivo NIO disponible en un turno. Es el mismo cálculo que usa el cierre de caja (EfectivoTurnoService): una
+     * salida nunca ve un efectivo distinto del que el arqueo espera. Evita vender dos veces el mismo efectivo.
      */
     public function efectivoNioDisponible(SesionCaja $sesion): float
     {
         CashRefundFunds::rejectLegacy($sesion);
-        $ventasEfectivo = Venta::efectivoNioNeto(
-            Venta::where('status', Venta::ESTADO_PAGADA)
-                ->where('cashier_id', $sesion->user_id)
-                ->where('created_at', '>=', $sesion->fecha_apertura)
-        );
 
-        // Depósitos y transferencias que ya salieron de esta caja.
-        $salidasTransferencias = (float) Transferencia::where('origen_tipo', self::SESION)
-            ->where('origen_id', $sesion->id)
-            ->where('estado', 'completada')
-            ->sum(DB::raw('monto + comision'));
-
-        // Córdobas entregados en la Mesa de Cambio (compras de USD pagadas desde esta caja).
-        $salidasCambio = (float) OperacionCambio::where('tipo', 'compra')
-            ->where('origen_pago_tipo', self::SESION)
-            ->where('origen_pago_id', $sesion->id)
-            ->where('estado', 'completada')
-            ->sum('monto_destino'); // en una compra de USD, monto_destino es el NIO pagado
-
-        return round((float) $sesion->monto_apertura + $ventasEfectivo - $salidasTransferencias - $salidasCambio, 2);
+        return app(EfectivoTurnoService::class)->esperadoNio($sesion);
     }
 
     /**
