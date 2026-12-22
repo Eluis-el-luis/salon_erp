@@ -62,6 +62,18 @@ class PagoProveedorService
             $this->guardarSaldo($cuenta, D::text($nuevoSaldo), $nuevoSaldo === 0 ? 'pagada' : 'parcial');
             $this->contabilidad->contabilizarPagoProveedor($importe, $pago->id, $formaPago);
 
+            // Bitácora (regla del 2026-12-22): una fila por abono, en la misma transacción; si falla, el abono se revierte.
+            app(BitacoraService::class)->registrarOperacion('cxp.abono', 'pago_proveedor', (int) $pago->id, $importe, 'NIO', [
+                'cuenta_por_pagar_id' => (int) $cuenta->id,
+                'proveedor_id' => (int) $cuenta->provider_id,
+                'factura_compra_id' => $cuenta->purchase_invoice_id,
+                'forma_pago' => $formaPago,
+                'saldo_anterior' => D::text($saldo),
+                'saldo_nuevo' => D::text($nuevoSaldo),
+                'estado' => $nuevoSaldo === 0 ? 'pagada' : 'parcial',
+                'asiento' => 'PXP-PAGO-'.$pago->id,
+            ], null, null, ['usuario_id' => $usuarioId]);
+
             return $pago;
         });
     }

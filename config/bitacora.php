@@ -63,6 +63,8 @@ return [
         // Compras: la factura entra a inventario, kárdex, lotes, CxP y asiento (o queda retenida); anularla exige motivo.
         'compra.registrar' => ['etiqueta' => 'Compra de inventario registrada (o retenida para aprobación)', 'ambito' => 'contable', 'motivo' => 'opcional'],
         'compra.anular' => ['etiqueta' => 'Anulación de compra de inventario', 'ambito' => 'contable', 'motivo' => 'si'],
+        // Pago a proveedores: cada abono a una cuenta por pagar (efectivo o banco).
+        'cxp.abono' => ['etiqueta' => 'Abono a cuenta por pagar de proveedor', 'ambito' => 'contable', 'motivo' => 'opcional'],
     ],
 
     /*

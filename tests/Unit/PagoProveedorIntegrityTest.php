@@ -20,6 +20,8 @@ final class PagoProveedorIntegrityTest extends TestCase
     private H09MemoryState $state;
     private H09MemoryPayment $service;
     private $previousResolver;
+    /** Llamadas a BitacoraService::registrarOperacion (regla del 2026-12-22: una fila por abono, dentro de la transacción). */
+    private array $bitacora = [];
 
     protected function setUp(): void
     {
@@ -27,6 +29,13 @@ final class PagoProveedorIntegrityTest extends TestCase
         $app = new Container;
         Container::setInstance($app);
         $app->instance('config', new Repository);
+        $this->bitacora = [];
+        $bitacora = Mockery::mock(\App\Services\BitacoraService::class);
+        $bitacora->shouldReceive('registrarOperacion')->andReturnUsing(function (...$args) {
+            $this->bitacora[] = $args;
+            return new \App\Models\BitacoraAccion;
+        });
+        $app->instance(\App\Services\BitacoraService::class, $bitacora);
         $app->instance('date', new DateFactory);
         Facade::clearResolvedInstances(); Facade::setFacadeApplication($app);
         $this->previousResolver = Model::getConnectionResolver();
@@ -76,6 +85,13 @@ final class PagoProveedorIntegrityTest extends TestCase
         self::assertSame('pagada', $this->state->account['estado']);
         self::assertCount(2, $this->state->payments);
         self::assertSame(0, $this->state->depth);
+        // Una fila de bitácora por abono: acción, documento, importe en NIO, saldos antes/después y quién lo hizo.
+        self::assertCount(2, $this->bitacora);
+        [$accion, $tipo, , $monto, $moneda, $extra, $tasa, $motivo, $datos] = $this->bitacora[0];
+        self::assertSame(['cxp.abono', 'pago_proveedor', '20.01', 'NIO', null, null], [$accion, $tipo, $monto, $moneda, $tasa, $motivo]);
+        self::assertSame(['forma_pago' => 'banco', 'saldo_anterior' => '100.00', 'saldo_nuevo' => '79.99', 'estado' => 'parcial'], array_intersect_key($extra, array_flip(['forma_pago', 'saldo_anterior', 'saldo_nuevo', 'estado'])));
+        self::assertSame(['usuario_id' => 7], $datos);
+        self::assertSame('pagada', $this->bitacora[1][5]['estado']);
     }
 
     public static function badAmounts(): array
