@@ -55,6 +55,8 @@ return [
         // Regla del 2026-12-22: toda operación que mueve dinero o inventario deja una fila (monto, moneda, tasa si
         // aplica y enlace al documento), aunque el documento guarde su usuario. Motivo solo al anular, revertir o ajustar.
         'cambio.operar' => ['etiqueta' => 'Operación de la mesa de cambio', 'ambito' => 'contable', 'motivo' => 'opcional'],
+        // Depósito, transferencia, cargo y abono bancario. En los tres últimos el concepto (obligatorio) queda como motivo.
+        'banco.movimiento' => ['etiqueta' => 'Depósito, transferencia, cargo o abono bancario', 'ambito' => 'contable', 'motivo' => 'opcional'],
     ],
 
     /*

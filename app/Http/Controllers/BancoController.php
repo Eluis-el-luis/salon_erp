@@ -193,7 +193,7 @@ class BancoController extends Controller
             $asientoId = $contabilidad->contabilizarTransferencia($transferencia, $tasaValoracion);
 
             // 3. Movimiento en el libro bancario
-            MovimientoBancario::create([
+            $movimiento = MovimientoBancario::create([
                 'cuenta_bancaria_id' => $cuenta->id,
                 'moneda_id' => $moneda,
                 'tipo' => 'deposito',
@@ -210,6 +210,17 @@ class BancoController extends Controller
             // 4. El saldo del banco vive en la moneda de la cuenta
             $cuenta->saldo_actual = round((float) $cuenta->saldo_actual + $monto, 2);
             $cuenta->save();
+
+            // Rastro (misma transacción). La tasa es la de valoración de los dólares que salen de la caja (solo USD).
+            app(BitacoraService::class)->registrarOperacion('banco.movimiento', 'transferencia', (int) $transferencia->id, $monto, $esUsd ? 'USD' : 'NIO', [
+                'tipo' => 'deposito',
+                'origen' => ['tipo' => FondosService::SESION, 'id' => (int) $caja->id],
+                'destino' => ['tipo' => FondosService::BANCO, 'id' => (int) $cuenta->id],
+                'movimiento_bancario_id' => (int) $movimiento->id,
+                'asiento_contable_id' => (int) $asientoId,
+                'referencia_banco' => $request->referencia_banco,
+                'saldo_resultante_banco' => number_format((float) $cuenta->saldo_actual, 2, '.', ''),
+            ], $tasaValoracion);
 
             DB::commit();
 
@@ -383,6 +394,18 @@ class BancoController extends Controller
                 ]);
             }
 
+            // Rastro (misma transacción): el concepto de la transferencia queda como motivo.
+            app(BitacoraService::class)->registrarOperacion('banco.movimiento', 'transferencia', (int) $transferencia->id, $monto, $esUsd ? 'USD' : 'NIO', [
+                'tipo' => 'transferencia',
+                'comision' => number_format($comision, 2, '.', ''),
+                'origen' => ['tipo' => get_class($origen), 'id' => (int) $origen->id],
+                'destino' => ['tipo' => get_class($destino), 'id' => (int) $destino->id],
+                'asiento_contable_id' => (int) $asientoId,
+                'referencia_banco' => $request->referencia_bancaria,
+                'saldo_resultante_origen' => $bancoOrigen ? number_format((float) $bancoOrigen->saldo_actual, 2, '.', '') : null,
+                'saldo_resultante_destino' => $bancoDestino ? number_format((float) $bancoDestino->saldo_actual, 2, '.', '') : null,
+            ], $tasaValoracion, (string) $request->concepto);
+
             DB::commit();
 
             return back()->with('success', 'Transferencia registrada y contabilizada (asiento DEP-'
@@ -481,6 +504,18 @@ class BancoController extends Controller
                 2
             );
             $cuenta->save();
+
+            // Rastro (misma transacción): el concepto, obligatorio, queda como motivo. Un cargo que dejó la cuenta en
+            // negativo guarda además que el usuario lo confirmó.
+            app(BitacoraService::class)->registrarOperacion('banco.movimiento', 'movimiento_bancario', (int) $movimiento->id, $monto, $cuenta->esEnDolares() ? 'USD' : 'NIO', [
+                'tipo' => $tipo,
+                'cuenta_bancaria_id' => (int) $cuenta->id,
+                'cuenta_contable_id' => (int) $request->cuenta_contable_id,
+                'asiento_contable_id' => (int) $asientoId,
+                'referencia_banco' => $request->referencia_banco,
+                'saldo_resultante' => number_format((float) $cuenta->saldo_actual, 2, '.', ''),
+                'saldo_negativo_confirmado' => $esCargo && $saldoResultante < 0,
+            ], null, (string) $request->concepto);
 
             DB::commit();
 
