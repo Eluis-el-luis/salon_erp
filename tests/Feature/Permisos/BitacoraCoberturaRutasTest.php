@@ -71,6 +71,7 @@ class BitacoraCoberturaRutasTest extends TestCase
         'POST autorizaciones' => ['autorizadores.editar'],
         // nomina
         'POST nomina/corrida/{id}/anular' => ['nomina.anular'],
+        'DELETE adelantos/{id}' => ['adelanto.revertir'],
     ];
 
     /** ruta => [tipo, justificacion]. */
@@ -102,7 +103,6 @@ class BitacoraCoberturaRutasTest extends TestCase
         'DELETE api/items/{item}' => ['sin_efecto', 'ArticuloController es un esqueleto vacio (ningun metodo hace nada); el catalogo real es /inventario.'],
         // ---- caja
         'POST adelantos' => ['documento', 'El movimiento CxC y su asiento (ContabilidadService::contabilizarAdelantoCXC) guardan usuario_id; no se borran.'],
-        'DELETE adelantos/{id}' => ['pendiente', 'Revierte un movimiento CxC sin pedir motivo ni dejar rastro del actor en la bitacora.'],
         'POST mesa-cambio/operar' => ['documento', 'La operacion de divisas y su asiento guardan usuario_id; saldos por moneda y ubicacion bajo lockForUpdate; no se borra.'],
         'POST mesa-cambio/tasa-oficial' => ['pendiente', 'Cambia la tasa oficial sin dejar rastro del actor en la bitacora.'],
         'POST ventas/{id}/cobrar' => ['documento', 'El cobro entra al libro de pagos de la venta y genera su asiento con usuario_id; se corrige con venta.anular (instrumentado).'],
@@ -251,6 +251,6 @@ class BitacoraCoberturaRutasTest extends TestCase
 
         // Si esta cifra baja es porque se instrumento un hueco (bien: ajustar y quitarlo de EXCEPCIONES).
         // Si sube, alguien agrego un hueco nuevo: debe quedar documentado en docs/PLAN-ACTIVO.md.
-        $this->assertCount(15, $pendientes, "Huecos pendientes:\n  ".implode("\n  ", $pendientes));
+        $this->assertCount(14, $pendientes, "Huecos pendientes:\n  ".implode("\n  ", $pendientes));
     }
 }

@@ -18,7 +18,23 @@ class Adelanto extends Model
         'amount',
         'type',      
         'description',
+        'reversa_de_id',
     ];
+
+    /** Prefijo de la descripción de las reversiones (también las anteriores a la columna reversa_de_id). */
+    public const PREFIJO_REVERSION = 'REVERSIÓN AUTOMÁTICA MOV. #';
+
+    /** Movimiento que este revierte (si es una reversión). */
+    public function revierteA()
+    {
+        return $this->belongsTo(self::class, 'reversa_de_id');
+    }
+
+    /** ¿Es una reversión? (columna nueva o descripción de las reversiones antiguas). */
+    public function esReversion(): bool
+    {
+        return $this->reversa_de_id !== null || str_starts_with((string) $this->description, self::PREFIJO_REVERSION);
+    }
 
     // Relación con el Empleado
     public function usuario()

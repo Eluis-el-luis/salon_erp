@@ -44,6 +44,7 @@ return [
         'autorizadores.editar' => ['etiqueta' => 'Cambio de autorizadores', 'ambito' => 'operativo', 'motivo' => 'opcional'],
         // Cierre de huecos de la bitácora (2026-12-22). Anular o revertir exige motivo.
         'nomina.anular' => ['etiqueta' => 'Anulación de corrida de nómina', 'ambito' => 'contable', 'motivo' => 'si'],
+        'adelanto.revertir' => ['etiqueta' => 'Reversión de movimiento de adelanto o crédito', 'ambito' => 'contable', 'motivo' => 'si'],
     ],
 
     /*

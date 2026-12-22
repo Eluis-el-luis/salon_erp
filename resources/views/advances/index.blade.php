@@ -58,9 +58,15 @@
                             @endif
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <button @click="deleteMov({{ $mov->id }})" class="text-red-400 hover:text-red-700 transition">
-                                <svg class="w-5 h-5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                            </button>
+                            @if($mov->esReversion())
+                                <span class="text-xs font-bold text-gray-400">Reversión</span>
+                            @elseif(in_array($mov->id, $revertidos, true))
+                                <span class="text-xs font-bold text-gray-400">Revertido</span>
+                            @else
+                                <button @click="deleteMov({{ $mov->id }})" class="text-red-400 hover:text-red-700 transition" title="Revertir movimiento">
+                                    <svg class="w-5 h-5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                </button>
+                            @endif
                         </td>
                     </tr>
                 @empty
@@ -217,18 +223,23 @@
                 }
             },
 
-            deleteMov(id) {
-                window.dispatchEvent(new CustomEvent('open-confirm', { 
-                    detail: { 
+            async deleteMov(id) {
+                // Revertir exige el motivo (queda en la bitácora).
+                const motivo = await Dialogo.motivo('Se creará una reversión automática para cuadrar la contabilidad. Indique el motivo.', { titulo: 'Revertir movimiento' });
+                if (motivo === null) return;
+                window.dispatchEvent(new CustomEvent('open-confirm', {
+                    detail: {
                         message: '¿Estás seguro de anular este movimiento? Se creará una reversión automática para cuadrar la contabilidad.',
                         action: async () => {
                             try {
                                 let response = await fetch(`/adelantos/${id}`, {
                                     method: 'DELETE',
-                                    headers: { 
-                                        'Accept': 'application/json', 
-                                        'X-CSRF-TOKEN': '{{ csrf_token() }}' 
-                                    }
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'Accept': 'application/json',
+                                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                    },
+                                    body: JSON.stringify({ motivo: motivo })
                                 });
                                 
                                 let data = await response.json();
