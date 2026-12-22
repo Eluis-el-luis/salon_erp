@@ -60,6 +60,19 @@ class AdelantoController extends Controller
             // Asumimos que los adelantos y cobros en el salón se manejan desde la Caja en efectivo
             $contabilidad->contabilizarAdelantoCXC($adelanto, 'efectivo');
 
+            // 3. Bitácora (regla del 2026-12-22): una fila por movimiento, en la misma transacción; si falla, no queda
+            // ni el movimiento ni su asiento. 'debe' es salida de fondos (adelanto o crédito); 'haber', ingreso por abono.
+            // El asiento (CXC-<time()>) se enlaza por su origen, no por su número.
+            app(BitacoraService::class)->registrarOperacion('adelanto.crear', 'adelanto', (int) $adelanto->id, $adelanto->amount, 'NIO', [
+                'tipo' => $adelanto->type,
+                'usuario_id' => $adelanto->user_id ? (int) $adelanto->user_id : null,
+                'cliente_id' => $adelanto->client_id ? (int) $adelanto->client_id : null,
+                'fecha' => (string) $adelanto->date,
+                'descripcion' => $adelanto->description,
+                'metodo_pago' => 'efectivo',
+                'asiento_contable_id' => \App\Models\AsientoContable::where('modulo_origen', 'adelantos')->where('referencia_id', $adelanto->id)->value('id'),
+            ]);
+
             DB::commit();
 
             return response()->json(['message' => 'Movimiento registrado y contabilizado exitosamente']);

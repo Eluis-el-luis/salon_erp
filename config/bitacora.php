@@ -68,6 +68,8 @@ return [
         // Salidas de fondos sin documento propio de compra: retiro del propietario (contra patrimonio 3.3) y gasto contable.
         'retiro.registrar' => ['etiqueta' => 'Retiro del propietario', 'ambito' => 'contable', 'motivo' => 'opcional'],
         'gasto.registrar' => ['etiqueta' => 'Gasto contable (efectivo o banco)', 'ambito' => 'contable', 'motivo' => 'opcional'],
+        // Adelantos y créditos (CxC de empleados y clientes): cada movimiento. Revertirlo es adelanto.revertir (motivo obligatorio).
+        'adelanto.crear' => ['etiqueta' => 'Adelanto, crédito o abono de CxC (empleado o cliente)', 'ambito' => 'contable', 'motivo' => 'opcional'],
     ],
 
     /*
