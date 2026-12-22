@@ -61,6 +61,43 @@ class BitacoraService
         $request = request();
         $ruta = $request->route();
 
+        return $this->crearFila($accion, $definicion, $resultado, $modo, $motivo, $datos, $request, $ruta);
+    }
+
+    /**
+     * Fila de una operación que mueve dinero o inventario (regla del 2026-12-22): una por operación, dentro de la
+     * transacción de quien la ejecuta, con monto, moneda, tasa si aplica y enlace al documento que la originó.
+     * Motivo solo se exige al anular, revertir o ajustar (lo dicta el catálogo).
+     *
+     * @param  array<string, mixed>  $extra  datos propios de la operación (origen, destino, estado, etc.); se guardan
+     *                                       junto al monto en `despues`.
+     */
+    public function registrarOperacion(
+        string $accion,
+        string $documentoTipo,
+        int $documentoId,
+        string|float|int $monto,
+        string $moneda,
+        array $extra = [],
+        string|float|int|null $tasa = null,
+        ?string $motivo = null,
+        array $datos = [],
+    ): BitacoraAccion {
+        $despues = ['monto' => number_format((float) $monto, 2, '.', ''), 'moneda' => strtoupper($moneda)];
+        if ($tasa !== null) {
+            $despues['tasa'] = number_format((float) $tasa, 6, '.', '');
+        }
+
+        return $this->registrar($accion, $datos + [
+            'documento_tipo' => $documentoTipo,
+            'documento_id' => $documentoId,
+            'motivo' => $motivo,
+            'despues' => $despues + $extra,
+        ]);
+    }
+
+    private function crearFila(string $accion, array $definicion, string $resultado, string $modo, ?string $motivo, array $datos, $request, $ruta): BitacoraAccion
+    {
         return BitacoraAccion::create([
             'accion' => $accion,
             'ambito' => $definicion['ambito'],

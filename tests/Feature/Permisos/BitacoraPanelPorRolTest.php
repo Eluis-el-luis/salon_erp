@@ -68,8 +68,9 @@ class BitacoraPanelPorRolTest extends TestCase
             $this->assertContains($esperada, $acciones);
         }
         $this->assertTrue($r->json('puede_filtrar_ambito'));
-        // Álvaro recibe el catálogo completo como opciones de filtro (28 acciones: se agregaron nomina.anular, adelanto.revertir, catalogo.cuenta, banco.conciliacion, tasa.oficial y proveedor.cambio).
-        $this->assertCount(28, $r->json('acciones'));
+        // Álvaro recibe el catálogo completo como opciones de filtro (29 acciones: a las 28 anteriores se suma cambio.operar,
+        // primera de las acciones de dinero e inventario del 2026-12-22; el número sube con cada una).
+        $this->assertCount(29, $r->json('acciones'));
         $this->assertCount(count(config('bitacora.acciones')), $r->json('acciones'));
     }
 

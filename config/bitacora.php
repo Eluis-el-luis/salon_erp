@@ -52,6 +52,9 @@ return [
         'tasa.oficial' => ['etiqueta' => 'Tasa de cambio oficial del día', 'ambito' => 'contable', 'motivo' => 'opcional'],
         // Alta e importación: motivo opcional. Editar y eliminar una cuenta lo exigen (el controlador responde 422 sin motivo).
         'catalogo.cuenta' => ['etiqueta' => 'Cambio en el catálogo de cuentas', 'ambito' => 'contable', 'motivo' => 'condicional'],
+        // Regla del 2026-12-22: toda operación que mueve dinero o inventario deja una fila (monto, moneda, tasa si
+        // aplica y enlace al documento), aunque el documento guarde su usuario. Motivo solo al anular, revertir o ajustar.
+        'cambio.operar' => ['etiqueta' => 'Operación de la mesa de cambio', 'ambito' => 'contable', 'motivo' => 'opcional'],
     ],
 
     /*

@@ -215,6 +215,19 @@ class MesaCambioController extends Controller
             // 4. Libro bancario cuando una de las bóvedas es una cuenta bancaria
             $this->registrarPatasBancarias($tipo, $entrega, $recepcion, $montoUsd, $montoNio, $operacion, $asientoId);
 
+            // Rastro de la operación (misma transacción): monto en USD, tasa aplicada y enlace a la operación y su asiento.
+            app(BitacoraService::class)->registrarOperacion('cambio.operar', 'operacion_cambio', (int) $operacion->id, $montoUsd, 'USD', [
+                'tipo' => $tipo,
+                'monto_nio' => number_format($montoNio, 2, '.', ''),
+                'tasa_oficial' => $tasaOficial === null ? null : number_format((float) $tasaOficial, 6, '.', ''),
+                'diferencial_costo' => number_format((float) $diferencialCosto, 2, '.', ''),
+                'diferencial_oficial' => $diferencialOficial === null ? null : number_format((float) $diferencialOficial, 2, '.', ''),
+                'origen' => ['tipo' => get_class($entrega), 'id' => (int) $entrega->id],
+                'destino' => ['tipo' => get_class($recepcion), 'id' => (int) $recepcion->id],
+                'asiento_contable_id' => (int) $asientoId,
+                'referencia' => $request->filled('referencia') ? (string) $request->referencia : null,
+            ], $tasa);
+
             DB::commit();
 
             $mensaje = $tipo === 'compra'
