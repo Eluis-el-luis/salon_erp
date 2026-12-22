@@ -44,8 +44,14 @@ class LibroPagosService
             foreach ($pagosRaw as $p) if ($p['metodo'] !== 'efectivo' || $p['moneda'] !== 'nio') throw new \App\Exceptions\ContabilidadException('El cobro prospectivo debe ser íntegramente efectivo NIO.');
         } else {
             $active = $cajaDivisas ?? SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->first();
-            if ($active) CashRefundFunds::rejectLegacy($active);
+            if ($active) {
+                CashRefundFunds::rejectLegacy($active);
+                // Arqueo ligado: la sesión que recibe el efectivo se bloquea (el cierre toma el mismo candado), así un
+                // cobro concurrente con el cierre espera y queda dentro del arqueo, o llega tarde y se rechaza.
+                $active = SesionCaja::whereKey($active->id)->lockForUpdate()->first();
+            }
         }
+        $sesionCobro = $refundSession ? null : ($active ?? null);
         $totalRecibidoNio = 0;
         $pagosAInsertar = [];
 
@@ -97,8 +103,19 @@ class LibroPagosService
             ];
         }
 
+        // Todo efectivo (cobro o vuelto, NIO o USD) entra o sale de una caja abierta: sin ella no hay a qué sesión ligarlo.
+        $hayEfectivo = collect($pagosAInsertar)->contains(fn ($pp) => $pp['metodo'] === 'efectivo');
+        if (! $refundSession && $hayEfectivo && (! $sesionCobro || $sesionCobro->estado !== 'abierta')) {
+            throw new \App\Exceptions\ContabilidadException(
+                'El cobro en efectivo exige una caja abierta. Abre tu turno de caja antes de registrar el cobro.'
+            );
+        }
+
         foreach ($pagosAInsertar as $pp) {
-            Pago::create(['venta_id' => $venta->id] + ($refundSession ? ['cash_session_id' => $refundSession->id] : []) + $pp);
+            Pago::create(['venta_id' => $venta->id]
+                + ($refundSession ? ['cash_session_id' => $refundSession->id] : [])
+                + ($sesionCobro ? ['sesion_caja_id' => $sesionCobro->id] : [])
+                + $pp);
         }
         if ($refundSession) {
             $rows = Pago::where('venta_id', $venta->id)->orderBy('id')->lockForUpdate()->get();
@@ -107,8 +124,8 @@ class LibroPagosService
 
         // Multimoneda: los pagos en USD en efectivo aumentan el inventario físico
         // de dólares y el vuelto entregado en USD lo reduce (primero entra, luego sale).
-        $cajaActiva = $cajaDivisas
-            ?? SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->first();
+        $cajaActiva = $refundSession ? ($cajaDivisas
+            ?? SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->first()) : $sesionCobro;
         $divisaService = new DivisaService;
 
         foreach ($pagosAInsertar as $pp) {
