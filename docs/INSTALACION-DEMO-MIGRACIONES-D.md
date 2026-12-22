@@ -65,3 +65,7 @@ El volcado no se reaplica a una base con datos. Para cada equipo:
 
 - Álvaro configura la delegación en `/autorizaciones` (hoy nadie más autoriza). `PLAN-ACTIVO.md`, fase de entrega, punto 5.
 - Álvaro necesita **PIN** (lo fija `salon:propietario --pin`): sin él no puede autorizar abrir caja, anular, eliminar producto ni aprobar ventas y compras retenidas.
+
+## 7. Migraciones del arqueo por sesión (2026-12-22)
+
+Además de las de la fase D y de `2026_12_22_000001`, el volcado del instalador debe incluir `2026_12_22_000002` (columna generada `abierta_user_id` con índice único: una caja abierta por usuario), `000003` (índice único `saldos_moneda_ubicacion_unica`) y `000004` (tabla `movimientos_caja`; columnas `sesion_caja_id` en `pagos` y `sales`; columnas de conteo, herencia, retenido y reconteo en `cash_sessions`; `tasa_oficial` y `monto_nio` en `retiros_propietario`). Cambian las constantes de tablas, índices y claves foráneas que el instalador verifica (no recalculadas: el instalador es de solo lectura hasta decidir cómo construirlo). En un equipo ya instalado: cerrar todas las cajas abiertas, comprobar con `docs/consultas-caja.sql` y aplicar las tres con `--path`, en orden. **Antes de operar, cargar los saldos iniciales de bancos y cajas, o los pagos se rechazarán** (`PLAN-ACTIVO.md`, fase de entrega, punto 7).
