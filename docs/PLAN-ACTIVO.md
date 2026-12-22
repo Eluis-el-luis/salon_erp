@@ -21,7 +21,8 @@ Documentos relacionados:
 - **Bloque del 2026-12-22 (nueve encargos, todos con commit y prueba; detalle en "Bloque del 2026-12-22"):** panel de la bitácora más legible al fallar, logout con caja abierta visible en cualquier pantalla, diálogo único del sistema (adiós a `alert`/`confirm`/`prompt`), seis acciones nuevas en la bitácora (`nomina.anular`, `adelanto.revertir`, `catalogo.cuenta`, `banco.conciliacion`, `tasa.oficial`, `proveedor.cambio`), baja de servicio con PIN de autorizador, cambio de contraseña del portal que ya no da 500, y revisión de tolerancias de cuadre. Catálogo: **28 acciones**; huecos pendientes: **4** (de 16).
 - **Regla del propietario, 2026-12-22 (segundo bloque del día; detalle en "Regla del 2026-12-22: todo lo que mueve dinero o inventario deja fila"):** cada operación de dinero o inventario deja su fila de bitácora en la misma transacción, aunque el documento guarde su usuario. Se instrumentaron 12 acciones nuevas (mesa de cambio, movimientos bancarios, ventas, cobros, compras y su anulación, abonos a proveedores, retiros, gastos, adelantos, nómina procesada y propinas): **catálogo de 40 acciones, 54 rutas instrumentadas y 3 huecos (ninguno mueve dinero)**. La prueba de cobertura se endureció y falla si una ruta de dinero o inventario figura como excepción o hueco. Además: un cargo bancario que deja saldo negativo exige confirmación, y la plantilla general muestra los errores de validación en todas las pantallas.
 - **Arqueo y salidas de fondos, commits 1 a 9 de 15 (2026-12-22, plan aprobado por el propietario; detalle en "Arqueo y salidas de fondos (CAJ)"):** numeración sin `time()`, una sola caja abierta por usuario garantizada en la base, `saldos_moneda` única por ubicación, todo el efectivo ligado a su sesión, un único cálculo del efectivo del turno (cierre y salidas), arqueo ciego y obligatorio por moneda con apertura contada y reconteo con PIN de otra persona, ventas retenidas en línea aparte y salidas de caja con candado y comisión desde el origen. Catálogo de la bitácora: **41 acciones** (`caja.reconteo`). **Detenido por orden del propietario tras el commit 9.** Antes de los commits 11 a 15 hay que corregir las entradas bancarias (hallazgo en esa sección).
-- **Siguiente paso (arqueo):** aplicar en `salon_erp` las migraciones `2026_12_22_000002` a `000004` con `--path` (comandos en "Arqueo y salidas de fondos (CAJ)"), probar en el navegador la lista de esa sección y decidir los commits 10 a 15.
+- **Encargo «fases 1 a 4» del 2026-12-22 (tarde; informe completo en "Informe final: fases 1 a 4"):** causa del -550 encontrada con evidencia (doble envío del POS: dos ventas idénticas en la sesión #10); fase 1 hecha (idempotencia del POS, desglose del cierre guardado, esperado de cajas abiertas en el panel de Álvaro); **fases 2 y 3 no empezadas** (límite de turnos); fase 4 hecha (`PLAN-BLOQUE-B.md`, `PLAN-BLOQUE-C.md`, `PLAN-SALDOS-INICIALES.md`). Decisiones por defecto: `DECISIONES-PENDIENTES.md`.
+- **Siguiente paso (arqueo):** las migraciones `000002` a `000004` **ya están aplicadas en `salon_erp`** (lotes 5 a 7, verificado con SELECT el 2026-12-22); faltan `000005` y `000006` (comandos en el informe final). Después: fase 2 (bancos) y fase 3 (commits 11 a 17).
 - **Siguiente paso (anterior):** probar en el navegador el bloque del 2026-12-22 (lista en "Bloque del 2026-12-22"), decidir cómo construir el instalador desde el principal (y con él las migraciones de D y esta nueva en la demo), y pasar la bandera para las clases `RefreshDatabase` que tocan ventas, caja y panel. Después, decidir qué huecos de la bitácora se cierran (3, ninguno mueve dinero: recomendaciones en `BITACORA-ACCIONES.md`). **Hecho (2026-12-22):** las 4 pruebas de punta a punta de `nomina.anular` por su ruta están en `NominaCorridaTest` y pasan (ver "No se pudo verificar (bloque del 2026-12-22)"). **No se empezó el arqueo** (hallazgos CAJ: el teórico no considera depósitos, caja chica, mesa de cambio ni ventas retenidas). **No empezar B ni C sin su orden.** Antes de B, correr la caracterización (21 pruebas, ver abajo) para confirmar que sigue en verde.
 - **Anotado para el bloque B (orden del 2026-12-22):** **al terminar el bloque B, portar la vista del balance general de la demo** (`E:\laragon\www\salon-demo-202612`, solo lectura) **al principal**, con su prueba. Comparar primero con `PeriodoContableController::balanceGeneral` y `resources/views/accounting/` del principal, y con `docs/pendientes-demo-a-principal.md`. No se hace antes de B: B cambia la clasificación por `tipo` en vez de prefijo, que es justo lo que el balance consume.
 - **Esperando al propietario o al contador:** pasos 5+8 y 9 del Plan A (preguntas 1-7 del contador), las consultas Q0-Q12, las decisiones de la sección "Decisiones pendientes" y las de la fase de entrega.
@@ -295,6 +296,56 @@ php artisan migrate:status
 
 **No verificado:** nada en el navegador; ninguna prueba de concurrencia real (dos peticiones simultáneas): los candados y los índices únicos se comprobaron con consultas `FOR UPDATE` y con inserciones directas; las guardas de duplicados de las migraciones `000002` y `000003` no se ejercitaron con datos repetidos; `BancosMesaCambioTest` y `AccesoFinanzasContadorTest` (`RefreshDatabase`) no se corrieron (por lectura: sus cajas se crean con el modelo y su única comisión es banco a banco); el estilo de `LibroPagosService.php` y `FondosService.php` ya fallaba Pint antes de esta tanda y no se reformateó.
 
+## Informe final: fases 1 a 4 (2026-12-22, tarde)
+
+Encargo sin el propietario disponible: decisiones por defecto en `docs/DECISIONES-PENDIENTES.md`. En `salon_erp` solo hubo SELECT. Migraciones solo en `salon_erp_test`, con `--path` (cada una aplicada, revertida y reaplicada). Bandera de `RefreshDatabase` en `0`: no se corrió ninguna de esas clases.
+
+### Causa del -550 (fase 1a, con evidencia de `salon_erp`)
+
+Sesión #10 (usuario 1, Álvaro): apertura C$ 1,000 (contada; heredaba 26,159 del cierre #9: diferencia de apertura -25,159, `ARQ-AP-00010`, motivo registrado). En el turno hay **dos ventas idénticas**: #6 (07:53:13) y #7 (07:53:14), cada una de C$ 500 en efectivo, con un detalle del artículo 3, un pago (`pagos` 15 y 16, ligados a la sesión 10), un `ING-` y un `CMV-` cada una, y dos filas `venta.crear` en la bitácora (33-38). La compra de USD 10 a 37 (`operaciones_cambio` 2, `CAM-00002`) restó C$ 370. Esperado = 1,000 + 500 + 500 − 370 = **1,630** (`monto_teorico` y desglose de la fila `caja.cerrar`); contado 1,080; diferencia **-550** (`ARQ-00010`). **Causa: dos ventas por doble envío del POS** (no una venta sumada dos veces ni un vuelto sin restar: no hay vueltos en el turno). El cálculo del esperado era correcto; `POST /sales` no era idempotente. Con una sola venta el resultado es el que esperaba el propietario: -50. Las ventas #6 y #7 **no se anularon** (decisión del propietario, con PIN y motivo). Detalle aparte: las ventas pagadas no guardan `sales.sesion_caja_id` (solo las retenidas); el arqueo usa `pagos.sesion_caja_id`, así que no afecta al cálculo.
+
+### Lo hecho (commits)
+
+| Commit | Qué |
+|---|---|
+| `ade1ad7` | **Doble envío del POS → una sola venta.** `sales.clave_envio` con índice único (`2026_12_22_000005`); el POS manda una clave por cobro y bloquea el botón mientras procesa; repetir la clave devuelve la misma venta (200, `repetida`) sin efectos nuevos; clave de otro cajero = 409; dos envíos simultáneos chocan con el índice y el segundo recibe la venta del primero. `ArqueoEscenarioPropietarioTest` (8): escenario del propietario (-50), pago exacto, vuelto NIO, USD con vuelto NIO, retenida y aprobada (doble envío y doble aprobación), claves distintas, clave ajena, índice único. **Rojo antes** (4 de 8: los del doble envío y el índice) |
+| `46b77bd` | **Desglose del cierre** NIO y USD (apertura, ventas, cobros de crédito, vueltos, transferencias, mesa de cambio, entradas y salidas por tipo, retenido, esperado, contado y diferencia), calculado al cerrar y guardado en `cash_sessions.desglose_cierre` (`2026_12_22_000006`). Se muestra tras el cierre a quien cerró y en el historial («Ver desglose del cierre»); nunca antes del conteo. `ArqueoDesgloseCierreTest` (3), **rojo antes** |
+| `bf8f0cd` | **Panel:** `alvaro` ve el efectivo esperado C$ y US$ y lo retenido de cada caja abierta (mismo cálculo del cierre); el contador no. `PanelCajasAbiertasTest` (3), **rojo antes** |
+| (docs) | `PLAN-BLOQUE-B.md`, `PLAN-BLOQUE-C.md`, `PLAN-SALDOS-INICIALES.md`, `DECISIONES-PENDIENTES.md` y este informe |
+
+`npm run build` ejecutado (clases nuevas de Tailwind en Blade; `public/build` no se versiona).
+
+### Verificación final (PHP 8.3 de Laragon, `salon_erp_test`, sin bandera)
+
+`tests/Feature/Caja` **62/62**, `tests/Feature/Permisos` **437/437**, `tests/Feature/Caracterizacion` **21/21**. Sin fallos, ni siquiera los del baseline (esas carpetas no tenían rojos del baseline).
+
+### No se hizo / no verificado
+
+- **Fase 2 (bancos) no empezada:** ventas y cobros con tarjeta o transferencia y sus anulaciones siguen sin mover `saldo_actual` ni crear `MovimientoBancario`, y se asientan en cuentas fijas (`banco_bac` 1.1.2.2, `banco_lafise` 1.1.2.1) aunque el pago sea en USD; la transferencia en USD desde una cuenta bancaria sigue fallando (falta la tasa de valoración). Plan para retomarla: (1) tabla configurable `metodo_pago_cuentas` (método + moneda → `cuenta_bancaria_id`) sembrada y editable por `alvaro`, sin valor por defecto: si falta, 422 con mensaje; (2) `LibroPagosService`/`ContabilidadService::cuentaCobroPorLinea` toman la `cuenta_contable_id` de esa cuenta bancaria; (3) la venta, el cobro y su `REV-*` crean `MovimientoBancario` y mueven `saldo_actual` dentro de la transacción, con fila de bitácora; (4) la tarjeta entra por el total y la comisión se registra después como cargo bancario `CBA-*`; (5) transferencia USD desde banco: tasa oficial del día como valoración. **Atención:** cambia las cuentas que fija la caracterización C2a/b (BAC y Lafise): actualizar solo la columna de código con la tabla de mapeo, nunca los montos.
+- **Fase 3 (commits 10 a 17) no empezada**, ni la prueba del aborto de `000002`/`000003` con duplicados.
+- Nada se probó en el navegador (lista abajo). El doble clic se cubrió en el servidor (clave repetida) y en el botón (`procesando`), pero el comportamiento del botón no se ejecutó en un navegador.
+- No hay prueba de concurrencia real de dos `POST /sales` simultáneos: el índice único se probó con inserciones directas y la rama `UniqueConstraintViolationException` por lectura.
+- Clases `RefreshDatabase` que tocan lo cambiado y **debe correr el propietario con la bandera**: `VentaCicloVidaTest`, `VentaPagosMixtosTest`, `DashboardGerencialTest`, `AccesoFinanzasContadorTest`, `ContabilidadVistasTest`, `BancosMesaCambioTest`, `AdminClientesServiciosTest` (comparar por nombre con el baseline).
+
+### Comandos para `salon_erp` (no ejecutados; los corre el propietario con respaldo previo)
+
+```powershell
+php artisan migrate --path=database/migrations/2026_12_22_000005_clave_envio_en_ventas.php
+php artisan migrate --path=database/migrations/2026_12_22_000006_desglose_de_cierre_de_caja.php
+php artisan migrate:status
+```
+
+Ambas son aditivas e idempotentes (las ventas y los cierres existentes quedan con NULL). En la demo entran al volcado del instalador (cambian las constantes de columnas e índices).
+
+### Pruebas en el navegador
+
+1. POS: cobrar con doble clic rápido en «Confirmar Venta» → una sola venta y un solo ticket; con la red cortada a mitad, reintentar → no duplica.
+2. POS: un cobro rechazado (por ejemplo, sin fondos para el vuelto) y luego corregido → se crea normalmente.
+3. Arqueo: antes de cerrar no aparece ningún esperado; al cerrar aparece «Desglose del cierre del turno #N» con córdobas y dólares; recargar la página lo quita y el historial lo conserva en «Ver desglose del cierre».
+4. Arqueo con diferencia y sin motivo: pide el motivo y no muestra el desglose.
+5. Panel como Álvaro: tabla «Efectivo esperado en cajas abiertas» con cada caja; como contador no aparece.
+6. Responsive de la tabla del panel y del desglose en pantalla angosta.
+
 ## Estado de commits
 
 | Commit | Contenido |
@@ -358,5 +409,6 @@ php artisan migrate:status
 | (commit de docs) | Documentación del bloque: `PLAN-ACTIVO.md`, `BITACORA-ACCIONES.md` y `AGENTS.md` |
 | `95b22d2` … `7d395f6` | Regla del 2026-12-22 (todo lo que mueve dinero o inventario deja fila): 12 acciones nuevas y cobertura endurecida; tabla en "Regla del 2026-12-22" |
 | `a0021b9` … `88b4442` | Arqueo y salidas de fondos, commits 1 a 9 de 15; tabla en "Arqueo y salidas de fondos (CAJ)" |
+| `ade1ad7`, `46b77bd`, `bf8f0cd` | Fase 1 del encargo del 2026-12-22 (tarde): doble envío del POS, desglose del cierre, esperado de cajas abiertas en el panel; tabla en "Informe final: fases 1 a 4" |
 
 **Verificación de A10 (2026-12-20, sin bandera):** `tests/Feature/Permisos` completa 184/184; `CatalogoActualTest`, `LogsSinSecretosTest`, `LogSeguroTest`, `AsistenciaPropiaTest`, `PanelApiRolesTest`, `EmpleadoEscaladaRolTest` y `RetencionVentasPorRolTest` 70/70; `ApiAgendaAccessReviewTest`, `AgendaStateControlsTest` y `AppointmentEditingTest` en verde. Las pruebas nuevas de caja chica y de facturar citas se comprobaron en rojo contra el código anterior. **No se corrió** `AccesoFinanzasContadorTest::test_recepcion_mantiene_sus_rutas_de_caja` (clase `RefreshDatabase`: requiere la bandera, pendiente de autorización del propietario); su aserción (200 en `/caja-chica`) no se relajó y la ruta ya la permite, lo cubre `CajaChicaPorRolTest`.
