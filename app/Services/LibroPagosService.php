@@ -31,8 +31,23 @@ class LibroPagosService
      * @param  SesionCaja|null  $cajaDivisas  Turno destino de los movimientos de divisas
      * @return array Líneas insertadas en el libro de pagos
      */
-    public function registrar(Venta $venta, float $total, array $pagosRaw, float $tasaReferencia, ?string $changeCurrency = null, ?SesionCaja $cajaDivisas = null): array
+    public function registrar(Venta $venta, float $total, array $pagosRaw, float $tasaReferencia, ?string $changeCurrency = null, ?SesionCaja $cajaDivisas = null, bool $efectivoYaArqueado = false): array
     {
+        // CAJ-03: una venta retenida aprobada DESPUÉS de cerrar su caja. Su efectivo ya se contó en ese arqueo (línea de
+        // retenidas) y sus dólares pasaron a la caja en el cierre: los pagos se ligan a esa sesión cerrada y no se mueve
+        // nada físico otra vez.
+        if ($efectivoYaArqueado) {
+            if (! $cajaDivisas || $cajaDivisas->estado === 'abierta' || $venta->getRawOriginal('cash_refund_version') !== null) {
+                throw new \LogicException('Solo una venta retenida de una caja ya cerrada se registra sin mover efectivo.');
+            }
+            $lineas = $this->lineas($total, $pagosRaw, $tasaReferencia, $changeCurrency);
+            foreach ($lineas as $pp) {
+                Pago::create(['venta_id' => $venta->id, 'sesion_caja_id' => $cajaDivisas->id] + $pp);
+            }
+
+            return $lineas;
+        }
+
         \App\Services\CashDemoBoundary::entry(\App\Support\CashDemoOperation::Sale);
         if (app(CashDemoBoundary::class)->active() && (int) $venta->getRawOriginal('cash_refund_version') !== 1) CashDemoBoundary::rejectLegacy();
         $refundSession = null;
@@ -52,56 +67,7 @@ class LibroPagosService
             }
         }
         $sesionCobro = $refundSession ? null : ($active ?? null);
-        $totalRecibidoNio = 0;
-        $pagosAInsertar = [];
-
-        foreach ($pagosRaw as $p) {
-            $moneda = $p['moneda'];
-            $tasa = (float) $p['tasa'];
-            $monto = (float) $p['monto'];
-
-            // Legacy: un único pago sin monto -> se cubre el total
-            if ($monto <= 0) {
-                $monto = $total;
-            }
-
-            $valorNio = $moneda === 'usd' ? round($monto * $tasa, 2) : round($monto, 2);
-            $totalRecibidoNio += $valorNio;
-
-            $pagosAInsertar[] = [
-                'metodo' => $p['metodo'],
-                'moneda' => $moneda,
-                'monto' => $monto,
-                'tasa' => $tasa,
-                'valor_nio' => $valorNio,
-                'tipo' => 'pago',
-            ];
-        }
-
-        // Candado de cobertura: el cobro debe cubrir el total (el vuelto parte del exceso)
-        $faltante = round($total - $totalRecibidoNio, 2);
-        if ($faltante > 0) {
-            throw new \App\Exceptions\ContabilidadException(
-                'Los pagos registrados no cubren el total de la factura. Faltan C$ '.number_format($faltante, 2).'.'
-            );
-        }
-
-        // Vuelto multimoneda: si el cliente pagó de más, se devuelve en efectivo
-        // en la moneda solicitada (valor_nio exacto para que el asiento cuadre)
-        $vueltoNio = round(max(0, $totalRecibidoNio - $total), 2);
-        if ($vueltoNio > 0) {
-            $monedaVuelto = $changeCurrency === 'usd' ? 'usd' : 'nio';
-            $tasaVuelto = $tasaReferencia > 1 ? $tasaReferencia : 1;
-
-            $pagosAInsertar[] = [
-                'metodo' => 'efectivo',
-                'moneda' => $monedaVuelto,
-                'monto' => $monedaVuelto === 'usd' ? round($vueltoNio / $tasaVuelto, 2) : $vueltoNio,
-                'tasa' => $tasaVuelto,
-                'valor_nio' => $vueltoNio,
-                'tipo' => 'vuelto',
-            ];
-        }
+        $pagosAInsertar = $this->lineas($total, $pagosRaw, $tasaReferencia, $changeCurrency);
 
         // Todo efectivo (cobro o vuelto, NIO o USD) entra o sale de una caja abierta: sin ella no hay a qué sesión ligarlo.
         $hayEfectivo = collect($pagosAInsertar)->contains(fn ($pp) => $pp['metodo'] === 'efectivo');
@@ -161,5 +127,92 @@ class LibroPagosService
         }
 
         return $pagosAInsertar;
+    }
+
+    /**
+     * Líneas del libro de pagos de un cobro (pagos y vuelto), sin efectos. Lo usan el registro y el arqueo, que con
+     * ellas calcula el efectivo de las ventas retenidas (CAJ-03) igual que se registrará al aprobarlas.
+     *
+     * @return array<int, array{metodo: string, moneda: string, monto: float, tasa: float, valor_nio: float, tipo: string}>
+     */
+    public function lineas(float $total, array $pagosRaw, float $tasaReferencia, ?string $changeCurrency = null): array
+    {
+        $totalRecibidoNio = 0;
+        $lineas = [];
+
+        foreach ($pagosRaw as $p) {
+            $moneda = $p['moneda'];
+            $tasa = (float) $p['tasa'];
+            $monto = (float) $p['monto'];
+
+            // Legacy: un único pago sin monto -> se cubre el total
+            if ($monto <= 0) {
+                $monto = $total;
+            }
+
+            $valorNio = $moneda === 'usd' ? round($monto * $tasa, 2) : round($monto, 2);
+            $totalRecibidoNio += $valorNio;
+
+            $lineas[] = [
+                'metodo' => $p['metodo'],
+                'moneda' => $moneda,
+                'monto' => $monto,
+                'tasa' => $tasa,
+                'valor_nio' => $valorNio,
+                'tipo' => 'pago',
+            ];
+        }
+
+        // Candado de cobertura: el cobro debe cubrir el total (el vuelto parte del exceso)
+        $faltante = round($total - $totalRecibidoNio, 2);
+        if ($faltante > 0) {
+            throw new \App\Exceptions\ContabilidadException(
+                'Los pagos registrados no cubren el total de la factura. Faltan C$ '.number_format($faltante, 2).'.'
+            );
+        }
+
+        // Vuelto multimoneda: si el cliente pagó de más, se devuelve en efectivo
+        // en la moneda solicitada (valor_nio exacto para que el asiento cuadre)
+        $vueltoNio = round(max(0, $totalRecibidoNio - $total), 2);
+        if ($vueltoNio > 0) {
+            $monedaVuelto = $changeCurrency === 'usd' ? 'usd' : 'nio';
+            $tasaVuelto = $tasaReferencia > 1 ? $tasaReferencia : 1;
+
+            $lineas[] = [
+                'metodo' => 'efectivo',
+                'moneda' => $monedaVuelto,
+                'monto' => $monedaVuelto === 'usd' ? round($vueltoNio / $tasaVuelto, 2) : $vueltoNio,
+                'tasa' => $tasaVuelto,
+                'valor_nio' => $vueltoNio,
+                'tipo' => 'vuelto',
+            ];
+        }
+
+        return $lineas;
+    }
+
+    /**
+     * Efectivo neto que deja un cobro en la caja, por moneda: pagos en efectivo menos vuelto. En USD también su valor
+     * en córdobas a la tasa de cada línea (para llevar los dólares al costo con que se recibieron).
+     *
+     * @return array{nio: float, usd: float, usd_valor_nio: float}
+     */
+    public static function efectivoNeto(array $lineas): array
+    {
+        $neto = ['nio' => 0.0, 'usd' => 0.0, 'usd_valor_nio' => 0.0];
+        foreach ($lineas as $l) {
+            if ($l['metodo'] !== 'efectivo') {
+                continue;
+            }
+            $signo = $l['tipo'] === 'vuelto' ? -1 : 1;
+            if ($l['moneda'] === 'usd') {
+                $neto['usd'] += $signo * (float) $l['monto'];
+                $neto['usd_valor_nio'] += $signo * (float) $l['valor_nio'];
+            } else {
+                $neto['nio'] += $signo * (float) $l['monto'];
+            }
+        }
+
+        return array_map(fn ($v) => round($v, 2), $neto);
     }
 }

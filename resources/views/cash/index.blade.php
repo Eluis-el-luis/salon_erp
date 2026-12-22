@@ -101,6 +101,9 @@
             <div class="card p-6 space-y-2">
                 <h3 class="text-lg font-bold text-gray-900">Conteo a ciegas</h3>
                 <p class="text-sm text-gray-600">Cuenta los billetes y monedas de la caja, córdobas y dólares por separado, e ingresa lo que contaste. El sistema compara con lo esperado al cerrar.</p>
+                @if($retenidas > 0)
+                    <p class="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-2">Tienes {{ $retenidas }} {{ $retenidas === 1 ? 'venta' : 'ventas' }} esperando aprobación. Su efectivo está en el cajón: cuéntalo junto con el resto. El arqueo lo separa en su propia línea.</p>
+                @endif
                 <p class="text-sm text-gray-600">Fondo con que abriste: <span class="font-bold">C$ {{ number_format($sesion->monto_apertura, 2) }}</span>@if((float) $sesion->monto_apertura_usd > 0) y <span class="font-bold">US$ {{ number_format($sesion->monto_apertura_usd, 2) }}</span>@endif.</p>
             </div>
             @endif
@@ -215,6 +218,9 @@
                                         <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-bold">Sobrante: {{ $simbolo }} {{ number_format(abs($dif), 2) }}</span>
                                     @endif
                                 @endforeach
+                                @if((float) $turno->monto_retenido != 0 || (float) $turno->monto_retenido_usd != 0)
+                                    <div class="text-xs text-gray-600">Ventas por aprobar: C$ {{ number_format($turno->monto_retenido, 2) }}@if((float) $turno->monto_retenido_usd != 0) / US$ {{ number_format($turno->monto_retenido_usd, 2) }}@endif</div>
+                                @endif
                                 @if($turno->conteo_inicial !== null && $turno->reconteo_autorizado_por)
                                     <div class="text-xs text-amber-700">Reconteo (primer conteo C$ {{ number_format($turno->conteo_inicial, 2) }} / US$ {{ number_format($turno->conteo_inicial_usd, 2) }})</div>
                                 @endif

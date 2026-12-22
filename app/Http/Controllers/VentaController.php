@@ -153,10 +153,14 @@ class VentaController extends Controller
             }
             // el inventario se descuenta y el asiento se genera al aprobar.
             if ($requiereAprobacion) {
-                $venta->update(['payload_aprobacion' => [
-                    'payments' => $pagosRaw,
-                    'change_currency' => $request->input('change_currency'),
-                ]]);
+                $venta->update([
+                    'payload_aprobacion' => [
+                        'payments' => $pagosRaw,
+                        'change_currency' => $request->input('change_currency'),
+                    ],
+                    // CAJ-03: el efectivo retenido queda en esta caja hasta que se apruebe o rechace.
+                    'sesion_caja_id' => SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->value('id'),
+                ]);
 
                 // NOTIFICACIÓN: venta de cita pendiente de aprobación (usa trait Notificable)
                 $this->notifyVentaPendiente($venta);
@@ -484,10 +488,14 @@ class VentaController extends Controller
             // payload_aprobacion y se ejecuta íntegro cuando el supervisor
             // aprueba (AprobacionService), que genera entonces el asiento.
             if ($requiereAprobacion) {
-                $venta->update(['payload_aprobacion' => [
-                    'payments' => $pagosRaw,
-                    'change_currency' => $request->input('change_currency'),
-                ]]);
+                $venta->update([
+                    'payload_aprobacion' => [
+                        'payments' => $pagosRaw,
+                        'change_currency' => $request->input('change_currency'),
+                    ],
+                    // CAJ-03: el efectivo retenido queda en esta caja hasta que se apruebe o rechace.
+                    'sesion_caja_id' => SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->value('id'),
+                ]);
 
                 // NOTIFICACIÓN: venta pendiente de aprobación (usa trait Notificable)
                 $this->notifyVentaPendiente($venta);

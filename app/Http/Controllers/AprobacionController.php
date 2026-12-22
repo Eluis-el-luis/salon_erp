@@ -29,18 +29,35 @@ class AprobacionController extends Controller
     {
         $pendientes = $this->aprobaciones->pendientes();
 
-        return view('aprobaciones.index', compact('pendientes'));
+        // Decisión 4: si la caja de una venta retenida ya cerró, quien rechaza elige la caja abierta de donde se
+        // devuelve el efectivo (por defecto, la del cajero original).
+        $cajasAbiertas = \App\Models\SesionCaja::with('usuario')->where('estado', 'abierta')->whereNull('cash_refund_version')->orderBy('id')->get();
+        $devoluciones = [];
+        $turno = app(\App\Services\EfectivoTurnoService::class);
+        foreach (\App\Models\Venta::where('status', \App\Models\Venta::ESTADO_PENDIENTE_APROBACION)->whereNotNull('sesion_caja_id')
+            ->whereHas('sesionCaja', fn ($q) => $q->where('estado', '!=', 'abierta'))->get() as $venta) {
+            try {
+                $neto = $turno->efectivoDeRetenida($venta);
+            } catch (ContabilidadException) {
+                $neto = null;
+            }
+            if ($neto !== null) {
+                $devoluciones[$venta->id] = $neto + ['caja_por_defecto' => $cajasAbiertas->firstWhere('user_id', $venta->cashier_id)?->id];
+            }
+        }
+
+        return view('aprobaciones.index', compact('pendientes', 'cajasAbiertas', 'devoluciones'));
     }
 
     /** D3: deja la decisión (aprobar o rechazar) en la bitácora, dentro de la transacción de la operación. */
-    private function registrarDecision(\App\Support\Autorizacion $autorizacion, string $accion, string $documento, int $id, ?string $antes, ?string $despues, ?string $motivo): void
+    private function registrarDecision(\App\Support\Autorizacion $autorizacion, string $accion, string $documento, int $id, ?string $antes, ?string $despues, ?string $motivo, array $extra = []): void
     {
         app(\App\Services\BitacoraService::class)->registrar($accion, $autorizacion->paraBitacora() + [
             'documento_tipo' => $documento,
             'documento_id' => $id,
             'motivo' => $motivo,
             'antes' => ['status' => $antes],
-            'despues' => ['status' => $despues, 'decision' => $motivo === null ? 'aprobada' : 'rechazada'],
+            'despues' => ['status' => $despues, 'decision' => $motivo === null ? 'aprobada' : 'rechazada'] + $extra,
         ]);
     }
 
@@ -79,18 +96,25 @@ class AprobacionController extends Controller
 
         $request->validate([
             'motivo' => 'required|string|min:5|max:255',
+            // Decisión 4: caja abierta de donde se devuelve el efectivo si la caja de la venta ya cerró.
+            'caja_devolucion_id' => 'nullable|integer|exists:cash_sessions,id',
         ]);
 
         try {
             $venta = \Illuminate\Support\Facades\DB::transaction(function () use ($id, $request, $autorizacion) {
                 $estadoAntes = \App\Models\Venta::whereKey($id)->value('status');
-                $venta = $this->aprobaciones->rechazarVenta((int) $id, trim($request->motivo), auth()->id());
-                $this->registrarDecision($autorizacion, 'aprobacion.venta', 'venta', (int) $venta->id, $estadoAntes, $venta->status, trim($request->motivo));
+                $venta = $this->aprobaciones->rechazarVenta((int) $id, trim($request->motivo), auth()->id(), $request->integer('caja_devolucion_id') ?: null);
+                $devolucion = $this->aprobaciones->devolucionDeRetenida;
+                $this->registrarDecision($autorizacion, 'aprobacion.venta', 'venta', (int) $venta->id, $estadoAntes, $venta->status, trim($request->motivo),
+                    $devolucion ? ['devolucion_efectivo' => $devolucion] : []);
 
                 return $venta;
             });
+            $devolucion = $this->aprobaciones->devolucionDeRetenida;
 
-            return back()->with('success', 'Factura #'.$venta->id.' rechazada. Quedó registrada como anulada con el motivo.');
+            return back()->with('success', 'Factura #'.$venta->id.' rechazada. Quedó registrada como anulada con el motivo.'
+                .($devolucion ? ' Devuelve al cliente C$ '.number_format($devolucion['nio'], 2)
+                    .($devolucion['usd'] != 0 ? ' y US$ '.number_format($devolucion['usd'], 2) : '').' de la caja #'.$devolucion['caja_id'].'.' : ''));
         } catch (ContabilidadException $e) {
             return back()->with('error', $e->getMessage());
         } catch (\Throwable $e) {

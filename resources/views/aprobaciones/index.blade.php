@@ -67,7 +67,7 @@
                                     </button>
                                 </form>
                                 <span class="text-gray-200">|</span>
-                                <button @click="abrirRechazoVenta({{ $venta->id }})" class="text-red-500 hover:text-red-700 font-bold text-sm transition">
+                                <button @click="abrirRechazoVenta({{ $venta->id }}, {{ isset($devoluciones[$venta->id]) ? 'true' : 'false' }}, {{ $devoluciones[$venta->id]['caja_por_defecto'] ?? 'null' }})" class="text-red-500 hover:text-red-700 font-bold text-sm transition">
                                     Rechazar
                                 </button>
                             </div>
@@ -177,6 +177,19 @@
                                       class="w-full text-sm shadow-sm border border-gray-300 rounded-lg py-2 px-3 focus:ring-2 focus:ring-red-500"
                                       placeholder="Ej. Monto no concilia con el comprobante del proveedor..." required></textarea>
                         </div>
+                        {{-- Decisión 4: la caja de la venta ya cerró; el efectivo se devuelve desde una caja abierta. --}}
+                        <div x-show="requiereDevolucion" style="display: none;" class="rounded-lg border border-amber-200 bg-amber-50 p-3 space-y-2">
+                            <p class="text-xs text-amber-800">La caja donde se cobró esta venta ya cerró y su efectivo pasó al turno siguiente. Elige de qué caja abierta se devuelve al cliente.</p>
+                            @if($cajasAbiertas->isEmpty())
+                                <p class="text-xs font-bold text-red-700">No hay ninguna caja abierta: abre una antes de rechazar.</p>
+                            @else
+                                <select name="caja_devolucion_id" x-model="cajaDevolucion" :disabled="!requiereDevolucion" class="w-full text-sm border border-gray-300 rounded-lg py-2 px-3">
+                                    @foreach($cajasAbiertas as $caja)
+                                        <option value="{{ $caja->id }}">Caja #{{ $caja->id }} · {{ $caja->usuario->name ?? 'Usuario '.$caja->user_id }}</option>
+                                    @endforeach
+                                </select>
+                            @endif
+                        </div>
                         <p class="text-[11px] text-gray-400 italic">
                             Se registrará quién rechazó, cuándo y por qué.
                         </p>
@@ -205,11 +218,15 @@
             rechazoVenta: null,
             rechazoCompra: null,
             motivo: '',
+            requiereDevolucion: false,
+            cajaDevolucion: '',
 
-            abrirRechazoVenta(id) {
+            abrirRechazoVenta(id, requiereDevolucion = false, cajaPorDefecto = null) {
                 this.rechazoVenta = id;
                 this.rechazoCompra = null;
                 this.motivo = '';
+                this.requiereDevolucion = requiereDevolucion;
+                this.cajaDevolucion = cajaPorDefecto !== null ? String(cajaPorDefecto) : '{{ $cajasAbiertas->first()?->id }}';
                 this.rechazo = true;
             },
 
@@ -217,6 +234,7 @@
                 this.rechazoCompra = id;
                 this.rechazoVenta = null;
                 this.motivo = '';
+                this.requiereDevolucion = false;
                 this.rechazo = true;
             }
         }

@@ -77,10 +77,14 @@ class CajaController extends Controller
                                 ->get();
 
         $prospectiva = $sesion && \App\Services\CashRefundFunds::marked($sesion);
+        // CAJ-03: cuántas ventas de esta caja esperan aprobación (su efectivo está en el cajón; se cuenta con el resto).
+        $retenidas = $sesion && ! $prospectiva
+            ? Venta::where('sesion_caja_id', $sesion->id)->where('status', Venta::ESTADO_PENDIENTE_APROBACION)->count()
+            : 0;
 
         return view('cash.index', compact(
             'sesion', 'ventasEfectivo', 'historial',
-            'puedeGestionarMontos', 'prospectiva'
+            'puedeGestionarMontos', 'prospectiva', 'retenidas'
         ));
     }
 
@@ -316,8 +320,10 @@ class CajaController extends Controller
                 return back()->withInput()->withErrors(['motivo_reconteo' => 'El conteo de esta caja ya quedó registrado con otra cifra. Recarga la pantalla.']);
             }
 
-            $diferencia = round($contadoNio - $montoTeorico, 2);
-            $diferenciaUsd = round($contadoUsd - $teoricoUsd, 2);
+            // CAJ-03: el efectivo de ventas retenidas está en el cajón pero no en el esperado; va en su propia línea.
+            $retenido = app(\App\Services\EfectivoTurnoService::class)->retenido($sesion);
+            $diferencia = round($contadoNio - $montoTeorico - $retenido['nio'], 2);
+            $diferenciaUsd = round($contadoUsd - $teoricoUsd - $retenido['usd'], 2);
 
             // Un cierre con diferencia (faltante o sobrante, en cualquier moneda) exige el motivo. El primer conteo
             // queda congelado aunque falte el motivo; un reconteo sin motivo no guarda nada (puede repetirse).
@@ -333,9 +339,14 @@ class CajaController extends Controller
                 ]);
             }
 
+            $arqueo = app(\App\Services\ArqueoCajaService::class);
+            // Los dólares retenidos siguen en el cajón y pasan al turno siguiente con el resto: entran al saldo físico
+            // de la caja a la tasa con que se cobraron (sin asiento: la venta aún no es ingreso). Si la venta se aprueba
+            // después, no se vuelven a ingresar; si se rechaza, salen de la caja que se elija para devolverlos.
+            $arqueo->llevarUsdRetenido($sesion, $retenido['usd'], $retenido['usd_valor_nio']);
             $usd = $diferenciaUsd != 0
-                ? app(\App\Services\ArqueoCajaService::class)->ajustarUsdAlConteo($sesion, $diferenciaUsd)
-                : ['ajuste_nio' => 0.0, 'costo' => (float) (app(\App\Services\ArqueoCajaService::class)->saldoUsd($sesion)?->costo_promedio_ponderado ?? 0)];
+                ? $arqueo->ajustarUsdAlConteo($sesion, $diferenciaUsd)
+                : ['ajuste_nio' => 0.0, 'costo' => (float) ($arqueo->saldoUsd($sesion)?->costo_promedio_ponderado ?? 0)];
 
             $sesion->update([
                 'fecha_cierre' => Carbon::now(),
@@ -345,6 +356,8 @@ class CajaController extends Controller
                 'monto_teorico_usd' => $teoricoUsd,
                 'monto_fisico_usd' => $contadoUsd,
                 'diferencia_usd' => $diferenciaUsd,
+                'monto_retenido' => $retenido['nio'],
+                'monto_retenido_usd' => $retenido['usd'],
                 'costo_promedio_usd_cierre' => $contadoUsd > 0 ? $usd['costo'] : null,
                 'reconteo_autorizado_por' => $reconteo?->paraBitacora()['autorizado_por'],
                 'estado' => 'cerrada',
@@ -377,6 +390,9 @@ class CajaController extends Controller
                     'monto_teorico_usd' => $teoricoUsd,
                     'monto_fisico_usd' => $contadoUsd,
                     'diferencia_usd' => $diferenciaUsd,
+                    'retenido' => $retenido['nio'],
+                    'retenido_usd' => $retenido['usd'],
+                    'ventas_retenidas' => $retenido['ventas'],
                     'ajuste_usd_nio' => $usd['ajuste_nio'],
                     'desglose' => $posicion['desglose'],
                     'reconteo' => $reconteo !== null,
@@ -387,7 +403,9 @@ class CajaController extends Controller
             DB::commit();
 
             return back()->with('success', 'Arqueo realizado. Turno cerrado. Diferencia: C$ '.number_format($diferencia, 2)
-                .($diferenciaUsd != 0 ? ' y US$ '.number_format($diferenciaUsd, 2) : ''));
+                .($diferenciaUsd != 0 ? ' y US$ '.number_format($diferenciaUsd, 2) : '')
+                .($retenido['ventas'] !== [] ? '. Efectivo de ventas por aprobar (pasa al turno siguiente): C$ '.number_format($retenido['nio'], 2)
+                    .($retenido['usd'] != 0 ? ' y US$ '.number_format($retenido['usd'], 2) : '') : ''));
         } catch (\App\Exceptions\ContabilidadException $e) {
             DB::rollBack();
 

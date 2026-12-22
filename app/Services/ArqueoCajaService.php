@@ -109,6 +109,25 @@ class ArqueoCajaService
         return ['ajuste_nio' => $ajuste, 'costo' => $fila ? (float) $fila->costo_promedio_ponderado : 0.0];
     }
 
+    /**
+     * CAJ-03: al cerrar, el efectivo neto en dólares de las ventas retenidas pasa al saldo físico de la caja (está en el
+     * cajón y se entrega al turno siguiente). Entra a la tasa con que se cobró; un neto negativo (vuelto en dólares
+     * mayor que lo cobrado en dólares) sale al costo promedio.
+     */
+    public function llevarUsdRetenido(SesionCaja $sesion, float $usd, float $valorNio): void
+    {
+        if ($usd == 0) {
+            return;
+        }
+        $divisas = new DivisaService;
+        if ($usd > 0) {
+            $divisas->ingresarDivisas('USD', self::UBICACION, (int) $sesion->id, $usd, round($valorNio / $usd, 6));
+        } else {
+            $fila = $this->saldoUsd($sesion);
+            $divisas->egresarDivisas('USD', $fila?->ubicacion_tipo ?? self::UBICACION, (int) $sesion->id, abs($usd), (float) ($fila?->costo_promedio_ponderado ?? 0));
+        }
+    }
+
     protected function exigirTransaccion(): void
     {
         if (DB::transactionLevel() === 0) {

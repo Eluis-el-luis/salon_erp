@@ -61,6 +61,11 @@ class PagosLigadosASesionTest extends TestCase
         $this->assertSame($this->caja->id, (int) Pago::where('venta_id', $id)->sole()->sesion_caja_id);
     }
 
+    /**
+     * Venta retenida SIN caja ligada (creada antes de sales.sesion_caja_id): su efectivo no pasó por ningún arqueo, así
+     * que aprobarla exige una caja abierta. (Una retenida ligada a una caja ya cerrada sí se aprueba sin caja abierta: su
+     * efectivo se contó en ese arqueo; lo cubre VentasRetenidasArqueoTest.)
+     */
     public function test_aprobar_una_venta_retenida_en_efectivo_sin_ninguna_caja_abierta_se_rechaza(): void
     {
         $recepcion = $this->crearUsuario('recep-lig@t.com', 'recepcion', 'Recepción / Caja');
@@ -71,6 +76,7 @@ class PagosLigadosASesionTest extends TestCase
             'payments' => [['metodo' => 'efectivo', 'moneda' => 'nio', 'monto' => 1000, 'tasa' => 1]],
         ]);
         $this->assertSame(Venta::ESTADO_PENDIENTE_APROBACION, Venta::find($id)->status);
+        Venta::whereKey($id)->update(['sesion_caja_id' => null]); // como una venta retenida anterior al cambio
 
         // Se cierran la caja de recepción y la de Álvaro: nadie tiene una caja abierta donde ligar el efectivo.
         $sesion->update(['estado' => 'cerrada', 'fecha_cierre' => now()]);

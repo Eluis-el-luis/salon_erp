@@ -24,6 +24,8 @@ use Illuminate\Support\Facades\DB;
  *       + entradas − salidas de movimientos_caja en NIO
  *   USD = saldo físico de dólares de la sesión (saldos_moneda): todo movimiento de USD ya pasa por DivisaService.
  *
+ * El efectivo de ventas retenidas (pendientes de aprobación) va en una línea aparte: retenido().
+ *
  * Sesión anterior al cambio (calculo_version = 1): la fórmula que usaba FondosService (apertura + ventas en efectivo del
  * cajero desde la apertura − depósitos y transferencias enviadas − compras de USD), ahora también en el cierre.
  */
@@ -62,6 +64,46 @@ class EfectivoTurnoService
     public function esperadoNio(SesionCaja $sesion): float
     {
         return $this->posicion($sesion)['nio'];
+    }
+
+    /**
+     * CAJ-03: efectivo de las ventas de esta caja que esperan aprobación. Está en el cajón pero todavía no es del
+     * salón (sin pagos, sin asiento): el arqueo lo muestra en una línea aparte y no lo cuenta como diferencia. Se
+     * calcula con las mismas líneas que se registrarán al aprobar (LibroPagosService::lineas).
+     *
+     * @return array{nio: float, usd: float, usd_valor_nio: float, ventas: array<int, int>}
+     */
+    public function retenido(SesionCaja $sesion): array
+    {
+        $total = ['nio' => 0.0, 'usd' => 0.0, 'usd_valor_nio' => 0.0, 'ventas' => []];
+        $ventas = Venta::where('sesion_caja_id', $sesion->id)->where('status', Venta::ESTADO_PENDIENTE_APROBACION)->orderBy('id')->get();
+        foreach ($ventas as $venta) {
+            $neto = $this->efectivoDeRetenida($venta);
+            if ($neto === null) {
+                continue;
+            }
+            foreach (['nio', 'usd', 'usd_valor_nio'] as $clave) {
+                $total[$clave] = round($total[$clave] + $neto[$clave], 2);
+            }
+            $total['ventas'][] = (int) $venta->id;
+        }
+
+        return $total;
+    }
+
+    /** Efectivo neto de una venta retenida según su payload; null si no tiene cobro en efectivo. */
+    public function efectivoDeRetenida(Venta $venta): ?array
+    {
+        $pagos = $venta->payload_aprobacion['payments'] ?? null;
+        if (! is_array($pagos) || $pagos === []) {
+            return null;
+        }
+        $lineas = app(LibroPagosService::class)->lineas(
+            (float) $venta->total, $pagos, (float) ($pagos[0]['tasa'] ?? 1), $venta->payload_aprobacion['change_currency'] ?? null
+        );
+        $neto = LibroPagosService::efectivoNeto($lineas);
+
+        return ($neto['nio'] == 0 && $neto['usd'] == 0) ? null : $neto;
     }
 
     /** @return array<string, float> */

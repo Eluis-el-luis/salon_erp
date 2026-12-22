@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\ContabilidadException;
 use App\Models\Cita;
 use App\Models\FacturaCompra;
+use App\Models\MovimientoCaja;
 use App\Models\Notification;
 use App\Models\SesionCaja;
 use App\Models\Venta;
@@ -122,9 +123,22 @@ class AprobacionService
             if (is_array($pagosRaw) && count($pagosRaw) > 0) {
                 $tasaReferencia = (float) ($pagosRaw[0]['tasa'] ?? 1);
 
-                // Las divisas cobradas están en el turno del cajero que registró
-                // la venta; si no existe, en el turno abierto del aprobador.
-                $sesionDivisas = SesionCaja::where('user_id', $venta->cashier_id)->where('estado', 'abierta')->first()
+                // CAJ-03: la venta guarda la caja donde se cobró. Si esa caja ya cerró, su efectivo se contó en ese
+                // arqueo (línea de retenidas) y pasó al turno siguiente: los pagos se ligan a ella sin mover efectivo.
+                $original = $venta->sesion_caja_id ? SesionCaja::whereKey($venta->sesion_caja_id)->lockForUpdate()->first() : null;
+                if ($original && $original->estado !== 'abierta') {
+                    app(LibroPagosService::class)->registrar(
+                        $venta, (float) $venta->total, $pagosRaw, $tasaReferencia, $payload['change_currency'] ?? null, $original, true
+                    );
+                    $pagosRaw = null; // ya registrado
+                }
+            }
+
+            if (is_array($pagosRaw) && count($pagosRaw) > 0) {
+                // Las divisas cobradas están en la caja donde se cobró la venta; en ventas anteriores a ese dato, en el
+                // turno del cajero que la registró y, si no existe, en el turno abierto del aprobador.
+                $sesionDivisas = $original
+                    ?? SesionCaja::where('user_id', $venta->cashier_id)->where('estado', 'abierta')->first()
                     ?? SesionCaja::where('user_id', $aprobadorId ?? auth()->id())->where('estado', 'abierta')->first();
 
                 $hayUsdEfectivo = collect($pagosRaw)->contains(
@@ -196,12 +210,14 @@ class AprobacionService
     }
 
     /**
-     * RECHAZA una venta retenida. Nunca tuvo efectos contables ni físicos:
-     * el documento pasa a 'anulada' con el motivo como registro de auditoría.
+     * RECHAZA una venta retenida. Nunca tuvo efectos contables ni de inventario:
+     * el documento pasa a 'anulada' con el motivo como registro de auditoría. Si su
+     * caja ya cerró, el efectivo cobrado se devuelve desde una caja abierta
+     * (devolverEfectivoRetenido, decisión 4).
      */
-    public function rechazarVenta(int $ventaId, string $motivo, ?int $aprobadorId = null): Venta
+    public function rechazarVenta(int $ventaId, string $motivo, ?int $aprobadorId = null, ?int $cajaDevolucionId = null): Venta
     {
-        return DB::transaction(function () use ($ventaId, $motivo, $aprobadorId) {
+        return DB::transaction(function () use ($ventaId, $motivo, $aprobadorId, $cajaDevolucionId) {
             $venta = Venta::lockForUpdate()->findOrFail($ventaId);
 
             if ($venta->status !== Venta::ESTADO_PENDIENTE_APROBACION) {
@@ -209,6 +225,8 @@ class AprobacionService
                     'La factura #'.$venta->id.' no está retenida para aprobación (estado: '.$venta->status.').'
                 );
             }
+
+            $this->devolucionDeRetenida = $this->devolverEfectivoRetenido($venta, $cajaDevolucionId, $aprobadorId ?? auth()->id());
 
             $venta->update([
                 'status' => Venta::ESTADO_ANULADA,
@@ -230,6 +248,67 @@ class AprobacionService
 
             return $venta->fresh();
         });
+    }
+
+    /** Devolución que hizo el último rechazo (para la bitácora del controlador); null si no movió efectivo. */
+    public ?array $devolucionDeRetenida = null;
+
+    /**
+     * CAJ-03 / decisión 4. Si la caja donde se cobró la venta sigue abierta, rechazar no mueve nada: el efectivo nunca
+     * entró al esperado y se devuelve del mismo cajón. Si esa caja ya cerró, el efectivo se contó en su arqueo y pasó
+     * al turno siguiente: sale de la caja abierta que elige quien rechaza (por defecto, la del cajero original), con el
+     * mismo rechazo de fondos insuficientes que cualquier salida. Sin caja abierta, no se rechaza.
+     */
+    protected function devolverEfectivoRetenido(Venta $venta, ?int $cajaDevolucionId, int $usuarioId): ?array
+    {
+        $original = $venta->sesion_caja_id ? SesionCaja::whereKey($venta->sesion_caja_id)->lockForUpdate()->first() : null;
+        if (! $original || $original->estado === 'abierta') {
+            return null;
+        }
+        $turno = app(EfectivoTurnoService::class);
+        $neto = $turno->efectivoDeRetenida($venta);
+        if ($neto === null) {
+            return null;
+        }
+
+        $cajaId = $cajaDevolucionId ?: SesionCaja::where('user_id', $venta->cashier_id)->where('estado', 'abierta')->value('id');
+        $caja = $cajaId ? $turno->bloquear((int) $cajaId) : null;
+        if (! $caja || $caja->estado !== 'abierta' || CashRefundFunds::marked($caja)) {
+            throw new ContabilidadException(
+                'La caja donde se cobró la factura #'.$venta->id.' ya cerró y su efectivo pasó al turno siguiente. '
+                .'Elige una caja abierta de donde devolver C$ '.number_format($neto['nio'], 2)
+                .($neto['usd'] != 0 ? ' y US$ '.number_format($neto['usd'], 2) : '').' al cliente. No se rechazó la venta.'
+            );
+        }
+        if ($neto['nio'] > 0 && $turno->esperadoNio($caja) < $neto['nio']) {
+            throw new ContabilidadException('Efectivo insuficiente en la caja #'.$caja->id.' para devolver C$ '.number_format($neto['nio'], 2).'. No se rechazó la venta.');
+        }
+
+        foreach (['NIO' => $neto['nio'], 'USD' => $neto['usd']] as $moneda => $monto) {
+            if ($monto == 0) {
+                continue;
+            }
+            if ($moneda === 'USD') {
+                $divisas = new DivisaService;
+                try {
+                    $monto > 0
+                        ? $divisas->egresarDivisas('USD', 'App\Models\SesionCaja', (int) $caja->id, $monto, $neto['usd_valor_nio'] / $monto)
+                        : $divisas->ingresarDivisas('USD', 'App\Models\SesionCaja', (int) $caja->id, abs($monto), $neto['usd_valor_nio'] / $monto);
+                } catch (ContabilidadException $e) {
+                    throw $e;
+                } catch (\Exception $e) {
+                    throw new ContabilidadException('No hay suficientes dólares en la caja #'.$caja->id.' para devolver US$ '.number_format($monto, 2).'. No se rechazó la venta.');
+                }
+            }
+            MovimientoCaja::create([
+                'sesion_caja_id' => $caja->id, 'moneda' => $moneda, 'sentido' => $monto > 0 ? MovimientoCaja::SALIDA : MovimientoCaja::ENTRADA,
+                'monto' => abs($monto), 'tasa' => $moneda === 'USD' ? round($neto['usd_valor_nio'] / $monto, 6) : null,
+                'tipo' => 'devolucion_rechazo', 'documento_tipo' => 'venta', 'documento_id' => $venta->id,
+                'user_id' => $usuarioId, 'descripcion' => 'Devolución del efectivo de la factura retenida #'.$venta->id.' rechazada', 'fecha' => now(),
+            ]);
+        }
+
+        return ['caja_id' => (int) $caja->id, 'nio' => $neto['nio'], 'usd' => $neto['usd'], 'caja_original_id' => (int) $original->id];
     }
 
     /**

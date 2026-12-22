@@ -66,6 +66,12 @@ class Venta extends Model
         return $this->belongsTo(Usuario::class, 'cashier_id');
     }
 
+    /** Caja donde se cobró (CAJ-03: el efectivo retenido queda ligado a ella hasta que se apruebe o rechace). */
+    public function sesionCaja()
+    {
+        return $this->belongsTo(SesionCaja::class, 'sesion_caja_id');
+    }
+
     public function cliente()
     {
         return $this->belongsTo(Cliente::class, 'client_id');
