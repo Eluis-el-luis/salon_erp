@@ -255,13 +255,23 @@ class RrhhController extends Controller
                 $datos['fecha'],
             );
 
-            Propina::create([
+            $propina = Propina::create([
                 'employee_id' => $empleado->id,
                 'fecha' => $datos['fecha'],
                 'monto' => $datos['monto'],
                 'estado' => 'pendiente',
                 'asiento_contable_id' => $asientoId,
                 'observacion' => $datos['observacion'] ?? null,
+            ]);
+
+            // Bitácora (regla del 2026-12-22): una fila por registro de propinas, en la misma transacción; si falla, no queda
+            // ni la propina ni su asiento de custodia (1.1.1.3 / 2.1.6).
+            app(\App\Services\BitacoraService::class)->registrarOperacion('propina.registrar', 'propina', (int) $propina->id, $datos['monto'], 'NIO', [
+                'empleado_id' => (int) $empleado->id,
+                'fecha' => $datos['fecha'],
+                'estado' => 'pendiente',
+                'observacion' => $datos['observacion'] ?? null,
+                'asiento_contable_id' => $asientoId ? (int) $asientoId : null,
             ]);
 
             DB::commit();

@@ -26,6 +26,7 @@ final class NominaConceptosIntegrityTest extends TestCase
         parent::setUp();
         $app = new Container; Container::setInstance($app);
         $app->instance('config', new Repository(['cuentas' => require dirname(__DIR__, 2).'/config/cuentas.php']));
+        \Tests\Support\BitacoraDoble::instalar($app); // la corrida deja su fila `nomina.procesar` (regla del 2026-12-22)
         $app->instance('date', new DateFactory);
         Facade::clearResolvedInstances(); Facade::setFacadeApplication($app);
         $this->db = new H07MemoryConnection;

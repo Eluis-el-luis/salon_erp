@@ -2,7 +2,11 @@
 
 namespace Tests\Support;
 
+use App\Models\Adelanto;
+use App\Models\AdelantoCuota;
 use App\Models\Articulo;
+use App\Models\ComisionGenerada;
+use App\Models\Empleado;
 use App\Models\FacturaCompra;
 use App\Models\FormulaServicio;
 use App\Models\Proveedor;
@@ -118,6 +122,36 @@ trait EscenarioOperaciones
     protected function carritoSoloServicio(): array
     {
         return [['id' => $this->servicio->id, 'precio_c' => 1000, 'quantity' => 1, 'type' => 'servicio']];
+    }
+
+    /**
+     * Estilista con salario 10000, comisión congelada 3000, cuota de adelanto 2000 y propina 500 registrada por la ruta
+     * real (POST /rrhh/propinas). Periodo de la corrida: 2026-11-01 a 2026-11-15. Devuelve [Empleado, Usuario].
+     */
+    protected function montarNomina(): array
+    {
+        $colaborador = $this->crearUsuario('estilista-nom@t.com', 'estilista', 'Estilista', ['salario_fijo' => 10000]);
+        $empleado = Empleado::crearParaUsuario($colaborador, ['salario_base' => 10000, 'fecha_ingreso' => '2026-01-01']);
+
+        $ventaId = DB::table('sales')->insertGetId([
+            'cashier_id' => $colaborador->id, 'subtotal' => 10000, 'total' => 10000, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        ComisionGenerada::create([
+            'empleado_id' => $colaborador->id, 'venta_id' => $ventaId, 'monto_venta' => 10000,
+            'porcentaje_aplicado' => 30, 'monto_comision' => 3000, 'fecha' => '2026-11-05', 'estado' => 'pendiente',
+        ]);
+
+        $adelanto = Adelanto::create([
+            'user_id' => $colaborador->id, 'date' => '2026-11-01', 'amount' => 2000, 'type' => 'debe', 'description' => 'Adelanto (test)',
+        ]);
+        AdelantoCuota::create([
+            'adelanto_id' => $adelanto->id, 'numero_cuota' => 1, 'fecha_vencimiento' => '2026-11-10',
+            'monto' => 2000, 'estado' => 'pendiente', 'monto_pagado' => 0,
+        ]);
+
+        $this->post('/rrhh/propinas', ['employee_id' => $empleado->id, 'fecha' => '2026-11-05', 'monto' => 500])->assertRedirect();
+
+        return [$empleado, $colaborador];
     }
 
     /** Vende por el endpoint real y devuelve el id de la venta creada. */

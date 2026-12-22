@@ -81,9 +81,24 @@ class NominaService
         DB::beginTransaction();
         try {
             $resultado = $this->liquidar($datos, bloquear: true, persistir: true);
+            $corrida = $resultado['corrida'];
+
+            // Bitácora (regla del 2026-12-22): una fila por corrida, en la misma transacción; si falla, no queda ni la
+            // corrida, ni las colillas, ni los asientos NOM-*, ni la baja de comisiones, propinas y cuotas.
+            app(BitacoraService::class)->registrarOperacion('nomina.procesar', 'corrida_nomina', (int) $corrida->id, (string) $corrida->total_neto, 'NIO', [
+                'estado' => $corrida->estado,
+                'periodo_inicio' => $corrida->periodo_inicio?->toDateString(),
+                'periodo_fin' => $corrida->periodo_fin?->toDateString(),
+                'metodo_pago' => $corrida->metodo_pago,
+                'colillas' => count($resultado['colillas']),
+                'total_ingresos' => number_format((float) $corrida->total_ingresos, 2, '.', ''),
+                'total_deducciones' => number_format((float) $corrida->total_deducciones, 2, '.', ''),
+                'asientos_contables' => $corrida->colillas()->pluck('asiento_contable_id')->map(fn ($id) => (int) $id)->all(),
+            ]);
+
             DB::commit();
 
-            return $resultado['corrida'];
+            return $corrida;
         } catch (Throwable $e) {
             DB::rollBack();
             Log::error('Error al procesar corrida de nómina', [

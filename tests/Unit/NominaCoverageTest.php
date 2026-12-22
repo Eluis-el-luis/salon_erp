@@ -21,6 +21,7 @@ final class NominaCoverageTest extends TestCase
     private NominaService $service;
     private H07Accounting $accounting;
     private $previousResolver;
+    private \Tests\Support\BitacoraDoble $bitacora;
 
     protected function setUp(): void
     {
@@ -28,6 +29,7 @@ final class NominaCoverageTest extends TestCase
         $app = new Container; Container::setInstance($app);
         $app->instance('config', new Repository(['cuentas' => require dirname(__DIR__, 2).'/config/cuentas.php']));
         $app->instance('date', new DateFactory);
+        $this->bitacora = \Tests\Support\BitacoraDoble::instalar($app); // la corrida deja su fila `nomina.procesar` (regla del 2026-12-22)
         Facade::clearResolvedInstances(); Facade::setFacadeApplication($app);
         $this->db = new H07MemoryConnection;
         $this->previousResolver = Model::getConnectionResolver();
@@ -109,6 +111,12 @@ final class NominaCoverageTest extends TestCase
         self::assertSame(0, $this->db->transactionLevel());
         self::assertSame($before['employees'], $this->db->rows['employees']);
         self::assertSame($before['payrolls'], $this->db->rows['payrolls']);
+        // Una fila de bitácora por corrida: acción, documento, neto en NIO y enlace al asiento de la colilla.
+        $llamadas = $this->bitacora->de('nomina.procesar');
+        self::assertCount(1, $llamadas);
+        [, $tipo, $id, $monto, $moneda, $extra] = $llamadas[0];
+        self::assertSame(['corrida_nomina', (int) $run->id, '1050.00', 'NIO'], [$tipo, $id, (string) number_format((float) $monto, 2, '.', ''), $moneda]);
+        self::assertSame(['contabilizada', 'banco', 1], [$extra['estado'], $extra['metodo_pago'], $extra['colillas']]);
     }
 
     public static function overlaps(): array

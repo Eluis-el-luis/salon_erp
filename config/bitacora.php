@@ -70,6 +70,9 @@ return [
         'gasto.registrar' => ['etiqueta' => 'Gasto contable (efectivo o banco)', 'ambito' => 'contable', 'motivo' => 'opcional'],
         // Adelantos y créditos (CxC de empleados y clientes): cada movimiento. Revertirlo es adelanto.revertir (motivo obligatorio).
         'adelanto.crear' => ['etiqueta' => 'Adelanto, crédito o abono de CxC (empleado o cliente)', 'ambito' => 'contable', 'motivo' => 'opcional'],
+        // Nómina: procesar una corrida (colillas y asientos NOM-*) y registrar propinas en custodia (1.1.1.3 / 2.1.6).
+        'nomina.procesar' => ['etiqueta' => 'Corrida de nómina procesada y contabilizada', 'ambito' => 'contable', 'motivo' => 'opcional'],
+        'propina.registrar' => ['etiqueta' => 'Propinas registradas en custodia', 'ambito' => 'contable', 'motivo' => 'opcional'],
     ],
 
     /*
