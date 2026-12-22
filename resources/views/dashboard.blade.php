@@ -635,13 +635,15 @@ $fuentesMeta = [
                     const r = await fetch('/panel/api/bitacora?' + q.toString(), {
                         credentials: 'same-origin', headers: { 'Accept': 'application/json' },
                     });
-                    if (!r.ok) throw new Error(r.status === 403 ? 'No tienes acceso a la bitácora.' : 'No se pudo cargar la bitácora.');
+                    if (!r.ok) throw new Error(r.status === 403 ? 'No tienes acceso a la bitácora.' : 'No se pudo cargar la bitácora (código ' + r.status + ').');
                     const d = await r.json();
-                    this.filas = this.filas.concat(d.items);
-                    this.siguiente = d.siguiente;
-                    this.acciones = d.acciones;
+                    this.filas = this.filas.concat(d.items ?? []);
+                    this.siguiente = d.siguiente ?? null;
+                    this.acciones = d.acciones ?? [];
                 } catch (e) {
-                    this.error = e.message;
+                    // El motivo real queda en la consola del navegador; en pantalla, un texto que no sea técnico.
+                    console.error('Bitácora:', e);
+                    this.error = e instanceof SyntaxError ? 'La respuesta de la bitácora no es válida.' : e.message;
                 } finally {
                     this.cargando = false; this.cargado = true;
                 }
