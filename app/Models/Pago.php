@@ -12,6 +12,7 @@ class Pago extends Model
     protected $table = 'pagos';
 
     protected $fillable = [
+        'sesion_caja_id',
         'venta_id',
         'metodo',
         'moneda',
