@@ -204,8 +204,10 @@
                 }
             },
 
-            deleteProvider(id) {
-        
+            async deleteProvider(id) {
+                // La baja exige el motivo (queda en la bitácora).
+                const motivo = await Dialogo.motivo('No se permite si tiene CxP, facturas de compra o artículos vinculados. Indique el motivo de la baja.', { titulo: 'Eliminar proveedor' });
+                if (motivo === null) return;
                 window.dispatchEvent(new CustomEvent('open-confirm', {
                     detail: {
                         message: '¿Estás seguro de eliminar este proveedor? No se permite si tiene CxP, facturas de compra o artículos vinculados.',
@@ -214,9 +216,11 @@
                                 let response = await fetch(`/proveedores/${id}`, {
                                     method: 'DELETE',
                                     headers: {
+                                        'Content-Type': 'application/json',
                                         'Accept': 'application/json',
-                                        'X-CSRF-TOKEN': '{{ csrf_token() }}' 
-                                    }
+                                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                    },
+                                    body: JSON.stringify({ motivo: motivo })
                                 });
 
                                 if (response.ok) {

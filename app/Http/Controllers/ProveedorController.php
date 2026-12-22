@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\CuentaPorPagar;
 use App\Models\PagoProveedor;
 use App\Models\Proveedor;
+use App\Services\BitacoraService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class ProveedorController extends Controller
 {
@@ -100,13 +103,31 @@ class ProveedorController extends Controller
             'address' => 'nullable|string|max:255',
             'notes' => 'nullable|string',
             'credit_days' => 'nullable|integer|min:0|max:365',
+            'motivo' => 'nullable|string|max:500',
         ]);
 
+        $motivo = trim((string) ($validated['motivo'] ?? ''));
+        unset($validated['motivo']);
         $validated['credit_days'] = (int) ($validated['credit_days'] ?? 30);
 
-        Proveedor::create($validated);
+        // El proveedor y su rastro en la bitácora se guardan juntos (motivo opcional en el alta).
+        DB::transaction(function () use ($validated, $motivo) {
+            $proveedor = Proveedor::create($validated);
+            app(BitacoraService::class)->registrar('proveedor.cambio', [
+                'documento_tipo' => 'proveedor',
+                'documento_id' => $proveedor->id,
+                'motivo' => $motivo !== '' ? $motivo : null,
+                'despues' => ['operacion' => 'alta'] + $this->instantanea($proveedor),
+            ]);
+        });
 
         return response()->json(['message' => 'Proveedor registrado con éxito']);
+    }
+
+    /** Datos del proveedor que interesan a la bitácora (incluye las condiciones de crédito). */
+    private function instantanea(Proveedor $proveedor): array
+    {
+        return $proveedor->only(['name', 'tax_id', 'contact_name', 'phone', 'email', 'address', 'notes', 'credit_days']);
     }
 
     public function update(Request $request, $id)
@@ -122,18 +143,39 @@ class ProveedorController extends Controller
             'address' => 'nullable|string|max:255',
             'notes' => 'nullable|string',
             'credit_days' => 'nullable|integer|min:0|max:365',
+            'motivo' => 'nullable|string|max:500',
         ]);
 
+        $motivo = trim((string) ($validated['motivo'] ?? ''));
+        unset($validated['motivo']);
         $validated['credit_days'] = (int) ($validated['credit_days'] ?? 30);
 
-        $proveedor->update($validated);
+        DB::transaction(function () use ($proveedor, $validated, $motivo) {
+            $antes = $this->instantanea($proveedor);
+            $proveedor->update($validated);
+            app(BitacoraService::class)->registrar('proveedor.cambio', [
+                'documento_tipo' => 'proveedor',
+                'documento_id' => $proveedor->id,
+                'motivo' => $motivo !== '' ? $motivo : null,
+                'antes' => ['operacion' => 'edicion'] + $antes,
+                'despues' => $this->instantanea($proveedor->refresh()),
+            ]);
+        });
 
         return response()->json(['message' => 'Proveedor actualizado con éxito']);
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $proveedor = Proveedor::findOrFail($id);
+
+        // La baja exige motivo (queda en la bitácora). Respuesta JSON explícita: fuera de api/* el manejador de
+        // excepciones redirige en lugar de responder 422.
+        $validator = Validator::make($request->all(), ['motivo' => 'required|string|min:5|max:500']);
+        if ($validator->fails()) {
+            return response()->json(['error' => 'Indique el motivo de la baja (mínimo 5 caracteres).', 'errors' => $validator->errors()], 422);
+        }
+        $motivo = trim((string) $validator->validated()['motivo']);
 
         // §5.3: la historia financiera no se borra. Un proveedor con CxP
         // abiertas, facturas de compra o artículos vinculados no se elimina.
@@ -153,7 +195,15 @@ class ProveedorController extends Controller
             return response()->json(['error' => 'No se puede eliminar: hay artículos vinculados a este proveedor. Reasígnalos primero.'], 422);
         }
 
-        $proveedor->delete();
+        DB::transaction(function () use ($proveedor, $motivo) {
+            app(BitacoraService::class)->registrar('proveedor.cambio', [
+                'documento_tipo' => 'proveedor',
+                'documento_id' => $proveedor->id,
+                'motivo' => $motivo,
+                'antes' => ['operacion' => 'baja'] + $this->instantanea($proveedor),
+            ]);
+            $proveedor->delete();
+        });
 
         return response()->json(['message' => 'Proveedor eliminado']);
     }

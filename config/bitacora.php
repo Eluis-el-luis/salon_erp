@@ -47,6 +47,8 @@ return [
         'adelanto.revertir' => ['etiqueta' => 'Reversión de movimiento de adelanto o crédito', 'ambito' => 'contable', 'motivo' => 'si'],
         // Las observaciones de la conciliación, si las hay, se guardan como motivo (opcional).
         'banco.conciliacion' => ['etiqueta' => 'Conciliación bancaria cerrada', 'ambito' => 'contable', 'motivo' => 'opcional'],
+        // Alta y edición (incluye las condiciones de crédito): motivo opcional. La baja lo exige (422 sin él).
+        'proveedor.cambio' => ['etiqueta' => 'Cambio en proveedores', 'ambito' => 'operativo', 'motivo' => 'condicional'],
         'tasa.oficial' => ['etiqueta' => 'Tasa de cambio oficial del día', 'ambito' => 'contable', 'motivo' => 'opcional'],
         // Alta e importación: motivo opcional. Editar y eliminar una cuenta lo exigen (el controlador responde 422 sin motivo).
         'catalogo.cuenta' => ['etiqueta' => 'Cambio en el catálogo de cuentas', 'ambito' => 'contable', 'motivo' => 'condicional'],

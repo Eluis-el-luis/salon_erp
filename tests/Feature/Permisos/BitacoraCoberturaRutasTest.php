@@ -75,6 +75,10 @@ class BitacoraCoberturaRutasTest extends TestCase
         // bancos
         'POST bancos/{cuenta_bancaria}/conciliacion' => ['banco.conciliacion'],
         'POST mesa-cambio/tasa-oficial' => ['tasa.oficial'],
+        // proveedores
+        'POST proveedores' => ['proveedor.cambio'],
+        'PUT proveedores/{id}' => ['proveedor.cambio'],
+        'DELETE proveedores/{id}' => ['proveedor.cambio'],
         // catalogo de cuentas
         'POST catalogo' => ['catalogo.cuenta'],
         'PUT catalogo/{id}' => ['catalogo.cuenta'],
@@ -97,9 +101,6 @@ class BitacoraCoberturaRutasTest extends TestCase
         // ---- inventario y catalogos operativos
         'POST inventario/comprar' => ['documento', 'La factura de compra (CompraService) guarda usuario_id y genera kardex, lotes, CxP y asiento; se corrige solo con compras/{id}/anular.'],
         'POST compras/{id}/anular' => ['documento', 'La anulacion exige motivo, queda en las notas de auditoria de la factura con el usuario (aprobada_por) y revierte sin borrar.'],
-        'POST proveedores' => ['pendiente', 'Alta de proveedor (incluye condiciones de credito) sin bitacora.'],
-        'PUT proveedores/{id}' => ['pendiente', 'Cambio de datos y condiciones de credito del proveedor sin bitacora.'],
-        'DELETE proveedores/{id}' => ['pendiente', 'Baja de proveedor sin bitacora ni motivo registrado.'],
         'POST servicios/categorias' => ['sin_efecto', 'Alta de una etiqueta de agrupacion para reportes; sin precio, saldo ni inventario.'],
         'POST api/items' => ['sin_efecto', 'ArticuloController es un esqueleto vacio (ningun metodo hace nada); el catalogo real es /inventario.'],
         'PUT|PATCH api/items/{item}' => ['sin_efecto', 'ArticuloController es un esqueleto vacio (ningun metodo hace nada); el catalogo real es /inventario.'],
@@ -253,6 +254,6 @@ class BitacoraCoberturaRutasTest extends TestCase
 
         // Si esta cifra baja es porque se instrumento un hueco (bien: ajustar y quitarlo de EXCEPCIONES).
         // Si sube, alguien agrego un hueco nuevo: debe quedar documentado en docs/PLAN-ACTIVO.md.
-        $this->assertCount(8, $pendientes, "Huecos pendientes:\n  ".implode("\n  ", $pendientes));
+        $this->assertCount(5, $pendientes, "Huecos pendientes:\n  ".implode("\n  ", $pendientes));
     }
 }

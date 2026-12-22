@@ -302,7 +302,9 @@ class CadenaSuministroApTest extends TestCase
         $response->assertSee('Distribuidora de Belleza');
 
         // §5.3: con historia financiera el proveedor no se borra
-        $this->deleteJson('/proveedores/'.$proveedor->id)->assertStatus(422);
+        // (se envia el motivo, que la baja exige: sin el, el 422 seria por motivo y no por la historia)
+        $this->deleteJson('/proveedores/'.$proveedor->id, ['motivo' => 'Prueba de baja con historia'])->assertStatus(422)
+            ->assertJsonMissingValidationErrors('motivo');
         $this->assertDatabaseHas('providers', ['id' => $proveedor->id]);
     }
 
