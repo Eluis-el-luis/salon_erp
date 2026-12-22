@@ -70,7 +70,7 @@ class BankBalanceIntegrityTest extends TestCase
     }
     public function test_real_charge_keeps_existing_overdraft_semantics(): void
     {
-        $b=$this->bankFixture(10);$this->post('/bancos/cargo',$this->charge($b,20))->assertSessionHas('success');
+        $b=$this->bankFixture(10);$this->post('/bancos/cargo',$this->charge($b,20)+['confirmar_saldo_negativo'=>'1'])->assertSessionHas('success');
         $this->assertSame(-10.0,(float)$b->refresh()->saldo_actual);$this->assertBankReconciled($b,10);
     }
     public function test_exchange_purchase_keeps_average_and_nio_bank_leg(): void

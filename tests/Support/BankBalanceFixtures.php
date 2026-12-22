@@ -36,7 +36,8 @@ trait BankBalanceFixtures
     protected function charge(CuentaBancaria $b,float $amount=50): array
     {
         return ['cuenta_bancaria_id'=>$b->id,'monto'=>$amount,'concepto'=>'AC04B0 cargo de ensayo',
-            'cuenta_contable_id'=>CuentaContable::where('codigo','6.9')->firstOrFail()->id,'fecha'=>now()->toDateString()];
+            'cuenta_contable_id'=>CuentaContable::where('codigo','6.9')->firstOrFail()->id,'fecha'=>now()->toDateString(),
+            'confirmar_saldo_negativo'=>'1']; // fixture: estos cargos no prueban el sobregiro (ver BancoCargoSaldoNegativoTest)
     }
     protected function transfer(CuentaBancaria $from,CuentaBancaria $to,float $amount=80,float $fee=0): array
     {

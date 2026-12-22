@@ -13,7 +13,7 @@ trait BankReconciliationFixtures
     }
     protected function documentedEntry(CuentaBancaria $bank,int $amount,string $type='abono',?string $day=null): object {
         $account=DB::table('cuentas_contables')->where('codigo',$type==='abono'?'4.7':'6.9')->value('id');
-        $this->post('/bancos/'.$type,['cuenta_bancaria_id'=>$bank->id,'cuenta_contable_id'=>$account,'monto'=>$amount,'fecha'=>$day??now()->toDateString(),'concepto'=>'AC04B2B2R SYNTHETIC DOCUMENTED FIXTURE'])->assertSessionHas('success')->assertSessionHasNoErrors();
+        $this->post('/bancos/'.$type,['cuenta_bancaria_id'=>$bank->id,'cuenta_contable_id'=>$account,'monto'=>$amount,'fecha'=>$day??now()->toDateString(),'concepto'=>'AC04B2B2R SYNTHETIC DOCUMENTED FIXTURE','confirmar_saldo_negativo'=>'1'])->assertSessionHas('success')->assertSessionHasNoErrors();
         return DB::table('movimientos_bancarios')->where('cuenta_bancaria_id',$bank->id)->orderByDesc('id')->first();
     }
     protected function reconciliationPayload(string $day,float $amount,array $movements=[],?int $base=null): array {

@@ -306,8 +306,9 @@
                 <span x-show="modal === 'abono'">Intereses o devoluciones que el banco acredita. El asiento acredita la cuenta de ingreso indicada. Default: 4.7 Ingresos por Intereses.</span>
             </p>
 
-            <form :action="modal === 'cargo' ? '{{ url('/bancos/cargo') }}' : '{{ url('/bancos/abono') }}'" method="POST" class="space-y-4">
+            <form :action="modal === 'cargo' ? '{{ url('/bancos/cargo') }}' : '{{ url('/bancos/abono') }}'" method="POST" class="space-y-4" @submit="confirmarSaldoNegativo($event)">
                 @csrf
+                <input type="hidden" name="confirmar_saldo_negativo" value="0">
                 <div>
                     <label class="label">Cuenta bancaria afectada *</label>
                     <select name="cuenta_bancaria_id" x-model="directo.cuenta" required class="input">
@@ -378,6 +379,29 @@
             transferir: { origen: '', destino: '' },
             directo: { cuenta: '', esUsd: false },
             etiquetas: @js($cuentas->mapWithKeys(fn ($c) => [strval($c->id) => $c->etiqueta()])->all()),
+            saldos: @js($cuentas->mapWithKeys(fn ($c) => [strval($c->id) => ['saldo' => round((float) $c->saldo_actual, 2), 'usd' => $c->esEnDolares()]])->all()),
+
+            /** Un cargo que deja la cuenta en negativo pide confirmación antes de enviarse (el servidor lo exige igual). */
+            async confirmarSaldoNegativo(evento) {
+                if (this.modal !== 'cargo') return;
+                const form = evento.target;
+                if (form.dataset.saldoConfirmado === '1') return;
+                const cuenta = this.saldos[String(this.directo.cuenta)];
+                const centavosMonto = Math.round(parseFloat(form.elements.monto.value || '0') * 100);
+                if (!cuenta || cuenta.saldo * 100 - centavosMonto >= 0) return;
+
+                evento.preventDefault();
+                const resultante = (cuenta.saldo * 100 - centavosMonto) / 100;
+                const simbolo = cuenta.usd ? '$ ' : 'C$ ';
+                const acepta = await window.Dialogo.confirmar(
+                    'Este cargo deja la cuenta en saldo negativo (' + simbolo + resultante.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '). ¿Registrarlo de todos modos?',
+                    { titulo: 'Saldo negativo', textoOk: 'Registrar cargo', peligro: true }
+                );
+                if (!acepta) return;
+                form.elements.confirmar_saldo_negativo.value = '1';
+                form.dataset.saldoConfirmado = '1';
+                form.submit();
+            },
 
             get etiquetaCuentaSeleccionada() {
                 return this.etiquetas[String(this.directo.cuenta)] || '';

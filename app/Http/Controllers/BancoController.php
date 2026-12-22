@@ -442,6 +442,18 @@ class BancoController extends Controller
             $cuenta = app(BankBalanceService::class)->lockAccounts([(int)$request->cuenta_bancaria_id])->get((int)$request->cuenta_bancaria_id);
             $monto = round((float) $request->monto, 2);
 
+            // Un cargo del banco puede dejar la cuenta en negativo (el banco ya lo aplicó), pero solo con aviso y
+            // confirmación previos. Se comprueba con el saldo ya bloqueado, no con el que vio la pantalla.
+            $saldoResultante = round((float) $cuenta->saldo_actual - $monto, 2);
+            if ($esCargo && $saldoResultante < 0 && ! $request->boolean('confirmar_saldo_negativo')) {
+                DB::rollBack();
+
+                return back()->withInput()->withErrors([
+                    'error' => 'Este cargo deja la cuenta en saldo negativo ('.($cuenta->esEnDolares() ? '$ ' : 'C$ ')
+                        .number_format($saldoResultante, 2).'). Confirme el aviso para registrarlo.',
+                ]);
+            }
+
             // 1. El movimiento se crea primero para numerar el asiento CBA-#####
             $movimiento = MovimientoBancario::create([
                 'cuenta_bancaria_id' => $cuenta->id,
