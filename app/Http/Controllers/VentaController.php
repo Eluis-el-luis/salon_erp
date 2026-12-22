@@ -161,6 +161,8 @@ class VentaController extends Controller
                 // NOTIFICACIÓN: venta de cita pendiente de aprobación (usa trait Notificable)
                 $this->notifyVentaPendiente($venta);
 
+                $this->registrarOperacionVenta('venta.crear', $venta, $pagosRaw, ['origen' => 'cita', 'retenida' => true]);
+
                 \Illuminate\Support\Facades\DB::commit();
 
                 return response()->json([
@@ -186,6 +188,8 @@ class VentaController extends Controller
             $contabilidad->contabilizarVenta($venta);
             app(ComisionService::class)->registrarPorVenta($venta);
             $notificaciones = $contabilidad->notificaciones();
+
+            $this->registrarOperacionVenta('venta.crear', $venta, $pagosRaw, ['origen' => 'cita', 'retenida' => false]);
 
             \Illuminate\Support\Facades\DB::commit();
 
@@ -488,6 +492,8 @@ class VentaController extends Controller
                 // NOTIFICACIÓN: venta pendiente de aprobación (usa trait Notificable)
                 $this->notifyVentaPendiente($venta);
 
+                $this->registrarOperacionVenta('venta.crear', $venta, $pagosRaw, ['origen' => 'pos', 'accion' => $accion, 'retenida' => true, 'desde_cotizacion_id' => $request->draft_id ? (int) $request->draft_id : null]);
+
                 \Illuminate\Support\Facades\DB::commit();
 
                 return response()->json([
@@ -511,6 +517,8 @@ class VentaController extends Controller
                 if (\App\Services\UnitInventoryService::marked($venta)) app(\App\Services\UnitInventoryService::class)->verifyAppliedAccounting($venta);
                 app(ComisionService::class)->registrarPorVenta($venta);
                 $notificaciones = $contabilidad->notificaciones();
+
+                $this->registrarOperacionVenta('venta.crear', $venta, [], ['origen' => 'pos', 'accion' => $accion, 'retenida' => false, 'desde_cotizacion_id' => $request->draft_id ? (int) $request->draft_id : null]);
 
                 \Illuminate\Support\Facades\DB::commit();
 
@@ -538,10 +546,12 @@ class VentaController extends Controller
             app(ComisionService::class)->registrarPorVenta($venta);
             $notificaciones = $contabilidad->notificaciones();
 
+            $this->registrarOperacionVenta('venta.crear', $venta, $pagosRaw, ['origen' => 'pos', 'accion' => $accion, 'retenida' => false, 'desde_cotizacion_id' => $request->draft_id ? (int) $request->draft_id : null]);
+
             \Illuminate\Support\Facades\DB::commit();
 
             return response()->json([
-                'message' => 'Venta registrada y contabilizada con éxito', 
+                'message' => 'Venta registrada y contabilizada con éxito',
                 'sale_id' => $venta->id,
                 'notificaciones' => $notificaciones,
             ], 201);
@@ -754,6 +764,8 @@ class VentaController extends Controller
             $contabilidad = new \App\Services\ContabilidadService();
             $contabilidad->contabilizarCobroVenta($venta);
             $notificaciones = $contabilidad->notificaciones();
+
+            $this->registrarOperacionVenta('venta.cobrar', $venta, $pagosRaw, ['cobro_de_credito' => true]);
 
             \Illuminate\Support\Facades\DB::commit();
 
@@ -990,6 +1002,38 @@ class VentaController extends Controller
     }
 
     /** Fase D: registra la anulación en la bitácora, dentro de la transacción de anular(). */
+    /**
+     * Rastro de una venta o de un cobro (dinero e inventario), en la MISMA transacción: el total del documento es NIO;
+     * la tasa se guarda solo si algún pago fue en USD. Con los pagos ya registrados se guardan los reales (valor NIO
+     * incluido); en una venta retenida o a crédito aún no los hay y se guarda lo solicitado.
+     */
+    private function registrarOperacionVenta(string $accion, Venta $venta, array $pagosSolicitados, array $extra = []): void
+    {
+        $pagos = $venta->relationLoaded('pagos') && $venta->pagos->isNotEmpty()
+            ? $venta->pagos->map(fn ($p) => [
+                'metodo' => $p->metodo, 'moneda' => $p->moneda, 'tipo' => $p->tipo,
+                'monto' => number_format((float) $p->monto, 2, '.', ''),
+                'tasa' => number_format((float) $p->tasa, 6, '.', ''),
+                'valor_nio' => number_format((float) $p->valor_nio, 2, '.', ''),
+            ])->values()->all()
+            : collect($pagosSolicitados)->map(fn ($p) => [
+                'metodo' => $p['metodo'] ?? null, 'moneda' => $p['moneda'] ?? null,
+                'monto' => number_format((float) ($p['monto'] ?? 0), 2, '.', ''),
+                'tasa' => number_format((float) ($p['tasa'] ?? 1), 6, '.', ''),
+            ])->values()->all();
+
+        $tasaUsd = collect($pagos)->first(fn ($p) => strtolower((string) $p['moneda']) === 'usd')['tasa'] ?? null;
+
+        app(\App\Services\BitacoraService::class)->registrarOperacion($accion, 'venta', (int) $venta->id, (string) $venta->total, 'NIO', [
+            'estado' => $venta->status,
+            'subtotal' => number_format((float) $venta->subtotal, 2, '.', ''),
+            'descuento' => number_format((float) $venta->discount, 2, '.', ''),
+            'cliente_id' => $venta->client_id ? (int) $venta->client_id : null,
+            'cita_id' => $venta->appointment_id ? (int) $venta->appointment_id : null,
+            'pagos' => $pagos,
+        ] + $extra, $tasaUsd);
+    }
+
     private function registrarAnulacion(\App\Support\Autorizacion $autorizacion, int $ventaId, string $motivo, ?array $antes, array $extra = []): void
     {
         app(\App\Services\BitacoraService::class)->registrar('venta.anular', $autorizacion->paraBitacora() + [

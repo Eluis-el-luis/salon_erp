@@ -56,6 +56,9 @@ return [
         // aplica y enlace al documento), aunque el documento guarde su usuario. Motivo solo al anular, revertir o ajustar.
         'cambio.operar' => ['etiqueta' => 'Operación de la mesa de cambio', 'ambito' => 'contable', 'motivo' => 'opcional'],
         // Depósito, transferencia, cargo y abono bancario. En los tres últimos el concepto (obligatorio) queda como motivo.
+        // Venta creada (pagada, a crédito o retenida; la cotización no mueve nada y no deja fila) y cobro de una venta a crédito.
+        'venta.crear' => ['etiqueta' => 'Venta registrada (pagada, a crédito o retenida)', 'ambito' => 'contable', 'motivo' => 'opcional'],
+        'venta.cobrar' => ['etiqueta' => 'Cobro de una venta a crédito', 'ambito' => 'contable', 'motivo' => 'opcional'],
         'banco.movimiento' => ['etiqueta' => 'Depósito, transferencia, cargo o abono bancario', 'ambito' => 'contable', 'motivo' => 'opcional'],
     ],
 

@@ -39,9 +39,11 @@ final class FacturacionCitaPaymentsTest extends TestCase
     protected function setUp(): void
     {
         $app = new Application(dirname(__DIR__, 2)); $app->instance('env', 'local');
-        $app->instance('config', new Repository(['salon' => ['inventory_fractional_v2' => false]]));
+        // 'bitacora': catálogo real; cada venta deja su fila `venta.crear` en la misma transacción (regla del 2026-12-22).
+        $app->instance('config', new Repository(['salon' => ['inventory_fractional_v2' => false], 'bitacora' => require dirname(__DIR__, 2).'/config/bitacora.php']));
         $app->instance('date', new DateFactory);
         Facade::clearResolvedInstances(); Facade::setFacadeApplication($app);
+        $app->instance('request', \Illuminate\Http\Request::create('/sales', 'POST')); // BitacoraService lee request()
         $this->db = new H06SaleMemory; $app->instance('db', $this->db);
         $this->previousResolver = Model::getConnectionResolver();
         $resolver = new ConnectionResolver(['mysql' => $this->db]); $resolver->setDefaultConnection('mysql'); Model::setConnectionResolver($resolver);

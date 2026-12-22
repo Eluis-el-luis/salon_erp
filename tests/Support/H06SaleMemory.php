@@ -90,7 +90,8 @@ final class H06SaleMemory extends MySqlConnection
     }
     private function writable(string $table): void
     {
-        $allowed = ['sales', 'sale_details', 'pagos'];
+        // bitacora_acciones: la bitácora de operaciones (venta.crear) se escribe dentro de la transacción de la venta.
+        $allowed = ['sales', 'sale_details', 'pagos', 'bitacora_acciones'];
         if ($this->shared) $allowed = array_merge($allowed, ['service_participations','comisiones_generadas','sale_detail_consumptions','notifications']);
         if (!$this->transactions || !in_array($table, $allowed, true)) throw new \LogicException('Escritura no autorizada: '.$table);
     }
