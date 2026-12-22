@@ -138,7 +138,8 @@ class BancoController extends Controller
 
         try {
             $banks=app(BankBalanceService::class)->lockAccounts([(int)$request->cuenta_destino_id]);
-            $caja = $this->fondos->resolver(FondosService::SESION, (int) $request->caja_origen_id);
+            // CAJ-04: la caja se bloquea antes de leer su efectivo (dos salidas no gastan el mismo dinero).
+            $caja = $this->fondos->bloquearCajas([(int) $request->caja_origen_id])[(int) $request->caja_origen_id];
             $cuenta = $banks->get((int)$request->cuenta_destino_id);
             $monto = round((float) $request->monto, 2);
 
@@ -263,14 +264,27 @@ class BancoController extends Controller
             if($request->origen_tipo==='banco')$bankIds[]=(int)$request->origen_id;
             if($request->destino_tipo==='banco')$bankIds[]=(int)$request->destino_id;
             $banks=app(BankBalanceService::class)->lockAccounts($bankIds);
-            $origen = $request->origen_tipo==='banco'?$banks->get((int)$request->origen_id):$this->fondos->resolver(FondosService::SESION,(int)$request->origen_id);
-            $destino = $request->destino_tipo==='banco'?$banks->get((int)$request->destino_id):$this->fondos->resolver(FondosService::SESION,(int)$request->destino_id);
+            // CAJ-04: las cajas se bloquean (por id, después de los bancos) antes de leer su efectivo.
+            $cajaIds = [];
+            if ($request->origen_tipo === 'sesion') $cajaIds[] = (int) $request->origen_id;
+            if ($request->destino_tipo === 'sesion') $cajaIds[] = (int) $request->destino_id;
+            if (count($cajaIds) === 2 && $cajaIds[0] === $cajaIds[1]) {
+                throw new \Exception('El origen y el destino de la transferencia son la misma bóveda.');
+            }
+            $cajas = $this->fondos->bloquearCajas($cajaIds);
+            $origen = $request->origen_tipo==='banco'?$banks->get((int)$request->origen_id):$cajas[(int)$request->origen_id];
+            $destino = $request->destino_tipo==='banco'?$banks->get((int)$request->destino_id):$cajas[(int)$request->destino_id];
 
             $monto = round((float) $request->monto, 2);
             $comision = round((float) ($request->comision ?? 0), 2);
 
             if (get_class($origen) === get_class($destino) && $origen->id === $destino->id) {
                 throw new \Exception('El origen y el destino de la transferencia son la misma bóveda.');
+            }
+            // Decisión 2: la comisión siempre sale del origen, que debe cubrir monto + comisión. Solo existe si interviene
+            // un banco (es una comisión bancaria).
+            if ($comision > 0 && ! ($origen instanceof CuentaBancaria) && ! ($destino instanceof CuentaBancaria)) {
+                throw new \Exception('La comisión bancaria exige que el origen o el destino sea una cuenta bancaria.');
             }
 
             // La moneda del movimiento la fija la bóveda bancaria (si participa);
@@ -299,15 +313,16 @@ class BancoController extends Controller
                         throw new \Exception('Saldo insuficiente en la cuenta bancaria origen (incluye comisión).');
                     }
                 } else {
+                    // CAJ-04: la comisión también sale de la caja de origen.
                     $saldo = $this->divisas->saldoDivisas('USD', FondosService::SESION, $origen->id);
-                    if ((float) $saldo['saldo'] < $monto) {
-                        throw new \Exception('El turno no tiene suficientes dólares físicos. Disponible: $'.number_format($saldo['saldo'], 2));
+                    if ((float) $saldo['saldo'] < $monto + $comision) {
+                        throw new \Exception('El turno no tiene suficientes dólares físicos (incluye comisión). Disponible: $'.number_format($saldo['saldo'], 2));
                     }
                     $tasaValoracion = (float) $saldo['costo_promedio'];
                     if ($tasaValoracion <= 0) {
                         throw new \Exception('Los dólares del turno no tienen costo promedio registrado.');
                     }
-                    $this->divisas->egresarDivisas('USD', FondosService::SESION, $origen->id, $monto, $tasaValoracion);
+                    $this->divisas->egresarDivisas('USD', FondosService::SESION, $origen->id, round($monto + $comision, 2), $tasaValoracion);
                 }
             } else {
                 if ($bancoOrigen) {
@@ -315,9 +330,10 @@ class BancoController extends Controller
                         throw new \Exception('Saldo insuficiente en la cuenta bancaria origen (incluye comisión).');
                     }
                 } else {
+                    // CAJ-04: la comisión también sale de la caja de origen.
                     $disponible = $this->fondos->efectivoNioDisponible($origen);
-                    if ($disponible < $monto) {
-                        throw new \Exception('Efectivo NIO insuficiente en el turno. Disponible teórico: C$ '.number_format($disponible, 2));
+                    if ($disponible < round($monto + $comision, 2)) {
+                        throw new \Exception('Efectivo NIO insuficiente en el turno (incluye comisión). Disponible teórico: C$ '.number_format($disponible, 2));
                     }
                 }
             }

@@ -1378,16 +1378,14 @@ class ContabilidadService
                 'descripcion' => 'Salida de fondos de '.$nombreOrigen,
             ]);
 
-            // COMISIÓN BANCARIA: gasto real del banco (6.9) cargado a la cuenta
-            // bancaria afectada (origen si es banco; de lo contrario, destino).
+            // COMISIÓN BANCARIA: gasto real del banco (6.9). Sale SIEMPRE del origen (decisión 2, CAJ-04): de la
+            // cuenta bancaria de origen o, si el origen es una caja, de esa caja (1.1.1 / 1.1.1.2), que ya pagó monto
+            // + comisión. Antes, con una caja de origen se acreditaba el banco destino sin bajar su saldo.
             if ($comisionContable > 0) {
-                $cuentaBancoComision = $origen instanceof CuentaBancaria
-                    ? $cuentaOrigen
-                    : ($destino instanceof CuentaBancaria ? $cuentaDestino : null);
-
-                if (is_null($cuentaBancoComision)) {
+                if (! ($origen instanceof CuentaBancaria) && ! ($destino instanceof CuentaBancaria)) {
                     throw new Exception('La comisión bancaria exige que el origen o el destino sea una cuenta bancaria.');
                 }
+                $cuentaBancoComision = $cuentaOrigen;
 
                 DetalleAsiento::create([
                     'asiento_id' => $asiento->id,
@@ -1400,7 +1398,7 @@ class ContabilidadService
                     'asiento_id' => $asiento->id,
                     'cuenta_id' => $cuentaBancoComision,
                     'moneda_id' => $monedaBase, 'debe' => 0, 'haber' => $comisionContable,
-                    'descripcion' => 'Cobro de comisión bancaria (a cuenta de fondos)',
+                    'descripcion' => 'Cobro de comisión bancaria (sale de '.$nombreOrigen.')',
                 ]);
             }
 

@@ -110,16 +110,15 @@ class MesaCambioController extends Controller
             if($request->origen_tipo==='banco')$bankIds[]=(int)$request->origen_id;
             if($request->destino_tipo==='banco')$bankIds[]=(int)$request->destino_id;
             $banks=app(BankBalanceService::class)->lockAccounts($bankIds);
+            // CAJ-04: las cajas se bloquean (por id, después de los bancos) antes de leer su efectivo o sus dólares.
+            $cajaIds = [];
+            if ($request->origen_tipo === 'sesion') $cajaIds[] = (int) $request->origen_id;
+            if ($request->destino_tipo === 'sesion') $cajaIds[] = (int) $request->destino_id;
+            $cajas = $this->fondos->bloquearCajas($cajaIds);
             // Bóveda que ENTREGA la moneda que sale (compra: NIO | venta: USD)
-            $entrega = $request->origen_tipo==='banco'?$banks->get((int)$request->origen_id):$this->fondos->resolver(
-                $request->origen_tipo === 'sesion' ? FondosService::SESION : FondosService::BANCO,
-                (int) $request->origen_id
-            );
+            $entrega = $request->origen_tipo==='banco'?$banks->get((int)$request->origen_id):$cajas[(int)$request->origen_id];
             // Bóveda que RECIBE la moneda que entra (compra: USD | venta: NIO)
-            $recepcion = $request->destino_tipo==='banco'?$banks->get((int)$request->destino_id):$this->fondos->resolver(
-                $request->destino_tipo === 'sesion' ? FondosService::SESION : FondosService::BANCO,
-                (int) $request->destino_id
-            );
+            $recepcion = $request->destino_tipo==='banco'?$banks->get((int)$request->destino_id):$cajas[(int)$request->destino_id];
 
             $montoNio = round($montoUsd * $tasa, 2);
             $diferencialCosto = 0;

@@ -105,6 +105,34 @@ class FondosService
     }
 
     /**
+     * CAJ-04: bloquea las cajas que intervienen en un movimiento de fondos (en orden de id, después de los bancos),
+     * para que dos salidas simultáneas no gasten el mismo efectivo y para que el cierre espere o vea el movimiento.
+     * Cada caja debe seguir abierta y usar el cálculo por sesión (las abiertas antes del cambio deben cerrarse).
+     *
+     * @param  array<int, int>  $ids
+     * @return array<int, SesionCaja> por id
+     */
+    public function bloquearCajas(array $ids): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+        sort($ids, SORT_NUMERIC);
+        $cajas = [];
+        foreach ($ids as $id) {
+            $sesion = SesionCaja::whereKey($id)->lockForUpdate()->first();
+            if (! $sesion || $sesion->estado !== 'abierta') {
+                throw new \Exception('La caja seleccionada no existe o no tiene un turno abierto.');
+            }
+            CashRefundFunds::rejectLegacy($sesion);
+            if ($sesion->esCalculoAnterior()) {
+                throw new \Exception('La caja #'.$sesion->id.' se abrió antes del arqueo por sesión: ciérrala y abre una nueva para mover fondos.');
+            }
+            $cajas[$id] = $sesion;
+        }
+
+        return $cajas;
+    }
+
+    /**
      * Efectivo NIO disponible en un turno. Es el mismo cálculo que usa el cierre de caja (EfectivoTurnoService): una
      * salida nunca ve un efectivo distinto del que el arqueo espera. Evita vender dos veces el mismo efectivo.
      */
