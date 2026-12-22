@@ -24,20 +24,23 @@ class DivisaService
         $monedaId = Moneda::idPorCodigo($codigoMoneda);
 
         // Candado de concurrencia: este método siempre se invoca dentro de una transacción
-        $saldo = SaldoMoneda::where('moneda_id', $monedaId)
-            ->where('ubicacion_tipo', $ubicacionTipo)
-            ->where('ubicacion_id', $ubicacionId)
-            ->lockForUpdate()
-            ->first();
+        $saldo = $this->bloquearSaldo($monedaId, $ubicacionTipo, $ubicacionId);
 
         if (! $saldo) {
-            $saldo = SaldoMoneda::create([
+            // CAJ-08: lockForUpdate() no bloquea una fila que no existe. El índice único de la ubicación hace que el
+            // segundo de dos primeros ingresos simultáneos espere al primero y no cree otra fila; luego ambos leen
+            // la misma fila bloqueada.
+            SaldoMoneda::query()->insertOrIgnore([
                 'moneda_id' => $monedaId,
                 'ubicacion_tipo' => $ubicacionTipo,
                 'ubicacion_id' => $ubicacionId,
                 'saldo_actual' => 0,
                 'costo_promedio_ponderado' => 0,
+                'fecha_actualizacion' => Carbon::now(),
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now(),
             ]);
+            $saldo = $this->bloquearSaldo($monedaId, $ubicacionTipo, $ubicacionId);
         }
 
         $valorTotalAntiguo = $saldo->saldo_actual * $saldo->costo_promedio_ponderado;
@@ -86,6 +89,15 @@ class DivisaService
         $saldo->save();
 
         return $diferencial;
+    }
+
+    protected function bloquearSaldo(int $monedaId, string $ubicacionTipo, int $ubicacionId): ?SaldoMoneda
+    {
+        return SaldoMoneda::where('moneda_id', $monedaId)
+            ->where('ubicacion_tipo', $ubicacionTipo)
+            ->where('ubicacion_id', $ubicacionId)
+            ->lockForUpdate()
+            ->first();
     }
 
     public function saldoDivisas(string $codigoMoneda, string $ubicacionTipo, int $ubicacionId): array
