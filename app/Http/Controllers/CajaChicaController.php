@@ -82,7 +82,9 @@ class CajaChicaController extends Controller
         DB::beginTransaction();
 
         try {
-            $caja = CajaChica::findOrFail($request->caja_chica_id);
+            // CAJ-05: el fondo se bloquea antes de leer su saldo; dos gastos simultáneos se turnan y el segundo
+            // ve lo que gastó el primero (antes ambos pasaban con el mismo saldo).
+            $caja = CajaChica::whereKey($request->caja_chica_id)->lockForUpdate()->firstOrFail();
 
             // Validar que la caja tenga dinero suficiente
             $gastado = MovimientoCajaChica::where('caja_chica_id', $caja->id)->sum('monto');

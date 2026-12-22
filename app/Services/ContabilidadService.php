@@ -36,6 +36,27 @@ class ContabilidadService
         return $this->notificaciones;
     }
 
+    /**
+     * CAJ-05: número de asiento estable y único sin depender de time() (dos asientos en el mismo segundo
+     * chocaban con UNIQUE(numero_asiento) y daban 500). Con documento propio se usa su id; sin él, el id del
+     * propio asiento, que se fija con un número provisional único dentro de la misma transacción.
+     */
+    public static function numeroPorId(string $prefijo, int $id): string
+    {
+        return $prefijo.'-'.str_pad((string) $id, 6, '0', STR_PAD_LEFT);
+    }
+
+    protected function provisional(string $prefijo): string
+    {
+        return $prefijo.'-P'.\Illuminate\Support\Str::uuid()->toString();
+    }
+
+    protected function fijarNumeroPorAsiento(AsientoContable $asiento, string $prefijo): void
+    {
+        $asiento->numero_asiento = self::numeroPorId($prefijo, (int) $asiento->id);
+        $asiento->save();
+    }
+
     protected function notificar(string $mensaje): void
     {
         $this->notificaciones[] = $mensaje;
@@ -848,13 +869,14 @@ class ContabilidadService
             // 3. Crear Asiento
             app(AccountIntegrityService::class)->account((int)$cuentaGastoId,false,['gasto','costo']);
             $asiento = AsientoContable::create([
-                'numero_asiento' => 'GST-'.time(),
+                'numero_asiento' => $this->provisional('GST'),
                 'fecha' => Carbon::now(),
                 'concepto' => $descripcion,
                 'modulo_origen' => 'gastos',
                 'periodo_id' => $periodo->id,
                 'usuario_id' => auth()->id() ?? 1,
             ]);
+            $this->fijarNumeroPorAsiento($asiento, 'GST');
 
             // DEBE: El Gasto aumenta (Clase 6 o 7)
             DetalleAsiento::create([
@@ -1203,7 +1225,7 @@ class ContabilidadService
         try {
             app(AccountIntegrityService::class)->account((int)$movimiento->tipoGasto->cuenta_contable_id,false,['gasto','costo']);
             $asiento = AsientoContable::create([
-                'numero_asiento' => 'CCH-'.time(),
+                'numero_asiento' => self::numeroPorId('CCH', (int) $movimiento->id),
                 'fecha' => Carbon::now(),
                 'concepto' => 'Pago por Caja Chica: '.$movimiento->descripcion,
                 'modulo_origen' => 'caja_chica',
@@ -1729,7 +1751,7 @@ class ContabilidadService
         DB::beginTransaction();
         try {
             $asiento = AsientoContable::create([
-                'numero_asiento' => 'PRO-'.str_pad((string) time(), 9, '0', STR_PAD_LEFT),
+                'numero_asiento' => $this->provisional('PRO'),
                 'fecha' => Carbon::parse($fecha ?? now()),
                 'concepto' => 'Reconocimiento de propinas en custodia: '.$descripcion,
                 'modulo_origen' => 'propinas',
@@ -1737,6 +1759,7 @@ class ContabilidadService
                 'periodo_id' => $periodo->id,
                 'usuario_id' => auth()->id() ?? 1,
             ]);
+            $this->fijarNumeroPorAsiento($asiento, 'PRO');
 
             DetalleAsiento::create([
                 'asiento_id' => $asiento->id, 'cuenta_id' => $this->cuentaId('caja_propinas_custodia'),
@@ -1783,7 +1806,7 @@ class ContabilidadService
         DB::beginTransaction();
         try {
             $asiento = AsientoContable::create([
-                'numero_asiento' => 'CXC-'.time(),
+                'numero_asiento' => self::numeroPorId('CXC', (int) $advance->id),
                 'fecha' => Carbon::parse($advance->date),
                 'concepto' => 'Movimiento CXC: '.$advance->description,
                 'modulo_origen' => 'adelantos',

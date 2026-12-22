@@ -40,18 +40,6 @@ class AdelantoRevertirBitacoraTest extends TestCase
         ]);
     }
 
-    /**
-     * ContabilidadService numera estos asientos con 'CXC-'.time(): dos movimientos dentro del mismo segundo chocan con
-     * la restriccion unica (500 y rollback completo). Es un defecto aparte (ver docs/PLAN-ACTIVO.md); aqui se renumeran
-     * los asientos ya creados para que las pruebas sean deterministas.
-     */
-    private function renumerar(): void
-    {
-        foreach (AsientoContable::where('modulo_origen', 'adelantos')->where('numero_asiento', 'like', 'CXC-%')->where('numero_asiento', 'not like', 'CXC-T%')->get() as $a) {
-            DB::table('asientos_contables')->where('id', $a->id)->update(['numero_asiento' => 'CXC-T'.uniqid()]);
-        }
-    }
-
     /** Registra un movimiento por el flujo real (POST /adelantos) y lo devuelve. */
     private function movimiento(Usuario $actor, string $tipo = 'debe', int $monto = 200): Adelanto
     {
@@ -60,17 +48,13 @@ class AdelantoRevertirBitacoraTest extends TestCase
             'client_id' => $cliente->id, 'type' => $tipo, 'date' => now()->toDateString(),
             'amount' => $monto, 'description' => 'Credito de prueba',
         ])->assertOk();
-        $this->renumerar();
 
         return Adelanto::where('client_id', $cliente->id)->sole();
     }
 
     private function revertir(Usuario $actor, int $id, array $cuerpo = ['motivo' => self::MOTIVO])
     {
-        $r = $this->actingAs($actor)->deleteJson('/adelantos/'.$id, $cuerpo);
-        $this->renumerar();
-
-        return $r;
+        return $this->actingAs($actor)->deleteJson('/adelantos/'.$id, $cuerpo);
     }
 
     private function asientosDe(Adelanto $a): int

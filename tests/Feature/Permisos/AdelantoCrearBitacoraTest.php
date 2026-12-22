@@ -7,7 +7,6 @@ use App\Models\AsientoContable;
 use App\Models\BitacoraAccion;
 use App\Models\Cliente;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\DB;
 use Tests\Support\ComprobacionBitacoraOperacion;
 use Tests\Support\EscenarioOperaciones;
 use Tests\TestCase;
@@ -34,23 +33,12 @@ class AdelantoCrearBitacoraTest extends TestCase
         parent::tearDown();
     }
 
-    /** ContabilidadService numera con 'CXC-'.time(): dos movimientos en el mismo segundo chocan (defecto aparte). Se renumeran. */
-    private function renumerar(): void
-    {
-        foreach (AsientoContable::where('modulo_origen', 'adelantos')->where('numero_asiento', 'like', 'CXC-%')->where('numero_asiento', 'not like', 'CXC-T%')->get() as $a) {
-            DB::table('asientos_contables')->where('id', $a->id)->update(['numero_asiento' => 'CXC-T'.uniqid()]);
-        }
-    }
-
     private function registrar(array $extra = [])
     {
-        $r = $this->postJson('/adelantos', $extra + [
+        return $this->postJson('/adelantos', $extra + [
             'client_id' => Cliente::create(['name' => 'Cliente '.uniqid()])->id, 'type' => 'debe', 'date' => '2026-11-20',
             'amount' => 200, 'description' => 'Crédito de prueba',
         ]);
-        $this->renumerar();
-
-        return $r;
     }
 
     public function test_un_credito_a_un_cliente_deja_una_fila_con_importe_deudor_y_asiento(): void
