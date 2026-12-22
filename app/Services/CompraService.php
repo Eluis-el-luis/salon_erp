@@ -133,13 +133,39 @@ class CompraService
             // PRE-APROBACIÓN: la compra queda como documento retenido. Inventario,
             // lotes, kárdex, CxP y asiento se ejecutan al aprobar (aprobarFactura).
             if ($requiereAprobacion) {
+                $this->registrarOperacionCompra('compra.registrar', $factura, ['retenida' => true]);
+
                 return $factura->fresh(['lineas']);
             }
 
             $this->ejecutarIngresoMercaderia($factura, $usuarioId);
+            $this->registrarOperacionCompra('compra.registrar', $factura, ['retenida' => false]);
 
             return $factura->fresh(['lineas']);
         });
+    }
+
+    /**
+     * Fila de bitácora de la operación (regla del 2026-12-22): una por compra o anulación, DENTRO de la transacción
+     * de quien la ejecuta (si la bitácora falla, la compra se revierte completa). Total en NIO, estado, condición de
+     * pago, proveedor y enlace a la factura, a su CxP y a su asiento.
+     */
+    private function registrarOperacionCompra(string $accion, FacturaCompra $factura, array $extra = [], ?string $motivo = null): void
+    {
+        app(BitacoraService::class)->registrarOperacion($accion, 'factura_compra', (int) $factura->id, (string) $factura->total, 'NIO', [
+            'estado' => $factura->estado,
+            'condicion_pago' => $factura->condicion_pago,
+            'metodo_pago_contado' => $factura->metodo_pago_contado,
+            'proveedor_id' => (int) $factura->provider_id,
+            'numero_documento' => $factura->numero_documento,
+            'subtotal' => number_format((float) $factura->subtotal, 2, '.', ''),
+            'descuento' => number_format((float) $factura->descuento, 2, '.', ''),
+            'gastos_envio' => number_format((float) $factura->gastos_envio, 2, '.', ''),
+            'impuestos' => number_format((float) $factura->impuestos, 2, '.', ''),
+            'lineas' => $factura->lineas->count(),
+            'cuenta_por_pagar_id' => $factura->cuenta_por_pagar_id,
+            'asiento_contable_id' => $factura->asiento_contable_id,
+        ] + $extra, null, $motivo);
     }
 
     /**
@@ -345,6 +371,7 @@ class CompraService
             (new ContabilidadService)->contabilizarAnulacionCompra($factura, $motivo, $usuarioId);
 
             $factura->update(['estado' => FacturaCompra::ESTADO_ANULADA]);
+            $this->registrarOperacionCompra('compra.anular', $factura, [], $motivo);
 
             return $factura->fresh();
         });

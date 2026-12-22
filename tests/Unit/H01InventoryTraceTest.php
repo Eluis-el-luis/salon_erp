@@ -36,9 +36,12 @@ final class H01InventoryTraceTest extends TestCase
     protected function setUp(): void
     {
         $app = new Application(dirname(__DIR__, 2)); $app->instance('env', 'testing');
-        $app->instance('config', new Repository(['salon' => ['inventory_fractional_v2' => false, 'shared_services' => ['enabled' => false, 'sql_verified' => false]]]));
+        // 'bitacora': catálogo real; la compra deja su fila `compra.registrar` en la misma transacción (regla del 2026-12-22).
+        $app->instance('config', new Repository(['salon' => ['inventory_fractional_v2' => false, 'shared_services' => ['enabled' => false, 'sql_verified' => false]], 'bitacora' => require dirname(__DIR__, 2).'/config/bitacora.php']));
         $app->instance('date', new DateFactory); Facade::clearResolvedInstances(); Facade::setFacadeApplication($app);
+        $app->instance('request', \Illuminate\Http\Request::create('/inventario/comprar', 'POST')); // BitacoraService lee request()
         $this->db = new H01InventoryMemory; $app->instance('db', $this->db);
+        $this->db->rows['bitacora_acciones'] = [];
         $this->previousResolver = Model::getConnectionResolver(); $resolver = new ConnectionResolver(['mysql' => $this->db]); $resolver->setDefaultConnection('mysql'); Model::setConnectionResolver($resolver);
         $auth = Mockery::mock(\Illuminate\Contracts\Auth\Factory::class); $auth->shouldReceive('id')->andReturn(70); $app->instance('auth', $auth);
         $this->validator = new Factory(new Translator(new ArrayLoader, 'es'));

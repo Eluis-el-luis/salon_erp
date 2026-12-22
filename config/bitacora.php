@@ -60,6 +60,9 @@ return [
         'venta.crear' => ['etiqueta' => 'Venta registrada (pagada, a crédito o retenida)', 'ambito' => 'contable', 'motivo' => 'opcional'],
         'venta.cobrar' => ['etiqueta' => 'Cobro de una venta a crédito', 'ambito' => 'contable', 'motivo' => 'opcional'],
         'banco.movimiento' => ['etiqueta' => 'Depósito, transferencia, cargo o abono bancario', 'ambito' => 'contable', 'motivo' => 'opcional'],
+        // Compras: la factura entra a inventario, kárdex, lotes, CxP y asiento (o queda retenida); anularla exige motivo.
+        'compra.registrar' => ['etiqueta' => 'Compra de inventario registrada (o retenida para aprobación)', 'ambito' => 'contable', 'motivo' => 'opcional'],
+        'compra.anular' => ['etiqueta' => 'Anulación de compra de inventario', 'ambito' => 'contable', 'motivo' => 'si'],
     ],
 
     /*

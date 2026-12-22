@@ -88,7 +88,7 @@ final class H01InventoryMemory extends MySqlConnection
     }
     private function writable(string $table): void
     {
-        if (!isset($this->rows[$table]) || !in_array($table, ['items','lotes','stock_ledger_entries','purchase_invoices','purchase_invoice_lines','cuentas_por_pagar','mermas'], true)) throw new \LogicException('Escritor inesperado: '.$table);
+        if (!isset($this->rows[$table]) || !in_array($table, ['items','lotes','stock_ledger_entries','purchase_invoices','purchase_invoice_lines','cuentas_por_pagar','mermas','bitacora_acciones'], true)) throw new \LogicException('Escritor inesperado: '.$table);
         if ($table !== 'items' && !$this->transactions) throw new \LogicException('El ensayo exige transacción para efectos documentales.');
     }
     private function wrote(string $operation, string $table): void
