@@ -44,7 +44,9 @@
     <!-- Acción de cierre -->
     @if($periodo->estado === 'abierto')
         <div class="flex gap-3 mb-6">
-            <form action="{{ route('periodos.cierre', $periodo) }}" method="POST" onsubmit="var m = (prompt('Motivo del cierre del periodo (obligatorio, mínimo 5 caracteres):') || '').trim(); if (m.length < 5) { if (m !== '') alert('El motivo debe tener al menos 5 caracteres.'); return false; } this.motivo.value = m; return confirm('¿Cerrar definitivamente este periodo fiscal? Se generará el asiento de cierre y no se podrán registrar más operaciones.')">
+            <form action="{{ route('periodos.cierre', $periodo) }}" method="POST"
+                  data-dialogo-motivo="Indique el motivo del cierre del periodo." data-dialogo-titulo="Cerrar periodo fiscal"
+                  data-dialogo-confirmar="¿Cerrar definitivamente este periodo fiscal? Se generará el asiento de cierre y no se podrán registrar más operaciones." data-dialogo-peligro>
                 @csrf
                 <input type="hidden" name="motivo" value="">
                 <button type="submit" class="btn btn-danger">Cerrar Periodo Fiscal</button>

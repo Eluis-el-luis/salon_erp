@@ -74,10 +74,11 @@
                             <td class="px-6 py-4 text-right text-sm font-medium">
                                 <a href="{{ route('asientos.show', $asiento->id) }}" class="text-emerald-600 hover:text-emerald-900 font-semibold mr-3">Ver</a>
                                 @if($asiento->modulo_origen !== 'reversion')
-                                    <form action="{{ route('asientos.reversar', $asiento->id) }}" method="POST" class="inline">
+                                    <form action="{{ route('asientos.reversar', $asiento->id) }}" method="POST" class="inline"
+                                          data-dialogo-motivo="Se generará un asiento inverso. Indique el motivo de la reversión." data-dialogo-titulo="Reversar asiento">
                                         @csrf
                                         <input type="hidden" name="motivo">
-                                        <button type="submit" onclick="const m = (prompt('Motivo de la reversión (obligatorio, mínimo 5 caracteres):') || '').trim(); if (m.length < 5) return false; this.form.motivo.value = m; return true;" class="text-red-600 hover:text-red-900 font-medium" title="Reversar (crear asiento inverso)">
+                                        <button type="submit" class="text-red-600 hover:text-red-900 font-medium" title="Reversar (crear asiento inverso)">
                                             Reversar
                                         </button>
                                     </form>

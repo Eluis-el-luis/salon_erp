@@ -306,7 +306,7 @@
 
             async saveProduct() {
                 if(this.form.producto === '') {
-                    alert('El nombre del producto es obligatorio.');
+                    Dialogo.aviso('El nombre del producto es obligatorio.', { tipo: 'error' });
                     return;
                 }
 
@@ -317,11 +317,8 @@
                 if (this.editMode && this.preciosOriginales &&
                     (Math.round(Number(this.form.precio_c || 0) * 100) !== Math.round(this.preciosOriginales.precio_c * 100) ||
                      Math.round(Number(this.form.precio_usd || 0) * 100) !== Math.round(this.preciosOriginales.precio_usd * 100))) {
-                    const motivo = (prompt('Motivo del cambio de precio (obligatorio, mínimo 5 caracteres):') || '').trim();
-                    if (motivo.length < 5) {
-                        if (motivo !== '') alert('El motivo debe tener al menos 5 caracteres.');
-                        return;
-                    }
+                    const motivo = await Dialogo.motivo('Indique el motivo del cambio de precio.', { titulo: 'Cambio de precio' });
+                    if (motivo === null) return;
                     payload.motivo = motivo;
                 }
 
@@ -343,9 +340,9 @@
                         setTimeout(() => { window.location.reload(); }, 1000);
                     } else {
                         let data = await response.json();
-                        alert(response.status === 422
+                        Dialogo.aviso(response.status === 422
                             ? Object.values(data.errors ?? {}).flat().join('\n') || 'Revise los datos del artículo.'
-                            : 'No se pudo guardar el artículo. Compruebe su sesión e inténtelo de nuevo.');
+                            : 'No se pudo guardar el artículo. Compruebe su sesión e inténtelo de nuevo.', { tipo: 'error' });
                     }
                 } catch (error) {
                     console.error('Error de conexión:', error);
@@ -353,12 +350,9 @@
             },
 
             // Eliminar producto (D7): motivo obligatorio + PIN de un autorizador (Álvaro o su delegado).
-            deleteProduct(id) {
-                const motivo = (prompt('Motivo de la eliminación del producto (obligatorio, mínimo 5 caracteres):') || '').trim();
-                if (motivo.length < 5) {
-                    if (motivo !== '') alert('El motivo debe tener al menos 5 caracteres.');
-                    return;
-                }
+            async deleteProduct(id) {
+                const motivo = await Dialogo.motivo('Indique el motivo de la eliminación del producto.', { titulo: 'Eliminar producto' });
+                if (motivo === null) return;
                 window.dispatchEvent(new CustomEvent('open-pin', { detail: {
                     mensaje: 'Eliminar un producto requiere el PIN de un autorizador (Álvaro o su delegado). Esta acción no se puede deshacer.',
                     callback: (pin) => this.enviarEliminacion(id, motivo, pin),
@@ -382,9 +376,9 @@
                         setTimeout(() => { window.location.reload(); }, 1000);
                     } else {
                         let data = await response.json().catch(() => ({}));
-                        alert(response.status === 422
+                        Dialogo.aviso(response.status === 422
                             ? Object.values(data.errors ?? {}).flat().join('\n') || 'Revise los datos.'
-                            : 'Error al eliminar el producto.');
+                            : 'Error al eliminar el producto.', { tipo: 'error' });
                     }
                 } catch (error) {
                     console.error('Error de conexión:', error);

@@ -80,13 +80,14 @@
             <h3 class="font-black text-red-700">Zona de Reversión</h3>
             <p class="text-sm text-gray-600 mt-1">La anulación genera asientos espejo <code class="bg-gray-100 px-1 rounded">REV-*</code>, reabre comisiones, devuelve propinas a custodia y revierte cuotas amortizadas. El historial jamás se borra.</p>
             <button @click="abierto = !abierto" class="mt-3 bg-red-100 text-red-700 font-bold text-sm py-2 px-4 rounded-lg hover:bg-red-200">Anular corrida</button>
-            <form action="/nomina/corrida/{{ $corrida->id }}/anular" method="POST" x-show="abierto" x-cloak class="mt-4 max-w-lg space-y-3">
+            <form action="/nomina/corrida/{{ $corrida->id }}/anular" method="POST" x-show="abierto" x-cloak class="mt-4 max-w-lg space-y-3"
+                  data-dialogo-confirmar="¿Confirma la anulación con asientos de reversión?" data-dialogo-titulo="Anular corrida de nómina" data-dialogo-peligro>
                 @csrf
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-1">Motivo de anulación (obligatorio)</label>
                     <textarea name="motivo" rows="2" required minlength="5" maxlength="500" class="w-full border border-gray-300 rounded-md py-2 px-3" placeholder="Ej. Error de período duplicado con corrida #X"></textarea>
                 </div>
-                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg" onclick="return confirm('¿Confirma la anulación con asientos de reversión?')">Confirmar Anulación</button>
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg">Confirmar Anulación</button>
             </form>
         </div>
     @endif

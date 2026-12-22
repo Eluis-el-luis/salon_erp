@@ -355,11 +355,8 @@
                 // Un cambio de precio (base o variantes) exige el motivo; queda en la bitácora.
                 if (this.editMode && this.preciosOriginales !== null
                     && this.huellaPrecios(payload.price, payload.variantes) !== this.preciosOriginales) {
-                    const motivo = (prompt('Motivo del cambio de precio (obligatorio, mínimo 5 caracteres):') || '').trim();
-                    if (motivo.length < 5) {
-                        if (motivo !== '') alert('El motivo debe tener al menos 5 caracteres.');
-                        return;
-                    }
+                    const motivo = await Dialogo.motivo('Indique el motivo del cambio de precio.', { titulo: 'Cambio de precio' });
+                    if (motivo === null) return;
                     payload.motivo = motivo;
                 }
 
@@ -390,13 +387,10 @@
                 }
             },
 
-            deleteService(id) {
+            async deleteService(id) {
                 // Fase D: motivo obligatorio para dar de baja un servicio (queda en la bitácora).
-                const motivo = (prompt('Motivo de la baja del servicio (obligatorio, mínimo 5 caracteres):') || '').trim();
-                if (motivo.length < 5) {
-                    if (motivo !== '') alert('El motivo debe tener al menos 5 caracteres.');
-                    return;
-                }
+                const motivo = await Dialogo.motivo('Indique el motivo de la baja del servicio.', { titulo: 'Baja de servicio' });
+                if (motivo === null) return;
                 window.dispatchEvent(new CustomEvent('open-confirm', {
                     detail: {
                         message: '¿Dar de baja este servicio? Ya no aparecerá en la caja para facturar.',

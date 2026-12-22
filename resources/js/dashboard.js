@@ -301,7 +301,7 @@ export default function dashboard(estadoInicial, flags = {}) {
                     setTimeout(() => (this.metaExito = false), 2500);
                 }
             } catch (e) {
-                alert('No se pudo guardar la meta mensual.');
+                Dialogo.aviso('No se pudo guardar la meta mensual.', { tipo: 'error' });
             } finally {
                 this.guardandoMeta = false;
             }

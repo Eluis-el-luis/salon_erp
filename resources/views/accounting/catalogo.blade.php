@@ -278,7 +278,7 @@
             },
 
             async eliminarCuenta(id) {
-                if (!confirm('¿Eliminar esta cuenta? Esta acción no se puede deshacer.')) return;
+                if (!(await Dialogo.confirmar('¿Eliminar esta cuenta? Esta acción no se puede deshacer.', { titulo: 'Eliminar cuenta', peligro: true }))) return;
                 try {
                     const response = await fetch('{{ url('/catalogo') }}/' + id, {
                         method: 'DELETE',

@@ -94,7 +94,8 @@
         <p class="text-sm text-gray-600 mb-4">Se generará un asiento <code class="bg-gray-100 px-1 rounded">NOM-*</code> por colilla con la estructura: DEBE Gasto de Sueldos (6.7) + Gasto Comisiones (5.3) + Propinas por Pagar (2.1.6) — HABER Anticipos (1.1.6) + Retenciones (2.1.5) + Propinas en Custodia (1.1.1.3) + {{ $datos['metodo_pago'] === 'banco' ? 'Banco (1.1.2.x)' : 'Caja (1.1.1)' }}.</p>
         <div class="flex gap-3">
             <a href="/nomina/wizard" class="btn btn-secondary">← Volver a la selección</a>
-            <form action="/nomina/procesar" method="POST" x-data="{ confirmado: false }" @submit="if (!confirmado) { confirmado = confirm('¿Contabilizar la nómina? Esta operación registra asientos y cierra comisiones.'); return confirmado; }">
+            <form action="/nomina/procesar" method="POST"
+                  data-dialogo-confirmar="¿Contabilizar la nómina? Esta operación registra asientos y cierra comisiones." data-dialogo-titulo="Contabilizar nómina">
                 @csrf
                 <input type="hidden" name="periodo_inicio" value="{{ $datos['periodo_inicio'] }}">
                 <input type="hidden" name="periodo_fin" value="{{ $datos['periodo_fin'] }}">

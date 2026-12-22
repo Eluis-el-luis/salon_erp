@@ -279,7 +279,7 @@
     </main>
 
     <!-- Notificaciones (Toasts) -->
-    <div x-data="{ show: false, message: '' }"
+    <div x-data="{ show: false, message: '', timeout: null }"
          x-on:notify.window="message = $event.detail; show = true; clearTimeout(timeout); timeout = setTimeout(() => show = false, 3500)"
          class="fixed bottom-6 right-6 z-50 w-auto max-w-sm"
          style="display: none;" x-show="show"
@@ -292,36 +292,8 @@
         </div>
     </div>
 
-    <!-- Modal Global de Confirmación -->
-    <div x-data="{ showConfirm: false, confirmMessage: '', confirmAction: null }"
-         @open-confirm.window="confirmMessage = $event.detail.message; confirmAction = $event.detail.action; showConfirm = true;"
-         x-show="showConfirm" style="display: none;" class="fixed inset-0 z-[100] overflow-y-auto">
-        <div class="flex items-center justify-center min-h-screen px-4 text-center">
-            <div x-show="showConfirm" @click="showConfirm = false" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm"></div>
-            <div x-show="showConfirm" x-transition:enter="ease-out duration-200" x-transition:enter-start="opacity-0 scale-95"
-                 x-transition:enter-end="opacity-100 scale-100" x-transition:leave="ease-in duration-150"
-                 x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95"
-                 class="relative bg-white rounded-2xl shadow-xl w-full max-w-md z-10 overflow-hidden">
-                <div class="px-6 pt-6 pb-2">
-                    <div class="flex items-start gap-4">
-                        <div class="flex-shrink-0 flex items-center justify-center h-11 w-11 rounded-full bg-amber-100">
-                            <svg class="h-6 w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-bold text-gray-900">Confirmar Acción</h3>
-                            <p class="mt-1 text-sm text-gray-600" x-text="confirmMessage"></p>
-                        </div>
-                    </div>
-                </div>
-                <div class="px-6 py-4 flex flex-row-reverse gap-3 bg-gray-50">
-                    <button @click="if(confirmAction) confirmAction(); showConfirm = false;" type="button" class="btn btn-primary">Sí, Continuar</button>
-                    <button @click="showConfirm = false" type="button" class="btn btn-secondary">Cancelar</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    @include('components.pin-modal')
+    {{-- Diálogo único: avisos, confirmaciones, motivos y PIN de supervisor (resources/js/dialogo.js). --}}
+    @include('components.dialogo')
 
     @if(session('info') || session('success') || session('error'))
     <script>

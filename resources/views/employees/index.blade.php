@@ -277,11 +277,8 @@
                         || Math.round(Number(this.form.comision_producto || 0) * 100) !== Math.round(o.comision_producto * 100)
                         || (this.form.password || '') !== '' || (this.form.pin_seguridad || '') !== '';
                     if (cambioSensible) {
-                        const motivo = (prompt('Motivo del cambio de rol, correo, sueldo, comisiones, contraseña o PIN (obligatorio, mínimo 5 caracteres):') || '').trim();
-                        if (motivo.length < 5) {
-                            if (motivo !== '') alert('El motivo debe tener al menos 5 caracteres.');
-                            return;
-                        }
+                        const motivo = await Dialogo.motivo('Indique el motivo del cambio de rol, correo, sueldo, comisiones, contraseña o PIN.', { titulo: 'Cambio de datos sensibles' });
+                        if (motivo === null) return;
                         payload.motivo = motivo;
                     }
                 }
@@ -327,19 +324,12 @@
                 }
             },
 
-            deactivateEmployee(id) {
+            async deactivateEmployee(id) {
                 // Fase D: la baja de un usuario exige motivo (queda en la bitácora).
-                const motivo = (prompt('Motivo de la baja del colaborador (obligatorio, mínimo 5 caracteres):') || '').trim();
-                if (motivo.length < 5) {
-                    if (motivo !== '') alert('El motivo debe tener al menos 5 caracteres.');
-                    return;
-                }
-                window.dispatchEvent(new CustomEvent('open-confirm', {
-                    detail: {
-                        message: '¿Estás seguro de dar de baja a este empleado? No podrá acceder al sistema.',
-                        action: () => this.processDeactivation(id, motivo)
-                    }
-                }));
+                const motivo = await Dialogo.motivo('Indique el motivo de la baja del colaborador.', { titulo: 'Baja de colaborador' });
+                if (motivo === null) return;
+                const confirmado = await Dialogo.confirmar('¿Estás seguro de dar de baja a este empleado? No podrá acceder al sistema.', { titulo: 'Dar de baja', peligro: true });
+                if (confirmado) this.processDeactivation(id, motivo);
             },
 
             async processDeactivation(id, motivo) {

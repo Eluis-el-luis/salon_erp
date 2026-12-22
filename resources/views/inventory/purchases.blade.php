@@ -202,7 +202,7 @@ function purchaseSystem() {
 
         addItemToCart() {
             if (!this.selectedItem || this.itemQty <= 0 || this.itemCost === '' || this.itemCost < 0) {
-                alert('Por favor complete el producto, la cantidad y el costo unitario.');
+                Dialogo.aviso('Por favor complete el producto, la cantidad y el costo unitario.', { tipo: 'error' });
                 return;
             }
 
@@ -278,15 +278,15 @@ function purchaseSystem() {
 
         async submitCompra() {
             if (!this.providerId) {
-                alert('Debe seleccionar un proveedor.');
+                Dialogo.aviso('Debe seleccionar un proveedor.', { tipo: 'error' });
                 return;
             }
             if (this.cart.length === 0) {
-                alert('Debe agregar al menos un producto a la compra.');
+                Dialogo.aviso('Debe agregar al menos un producto a la compra.', { tipo: 'error' });
                 return;
             }
             if (this.baseImponible() <= 0) {
-                alert('El descuento no puede superar el subtotal de la compra.');
+                Dialogo.aviso('El descuento no puede superar el subtotal de la compra.', { tipo: 'error' });
                 return;
             }
 
@@ -326,11 +326,11 @@ function purchaseSystem() {
                     window.dispatchEvent(new CustomEvent('notify', { detail: 'Compra registrada: kárdex, lotes y contabilidad actualizados.' }));
                     setTimeout(() => window.location.href = '/compras/' + data.factura_id, 900);
                 } else {
-                    alert('Error: ' + (data.error || 'No se pudo guardar la compra.'));
+                    Dialogo.aviso(data.error || 'No se pudo guardar la compra.', { tipo: 'error' });
                 }
             } catch (error) {
                 console.error('Error:', error);
-                alert('Ocurrió un error en la conexión.');
+                Dialogo.aviso('Ocurrió un error en la conexión.', { tipo: 'error' });
             } finally {
                 this.isSubmitting = false;
             }
