@@ -10,6 +10,7 @@ use App\Models\OperacionCambio;
 use App\Models\SaldoMoneda;
 use App\Models\SesionCaja;
 use App\Models\TipoCambio;
+use App\Services\BitacoraService;
 use App\Services\ContabilidadService;
 use App\Services\BankBalanceService;
 use App\Services\DivisaService;
@@ -242,16 +243,33 @@ class MesaCambioController extends Controller
             'fecha' => 'required|date|before_or_equal:today',
             'tasa_compra' => 'required|numeric|min:1',  // BCN compra USD
             'tasa_venta' => 'required|numeric|min:1',   // BCN vende USD
+            'motivo' => 'nullable|string|max:500',      // opcional: queda en la bitácora
         ]);
 
         try {
-            TipoCambio::create([
-                'fecha' => Carbon::parse($request->fecha)->toDateString(),
-                'moneda_origen_id' => Moneda::idPorCodigo('USD'),
-                'moneda_destino_id' => Moneda::idPorCodigo('NIO'),
-                'tasa_compra' => round((float) $request->tasa_compra, 6),
-                'tasa_venta' => round((float) $request->tasa_venta, 6),
-            ]);
+            // La tasa y su rastro en la bitácora se guardan juntas: sin fila de bitácora no hay tasa nueva. La tasa que
+            // regía ese día (si la hay) queda como "antes": registrar otra el mismo día la sustituye para las operaciones.
+            DB::transaction(function () use ($request) {
+                $fecha = Carbon::parse($request->fecha)->toDateString();
+                $vigente = TipoCambio::oficialUsdDelDia($fecha);
+
+                $tasa = TipoCambio::create([
+                    'fecha' => $fecha,
+                    'moneda_origen_id' => Moneda::idPorCodigo('USD'),
+                    'moneda_destino_id' => Moneda::idPorCodigo('NIO'),
+                    'tasa_compra' => round((float) $request->tasa_compra, 6),
+                    'tasa_venta' => round((float) $request->tasa_venta, 6),
+                ]);
+
+                $motivo = trim((string) $request->input('motivo'));
+                app(BitacoraService::class)->registrar('tasa.oficial', [
+                    'documento_tipo' => 'tipo_cambio',
+                    'documento_id' => $tasa->id,
+                    'motivo' => $motivo !== '' ? $motivo : null,
+                    'antes' => $vigente ? ['fecha' => $fecha, 'tasa_compra' => $vigente->tasa_compra, 'tasa_venta' => $vigente->tasa_venta] : null,
+                    'despues' => ['fecha' => $fecha, 'tasa_compra' => $tasa->tasa_compra, 'tasa_venta' => $tasa->tasa_venta],
+                ]);
+            });
 
             return back()->with('success', 'Tasa oficial registrada para el '.Carbon::parse($request->fecha)->format('d/m/Y').'.');
         } catch (\Exception $e) {
