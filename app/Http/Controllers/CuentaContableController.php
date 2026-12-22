@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\CuentaContable;
 use App\Models\CentroCosto;
+use App\Services\BitacoraService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Facades\Excel;
@@ -77,7 +78,15 @@ class CuentaContableController extends Controller
 
         $data=$request->only(['codigo','nombre','tipo','naturaleza','cuenta_padre_id']);
         $data['permite_movimiento']=$request->boolean('permite_movimiento',true);
-        try {$cuenta=app(\App\Services\AccountIntegrityService::class)->save($data);}
+        $motivo=trim((string) $request->input('motivo'));
+        try {
+            $cuenta=app(\App\Services\AccountIntegrityService::class)->save($data,null,function ($antes,$nueva) use ($motivo) {
+                app(BitacoraService::class)->registrar('catalogo.cuenta',[
+                    'documento_tipo'=>'cuenta_contable','documento_id'=>$nueva->id,'motivo'=>$motivo!==''?$motivo:null,
+                    'despues'=>['operacion'=>'alta']+app(\App\Services\AccountIntegrityService::class)->instantanea($nueva),
+                ]);
+            });
+        }
         catch (\Illuminate\Validation\ValidationException $e) {return response()->json(['errors'=>$e->errors()],422);}
         return response()->json(['message'=>'Cuenta creada exitosamente','cuenta'=>$cuenta],201);
     }
@@ -87,6 +96,11 @@ class CuentaContableController extends Controller
     public function update(Request $request, $id)
     {
         $cuenta=CuentaContable::findOrFail($id);
+        // Editar una cuenta exige el motivo (queda en la bitácora). Respuesta JSON explícita: fuera de api/* el
+        // manejador de excepciones redirige en lugar de responder 422.
+        $motivoError=$this->motivoObligatorio($request);
+        if ($motivoError) return $motivoError;
+        $motivo=trim((string) $request->input('motivo'));
         if ($cuenta->is_system_account) {
             $data=$request->validate(['nombre'=>'required|string|max:100']);
         } else {
@@ -98,17 +112,40 @@ class CuentaContableController extends Controller
             ]);
             foreach (['permite_movimiento','activa'] as $field) if ($request->has($field)) $data[$field]=$request->boolean($field);
         }
-        try {$cuenta=app(\App\Services\AccountIntegrityService::class)->save($data,(int)$id);}
+        try {
+            $cuenta=app(\App\Services\AccountIntegrityService::class)->save($data,(int)$id,function ($antes,$nueva) use ($motivo) {
+                app(BitacoraService::class)->registrar('catalogo.cuenta',[
+                    'documento_tipo'=>'cuenta_contable','documento_id'=>$nueva->id,'motivo'=>$motivo,
+                    'antes'=>['operacion'=>'edicion']+$antes,
+                    'despues'=>app(\App\Services\AccountIntegrityService::class)->instantanea($nueva),
+                ]);
+            });
+        }
         catch (\Illuminate\Validation\ValidationException $e) {return response()->json(['errors'=>$e->errors()],422);}
         return response()->json(['message'=>'Cuenta actualizada','cuenta'=>$cuenta]);
     }
     /**
      * Eliminar cuenta (prohibido si es system account o tiene movimientos)
      */
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
-        app(\App\Services\AccountIntegrityService::class)->remove((int)$id);
+        $motivoError=$this->motivoObligatorio($request);
+        if ($motivoError) return $motivoError;
+        $motivo=trim((string) $request->input('motivo'));
+        app(\App\Services\AccountIntegrityService::class)->remove((int)$id,function ($antes) use ($id,$motivo) {
+            app(BitacoraService::class)->registrar('catalogo.cuenta',[
+                'documento_tipo'=>'cuenta_contable','documento_id'=>(int)$id,'motivo'=>$motivo,
+                'antes'=>['operacion'=>'baja']+$antes,
+            ]);
+        });
         return response()->json(['message'=>'Cuenta eliminada']);
+    }
+
+    /** Motivo de 5 a 500 caracteres: respuesta 422 JSON si falta o es corto; null si es válido. */
+    private function motivoObligatorio(Request $request): ?\Illuminate\Http\JsonResponse
+    {
+        $validator=\Illuminate\Support\Facades\Validator::make($request->all(),['motivo'=>'required|string|min:5|max:500']);
+        return $validator->fails()?response()->json(['errors'=>$validator->errors()],422):null;
     }
     /**
      * Descargar plantilla Excel para importación.
@@ -147,9 +184,16 @@ class CuentaContableController extends Controller
         DB::beginTransaction();
 
         try {
-            app(\App\Services\AccountIntegrityService::class)->catalogue(
-                fn () => ExcelFacade::import(new CuentasContablesImport, $request->file('archivo'))
-            );
+            app(\App\Services\AccountIntegrityService::class)->catalogue(function () use ($request, $filas) {
+                ExcelFacade::import(new CuentasContablesImport, $request->file('archivo'));
+                // Misma transacción que la importación: si la bitácora falla, no queda ninguna cuenta importada.
+                $motivo = trim((string) $request->input('motivo'));
+                app(BitacoraService::class)->registrar('catalogo.cuenta', [
+                    'documento_tipo' => 'catalogo',
+                    'motivo' => $motivo !== '' ? $motivo : null,
+                    'despues' => ['operacion' => 'importacion', 'cuentas' => $filas->count(), 'archivo' => $request->file('archivo')->getClientOriginalName()],
+                ]);
+            });
             DB::commit();
             return back()->with('success', 'Catálogo importado exitosamente.');
         } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {

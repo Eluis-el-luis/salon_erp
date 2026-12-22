@@ -78,14 +78,21 @@ class AccountIntegrityService
         } finally { DB::selectOne('SELECT RELEASE_LOCK(?) AS released',[$name]); }
     }
 
-    public function save(array $data, ?int $id=null): CuentaContable
+    /**
+     * @param  callable|null  $auditar  fn(?array $antes, CuentaContable $cuenta): void. Se invoca DENTRO de la transacción y del
+     *                                  bloqueo del catálogo, con la cuenta ya guardada: si lanza, se revierte el cambio completo.
+     */
+    public function save(array $data, ?int $id=null, ?callable $auditar=null): CuentaContable
     {
-        return $this->catalogue(function ($accounts) use ($data,$id) {
+        return $this->catalogue(function ($accounts) use ($data,$id,$auditar) {
             $account=$id===null?new CuentaContable:$accounts->get($id);
             if (!$account) abort(404);
+            $antes=$account->exists?$this->instantanea($account):null;
             if ($account->exists && $account->is_system_account) {
                 $account->update(['nombre'=>$data['nombre']]);
-                return $account->refresh();
+                $account->refresh();
+                if ($auditar) $auditar($antes,$account);
+                return $account;
             }
             $parentId=array_key_exists('cuenta_padre_id',$data)?($data['cuenta_padre_id']?(int)$data['cuenta_padre_id']:null):$account->cuenta_padre_id;
             $parent=$parentId?$accounts->get($parentId):null;
@@ -126,17 +133,30 @@ class AccountIntegrityService
                 }
             };
             $walk($account);
-            return $account->refresh();
+            $account->refresh();
+            if ($auditar) $auditar($antes,$account);
+            return $account;
         });
     }
 
-    public function remove(int $id): void
+    /** @param callable|null $auditar fn(array $antes): void, dentro de la transacción y antes de borrar la cuenta. */
+    public function remove(int $id, ?callable $auditar=null): void
     {
-        $this->catalogue(function ($accounts) use ($id) {
+        $this->catalogue(function ($accounts) use ($id,$auditar) {
             $account=$accounts->get($id); if (!$account) abort(404);
             if ($account->is_system_account || $this->dependencies($id) || $accounts->where('cuenta_padre_id',$id)->isNotEmpty()) abort(403,'Cuenta protegida, utilizada o con descendientes: no se elimina.');
+            if ($auditar) $auditar($this->instantanea($account));
             $account->delete();
         });
+    }
+
+    /** Campos de la cuenta que interesan a la bitácora. */
+    public function instantanea(CuentaContable $account): array
+    {
+        return [
+            'codigo' => $account->codigo, 'nombre' => $account->nombre, 'tipo' => $account->tipo, 'naturaleza' => $account->naturaleza,
+            'cuenta_padre_id' => $account->cuenta_padre_id, 'permite_movimiento' => (bool) $account->permite_movimiento, 'activa' => (bool) $account->activa,
+        ];
     }
 
     private function invalid(string $message): never

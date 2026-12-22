@@ -72,6 +72,11 @@ class BitacoraCoberturaRutasTest extends TestCase
         // nomina
         'POST nomina/corrida/{id}/anular' => ['nomina.anular'],
         'DELETE adelantos/{id}' => ['adelanto.revertir'],
+        // catalogo de cuentas
+        'POST catalogo' => ['catalogo.cuenta'],
+        'PUT catalogo/{id}' => ['catalogo.cuenta'],
+        'DELETE catalogo/{id}' => ['catalogo.cuenta'],
+        'POST catalogo/importar' => ['catalogo.cuenta'],
     ];
 
     /** ruta => [tipo, justificacion]. */
@@ -80,10 +85,6 @@ class BitacoraCoberturaRutasTest extends TestCase
         'POST periodos' => ['sin_efecto', 'Alta de un periodo vacio (nombre, fechas, estado abierto): no mueve saldos ni asientos y rechaza solapamientos. El cierre, que si es irreversible, esta instrumentado (periodo.cierre).'],
         'POST contabilidad/gasto' => ['documento', 'Genera un asiento contable con usuario_id y fecha; los asientos no se editan ni se borran, se corrigen con asiento.reversar (instrumentado).'],
         'POST contabilidad/politicas/ensayo/{target}/{action}' => ['pendiente', 'Solo opera en modo ensayo (el controlador exige la identidad SQL de ensayo, AC-04B2B1); sin bitacora. Se decide junto con el codigo de modo prueba (PLAN-ACTIVO, fase de entrega, punto 2).'],
-        'POST catalogo' => ['pendiente', 'Alta de cuenta del catalogo contable sin bitacora. Los cambios del catalogo se instrumentan en la fase de catalogo (CLAUDE.md: no tocar codigos fuera de ella).'],
-        'PUT catalogo/{id}' => ['pendiente', 'Edicion de cuenta del catalogo contable sin bitacora (ver POST catalogo).'],
-        'DELETE catalogo/{id}' => ['pendiente', 'Baja de cuenta del catalogo contable sin bitacora (ver POST catalogo).'],
-        'POST catalogo/importar' => ['pendiente', 'Importacion masiva del catalogo sin bitacora (ver POST catalogo).'],
         'POST retiros' => ['documento', 'El retiro del propietario guarda user_id y su asiento contra patrimonio 3.3; no se borra, se corrige con reversion.'],
         'POST bancos/{cuenta_bancaria}/conciliacion' => ['pendiente', 'La conciliacion se guarda solo con diferencia C$ 0.00, pero no deja en la bitacora quien la guardo ni cuando.'],
         'POST bancos/abono' => ['documento', 'Asiento CBA-* con usuario_id; los movimientos bancarios no se borran (REGLAS-FINANCIERAS 5.7).'],
@@ -251,6 +252,6 @@ class BitacoraCoberturaRutasTest extends TestCase
 
         // Si esta cifra baja es porque se instrumento un hueco (bien: ajustar y quitarlo de EXCEPCIONES).
         // Si sube, alguien agrego un hueco nuevo: debe quedar documentado en docs/PLAN-ACTIVO.md.
-        $this->assertCount(14, $pendientes, "Huecos pendientes:\n  ".implode("\n  ", $pendientes));
+        $this->assertCount(10, $pendientes, "Huecos pendientes:\n  ".implode("\n  ", $pendientes));
     }
 }

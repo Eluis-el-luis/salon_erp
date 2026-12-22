@@ -7,12 +7,13 @@ use App\Services\{AccountIntegrityService,ContabilidadService};
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\ConMotivoDeCatalogo;
 use Tests\Support\InventoryH02Fixtures;
 use Tests\TestCase;
 
 class AccountIntegrityTest extends TestCase
 {
-    use DatabaseTransactions, InventoryH02Fixtures;
+    use DatabaseTransactions, InventoryH02Fixtures, ConMotivoDeCatalogo;
 
     protected function setUp(): void
     {

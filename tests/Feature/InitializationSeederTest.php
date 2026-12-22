@@ -7,12 +7,13 @@ use Database\Seeders\{DatabaseSeeder, DemoSeeder, ServiceSeeder, UserSeeder};
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\{DB, Hash};
+use Tests\Support\ConMotivoDeCatalogo;
 use Tests\TestCase;
 
 /** Solo esquema MySQL YA preparado. Sin RefreshDatabase, migraciones, DDL o red. */
 class InitializationSeederTest extends TestCase
 {
-    use DatabaseTransactions;
+    use DatabaseTransactions, ConMotivoDeCatalogo;
 
     protected $connectionsToTransact = ['mysql'];
 

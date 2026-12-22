@@ -236,6 +236,12 @@
             },
 
             async guardarCuenta() {
+                // Editar una cuenta exige el motivo (queda en la bitácora); el alta no.
+                let motivo = null;
+                if (this.editandoId) {
+                    motivo = await Dialogo.motivo('Indique el motivo del cambio en la cuenta.', { titulo: 'Editar cuenta' });
+                    if (motivo === null) return;
+                }
                 this.guardando = true;
                 try {
                     const url = this.editandoId
@@ -251,7 +257,7 @@
                         },
                         body: JSON.stringify(Object.assign({}, this.form, {
                             _method: this.editandoId ? 'PUT' : 'POST',
-                        })),
+                        }, motivo ? { motivo: motivo } : {})),
                     });
 
                     const data = await response.json();
@@ -279,13 +285,17 @@
 
             async eliminarCuenta(id) {
                 if (!(await Dialogo.confirmar('¿Eliminar esta cuenta? Esta acción no se puede deshacer.', { titulo: 'Eliminar cuenta', peligro: true }))) return;
+                const motivo = await Dialogo.motivo('Indique el motivo de la baja de la cuenta.', { titulo: 'Eliminar cuenta' });
+                if (motivo === null) return;
                 try {
                     const response = await fetch('{{ url('/catalogo') }}/' + id, {
                         method: 'DELETE',
                         headers: {
+                            'Content-Type': 'application/json',
                             'Accept': 'application/json',
                             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                         },
+                        body: JSON.stringify({ motivo: motivo }),
                     });
                     const data = await response.json();
                     if (response.ok) {

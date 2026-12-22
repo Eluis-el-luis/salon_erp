@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Facades\Excel;
+use Tests\Support\ConMotivoDeCatalogo;
 use Tests\TestCase;
 
 /**
@@ -23,7 +24,7 @@ use Tests\TestCase;
  */
 class CatalogoCuentasTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, ConMotivoDeCatalogo;
 
     protected Usuario $contador;  // Contador / Auditoría financiera (acceso a catálogo)
 
