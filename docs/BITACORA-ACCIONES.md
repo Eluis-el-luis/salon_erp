@@ -6,7 +6,13 @@ Qué guarda cada fila de `bitacora_acciones` (inmutable): quién la pidió (`usu
 
 Motivo: **si** = el servicio lo exige siempre; **cond.** = lo exige el controlador según el caso; **opc.** = se guarda si llega. PIN: de qué tipo, según `config('bitacora.pin')`.
 
-## Las 28 acciones del catálogo
+## Regla del propietario (2026-12-22): lo que mueve dinero o inventario deja fila
+
+**Toda acción que mueve dinero o inventario se registra en la bitácora, aunque el documento ya guarde a su usuario.** Una fila por operación, escrita **dentro de la misma transacción** (si la bitácora falla, la operación entera se revierte), con el importe, la moneda, la tasa si hubo dólares y el enlace al documento y a su asiento. El motivo solo es obligatorio al anular, revertir o ajustar (`compra.anular` lo exige; en el cargo y abono bancario el **concepto**, que ya era obligatorio, se guarda como motivo). Las filas se escriben con `BitacoraService::registrarOperacion()`, que guarda en `despues`: `monto` (dos decimales), `moneda` (`NIO` o `USD`), `tasa` (seis decimales, solo si aplica) y los datos propios de la operación.
+
+Lo hace cumplir `BitacoraCoberturaRutasTest`: tiene una lista cerrada de 30 rutas que mueven dinero o inventario (`MUEVEN_DINERO_O_INVENTARIO`), cada una con la acción que debe registrar. Una ruta de esa lista **no puede figurar como excepción ni como hueco**; el tipo de excepción `documento` se retiró; y un guardia falla si el método de controlador de cualquier excepción llama a servicios financieros o de inventario. **Límite:** el guardia solo ve llamadas directas desde el método del controlador; una llamada indirecta (a través de otra clase propia) no se detecta. Una ruta nueva que mueva dinero o inventario debe agregarse a esa lista.
+
+## Las 40 acciones del catálogo
 
 | # | Acción | Ámbito | Motivo | PIN | Dónde se registra | Prueba que la cubre |
 |---|---|---|---|---|---|---|
@@ -38,6 +44,18 @@ Motivo: **si** = el servicio lo exige siempre; **cond.** = lo exige el controlad
 | 26 | `tasa.oficial` | contable | opc. | no | `MesaCambioController::registrarTasaOficial` | `TasaOficialBitacoraTest` (2026-12-22) |
 | 27 | `proveedor.cambio` | operativo | cond. (la baja) | no | `ProveedorController` (`store`, `update`, `destroy`) | `ProveedorBitacoraTest` (2026-12-22) |
 | 28 | `catalogo.cuenta` | contable | cond. (editar y eliminar) | no | `CuentaContableController` (`store`, `update`, `destroy`, `importar`) con el gancho `$auditar` de `AccountIntegrityService::save/remove` | `CatalogoCuentaBitacoraTest` (2026-12-22) |
+| 29 | `cambio.operar` | contable | opc. | no | `MesaCambioController::store` (compra o venta de dólares: monto en USD, tasa, diferenciales, origen, destino y asiento) | `MesaCambioBitacoraTest` (2026-12-22) |
+| 30 | `banco.movimiento` | contable | opc. (en cargo y abono, el concepto) | no | `BancoController` (`depositar`, `transferir`, `registrarMovimientoDirecto`); el cargo que deja saldo negativo guarda `saldo_negativo_confirmado` | `BancoMovimientoBitacoraTest`, `BancoCargoSaldoNegativoTest` (2026-12-22) |
+| 31 | `venta.crear` | contable | opc. | no | `VentaController` (`store`: pagada, a crédito o retenida; `facturarCita`); la cotización no deja fila | `VentaBitacoraTest` (2026-12-22) |
+| 32 | `venta.cobrar` | contable | opc. | no | `VentaController::cobrar` (cobro de una venta a crédito) | `VentaBitacoraTest` (2026-12-22) |
+| 33 | `compra.registrar` | contable | opc. | no | `CompraService::registrarFactura` (inmediata o retenida para aprobación) | `CompraBitacoraTest` (2026-12-22) |
+| 34 | `compra.anular` | contable | sí | no | `CompraService::anularFactura` | `CompraBitacoraTest` (2026-12-22) |
+| 35 | `cxp.abono` | contable | opc. | no | `PagoProveedorService::registrar` (saldo antes y después, forma de pago, asiento `PXP-PAGO-*`) | `CxpAbonoBitacoraTest` (2026-12-22) |
+| 36 | `retiro.registrar` | contable | opc. | no | `RetiroController::store` | `RetiroGastoBitacoraTest` (2026-12-22) |
+| 37 | `gasto.registrar` | contable | opc. | no | `ContabilidadController::storeGasto` (`contabilizarGasto` ahora devuelve el asiento) | `RetiroGastoBitacoraTest` (2026-12-22) |
+| 38 | `adelanto.crear` | contable | opc. | no | `AdelantoController::store` (adelanto, crédito o abono de CxC; el asiento se enlaza por `modulo_origen` y `referencia_id`) | `AdelantoCrearBitacoraTest` (2026-12-22) |
+| 39 | `nomina.procesar` | contable | opc. | no | `NominaService::procesar` (neto, periodo, colillas y asientos de la corrida) | `NominaProcesarBitacoraTest` (2026-12-22) |
+| 40 | `propina.registrar` | contable | opc. | no | `RrhhController::propinasStore` (custodia `1.1.1.3` / `2.1.6`) | `NominaProcesarBitacoraTest` (2026-12-22) |
 
 Las pruebas nuevas comprueban, por acción: sin motivo o con motivo corto no se guarda nada y no queda fila; con motivo queda la fila con antes y después; si falla la bitácora se revierte la operación completa; y que cada una falla contra el controlador anterior.
 
@@ -45,28 +63,31 @@ Las pruebas nuevas comprueban, por acción: sin motivo o con motivo corto no se 
 
 `tests/Feature/Permisos/BitacoraCoberturaRutasTest.php` recorre todas las rutas `POST`, `PUT`, `PATCH` y `DELETE` de **contabilidad**, **inventario**, **caja**, **nómina** y **usuarios** (prefijos en la constante `ALCANCE`) y exige que cada una esté en:
 
-- `INSTRUMENTADAS`: con la acción del catálogo que registra. Se comprueba que la acción exista en `config/bitacora.php` y que el archivo del controlador la mencione y use `BitacoraService`. **Límite:** la comprobación es por archivo, no prueba que el camino se ejecute; eso lo hacen las pruebas por acción de la tabla.
-- `EXCEPCIONES`: con tipo (`documento`, `sin_efecto` o `pendiente`) y justificación de al menos 40 caracteres.
+- `INSTRUMENTADAS`: con la acción del catálogo que registra. Se comprueba que la acción exista en `config/bitacora.php` y que el archivo del controlador la mencione y use `BitacoraService`; las 12 acciones de operación se comprueban con `registrarOperacion('accion', …)` en el controlador o en el servicio declarado (`REGISTRA_EN_SERVICIO`: compras, abonos y nómina se registran en su servicio). **Límite:** la comprobación es por archivo, no prueba que el camino se ejecute; eso lo hacen las pruebas por acción de la tabla.
+- `EXCEPCIONES`: solo de rutas que **no** mueven dinero ni inventario, con tipo (`sin_efecto` o `pendiente`) y justificación de al menos 40 caracteres. El tipo `documento` ya no existe.
 
-Una ruta nueva sin clasificar, una entrada que ya no corresponde a una ruta, o una acción del catálogo que ninguna prueba mencione, hacen fallar la prueba. En total se recorren 63 rutas de escritura: **40 instrumentadas** y 23 exceptuadas (13 de tipo `documento`, 6 `sin_efecto` y **4 `pendiente`**). El 2026-12-20 eran 28 instrumentadas y 16 pendientes.
+Una ruta nueva sin clasificar, una entrada que ya no corresponde a una ruta, una ruta de dinero o inventario exceptuada, o una acción del catálogo que ninguna prueba mencione, hacen fallar la prueba. En total se recorren 63 rutas de escritura: **54 instrumentadas** y 9 exceptuadas (6 `sin_efecto` y **3 `pendiente`**). El 2026-12-20 eran 28 instrumentadas y 16 pendientes; el 2026-12-22 por la mañana, 40 y 4.
 
-### Huecos pendientes (tipo `pendiente`: 4 rutas sin rastro en la bitácora)
+### Huecos pendientes (tipo `pendiente`: 3 rutas sin rastro en la bitácora, ninguna mueve dinero)
 
-El 2026-12-22 se cerraron 12 de las 16 rutas pendientes (nómina anular, adelantos, conciliación, tasa oficial, proveedores ×3, catálogo ×4 y la contraseña del portal). Quedan estas, con la recomendación de cada una:
+El 2026-12-22 se cerraron 13 de las 16 rutas pendientes (nómina anular, adelantos, conciliación, tasa oficial, proveedores ×3, catálogo ×4, la contraseña del portal y el registro de propinas). Quedan estas, con la recomendación de cada una:
 
 | Ruta | Qué falta | Recomendación |
 |---|---|---|
 | `POST contabilidad/politicas/ensayo/{target}/{action}` | Solo opera en modo ensayo (exige la identidad SQL de ensayo); sin bitácora. | **Dejarla.** Se decide junto con el código de modo prueba (PLAN-ACTIVO, fase de entrega, punto 2): si ese modo se elimina, la ruta se va con él; si algún día opera en producción, instrumentarla como contable con motivo obligatorio. |
 | `POST nomina/estructuras` | Crear una estructura salarial no deja rastro. | **Instrumentar** como `nomina.estructura` (operativo, motivo opcional en el alta): la estructura decide cómo se calcula la nómina siguiente. Costo bajo (un controlador, rutas de `admin` y `alvaro`). |
 | `POST nomina/estructuras/{id}/toggle` | Activar o desactivar una estructura no deja rastro. | **Instrumentar** con la misma acción, **motivo obligatorio** al desactivar: apagar una estructura cambia el neto de la próxima corrida. |
-| `POST rrhh/propinas` | El registro de propinas (custodia `1.1.1.3` / `2.1.6`) no queda en la bitácora; la `Propina` no guarda quién la registró. | El asiento sí guarda `usuario_id` (`contabilizarRegistroPropinas`, con `auth()->id() ?? 1`): **reclasificar como `documento`** o, mejor, guardar el registrador en `Propina` y/o instrumentar `propina.registrar`. Revisar el `?? 1` (ver abajo). |
 
-Las otras 19 exceptuadas son de tipo `documento` (la operación crea un documento o asiento inmutable con el actor, que se corrige solo con reversión: gasto contable, retiros, depósitos y transferencias bancarias, abonos a proveedores, compras, cobros, nómina procesada, mesa de cambio, adelantos) o `sin_efecto` (período vacío, categoría de servicios, vista previa de nómina y `api/items`, que es un esqueleto vacío). Cada justificación está en el archivo de la prueba.
+El registro de propinas dejó de ser hueco: es `propina.registrar` (acción 40). Las otras 6 exceptuadas son `sin_efecto` (período vacío, categoría de servicios, vista previa de nómina y `api/items`, que es un esqueleto vacío). Cada justificación está en el archivo de la prueba. Las 14 rutas de dinero que estaban como `documento` (gasto contable, retiros, depósitos, transferencias, cargos y abonos bancarios, abonos a proveedores, compras y su anulación, cobros, nómina procesada, mesa de cambio y adelantos) pasaron a instrumentadas.
 
 ### Observaciones de esta tanda (2026-12-22)
 
 - **Asientos de adelantos con número `CXC-<time()>`:** dos movimientos de adelanto dentro del mismo segundo chocan con la restricción única de `asientos_contables.numero_asiento` (500 y rollback completo). Pasa también al revertir un movimiento recién creado. Las pruebas de adelantos lo evitan renumerando; el defecto está sin corregir (ver `PLAN-ACTIVO.md`).
 - **`auth()->id() ?? 1`:** `BancoController::guardarConciliacion` y `ContabilidadService` (propinas, entre otros) atribuyen a un usuario `1` cuando no hay sesión. En una petición web no ocurre (la ruta exige sesión), pero atribuiría a un usuario ajeno en un comando o cola. No se tocó.
+- **Retiro del propietario en USD sin conversión:** `RetiroController` acepta `moneda=usd`, pero `contabilizarRetiroPropietario` asienta el `monto` tal cual en NIO, sin tasa. La fila de `retiro.registrar` guarda la moneda pedida y `monto_asentado_nio`, para que la diferencia quede a la vista. **Sin corregir** (cambia una regla financiera; decidir si se acepta USD con tasa o se restringe a NIO).
+- **Salidas de fondos sin validar saldo:** el abono a proveedores (`PagoProveedorService`), los retiros, el gasto contable, los adelantos, las compras al contado y la nómina asientan contra las cuentas genéricas de efectivo o banco, sin una caja ni una cuenta bancaria concreta con la que comparar. Se rechazan por fondos insuficientes los depósitos y transferencias bancarios, la mesa de cambio y la caja chica (ya lo hacían). Sin cambio; es la decisión pendiente 18. Aparte, en `transferir` la comisión no se compara con la caja de efectivo cuando el origen es una caja.
+- **Cargo bancario con saldo negativo:** puede dejar la cuenta en negativo, pero ahora exige aviso y confirmación (`confirmar_saldo_negativo`); la fila guarda `saldo_negativo_confirmado`. Transferencias y depósitos sin fondos se rechazan (`BancoCargoSaldoNegativoTest`).
+- **Conciliación bancaria:** la petición que no llegó al cierre en `salon_erp` no dejó error en `laravel.log`. Los errores de validación sí podían perderse en las pantallas que no imprimen `$errors`: la plantilla general (`layouts/app.blade.php`) ahora muestra los errores que la vista no haya impreso (`ErroresGlobalesEnLayoutTest`). Observación: `saldo_extracto` valida `min:0`, así que un extracto sobregirado (negativo) no se puede conciliar.
 - **`CajaController::open` no impide abrir una segunda sesión** del mismo usuario (solo bloquea el fondo prospectivo); `close()` cierra una con `firstOrFail`. Visto en `salon_erp`: las sesiones 5 y 6 del usuario 3 se abrieron con 2 s de diferencia.
 
 ## Decisiones tomadas
