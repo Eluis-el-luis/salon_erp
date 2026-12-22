@@ -106,6 +106,112 @@ class EfectivoTurnoService
         return ($neto['nio'] == 0 && $neto['usd'] == 0) ? null : $neto;
     }
 
+    /**
+     * Desglose del cierre por moneda (Fase 1 del arqueo, 2026-12-22): se calcula al cerrar, DESPUÉS del conteo ciego,
+     * se guarda en cash_sessions.desglose_cierre y se muestra en el historial. Las líneas suman el esperado del mismo
+     * cálculo que el cierre (posicion()): en córdobas, línea por línea; en dólares, el esperado es el saldo físico y la
+     * línea «ajustes» recoge lo que no venga de cobros, vueltos, mesa de cambio, transferencias ni movimientos.
+     *
+     * @param  array{nio: float, usd: float, desglose: array<string, float>, version: int}  $posicion
+     * @param  array{nio: float, usd: float}  $retenido
+     * @return array{version: int, nio: array<string, mixed>, usd: array<string, mixed>}
+     */
+    public function desgloseCierre(SesionCaja $sesion, array $posicion, array $retenido, float $contadoNio, float $contadoUsd): array
+    {
+        $nio = $sesion->esCalculoAnterior() ? ['lineas' => $posicion['desglose']] : ['lineas' => $this->lineasNio($sesion, $posicion['desglose'])];
+        $nio += [
+            'esperado' => $posicion['nio'],
+            'retenido' => round((float) $retenido['nio'], 2),
+            'contado' => round($contadoNio, 2),
+            'diferencia' => round($contadoNio - $posicion['nio'] - (float) $retenido['nio'], 2),
+        ];
+
+        $lineasUsd = $this->lineasUsd($sesion);
+        $lineasUsd['ajustes'] = round($posicion['usd'] - array_sum($lineasUsd), 2);
+        $usd = [
+            'lineas' => $lineasUsd,
+            'esperado' => $posicion['usd'],
+            'retenido' => round((float) $retenido['usd'], 2),
+            'contado' => round($contadoUsd, 2),
+            'diferencia' => round($contadoUsd - $posicion['usd'] - (float) $retenido['usd'], 2),
+        ];
+
+        return ['version' => $posicion['version'], 'nio' => $nio, 'usd' => $usd];
+    }
+
+    /** Líneas NIO: el cobro neto se separa en ventas, cobros de crédito y vueltos; los movimientos, por tipo. */
+    protected function lineasNio(SesionCaja $sesion, array $desglose): array
+    {
+        $filas = Pago::query()
+            ->join('sales', 'sales.id', '=', 'pagos.venta_id')
+            ->where('pagos.sesion_caja_id', $sesion->id)->where('pagos.metodo', 'efectivo')->where('pagos.moneda', 'nio')
+            ->where('sales.status', '!=', Venta::ESTADO_ANULADA)
+            ->get(['pagos.venta_id', 'pagos.tipo', 'pagos.valor_nio']);
+        // Un cobro de crédito deja su fila venta.cobrar en la bitácora (inmutable, misma transacción que el pago).
+        $cobradas = \App\Models\BitacoraAccion::where('accion', 'venta.cobrar')
+            ->whereIn('documento_id', $filas->pluck('venta_id')->unique()->all() ?: [0])->pluck('documento_id')->map(fn ($v) => (int) $v)->all();
+        $ventas = $cobros = $vueltos = 0.0;
+        foreach ($filas as $f) {
+            if ($f->tipo === 'vuelto') {
+                $vueltos -= (float) $f->valor_nio;
+            } elseif (in_array((int) $f->venta_id, $cobradas, true)) {
+                $cobros += (float) $f->valor_nio;
+            } else {
+                $ventas += (float) $f->valor_nio;
+            }
+        }
+
+        $lineas = ['apertura' => $desglose['apertura'], 'ventas_efectivo' => round($ventas, 2), 'cobros_credito' => round($cobros, 2), 'vueltos' => round($vueltos, 2)];
+        foreach (['transferencias_recibidas', 'transferencias_enviadas', 'cambio_ventas_usd', 'cambio_compras_usd'] as $clave) {
+            $lineas[$clave] = $desglose[$clave];
+        }
+        foreach ($this->movimientosPorTipo($sesion, 'NIO') as $clave => $monto) {
+            $lineas[$clave] = $monto;
+        }
+
+        return $lineas;
+    }
+
+    /** @return array<string, float> */
+    protected function lineasUsd(SesionCaja $sesion): array
+    {
+        $usd = $this->monedaId('USD');
+        $pagos = fn (string $tipo) => round((float) Pago::query()->join('sales', 'sales.id', '=', 'pagos.venta_id')
+            ->where('pagos.sesion_caja_id', $sesion->id)->where('pagos.metodo', 'efectivo')->where('pagos.moneda', 'usd')
+            ->where('pagos.tipo', $tipo)->where('sales.status', '!=', Venta::ESTADO_ANULADA)->sum('pagos.monto'), 2);
+        $cambio = fn (string $tipo, string $lado, string $columna) => round((float) OperacionCambio::where('tipo', $tipo)
+            ->whereIn($lado.'_tipo', self::TIPOS_SESION)->where($lado.'_id', $sesion->id)->where('estado', 'completada')->sum($columna), 2);
+        $transfer = fn (string $lado, string $suma) => $usd ? round((float) Transferencia::whereIn($lado.'_tipo', self::TIPOS_SESION)
+            ->where($lado.'_id', $sesion->id)->where('estado', 'completada')->where('moneda_id', $usd)->sum(DB::raw($suma)), 2) : 0.0;
+
+        $lineas = [
+            'apertura' => round((float) $sesion->monto_apertura_usd, 2),
+            'cobros_efectivo' => $pagos('pago'),
+            'vueltos' => -$pagos('vuelto'),
+            'cambio_compras_usd' => $cambio('compra', 'destino_pago', 'monto_origen'),
+            'cambio_ventas_usd' => -$cambio('venta', 'origen_pago', 'monto_destino'),
+            'transferencias_recibidas' => $transfer('destino', 'monto'),
+            'transferencias_enviadas' => -$transfer('origen', 'monto + comision'),
+        ];
+        foreach ($this->movimientosPorTipo($sesion, 'USD') as $clave => $monto) {
+            $lineas[$clave] = $monto;
+        }
+
+        return $lineas;
+    }
+
+    /** Entradas y salidas de movimientos_caja agrupadas por tipo (clave «entrada:tipo» o «salida:tipo»). */
+    protected function movimientosPorTipo(SesionCaja $sesion, string $moneda): array
+    {
+        $lineas = [];
+        foreach (MovimientoCaja::where('sesion_caja_id', $sesion->id)->where('moneda', $moneda)
+            ->selectRaw('sentido, tipo, SUM(monto) as total')->groupBy('sentido', 'tipo')->orderBy('sentido')->orderBy('tipo')->get() as $m) {
+            $lineas[$m->sentido.':'.$m->tipo] = round(($m->sentido === 'entrada' ? 1 : -1) * (float) $m->total, 2);
+        }
+
+        return $lineas;
+    }
+
     /** @return array<string, float> */
     protected function desgloseActual(SesionCaja $sesion): array
     {

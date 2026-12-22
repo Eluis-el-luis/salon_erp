@@ -173,6 +173,18 @@
         </div>
     @endif
 
+    @if($cierreReciente)
+        <!-- DESGLOSE DEL CIERRE RECIÉN HECHO (después del conteo ciego) -->
+        <div class="card mb-6">
+            <div class="card-header bg-gray-50">
+                <h3 class="text-lg font-bold text-gray-900">Desglose del cierre del turno #{{ $cierreReciente->id }}</h3>
+            </div>
+            <div class="p-4">
+                @include('cash._desglose', ['turnoDesglose' => $cierreReciente])
+            </div>
+        </div>
+    @endif
+
     <!-- BITÁCORA DE TURNOS CERRADOS -->
     <div class="card overflow-hidden">
         <div class="card-header bg-gray-50">
@@ -226,6 +238,16 @@
                                 @endif
                             </td>
                         </tr>
+                        @if($turno->desglose_cierre)
+                            <tr class="bg-white">
+                                <td colspan="5" class="px-6 pb-3">
+                                    <details>
+                                        <summary class="cursor-pointer text-xs font-bold text-gray-600">Ver desglose del cierre</summary>
+                                        <div class="mt-2">@include('cash._desglose', ['turnoDesglose' => $turno])</div>
+                                    </details>
+                                </td>
+                            </tr>
+                        @endif
                     @empty
                         <tr>
                             <td colspan="5" class="px-6 py-6 text-center text-gray-500">No hay turnos cerrados registrados.</td>

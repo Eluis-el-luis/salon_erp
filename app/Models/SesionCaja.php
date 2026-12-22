@@ -20,8 +20,9 @@ class SesionCaja extends Model
         'monto_apertura_usd_heredado', 'costo_promedio_usd_heredado', 'diferencia_apertura', 'diferencia_apertura_usd',
         'monto_teorico_usd', 'monto_fisico_usd', 'diferencia_usd', 'monto_retenido', 'monto_retenido_usd',
         'conteo_inicial', 'conteo_inicial_usd', 'conteo_inicial_at', 'reconteo_autorizado_por', 'costo_promedio_usd_cierre',
+        'desglose_cierre',
     ];
-    protected $casts = ['fund_evidence' => 'array', 'conteo_inicial_at' => 'datetime'];
+    protected $casts = ['fund_evidence' => 'array', 'conteo_inicial_at' => 'datetime', 'desglose_cierre' => 'array'];
 
     /** Toda sesión nueva nace con el cálculo actual (la migración deja las anteriores en 1). */
     protected $attributes = ['calculo_version' => self::CALCULO_ACTUAL];

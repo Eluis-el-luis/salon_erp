@@ -82,9 +82,14 @@ class CajaController extends Controller
             ? Venta::where('sesion_caja_id', $sesion->id)->where('status', Venta::ESTADO_PENDIENTE_APROBACION)->count()
             : 0;
 
+        // Desglose del cierre recién hecho (solo de quien cerró): se muestra después del conteo, nunca antes.
+        $cierreReciente = session('desglose_sesion_id')
+            ? SesionCaja::whereKey(session('desglose_sesion_id'))->where('user_id', auth()->id())->where('estado', 'cerrada')->whereNotNull('desglose_cierre')->first()
+            : null;
+
         return view('cash.index', compact(
             'sesion', 'ventasEfectivo', 'historial',
-            'puedeGestionarMontos', 'prospectiva', 'retenidas'
+            'puedeGestionarMontos', 'prospectiva', 'retenidas', 'cierreReciente'
         ));
     }
 
@@ -348,7 +353,11 @@ class CajaController extends Controller
                 ? $arqueo->ajustarUsdAlConteo($sesion, $diferenciaUsd)
                 : ['ajuste_nio' => 0.0, 'costo' => (float) ($arqueo->saldoUsd($sesion)?->costo_promedio_ponderado ?? 0)];
 
+            // Desglose por moneda para el historial: se calcula ya contado (el conteo es ciego hasta aquí).
+            $desgloseCierre = app(\App\Services\EfectivoTurnoService::class)->desgloseCierre($sesion, $posicion, $retenido, $contadoNio, $contadoUsd);
+
             $sesion->update([
+                'desglose_cierre' => $desgloseCierre,
                 'fecha_cierre' => Carbon::now(),
                 'monto_teorico' => $montoTeorico,
                 'monto_fisico' => $contadoNio,
@@ -402,7 +411,7 @@ class CajaController extends Controller
 
             DB::commit();
 
-            return back()->with('success', 'Arqueo realizado. Turno cerrado. Diferencia: C$ '.number_format($diferencia, 2)
+            return back()->with('desglose_sesion_id', $sesion->id)->with('success', 'Arqueo realizado. Turno cerrado. Diferencia: C$ '.number_format($diferencia, 2)
                 .($diferenciaUsd != 0 ? ' y US$ '.number_format($diferenciaUsd, 2) : '')
                 .($retenido['ventas'] !== [] ? '. Efectivo de ventas por aprobar (pasa al turno siguiente): C$ '.number_format($retenido['nio'], 2)
                     .($retenido['usd'] != 0 ? ' y US$ '.number_format($retenido['usd'], 2) : '') : ''));
