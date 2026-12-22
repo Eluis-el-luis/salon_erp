@@ -10,6 +10,7 @@ use App\Models\Moneda;
 use App\Models\MovimientoBancario;
 use App\Models\SesionCaja;
 use App\Models\Transferencia;
+use App\Services\BitacoraService;
 use App\Services\ContabilidadService;
 use App\Services\BankBalanceService;
 use App\Services\DivisaService;
@@ -608,6 +609,25 @@ class BancoController extends Controller
             $confirmados=$cuenta->movimientos()->where('conciliacion_id',$conciliacion->id)->orderBy('id')->lockForUpdate()->get();
             if($confirmados->count()!==$marcados->count() || $confirmados->contains(fn($m)=>!$m->conciliado||$m->estado_conciliacion!=='conciliado'||$m->fecha_conciliacion?->toDateString()!==$fecha->toDateString()))
                 throw new \RuntimeException('Referencias de conciliación incompletas.');
+
+            // Rastro de quién cerró el extracto y con qué cifras, en la misma transacción: si la bitácora falla, la
+            // conciliación no se guarda. La diferencia siempre es 0.00 (arriba se rechaza cualquier otra).
+            $observaciones = trim((string) $request->observaciones);
+            app(BitacoraService::class)->registrar('banco.conciliacion', [
+                'documento_tipo' => 'conciliacion_bancaria',
+                'documento_id' => $conciliacion->id,
+                'motivo' => $observaciones !== '' ? $observaciones : null,
+                'despues' => [
+                    'cuenta_bancaria_id' => (int) $cuenta->id,
+                    'fecha' => $fecha->toDateString(),
+                    'saldo_inicial_conciliado' => $saldoInicial,
+                    'saldo_extracto' => $saldoExtracto,
+                    'saldo_libros' => $saldoLibros,
+                    'diferencia' => 0.0,
+                    'movimientos_conciliados' => $marcados->pluck('id')->map(fn ($v) => (int) $v)->values()->all(),
+                    'movimientos_en_transito' => $pendientes->where('estado_conciliacion', 'pendiente')->count(),
+                ],
+            ]);
             DB::commit();
 
             return redirect()

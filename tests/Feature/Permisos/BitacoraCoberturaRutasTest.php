@@ -72,6 +72,8 @@ class BitacoraCoberturaRutasTest extends TestCase
         // nomina
         'POST nomina/corrida/{id}/anular' => ['nomina.anular'],
         'DELETE adelantos/{id}' => ['adelanto.revertir'],
+        // bancos
+        'POST bancos/{cuenta_bancaria}/conciliacion' => ['banco.conciliacion'],
         // catalogo de cuentas
         'POST catalogo' => ['catalogo.cuenta'],
         'PUT catalogo/{id}' => ['catalogo.cuenta'],
@@ -86,7 +88,6 @@ class BitacoraCoberturaRutasTest extends TestCase
         'POST contabilidad/gasto' => ['documento', 'Genera un asiento contable con usuario_id y fecha; los asientos no se editan ni se borran, se corrigen con asiento.reversar (instrumentado).'],
         'POST contabilidad/politicas/ensayo/{target}/{action}' => ['pendiente', 'Solo opera en modo ensayo (el controlador exige la identidad SQL de ensayo, AC-04B2B1); sin bitacora. Se decide junto con el codigo de modo prueba (PLAN-ACTIVO, fase de entrega, punto 2).'],
         'POST retiros' => ['documento', 'El retiro del propietario guarda user_id y su asiento contra patrimonio 3.3; no se borra, se corrige con reversion.'],
-        'POST bancos/{cuenta_bancaria}/conciliacion' => ['pendiente', 'La conciliacion se guarda solo con diferencia C$ 0.00, pero no deja en la bitacora quien la guardo ni cuando.'],
         'POST bancos/abono' => ['documento', 'Asiento CBA-* con usuario_id; los movimientos bancarios no se borran (REGLAS-FINANCIERAS 5.7).'],
         'POST bancos/cargo' => ['documento', 'Asiento CBA-* con usuario_id; los movimientos bancarios no se borran (REGLAS-FINANCIERAS 5.7).'],
         'POST bancos/depositar' => ['documento', 'Movimiento bancario y asiento con usuario_id; no se borra, se corrige con reversion.'],
@@ -252,6 +253,6 @@ class BitacoraCoberturaRutasTest extends TestCase
 
         // Si esta cifra baja es porque se instrumento un hueco (bien: ajustar y quitarlo de EXCEPCIONES).
         // Si sube, alguien agrego un hueco nuevo: debe quedar documentado en docs/PLAN-ACTIVO.md.
-        $this->assertCount(10, $pendientes, "Huecos pendientes:\n  ".implode("\n  ", $pendientes));
+        $this->assertCount(9, $pendientes, "Huecos pendientes:\n  ".implode("\n  ", $pendientes));
     }
 }
