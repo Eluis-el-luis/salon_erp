@@ -44,6 +44,10 @@ class AdelantoRevertirBitacoraTest extends TestCase
     private function movimiento(Usuario $actor, string $tipo = 'debe', int $monto = 200): Adelanto
     {
         $cliente = Cliente::create(['name' => 'Cliente AR '.uniqid(), 'phone' => '88880000']);
+        // Fase 3 (dato de entrada): el crédito sale de la caja abierta de quien lo registra, con fondos.
+        if (! \App\Models\SesionCaja::where('user_id', $actor->id)->where('estado', 'abierta')->exists()) {
+            \App\Models\SesionCaja::create(['user_id' => $actor->id, 'monto_apertura' => 5000, 'estado' => 'abierta', 'fecha_apertura' => now()]);
+        }
         $this->actingAs($actor)->postJson('/adelantos', [
             'client_id' => $cliente->id, 'type' => $tipo, 'date' => now()->toDateString(),
             'amount' => $monto, 'description' => 'Credito de prueba',

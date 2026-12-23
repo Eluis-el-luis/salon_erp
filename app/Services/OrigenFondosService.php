@@ -178,6 +178,106 @@ class OrigenFondosService
     }
 
     /**
+     * Registra una ENTRADA de dinero en la caja o cuenta que la recibe (el abono de un deudor en adelantos): caja, fila
+     * `entrada` en movimientos_caja (el arqueo la suma); banco, depósito y alza de saldo_actual.
+     */
+    public function registrarEntrada(OrigenSalida $o, float $monto, string $tipo, string $documentoTipo, int $documentoId, ?int $asientoId, string $descripcion, $fecha = null): void
+    {
+        $monto = round($monto, 2);
+        if ($monto <= 0) {
+            return;
+        }
+        if ($o->moneda !== 'NIO') {
+            throw new ContabilidadException('Solo se registran entradas en córdobas. No se registró nada.');
+        }
+
+        if ($o->esCaja()) {
+            MovimientoCaja::create([
+                'sesion_caja_id' => $o->caja->id, 'moneda' => 'NIO', 'sentido' => MovimientoCaja::ENTRADA, 'monto' => $monto, 'tasa' => null,
+                'tipo' => $tipo, 'documento_tipo' => $documentoTipo, 'documento_id' => $documentoId, 'asiento_contable_id' => $asientoId,
+                'user_id' => auth()->id() ?? $o->caja->user_id, 'descripcion' => mb_substr($descripcion, 0, 255), 'fecha' => now(),
+            ]);
+
+            return;
+        }
+
+        MovimientoBancario::create([
+            'cuenta_bancaria_id' => $o->cuenta->id, 'moneda_id' => $o->cuenta->moneda_id, 'tipo' => 'deposito', 'monto' => $monto,
+            'fecha' => $fecha ? Carbon::parse($fecha) : now(), 'concepto' => mb_substr($descripcion, 0, 255),
+            'modulo_origen' => $documentoTipo, 'referencia_id' => $documentoId, 'estado_conciliacion' => 'pendiente',
+            'asiento_contable_id' => $asientoId,
+        ]);
+        $o->cuenta->saldo_actual = round((float) $o->cuenta->saldo_actual + $monto, 2);
+        $o->cuenta->save();
+    }
+
+    /**
+     * Revierte las ENTRADAS de un documento (registrarEntrada): el dinero sale de donde entró. Banco: retiro de la misma
+     * cuenta. Caja: salida de la misma caja si sigue abierta; si ya cerró, de la caja abierta de quien revierte. Sin
+     * fondos (o sin caja abierta) se rechaza. Un documento anterior a la fase 3 no tiene entradas: no hace nada.
+     *
+     * @return array<int, array{tipo: string, id: int, moneda: string, monto: float}>
+     */
+    public function revertirEntrada(string $documentoTipo, int $documentoId, string $tipo, ?int $asientoId, string $descripcion): array
+    {
+        $hechos = [];
+
+        $depositos = MovimientoBancario::where('modulo_origen', $documentoTipo)->where('referencia_id', $documentoId)->where('tipo', 'deposito')->orderBy('id')->get();
+        if ($depositos->isNotEmpty()) {
+            $cuentas = app(BankBalanceService::class)->lockAccounts($depositos->pluck('cuenta_bancaria_id')->map(fn ($v) => (int) $v)->unique()->values()->all());
+            foreach ($depositos as $d) {
+                $cuenta = $cuentas->get((int) $d->cuenta_bancaria_id);
+                $this->exigirFondos(new OrigenSalida(OrigenSalida::BANCO, null, $cuenta, $cuenta->esEnDolares() ? 'USD' : 'NIO'), (float) $d->monto);
+                MovimientoBancario::create([
+                    'cuenta_bancaria_id' => $cuenta->id, 'moneda_id' => $d->moneda_id, 'tipo' => 'retiro', 'monto' => $d->monto,
+                    'fecha' => now(), 'concepto' => mb_substr($descripcion, 0, 255), 'modulo_origen' => $documentoTipo,
+                    'referencia_id' => $documentoId, 'estado_conciliacion' => 'pendiente', 'asiento_contable_id' => $asientoId,
+                ]);
+                $cuenta->saldo_actual = round((float) $cuenta->saldo_actual - (float) $d->monto, 2);
+                $cuenta->save();
+                $hechos[] = ['tipo' => OrigenSalida::BANCO, 'id' => (int) $cuenta->id, 'moneda' => $cuenta->esEnDolares() ? 'USD' : 'NIO', 'monto' => (float) $d->monto];
+            }
+        }
+
+        $entradas = MovimientoCaja::where('documento_tipo', $documentoTipo)->where('documento_id', $documentoId)
+            ->where('sentido', MovimientoCaja::ENTRADA)->whereNull('revierte_id')->orderBy('id')->get()
+            ->reject(fn ($m) => MovimientoCaja::where('revierte_id', $m->id)->exists());
+        foreach ($entradas as $e) {
+            $original = SesionCaja::whereKey($e->sesion_caja_id)->lockForUpdate()->first();
+            $cajaId = ($original && $original->estado === 'abierta' && ! $original->esCalculoAnterior())
+                ? (int) $original->id
+                : SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->value('id');
+            if (! $cajaId) {
+                throw new ContabilidadException('La caja #'.$e->sesion_caja_id.' donde entró el efectivo ya cerró y quien revierte no tiene una caja abierta '
+                    .'de donde devolver C$ '.number_format((float) $e->monto, 2).'. Abra una caja y repita. No se revirtió nada.');
+            }
+            $caja = $this->fondos->bloquearCajas([(int) $cajaId])[(int) $cajaId];
+            $this->exigirFondos(new OrigenSalida(OrigenSalida::CAJA, $caja, null, 'NIO'), (float) $e->monto);
+            MovimientoCaja::create([
+                'sesion_caja_id' => $caja->id, 'moneda' => 'NIO', 'sentido' => MovimientoCaja::SALIDA, 'monto' => $e->monto, 'tasa' => null,
+                'tipo' => $tipo, 'documento_tipo' => $documentoTipo, 'documento_id' => $documentoId, 'asiento_contable_id' => $asientoId,
+                'user_id' => auth()->id() ?? $caja->user_id, 'revierte_id' => $e->id, 'descripcion' => mb_substr($descripcion, 0, 255), 'fecha' => now(),
+            ]);
+            $hechos[] = ['tipo' => OrigenSalida::CAJA, 'id' => (int) $caja->id, 'moneda' => 'NIO', 'monto' => (float) $e->monto];
+        }
+
+        return $hechos;
+    }
+
+    /** Cuenta contable donde entró el dinero de un documento (registrarEntrada). Null si es anterior a la fase 3. */
+    public function cuentaContableDeEntrada(string $documentoTipo, int $documentoId): ?int
+    {
+        $deposito = MovimientoBancario::where('modulo_origen', $documentoTipo)->where('referencia_id', $documentoId)->where('tipo', 'deposito')->orderBy('id')->first();
+        if ($deposito) {
+            return $this->fondos->cuentaContableDeBanco($deposito->cuentaBancaria()->with('banco')->firstOrFail());
+        }
+        $entrada = MovimientoCaja::where('documento_tipo', $documentoTipo)->where('documento_id', $documentoId)
+            ->where('sentido', MovimientoCaja::ENTRADA)->whereNull('revierte_id')->orderBy('id')->first();
+
+        return $entrada ? app(ContabilidadService::class)->cuentaIdPorCodigo(Cuentas::codigo('caja')) : null;
+    }
+
+    /**
      * Devuelve al origen lo que salió por un documento que se revierte (anulación de nómina o de compra, reversión de un
      * adelanto...). Banco: depósito en la misma cuenta. Caja: entrada en la misma caja si sigue abierta; si ya cerró, en
      * la caja abierta de quien revierte; sin caja abierta, se rechaza. Un documento anterior a la fase 3 (sin salida

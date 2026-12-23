@@ -147,6 +147,16 @@
                             <input type="text" x-model="form.description" class="w-full shadow-sm border rounded py-2 px-3 text-gray-700 focus:ring-emerald-500" placeholder="Ej. Abono a deuda, Shampoo fiado...">
                         </div>
 
+                        {{-- Fase 3: el adelanto sale de una caja abierta o cuenta bancaria (con fondos); el abono entra en ella. --}}
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Forma del dinero</label>
+                            <select x-model="form.metodo_pago" class="w-full shadow-sm border rounded py-2 px-3 text-gray-700 focus:ring-emerald-500">
+                                <option value="efectivo">Efectivo (caja)</option>
+                                <option value="banco">Banco</option>
+                            </select>
+                        </div>
+                        @include('partials.origen-fondos', ['claseCampo' => 'w-full shadow-sm border rounded py-2 px-3 text-gray-700 focus:ring-emerald-500'])
+
                     </form>
                 </div>
                 
@@ -175,7 +185,8 @@
                 client_id: '',
                 date: '{{ date('Y-m-d') }}',
                 amount: '',
-                description: ''
+                description: '',
+                metodo_pago: 'efectivo'
             },
 
             openCreateModal() {
@@ -205,7 +216,10 @@
                             'X-Requested-With': 'XMLHttpRequest',
                             'X-CSRF-TOKEN': '{{ csrf_token() }}'
                         },
-                        body: JSON.stringify(this.form)
+                        body: JSON.stringify(Object.assign({}, this.form, {
+                            sesion_caja_id: document.querySelector('[data-origen-fondos] select[name="sesion_caja_id"]')?.value || null,
+                            cuenta_bancaria_id: document.querySelector('[data-origen-fondos] select[name="cuenta_bancaria_id"]')?.value || null
+                        }))
                     });
 
                     let data = await response.json();

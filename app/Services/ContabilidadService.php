@@ -1859,7 +1859,8 @@ class ContabilidadService
         return $asiento->id;
     }
 
-    public function contabilizarAdelantoCXC($advance, $metodoPago = 'efectivo')
+    /** Devuelve el id del asiento CXC-*. Fase 3: $cuentaFondosId es la cuenta contable de la caja o cuenta bancaria real. */
+    public function contabilizarAdelantoCXC($advance, $metodoPago = 'efectivo', ?int $cuentaFondosId = null)
     {
         \App\Services\CashDemoBoundary::rejectLegacy();
         $periodo = $this->resolverPeriodo($advance->date);
@@ -1877,7 +1878,7 @@ class ContabilidadService
         $cuentaCaja = $this->cuentaId('caja');
         // CORRECCIÓN: banco por subcuenta específica (Lafise), no 1.1.3 (CxC).
         $cuentaBanco = $this->cuentaId('banco_lafise');
-        $cuentaFondos = ($metodoPago == 'banco') ? $cuentaBanco : $cuentaCaja;
+        $cuentaFondos = $cuentaFondosId ?? (($metodoPago == 'banco') ? $cuentaBanco : $cuentaCaja);
 
         DB::beginTransaction();
         try {
@@ -1921,6 +1922,8 @@ class ContabilidadService
             DB::rollBack();
             throw $e;
         }
+
+        return (int) $asiento->id;
     }
 
     /**

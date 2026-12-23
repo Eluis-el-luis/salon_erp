@@ -7,8 +7,10 @@ use App\Models\Adelanto;
 use App\Models\Usuario;
 use App\Models\Cliente;
 use Illuminate\Support\Facades\Validator;
+use App\Exceptions\ContabilidadException;
 use App\Services\BitacoraService;
 use App\Services\ContabilidadService;
+use App\Services\OrigenFondosService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -39,6 +41,11 @@ class AdelantoController extends Controller
             'date' => 'required|date',
             'amount' => 'required|numeric|min:1',
             'description' => 'required|string|max:255',
+            // Fase 3: de dónde sale (debe) o adónde entra (haber) el dinero: una caja abierta (por defecto la propia) o
+            // una cuenta bancaria en córdobas.
+            'metodo_pago' => 'nullable|in:efectivo,banco',
+            'sesion_caja_id' => 'nullable|integer|min:1',
+            'cuenta_bancaria_id' => 'nullable|integer|min:1',
         ]);
 
         if ($validator->fails()) {
@@ -49,16 +56,31 @@ class AdelantoController extends Controller
             return response()->json(['errors' => ['general' => 'Debes seleccionar un empleado o un cliente.']], 422);
         }
 
+        $metodo = $request->input('metodo_pago') ?: 'efectivo';
+
         DB::beginTransaction();
 
         try {
-            // 1. Guardar el movimiento
-            $adelanto = Adelanto::create($request->all());
+            // 0. Origen (debe: salida, con fondos) o destino (haber: abono que entra) del dinero, bloqueado.
+            $origenes = app(OrigenFondosService::class);
+            $origen = $origenes->resolver($metodo, $request->filled('sesion_caja_id') ? (int) $request->sesion_caja_id : null,
+                $request->filled('cuenta_bancaria_id') ? (int) $request->cuenta_bancaria_id : null, 'NIO', auth()->id());
+            if ($request->type === 'debe') {
+                $origenes->exigirFondos($origen, (float) $request->amount);
+            }
 
-            // 2. Disparar el motor contable
+            // 1. Guardar el movimiento (solo los campos del formulario: reversa_de_id no se recibe del cliente)
+            $adelanto = Adelanto::create($request->only(['user_id', 'client_id', 'type', 'date', 'amount', 'description']));
+
+            // 2. Disparar el motor contable, contra la cuenta contable de la caja o cuenta bancaria real
             $contabilidad = new ContabilidadService();
-            // Asumimos que los adelantos y cobros en el salón se manejan desde la Caja en efectivo
-            $contabilidad->contabilizarAdelantoCXC($adelanto, 'efectivo');
+            $asientoId = $contabilidad->contabilizarAdelantoCXC($adelanto, $metodo, $origenes->cuentaContable($origen));
+            $descripcionMov = 'Adelanto/CxC #'.$adelanto->id.': '.$adelanto->description;
+            if ($adelanto->type === 'debe') {
+                $origenes->registrarSalida($origen, (float) $adelanto->amount, 'adelanto', 'adelanto', (int) $adelanto->id, $asientoId, $descripcionMov, null, $adelanto->date);
+            } else {
+                $origenes->registrarEntrada($origen, (float) $adelanto->amount, 'abono_adelanto', 'adelanto', (int) $adelanto->id, $asientoId, $descripcionMov, $adelanto->date);
+            }
 
             // 3. Bitácora (regla del 2026-12-22): una fila por movimiento, en la misma transacción; si falla, no queda
             // ni el movimiento ni su asiento. 'debe' es salida de fondos (adelanto o crédito); 'haber', ingreso por abono.
@@ -69,14 +91,19 @@ class AdelantoController extends Controller
                 'cliente_id' => $adelanto->client_id ? (int) $adelanto->client_id : null,
                 'fecha' => (string) $adelanto->date,
                 'descripcion' => $adelanto->description,
-                'metodo_pago' => 'efectivo',
+                'metodo_pago' => $metodo,
                 'asiento_contable_id' => \App\Models\AsientoContable::where('modulo_origen', 'adelantos')->where('referencia_id', $adelanto->id)->value('id'),
+                'origen' => $origen->paraBitacora(),
             ]);
 
             DB::commit();
 
             return response()->json(['message' => 'Movimiento registrado y contabilizado exitosamente']);
 
+        } catch (ContabilidadException $e) {
+            DB::rollBack();
+
+            return response()->json(['errors' => ['general' => [$e->getMessage()]]], 422);
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error contable al registrar movimiento CxC', [
@@ -135,9 +162,18 @@ class AdelantoController extends Controller
                 'reversa_de_id' => $adelanto->id,
             ]);
 
-            // 3. Disparar el motor contable para que haga el asiento inverso
+            // 3. Disparar el motor contable para que haga el asiento inverso, contra la misma cuenta de fondos del original
+            // (fase 3), y devolver el dinero: un adelanto (debe) vuelve a su caja o cuenta; un abono (haber) sale de donde
+            // entró, con fondos. Un movimiento anterior a la fase 3 no tiene rastro en caja ni banco: solo el asiento.
+            $origenes = app(OrigenFondosService::class);
+            $esSalida = $adelanto->type === 'debe';
+            $cuentaFondos = $esSalida ? $origenes->cuentaContableDeSalida('adelanto', (int) $adelanto->id) : $origenes->cuentaContableDeEntrada('adelanto', (int) $adelanto->id);
             $contabilidad = new \App\Services\ContabilidadService();
-            $contabilidad->contabilizarAdelantoCXC($reversion, 'efectivo');
+            $asientoId = $contabilidad->contabilizarAdelantoCXC($reversion, 'efectivo', $cuentaFondos);
+            $descripcionRev = 'Reversión del movimiento CxC #'.$adelanto->id;
+            $devuelto = $esSalida
+                ? $origenes->reintegrar('adelanto', (int) $adelanto->id, 'reverso_adelanto', $asientoId, $descripcionRev)
+                : $origenes->revertirEntrada('adelanto', (int) $adelanto->id, 'reverso_adelanto', $asientoId, $descripcionRev);
 
             // 4. Bitácora, dentro de la misma transacción: si falla, no queda ni la reversión ni su asiento.
             app(BitacoraService::class)->registrar('adelanto.revertir', [
@@ -145,7 +181,7 @@ class AdelantoController extends Controller
                 'documento_id' => $adelanto->id,
                 'motivo' => $datos['motivo'],
                 'antes' => ['tipo' => $adelanto->type, 'monto' => (string) $adelanto->amount, 'usuario_id' => $adelanto->user_id, 'cliente_id' => $adelanto->client_id, 'fecha' => (string) $adelanto->date],
-                'despues' => ['reversion_id' => $reversion->id, 'tipo' => $tipoContrario],
+                'despues' => ['reversion_id' => $reversion->id, 'tipo' => $tipoContrario] + ($devuelto ? ['fondos' => $devuelto] : []),
             ]);
 
             DB::commit();
@@ -154,6 +190,10 @@ class AdelantoController extends Controller
                 'message' => 'Se generó un movimiento de reversión automático para mantener el cuadre contable.'
             ]);
 
+        } catch (ContabilidadException $e) {
+            DB::rollBack();
+
+            return response()->json(['errors' => ['general' => [$e->getMessage()]]], 422);
         } catch (\Illuminate\Validation\ValidationException $e) {
             DB::rollBack();
             throw $e;
