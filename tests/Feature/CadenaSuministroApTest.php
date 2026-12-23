@@ -63,7 +63,8 @@ class CadenaSuministroApTest extends TestCase
         $this->actingAs($this->admin);
         SesionCaja::create([
             'user_id' => $this->admin->id,
-            'monto_apertura' => 0,
+            // Fase 3 (dato de entrada): la compra de contado y el abono en efectivo salen de esta caja y exigen fondos.
+            'monto_apertura' => 5000,
             'estado' => 'abierta',
             'fecha_apertura' => now(),
         ]);

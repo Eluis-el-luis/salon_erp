@@ -114,6 +114,8 @@ class AccesoFinanzasContadorTest extends TestCase
     public function test_el_contador_puede_registrar_gastos_y_abonos_de_cxp(): void
     {
         $this->actingAs($this->contador);
+        // Fase 3 (dato de entrada): el gasto en efectivo sale de la caja abierta de quien lo registra, con fondos.
+        \App\Models\SesionCaja::create(['user_id' => $this->contador->id, 'monto_apertura' => 1000, 'estado' => 'abierta', 'fecha_apertura' => now()]);
 
         // El registro de gasto es una operación contable: le compete al contador.
         $this->post('/contabilidad/gasto', [
