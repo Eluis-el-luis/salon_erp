@@ -257,6 +257,9 @@ class NominaController extends Controller
             'periodo_inicio' => 'required|date',
             'periodo_fin' => 'required|date|after_or_equal:periodo_inicio',
             'metodo_pago' => 'required|in:efectivo,banco',
+            // Fase 3: de qué caja abierta (por defecto la propia) o cuenta bancaria en córdobas sale el pago.
+            'sesion_caja_id' => 'nullable|integer|min:1',
+            'cuenta_bancaria_id' => 'nullable|integer|min:1',
             'empleado_ids' => 'required|array|min:1',
             'empleado_ids.*' => 'integer|exists:employees,id',
             'estructura_id' => 'nullable|integer|exists:salary_structures,id',

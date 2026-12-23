@@ -38,7 +38,7 @@ final class NominaConceptosIntegrityTest extends TestCase
         $log = Mockery::mock(); $log->shouldReceive('error'); $app->instance('log', $log);
         $integrity = Mockery::mock(AccountIntegrityService::class);
         $integrity->shouldReceive('posting'); $app->instance(AccountIntegrityService::class, $integrity);
-        $this->service = new NominaService(new H08Accounting);
+        $this->service = new \Tests\Support\NominaOrigenDoble(new H08Accounting); // fase 3: origen del pago fuera del doble SQL
         foreach ([1, 2] as $id) {
             $this->db->rows['employees'][$id] = ['id' => $id, 'user_id' => 10 + $id, 'codigo_empleado' => 'H08-'.$id,
                 'salary_structure_id' => $id, 'salario_base' => '1000.00'];

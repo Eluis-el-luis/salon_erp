@@ -573,10 +573,23 @@ class CatalogoActualTest extends TestCase
 
     protected function procesarNomina(Empleado $empleado)
     {
+        // Fase 3 (dato de entrada): el pago por banco sale de una cuenta bancaria real con fondos. Se usa la cuenta LAFISE
+        // en córdobas (1.1.2.1, la misma del asiento esperado) y se le dan fondos; los montos y códigos no cambian.
+        $cuentaContable = DB::table('cuentas_contables')->where('codigo', '1.1.2.1')->value('id');
+        $cuenta = \App\Models\CuentaBancaria::where('cuenta_contable_id', $cuentaContable)->where('activa', true)->first()
+            ?? \App\Models\CuentaBancaria::create([
+                'banco_id' => \App\Models\Banco::firstOrCreate(['codigo' => 'LAFISE'], ['nombre' => 'LAFISE', 'activo' => true])->id,
+                'numero_cuenta' => 'LAFISE-CARACT-NOMINA', 'tipo_cuenta' => 'Corriente', 'alias' => 'LAFISE NIO nómina',
+                'moneda_id' => (int) DB::table('monedas')->where('codigo', 'NIO')->value('id'), 'cuenta_contable_id' => $cuentaContable,
+                'saldo_actual' => 0, 'activa' => true,
+            ]);
+        $cuenta->forceFill(['saldo_actual' => (float) $cuenta->saldo_actual + 20000])->save();
+
         return app(NominaService::class)->procesar([
             'periodo_inicio' => '2026-11-01',
             'periodo_fin' => '2026-11-15',
             'metodo_pago' => 'banco',
+            'cuenta_bancaria_id' => $cuenta->id,
             'empleado_ids' => [$empleado->id],
         ]);
     }

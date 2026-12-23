@@ -104,6 +104,10 @@
                 @foreach($datos['empleado_ids'] as $id)
                     <input type="hidden" name="empleado_ids[]" value="{{ $id }}">
                 @endforeach
+                {{-- Fase 3: el neto sale de una caja abierta o de una cuenta bancaria, con fondos para toda la corrida. --}}
+                <div class="mb-3">
+                    @include('partials.origen-fondos')
+                </div>
                 <button type="submit" class="btn btn-primary">🔒 Procesar y Contabilizar Corrida</button>
             </form>
         </div>

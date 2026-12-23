@@ -76,13 +76,26 @@ class NominaCorridaTest extends TestCase
         $this->actingAs($this->admin);
     }
 
-    /** Período estándar: 2026-10-01 al 2026-10-15. */
+    /**
+     * Período estándar: 2026-10-01 al 2026-10-15. Fase 3 (dato de entrada): el pago por banco sale de una cuenta bancaria
+     * real con fondos (LAFISE en córdobas, 1.1.2.1: la misma cuenta contable que esperaba el asiento).
+     */
     protected function datosProcesar(array $extras = []): array
     {
+        $cuentaContable = DB::table('cuentas_contables')->where('codigo', '1.1.2.1')->value('id');
+        $cuenta = \App\Models\CuentaBancaria::where('cuenta_contable_id', $cuentaContable)->where('activa', true)->first()
+            ?? \App\Models\CuentaBancaria::create([
+                'banco_id' => \App\Models\Banco::firstOrCreate(['codigo' => 'LAFISE'], ['nombre' => 'LAFISE', 'activo' => true])->id,
+                'numero_cuenta' => 'LAFISE-NOMINA-TEST', 'tipo_cuenta' => 'Corriente', 'moneda_id' => \App\Models\Moneda::idPorCodigo('NIO'),
+                'cuenta_contable_id' => $cuentaContable, 'saldo_actual' => 0, 'activa' => true,
+            ]);
+        $cuenta->forceFill(['saldo_actual' => (float) $cuenta->saldo_actual + 100000])->save();
+
         return array_merge([
             'periodo_inicio' => '2026-10-01',
             'periodo_fin' => '2026-10-15',
             'metodo_pago' => 'banco',
+            'cuenta_bancaria_id' => $cuenta->id,
             'empleado_ids' => [$this->expediente->id],
         ], $extras);
     }

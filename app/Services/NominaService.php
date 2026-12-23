@@ -15,6 +15,7 @@ use App\Models\Nomina;
 use App\Models\Propina;
 use App\Models\Usuario;
 use App\Support\InventoryDecimal as D;
+use App\Support\OrigenSalida;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -171,9 +172,11 @@ class NominaService
                     $cuota->save();
                 }
 
-                // 4. Asiento espejo REV-*
+                // 4. Asiento espejo REV-* (usa las mismas cuentas del original, también la del origen del pago) y, desde
+                // la fase 3, el neto vuelve a su caja o cuenta de origen.
                 if ($colilla->asiento_contable_id) {
-                    $this->contabilidad->reversarColillaNomina($colilla, $motivo);
+                    $reversaId = $this->contabilidad->reversarColillaNomina($colilla, $motivo);
+                    $this->reintegrarPagoDeColilla($colilla, (int) $reversaId);
                 }
 
                 $colilla->update(['estado' => 'anulada']);
@@ -229,10 +232,12 @@ class NominaService
 
         $colillas = [];
         $totales = ['ingresos' => 0.0, 'deducciones' => 0.0, 'neto' => 0.0];
+        // Fase 3: lo que cada colilla paga desde la caja o cuenta bancaria de origen (el HABER «fondo» del asiento NOM-*).
+        $fondosCentavos = [];
 
         foreach ($empleados->sortBy('codigo_empleado') as $empleado) {
             $data = $this->calcularColilla($empleado, $inicio, $fin, $estructuraId, $bloquear);
-            ConciliacionNomina::resumir($data['lineas'], $data);
+            $fondosCentavos[] = (int) ConciliacionNomina::resumir($data['lineas'], $data)['fondo'];
             $colillas[] = $data;
 
             $totales['ingresos'] += $data['total_ingresos'];
@@ -249,6 +254,13 @@ class NominaService
         }
 
         // ------------------------------------------------------------------
+        // ORIGEN DEL PAGO (fase 3): caja abierta o cuenta bancaria, bloqueada después de empleados y fuentes; sin fondos
+        // para el total que sale de ella, se rechaza la corrida completa sin efectos.
+        // ------------------------------------------------------------------
+        $origen = $this->resolverOrigenPago($metodoPago, $datos);
+        $this->exigirFondosOrigen($origen, array_sum($fondosCentavos) / 100);
+
+        // ------------------------------------------------------------------
         // PERSISTENCIA ATÓMICA + CONTABILIZACIÓN
         // ------------------------------------------------------------------
         $corrida = CorridaNomina::create([
@@ -262,7 +274,7 @@ class NominaService
             'creado_por' => auth()->id(),
         ]);
 
-        foreach ($colillas as $data) {
+        foreach ($colillas as $indice => $data) {
             $colilla = ColillaNomina::create([
                 'payroll_run_id' => $corrida->id,
                 'employee_id' => $data['empleado']->id,
@@ -319,13 +331,16 @@ class NominaService
                 $cuota->save();
             }
 
-            // 4. Contabilizar la colilla (valida cuadre exacto; falla => rollback total)
-            $asientoId = $this->contabilidad->contabilizarColillaNomina($colilla, $metodoPago);
+            // 4. Contabilizar la colilla (valida cuadre exacto; falla => rollback total), contra la cuenta del origen real
+            $asientoId = $this->contabilidad->contabilizarColillaNomina($colilla, $metodoPago, $this->cuentaFondoDeOrigen($origen));
 
             $colilla->update([
                 'estado' => 'pagada',
                 'asiento_contable_id' => $asientoId,
             ]);
+
+            // 5. Salida del neto desde la caja o cuenta de origen (fase 3)
+            $this->registrarPagoDeOrigen($origen, $colilla, $fondosCentavos[$indice] / 100, (int) $asientoId);
         }
 
         $corrida->update(['estado' => 'contabilizada']);
@@ -338,6 +353,45 @@ class NominaService
             'periodo_fin' => $fin->toDateString(),
             'metodo_pago' => $metodoPago,
         ];
+    }
+
+    // =====================================================================
+    // ORIGEN DEL PAGO (fase 3 del arqueo). Métodos protegidos: los dobles en memoria de las pruebas unitarias los
+    // sustituyen, igual que la carga de empleados.
+    // =====================================================================
+
+    /** Caja abierta (efectivo; por defecto la de quien procesa) o cuenta bancaria indicada (banco), ya bloqueada. */
+    protected function resolverOrigenPago(string $metodoPago, array $datos): ?OrigenSalida
+    {
+        return app(OrigenFondosService::class)->resolver($metodoPago, isset($datos['sesion_caja_id']) ? (int) $datos['sesion_caja_id'] : null,
+            isset($datos['cuenta_bancaria_id']) ? (int) $datos['cuenta_bancaria_id'] : null, 'NIO', auth()->id());
+    }
+
+    protected function exigirFondosOrigen(?OrigenSalida $origen, float $monto): void
+    {
+        if ($origen) {
+            app(OrigenFondosService::class)->exigirFondos($origen, $monto);
+        }
+    }
+
+    protected function cuentaFondoDeOrigen(?OrigenSalida $origen): ?int
+    {
+        return $origen ? app(OrigenFondosService::class)->cuentaContable($origen) : null;
+    }
+
+    protected function registrarPagoDeOrigen(?OrigenSalida $origen, ColillaNomina $colilla, float $monto, int $asientoId): void
+    {
+        if ($origen) {
+            app(OrigenFondosService::class)->registrarSalida($origen, $monto, 'nomina', 'colilla_nomina', (int) $colilla->id, $asientoId,
+                'Pago de nómina, colilla #'.$colilla->id);
+        }
+    }
+
+    /** Devuelve el neto de la colilla a su caja o cuenta de origen; una colilla anterior a la fase 3 no tiene salida. */
+    protected function reintegrarPagoDeColilla(ColillaNomina $colilla, int $reversaId): void
+    {
+        app(OrigenFondosService::class)->reintegrar('colilla_nomina', (int) $colilla->id, 'reverso_nomina', $reversaId,
+            'Anulación de nómina, colilla #'.$colilla->id);
     }
 
     /** Mutex estable aunque todavía no exista ninguna colilla. Orden de PK, no código mutable. */

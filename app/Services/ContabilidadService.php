@@ -1639,7 +1639,7 @@ class ContabilidadService
      *
      * @return int ID del asiento generado.
      */
-    public function contabilizarColillaNomina($colilla, string $metodoPago = 'banco'): int
+    public function contabilizarColillaNomina($colilla, string $metodoPago = 'banco', ?int $cuentaFondoId = null): int
     {
         \App\Services\CashDemoBoundary::rejectLegacy();
         $detalles = $colilla->detalles()->get();
@@ -1659,9 +1659,10 @@ class ContabilidadService
         $absorcionCaja = D::text($resumen['absorcion']);
         $haberFondo = D::text($resumen['fondo']);
 
-        $cuentaFondo = ($metodoPago === 'efectivo')
+        // Fase 3: la cuenta contable de la caja o cuenta bancaria real de donde sale el neto; sin ella, el mapeo anterior.
+        $cuentaFondo = $cuentaFondoId ?? (($metodoPago === 'efectivo')
             ? $this->cuentaId('caja')
-            : $this->getBancoIdPorMetodo($metodoPago);
+            : $this->getBancoIdPorMetodo($metodoPago));
 
         $nombreEmpleado = $colilla->empleado->nombre ?? 'Colaborador';
 

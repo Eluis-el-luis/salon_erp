@@ -44,7 +44,7 @@ final class NominaCoverageTest extends TestCase
         $integrity = Mockery::mock(AccountIntegrityService::class);
         $integrity->shouldReceive('posting'); $app->instance(AccountIntegrityService::class, $integrity);
         $this->accounting = new H07Accounting;
-        $this->service = new NominaService($this->accounting);
+        $this->service = new \Tests\Support\NominaOrigenDoble($this->accounting); // fase 3: origen del pago fuera del doble SQL
         foreach ([1, 2] as $id) {
             $this->db->rows['employees'][$id] = ['id' => $id, 'user_id' => 10 + $id, 'codigo_empleado' => 'EMP-'.$id,
                 'salary_structure_id' => 1, 'salario_base' => '1000.00'];

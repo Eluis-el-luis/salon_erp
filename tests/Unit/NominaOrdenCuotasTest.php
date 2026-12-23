@@ -44,7 +44,7 @@ final class NominaOrdenCuotasTest extends TestCase
         $log = Mockery::mock(); $log->shouldReceive('error'); $app->instance('log', $log);
         $integrity = Mockery::mock(AccountIntegrityService::class); $integrity->shouldReceive('posting');
         $app->instance(AccountIntegrityService::class, $integrity);
-        $this->service = new NominaService(new H11Accounting);
+        $this->service = new \Tests\Support\NominaOrigenDoble(new H11Accounting); // fase 3: origen del pago fuera del doble SQL
         $this->db->rows['employees'][1] = ['id' => 1, 'user_id' => 11, 'codigo_empleado' => 'H11-1',
             'salary_structure_id' => 1, 'salario_base' => '200000.00'];
         $this->db->rows['users'][11] = ['id' => 11, 'name' => 'H11 sintético', 'salario_fijo' => 0];

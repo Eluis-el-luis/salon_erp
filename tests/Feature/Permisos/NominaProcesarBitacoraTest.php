@@ -39,8 +39,16 @@ class NominaProcesarBitacoraTest extends TestCase
 
     private function procesar(array $extra = [])
     {
+        // Fase 3 (dato de entrada): el pago por banco indica la cuenta bancaria de origen, con fondos.
+        $cuenta = \App\Models\CuentaBancaria::create([
+            'banco_id' => \App\Models\Banco::firstOrCreate(['codigo' => 'LAFISE'], ['nombre' => 'LAFISE', 'activo' => true])->id,
+            'numero_cuenta' => 'LAF-NOM-'.uniqid(), 'tipo_cuenta' => 'Corriente', 'moneda_id' => \App\Models\Moneda::idPorCodigo('NIO'),
+            'cuenta_contable_id' => \App\Models\CuentaContable::where('codigo', '1.1.2.1')->value('id'), 'saldo_actual' => 20000, 'activa' => true,
+        ]);
+
         return $this->post('/nomina/procesar', $extra + [
             'periodo_inicio' => '2026-11-01', 'periodo_fin' => '2026-11-15', 'metodo_pago' => 'banco', 'empleado_ids' => [$this->empleado->id],
+            'cuenta_bancaria_id' => $cuenta->id,
         ]);
     }
 
