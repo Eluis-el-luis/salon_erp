@@ -110,66 +110,55 @@ class PeriodoContableController extends Controller
         $cuentasActivoConSaldo = collect();
         $cuentasPasivoConSaldo = collect();
         $cuentasPatrimonioConSaldo = collect();
-        $totalActivo = 0;
-        $totalPasivo = 0;
-        $totalPatrimonio = 0;
-
-        $ingresos = 0;
-        $costos = 0;
-        $gastos = 0;
+        // Fase B, paso 5: todo en CENTAVOS ENTEROS (igual que el cierre fiscal); la vista recibe córdobas al final.
+        $totales = [ClaseCuenta::ACTIVO => 0, ClaseCuenta::PASIVO => 0, ClaseCuenta::PATRIMONIO => 0];
+        $grupos = [ClaseCuenta::ACTIVO => $cuentasActivoConSaldo, ClaseCuenta::PASIVO => $cuentasPasivoConSaldo,
+            ClaseCuenta::PATRIMONIO => $cuentasPatrimonioConSaldo];
+        $utilidadCentavos = 0;
 
         // Fase B: la clase sale de `tipo` (ClaseCuenta), no del primer dígito; el signo es el de la clase, así que las
         // cuentas de naturaleza contraria (3.3 retiros, depreciación acumulada) restan dentro de su grupo, como antes.
         foreach ($cuentas as $cuenta) {
-            $debe = (float) $cuenta->detalles->sum('debe');
-            $haber = (float) $cuenta->detalles->sum('haber');
+            $debe = 0;
+            $haber = 0;
+            foreach ($cuenta->detalles as $detalle) {
+                $debe = $this->sumarCentavosCierre($debe, $this->centavosCierre($detalle->debe));
+                $haber = $this->sumarCentavosCierre($haber, $this->centavosCierre($detalle->haber));
+            }
+            // Saldo leído con el signo de la clase: DEBE − HABER (activo, costo, gasto) o HABER − DEBE.
+            $saldo = ClaseCuenta::signo($cuenta->tipo) * $this->sumarCentavosCierre($debe, -$haber);
 
-            if ($cuenta->tipo === ClaseCuenta::ACTIVO) {
-                $saldo = $debe - $haber;
-                if (abs($saldo) > 0.005) {
-                    $cuenta->saldo_calculado = $saldo;
-                    $cuentasActivoConSaldo->push($cuenta);
-                    $totalActivo += $saldo;
-                }
-            } elseif ($cuenta->tipo === ClaseCuenta::PASIVO) {
-                $saldo = $haber - $debe;
-                if (abs($saldo) > 0.005) {
-                    $cuenta->saldo_calculado = $saldo;
-                    $cuentasPasivoConSaldo->push($cuenta);
-                    $totalPasivo += $saldo;
-                }
-            } elseif ($cuenta->tipo === ClaseCuenta::PATRIMONIO) {
-                $saldo = $haber - $debe;
-                if (abs($saldo) > 0.005) {
-                    $cuenta->saldo_calculado = $saldo;
-                    $cuentasPatrimonioConSaldo->push($cuenta);
-                    $totalPatrimonio += $saldo;
+            if (isset($grupos[$cuenta->tipo])) {
+                if ($saldo !== 0) {
+                    $cuenta->saldo_calculado = $saldo / 100;
+                    $grupos[$cuenta->tipo]->push($cuenta);
+                    $totales[$cuenta->tipo] = $this->sumarCentavosCierre($totales[$cuenta->tipo], $saldo);
                 }
             } elseif ($cuenta->tipo === ClaseCuenta::INGRESO) {
-                $ingresos += $haber - $debe;
-            } elseif ($cuenta->tipo === ClaseCuenta::COSTO) {
-                $costos += $debe - $haber;
+                $utilidadCentavos = $this->sumarCentavosCierre($utilidadCentavos, $saldo);
             } else {
-                // Gastos de operación y otros egresos restan igual de la utilidad del ejercicio.
-                $gastos += $debe - $haber;
+                // Costos, gastos de operación y otros egresos restan de la utilidad del ejercicio.
+                $utilidadCentavos = $this->sumarCentavosCierre($utilidadCentavos, -$saldo);
             }
         }
 
         // Utilidad (o pérdida) del ejercicio no trasladada aún a capital.
         // Mantiene la identidad Activo = Pasivo + Patrimonio.
-        $utilidadEjercicio = $ingresos - $costos - $gastos;
-
-        if (abs($utilidadEjercicio) > 0.005) {
+        if ($utilidadCentavos !== 0) {
             $cuentaUtilidad = new CuentaContable([
                 'codigo' => self::CODIGO_UTILIDAD_EJERCICIO,
                 'nombre' => 'Utilidad / Pérdida del Ejercicio',
                 'tipo' => 'patrimonio',
                 'naturaleza' => 'acreedora',
             ]);
-            $cuentaUtilidad->saldo_calculado = $utilidadEjercicio;
+            $cuentaUtilidad->saldo_calculado = $utilidadCentavos / 100;
             $cuentasPatrimonioConSaldo->push($cuentaUtilidad);
-            $totalPatrimonio += $utilidadEjercicio;
+            $totales[ClaseCuenta::PATRIMONIO] = $this->sumarCentavosCierre($totales[ClaseCuenta::PATRIMONIO], $utilidadCentavos);
         }
+
+        $totalActivo = $totales[ClaseCuenta::ACTIVO] / 100;
+        $totalPasivo = $totales[ClaseCuenta::PASIVO] / 100;
+        $totalPatrimonio = $totales[ClaseCuenta::PATRIMONIO] / 100;
 
         return view('accounting.balance', compact(
             'fechaCorte', 'cuentasActivoConSaldo', 'cuentasPasivoConSaldo', 'cuentasPatrimonioConSaldo',
