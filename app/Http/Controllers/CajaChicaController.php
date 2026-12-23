@@ -10,6 +10,7 @@ use App\Models\CuentaContable;
 use App\Models\Usuario;
 use App\Services\BitacoraService;
 use App\Services\ContabilidadService;
+use App\Services\OrigenFondosService;
 use App\Traits\AutorizaPinSupervisor;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -62,7 +63,10 @@ class CajaChicaController extends Controller
         $totalGastado = $movimientos->sum('monto');
         $saldoDisponible = $caja->monto_fondo - $totalGastado;
 
-        return view('petty_cash.index', compact('caja', 'tiposGasto', 'movimientos', 'saldoDisponible', 'totalGastado'));
+        // Fase 3: cajas abiertas de donde puede salir el efectivo (la propia, preseleccionada).
+        $cajasAbiertas = \App\Models\SesionCaja::with('usuario')->where('estado', 'abierta')->orderBy('id')->get();
+
+        return view('petty_cash.index', compact('caja', 'tiposGasto', 'movimientos', 'saldoDisponible', 'totalGastado', 'cajasAbiertas'));
     }
 
     public function store(Request $request)
@@ -72,7 +76,9 @@ class CajaChicaController extends Controller
             'caja_chica_id' => 'required|exists:cajas_chicas,id',
             'tipo_gasto_id' => 'required|exists:tipos_gasto,id',
             'descripcion' => 'required|string|max:255',
-            'monto' => 'required|numeric|min:1'
+            'monto' => 'required|numeric|min:1',
+            // Fase 3: caja abierta de la que sale el efectivo; si no se indica, la caja abierta de quien registra.
+            'sesion_caja_id' => 'nullable|integer|min:1',
         ]);
 
         // DOBLE CONFIRMACIÓN (D10): toda salida de efectivo de caja chica exige el PIN de un
@@ -96,6 +102,11 @@ class CajaChicaController extends Controller
                 return back()->withErrors(['error' => 'No hay fondos suficientes. Saldo disponible: C$ ' . number_format($disponible, 2)]);
             }
 
+            // Fase 3 (mínimo): el efectivo sale de una caja abierta, que debe tenerlo (mismo cálculo del arqueo).
+            $origenes = app(OrigenFondosService::class);
+            $origen = $origenes->resolver('efectivo', $request->filled('sesion_caja_id') ? (int) $request->sesion_caja_id : null, null);
+            $origenes->exigirFondos($origen, (float) $request->monto);
+
             // Registrar el movimiento
             $movimiento = MovimientoCajaChica::create([
                 'caja_chica_id' => $caja->id,
@@ -108,7 +119,9 @@ class CajaChicaController extends Controller
             // Disparar motor contable
             $contabilidad = new ContabilidadService();
             $movimiento->load('tipoGasto'); // Cargar la relación para que el servicio la lea
-            $contabilidad->contabilizarGastoCajaChica($movimiento);
+            $asientoId = $contabilidad->contabilizarGastoCajaChica($movimiento);
+            $origenes->registrarSalida($origen, (float) $request->monto, 'caja_chica', 'movimiento_caja_chica', (int) $movimiento->id, $asientoId,
+                'Gasto de caja chica: '.$request->descripcion);
 
             // Bitácora (fase D): quién pidió, quién dio el PIN, saldo antes y después. Misma transacción.
             app(BitacoraService::class)->registrar('caja_chica.gasto', $autorizacion->paraBitacora() + [
@@ -121,6 +134,7 @@ class CajaChicaController extends Controller
                     'saldo' => round((float) $disponible - (float) $request->monto, 2),
                     'monto' => round((float) $request->monto, 2),
                     'tipo_gasto_id' => (int) $request->tipo_gasto_id,
+                    'origen' => $origen->paraBitacora(),
                 ],
             ]);
 
@@ -128,6 +142,10 @@ class CajaChicaController extends Controller
 
             return back()->with('success', 'Gasto menor registrado y contabilizado.');
 
+        } catch (\App\Exceptions\ContabilidadException $e) {
+            DB::rollBack();
+
+            return back()->withErrors(['error' => $e->getMessage()]);
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error al registrar gasto de caja chica', [

@@ -65,6 +65,18 @@
                         <input type="number" name="monto" step="0.01" required min="1" max="{{ $saldoDisponible }}" placeholder="0.00" class="mt-1 w-full border-gray-300 rounded-lg shadow-sm focus:border-emerald-500 font-bold text-lg text-red-600">
                     </div>
 
+                    {{-- Fase 3: el efectivo sale de una caja abierta (el arqueo lo descuenta); sin fondos se rechaza. --}}
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700">Sale de la caja</label>
+                        <select name="sesion_caja_id" required class="mt-1 w-full border-gray-300 rounded-lg shadow-sm focus:border-emerald-500" data-caja-origen>
+                            @forelse($cajasAbiertas as $c)
+                                <option value="{{ $c->id }}" @selected($c->user_id === auth()->id())>Caja #{{ $c->id }} — {{ $c->usuario->name ?? 'Turno' }}</option>
+                            @empty
+                                <option value="">No hay cajas abiertas: abra una caja para registrar el gasto</option>
+                            @endforelse
+                        </select>
+                    </div>
+
                     {{-- DOBLE CONFIRMACIÓN (D10): toda salida de efectivo exige el PIN de un autorizador, nunca el propio --}}
                     <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-pin', { detail: { mensaje: 'Registrar una salida de efectivo de caja chica requiere el PIN de un autorizador (Álvaro o su delegado).', form: this.closest('form') } }))" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-lg shadow transition">
                         Guardar Gasto

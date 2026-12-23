@@ -1305,6 +1305,8 @@ class ContabilidadService
             DB::rollBack();
             throw $e;
         }
+
+        return (int) $asiento->id;
     }
 
     /**

@@ -1,0 +1,239 @@
+<?php
+
+namespace App\Services;
+
+use App\Exceptions\ContabilidadException;
+use App\Models\MovimientoBancario;
+use App\Models\MovimientoCaja;
+use App\Models\SesionCaja;
+use App\Support\Cuentas;
+use App\Support\OrigenSalida;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * ORIGEN DE LAS SALIDAS DE DINERO (fase 3 del arqueo, 2026-12-23).
+ *
+ * Toda salida (caja chica, gasto, retiro, compra de contado, abono a proveedor, adelanto, nómina, devolución) dice de
+ * qué caja abierta o cuenta bancaria sale, se rechaza si ese origen no tiene fondos y deja su rastro en el origen:
+ *  - caja en córdobas: una fila `salida` en movimientos_caja (el arqueo la resta del esperado);
+ *  - caja en dólares: el egreso de saldos_moneda al costo promedio y su fila en movimientos_caja;
+ *  - banco: un MovimientoBancario `retiro` (modulo_origen = tipo de documento, referencia_id = documento) y la baja de
+ *    saldo_actual, en la moneda de la cuenta.
+ * El asiento del documento usa la cuenta contable del origen: la de la caja (1.1.1 / 1.1.1.2) o la de la cuenta
+ * bancaria real (nunca un banco fijo). Las reversiones devuelven el dinero al mismo origen (reintegrar()).
+ *
+ * Todo se llama dentro de la transacción del documento: si algo falla, no queda nada.
+ */
+class OrigenFondosService
+{
+    /** Métodos que salen de una cuenta bancaria (el resto, solo `efectivo`, sale de una caja). */
+    public const METODOS_BANCO = ['banco', 'bac', 'lafise', 'transferencia', 'tarjeta'];
+
+    public function __construct(private FondosService $fondos, private DivisaService $divisas) {}
+
+    public static function esBanco(?string $metodo): bool
+    {
+        return in_array($metodo, self::METODOS_BANCO, true);
+    }
+
+    /**
+     * Resuelve y bloquea el origen. Efectivo sin caja indicada: la caja abierta de quien registra. Banco: la cuenta
+     * indicada, activa y de la moneda de la salida (no hay cuenta por defecto).
+     */
+    public function resolver(string $metodo, ?int $cajaId, ?int $cuentaBancariaId, string $moneda = 'NIO', ?int $usuarioId = null): OrigenSalida
+    {
+        if (DB::transactionLevel() === 0) {
+            throw new \LogicException('El origen de una salida se bloquea dentro de una transacción.');
+        }
+        $moneda = strtoupper($moneda);
+        if (! in_array($moneda, ['NIO', 'USD'], true)) {
+            throw new ContabilidadException('Moneda de la salida no admitida: '.$moneda.'.');
+        }
+
+        if (self::esBanco($metodo)) {
+            if (! $cuentaBancariaId) {
+                throw new ContabilidadException('Indique la cuenta bancaria de la que sale el dinero. No se registró nada.');
+            }
+            try {
+                $cuenta = app(BankBalanceService::class)->lockAccounts([(int) $cuentaBancariaId])->get((int) $cuentaBancariaId);
+            } catch (\RuntimeException $e) {
+                throw new ContabilidadException('La cuenta bancaria de origen no existe o está inactiva. No se registró nada.');
+            }
+            if ($cuenta->esEnDolares() !== ($moneda === 'USD')) {
+                throw new ContabilidadException('La cuenta '.$cuenta->etiqueta().' es en '.($cuenta->esEnDolares() ? 'dólares' : 'córdobas')
+                    .': no puede pagar una salida en '.($moneda === 'USD' ? 'dólares' : 'córdobas').'. No se registró nada.');
+            }
+
+            return new OrigenSalida(OrigenSalida::BANCO, null, $cuenta, $moneda);
+        }
+
+        if ($metodo !== 'efectivo') {
+            throw new ContabilidadException('Forma de pago no válida: '.$metodo.'.');
+        }
+        $cajaId = $cajaId ?: SesionCaja::where('user_id', $usuarioId ?? auth()->id())->where('estado', 'abierta')->value('id');
+        if (! $cajaId) {
+            throw new ContabilidadException('Indique la caja abierta de la que sale el efectivo: quien registra no tiene una caja abierta. No se registró nada.');
+        }
+        try {
+            $caja = $this->fondos->bloquearCajas([(int) $cajaId])[(int) $cajaId];
+        } catch (ContabilidadException $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            throw new ContabilidadException($e->getMessage().' No se registró nada.');
+        }
+
+        return new OrigenSalida(OrigenSalida::CAJA, $caja, null, $moneda);
+    }
+
+    /** Disponible del origen, en su moneda (el mismo cálculo del arqueo para una caja). */
+    public function disponible(OrigenSalida $o): float
+    {
+        if (! $o->esCaja()) {
+            return round((float) $o->cuenta->saldo_actual, 2);
+        }
+
+        return $o->moneda === 'USD'
+            ? round((float) $this->divisas->saldoDivisas('USD', FondosService::SESION, (int) $o->caja->id)['saldo'], 2)
+            : round($this->fondos->efectivoNioDisponible($o->caja), 2);
+    }
+
+    /** Rechaza la salida si el origen no cubre el monto (en la moneda del origen). */
+    public function exigirFondos(OrigenSalida $o, float $monto): void
+    {
+        $disponible = $this->disponible($o);
+        if (round($monto, 2) > $disponible) {
+            throw new ContabilidadException('Fondos insuficientes en '.$o->etiqueta().': disponible '.$o->simbolo().number_format($disponible, 2)
+                .', se necesitan '.$o->simbolo().number_format($monto, 2).'. No se registró nada.');
+        }
+    }
+
+    /**
+     * Tasa con que la salida se asienta en córdobas: 1 en córdobas; en dólares, el costo promedio de la caja o la tasa
+     * oficial del día si sale de una cuenta bancaria (no lleva costo promedio).
+     */
+    public function tasaValoracion(OrigenSalida $o, $fecha = null): float
+    {
+        if ($o->moneda === 'NIO') {
+            return 1.0;
+        }
+        if (! $o->esCaja()) {
+            return app(ContabilidadService::class)->tasaOficialUsd($fecha ?? now());
+        }
+        $costo = (float) $this->divisas->saldoDivisas('USD', FondosService::SESION, (int) $o->caja->id)['costo_promedio'];
+        if ($costo <= 0) {
+            throw new ContabilidadException('Los dólares de la caja #'.$o->caja->id.' no tienen costo promedio registrado. No se registró nada.');
+        }
+
+        return $costo;
+    }
+
+    /** Cuenta contable del origen: la de la caja (córdobas 1.1.1, dólares 1.1.1.2) o la de la cuenta bancaria real. */
+    public function cuentaContable(OrigenSalida $o): int
+    {
+        if (! $o->esCaja()) {
+            return $this->fondos->cuentaContableDeBanco($o->cuenta);
+        }
+
+        return app(ContabilidadService::class)->cuentaIdPorCodigo(Cuentas::codigo($o->moneda === 'USD' ? 'caja_usd' : 'caja'));
+    }
+
+    /**
+     * Registra la salida en el origen (ya validada con exigirFondos). $monto va en la moneda del origen; $tasa, solo en
+     * dólares (la de tasaValoracion()).
+     */
+    public function registrarSalida(OrigenSalida $o, float $monto, string $tipo, string $documentoTipo, int $documentoId, ?int $asientoId, string $descripcion, ?float $tasa = null, $fecha = null): void
+    {
+        $monto = round($monto, 2);
+        if ($monto <= 0) {
+            return;
+        }
+        $this->exigirFondos($o, $monto);
+
+        if ($o->esCaja()) {
+            if ($o->moneda === 'USD') {
+                $this->divisas->egresarDivisas('USD', FondosService::SESION, (int) $o->caja->id, $monto, (float) $tasa);
+            }
+            MovimientoCaja::create([
+                'sesion_caja_id' => $o->caja->id, 'moneda' => $o->moneda, 'sentido' => MovimientoCaja::SALIDA, 'monto' => $monto,
+                'tasa' => $o->moneda === 'USD' ? round((float) $tasa, 6) : null, 'tipo' => $tipo,
+                'documento_tipo' => $documentoTipo, 'documento_id' => $documentoId, 'asiento_contable_id' => $asientoId,
+                'user_id' => auth()->id() ?? $o->caja->user_id, 'descripcion' => mb_substr($descripcion, 0, 255), 'fecha' => now(),
+            ]);
+
+            return;
+        }
+
+        MovimientoBancario::create([
+            'cuenta_bancaria_id' => $o->cuenta->id, 'moneda_id' => $o->cuenta->moneda_id, 'tipo' => 'retiro', 'monto' => $monto,
+            'fecha' => $fecha ? Carbon::parse($fecha) : now(), 'concepto' => mb_substr($descripcion, 0, 255),
+            'modulo_origen' => $documentoTipo, 'referencia_id' => $documentoId, 'estado_conciliacion' => 'pendiente',
+            'asiento_contable_id' => $asientoId,
+        ]);
+        $o->cuenta->saldo_actual = round((float) $o->cuenta->saldo_actual - $monto, 2);
+        $o->cuenta->save();
+    }
+
+    /**
+     * Devuelve al origen lo que salió por un documento que se revierte (anulación de nómina o de compra, reversión de un
+     * adelanto...). Banco: depósito en la misma cuenta. Caja: entrada en la misma caja si sigue abierta; si ya cerró, en
+     * la caja abierta de quien revierte; sin caja abierta, se rechaza. Un documento anterior a la fase 3 (sin salida
+     * registrada) no devuelve nada: conserva el comportamiento anterior.
+     *
+     * @return array<int, array{tipo: string, id: int, moneda: string, monto: float}>
+     */
+    public function reintegrar(string $documentoTipo, int $documentoId, string $tipo, ?int $asientoId, string $descripcion): array
+    {
+        $hechos = [];
+
+        $retiros = MovimientoBancario::where('modulo_origen', $documentoTipo)->where('referencia_id', $documentoId)->where('tipo', 'retiro')->orderBy('id')->get();
+        if ($retiros->isNotEmpty()) {
+            $cuentas = app(BankBalanceService::class)->lockAccounts($retiros->pluck('cuenta_bancaria_id')->map(fn ($v) => (int) $v)->unique()->values()->all());
+            foreach ($retiros as $r) {
+                $cuenta = $cuentas->get((int) $r->cuenta_bancaria_id);
+                MovimientoBancario::create([
+                    'cuenta_bancaria_id' => $cuenta->id, 'moneda_id' => $r->moneda_id, 'tipo' => 'deposito', 'monto' => $r->monto,
+                    'fecha' => now(), 'concepto' => mb_substr($descripcion, 0, 255), 'modulo_origen' => $documentoTipo,
+                    'referencia_id' => $documentoId, 'estado_conciliacion' => 'pendiente', 'asiento_contable_id' => $asientoId,
+                ]);
+                $cuenta->saldo_actual = round((float) $cuenta->saldo_actual + (float) $r->monto, 2);
+                $cuenta->save();
+                $hechos[] = ['tipo' => OrigenSalida::BANCO, 'id' => (int) $cuenta->id, 'moneda' => $cuenta->esEnDolares() ? 'USD' : 'NIO', 'monto' => (float) $r->monto];
+            }
+        }
+
+        $salidas = MovimientoCaja::where('documento_tipo', $documentoTipo)->where('documento_id', $documentoId)
+            ->where('sentido', MovimientoCaja::SALIDA)->whereNull('revierte_id')->orderBy('id')->get()
+            ->reject(fn ($m) => MovimientoCaja::where('revierte_id', $m->id)->exists());
+        foreach ($salidas as $s) {
+            $original = SesionCaja::whereKey($s->sesion_caja_id)->lockForUpdate()->first();
+            $cajaId = ($original && $original->estado === 'abierta' && ! $original->esCalculoAnterior())
+                ? (int) $original->id
+                : SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->value('id');
+            if (! $cajaId) {
+                throw new ContabilidadException('La caja #'.$s->sesion_caja_id.' de donde salió el efectivo ya cerró y quien revierte no tiene una caja abierta '
+                    .'donde reingresar '.($s->moneda === 'USD' ? 'US$ ' : 'C$ ').number_format((float) $s->monto, 2).'. Abra una caja y repita. No se revirtió nada.');
+            }
+            $caja = $this->fondos->bloquearCajas([(int) $cajaId])[(int) $cajaId];
+            if ($s->moneda === 'USD') {
+                $this->divisas->ingresarDivisas('USD', FondosService::SESION, (int) $caja->id, (float) $s->monto, (float) $s->tasa);
+            }
+            MovimientoCaja::create([
+                'sesion_caja_id' => $caja->id, 'moneda' => $s->moneda, 'sentido' => MovimientoCaja::ENTRADA, 'monto' => $s->monto,
+                'tasa' => $s->tasa, 'tipo' => $tipo, 'documento_tipo' => $documentoTipo, 'documento_id' => $documentoId,
+                'asiento_contable_id' => $asientoId, 'user_id' => auth()->id() ?? $caja->user_id, 'revierte_id' => $s->id,
+                'descripcion' => mb_substr($descripcion, 0, 255), 'fecha' => now(),
+            ]);
+            $hechos[] = ['tipo' => OrigenSalida::CAJA, 'id' => (int) $caja->id, 'moneda' => $s->moneda, 'monto' => (float) $s->monto];
+        }
+
+        return $hechos;
+    }
+
+    /** ¿El documento ya registró su salida de fondos (fase 3)? Los anteriores no tienen. */
+    public function tieneSalida(string $documentoTipo, int $documentoId): bool
+    {
+        return MovimientoBancario::where('modulo_origen', $documentoTipo)->where('referencia_id', $documentoId)->where('tipo', 'retiro')->exists()
+            || MovimientoCaja::where('documento_tipo', $documentoTipo)->where('documento_id', $documentoId)->where('sentido', MovimientoCaja::SALIDA)->exists();
+    }
+}

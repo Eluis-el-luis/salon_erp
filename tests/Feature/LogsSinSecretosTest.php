@@ -101,6 +101,8 @@ class LogsSinSecretosTest extends TestCase
         $this->usuario('alvaro'); // D10: el gasto exige el PIN de un autorizador (alvaro); el propio de admin no vale
         $caja = CajaChica::create(['codigo' => 'CCH-S5', 'responsable_id' => $admin->id, 'monto_fondo' => 2000, 'estado' => 'activa']);
         $tipo = TipoGasto::create(['codigo' => 'TG-S5', 'nombre' => 'Prueba S5', 'cuenta_contable_id' => \App\Models\CuentaContable::where('codigo', 'like', '6.%')->where('permite_movimiento', true)->value('id')]);
+        // Fase 3 (dato de entrada): el gasto sale de la caja abierta de quien registra.
+        \App\Models\SesionCaja::create(['user_id' => $admin->id, 'monto_apertura' => 500, 'estado' => 'abierta', 'fecha_apertura' => now()]);
         MovimientoCajaChica::creating(function () {
             throw new \Exception('fallo simulado en caja chica');
         });

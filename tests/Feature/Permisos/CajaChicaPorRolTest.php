@@ -67,6 +67,12 @@ class CajaChicaPorRolTest extends TestCase
         return [$caja, $tipo];
     }
 
+    /** Fase 3 (dato de entrada): el gasto sale del efectivo de la caja abierta de quien lo registra. */
+    private function abrirCaja(Usuario $usuario, float $apertura = 1000): void
+    {
+        \App\Models\SesionCaja::create(['user_id' => $usuario->id, 'monto_apertura' => $apertura, 'estado' => 'abierta', 'fecha_apertura' => now()]);
+    }
+
     private function cuerpo(CajaChica $caja, TipoGasto $tipo, ?string $pin, float $monto = 25): array
     {
         return array_filter([
@@ -195,6 +201,7 @@ class CajaChicaPorRolTest extends TestCase
         $this->alvaro();
         $actor = $this->usuario($role);
         [$caja, $tipo] = $this->caja($actor);
+        $this->abrirCaja($actor);
         $this->actingAs($actor);
 
         $this->post('/caja-chica/gasto', $this->cuerpo($caja, $tipo, self::PIN_ALVARO, 25))
@@ -213,6 +220,7 @@ class CajaChicaPorRolTest extends TestCase
         $alvaro = $this->alvaro();
         $recepcion = $this->usuario('recepcion');
         [$caja, $tipo] = $this->caja($alvaro);
+        $this->abrirCaja($recepcion);
         $this->actingAs($recepcion);
 
         $this->post('/caja-chica/gasto', $this->cuerpo($caja, $tipo, self::PIN_ALVARO, 25))->assertSessionHasNoErrors();
@@ -262,6 +270,7 @@ class CajaChicaPorRolTest extends TestCase
     {
         $alvaro = $this->alvaro();
         [$caja, $tipo] = $this->caja($alvaro);
+        $this->abrirCaja($alvaro);
         $this->actingAs($alvaro);
 
         $this->post('/caja-chica/gasto', $this->cuerpo($caja, $tipo, null))->assertSessionHasErrors('pin_supervisor');
