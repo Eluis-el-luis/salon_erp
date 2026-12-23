@@ -18,5 +18,5 @@ Principal: `E:\laragon\www\salon-erp`
 
 ## Estado
 
-- [ ] Rediseño del balance general
+- [x] Rediseño del balance general (2026-12-23, fase B paso 7; commit en `PLAN-BLOQUE-B.md` §6). Solo la vista `resources/views/accounting/balance.blade.php`, igual a la de la demo: tarjetas de resumen con borde por grupo, tablas neutras y el `<h3>` de la verificación bien cerrado. Sin cambiar cálculos ni datos (mismas variables; `ClasificacionPorTipoTest` fija los totales que muestra).
 - [ ] Bloqueo de cierre de sesión con caja abierta

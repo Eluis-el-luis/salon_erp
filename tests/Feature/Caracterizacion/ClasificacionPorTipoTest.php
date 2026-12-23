@@ -267,6 +267,27 @@ class ClasificacionPorTipoTest extends TestCase
         ], $this->panel());
     }
 
+    /**
+     * FASE B, paso 7: vista del balance general portada de la demo (solo presentación: mismas variables, mismos
+     * cálculos). Tarjetas de resumen con borde por grupo, tablas neutras y el título de la verificación bien cerrado
+     * (la vista anterior cerraba ese <h3> con </div>).
+     */
+    public function test_la_vista_del_balance_portada_de_la_demo_muestra_los_mismos_totales(): void
+    {
+        $r = $this->get('/contabilidad/balance?fecha_corte=2026-06-30')->assertOk();
+
+        $r->assertSeeInOrder([
+            'border-l-emerald-600', 'TOTAL ACTIVO', 'C$ 8,010.00',
+            'border-l-amber-600', 'TOTAL PASIVO', 'C$ 400.00',
+            'border-l-blue-600', 'TOTAL PATRIMONIO', 'C$ 7,610.00',
+            'ACTIVO (Clase 1)', '1.1.1', 'C$ 845.00', '1.2.9', 'C$ -40.00', 'TOTAL ACTIVO', 'C$ 8,010.00',
+            'PASIVO (Clase 2)', '2.1.1', 'C$ 400.00', 'TOTAL PASIVO', 'C$ 400.00',
+            'PATRIMONIO (Clase 3)', '3.1', 'C$ 10,000.00', '3.3', 'C$ -500.00', '3.99', 'C$ -1,990.00', 'TOTAL PATRIMONIO', 'C$ 7,610.00',
+        ], false);
+        $r->assertSee('Verificación de Cuadre (Activo = Pasivo + Patrimonio)</h3>', false);
+        $r->assertSee('CUADRADO ✓');
+    }
+
     public function test_caja_chica_crea_sus_tipos_de_gasto_iniciales_contra_la_6_1(): void
     {
         $this->assertSame(0, \App\Models\TipoGasto::count(), 'Precondición: la base de pruebas no trae tipos de gasto.');
