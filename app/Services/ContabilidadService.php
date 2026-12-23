@@ -1447,7 +1447,12 @@ class ContabilidadService
 
         $fondos = app(FondosService::class);
         $cuentaBanco = $simulation!==null?$simulation->fundsId:$fondos->cuentaContableDeBanco($cuentaBancaria);
+        // Fase 2c: el movimiento guarda el monto en la moneda de la cuenta; el asiento va en córdobas. En una cuenta en
+        // dólares se valora a la tasa oficial del día del movimiento (antes se asentaban los dólares como córdobas).
         $monto = round((float) $movimiento->monto, 2);
+        if ($cuentaBancaria->esEnDolares()) {
+            $monto = round($monto * $this->tasaOficialUsd($movimiento->fecha ?? now()), 2);
+        }
 
         DB::beginTransaction();
         try {
@@ -1503,6 +1508,23 @@ class ContabilidadService
         }
 
         return $asiento->id;
+    }
+
+    /**
+     * Tasa oficial USD -> NIO del día (tasa_venta del registro de la Mesa de Cambio, la misma que usan el arqueo y la
+     * mesa). Valora en córdobas los dólares que salen o entran de una cuenta bancaria en dólares, que no lleva costo
+     * promedio. Sin tasa de ese día se rechaza: nunca se asienta con una tasa supuesta.
+     */
+    public function tasaOficialUsd($fecha): float
+    {
+        $dia = Carbon::parse($fecha);
+        $tasa = (float) (\App\Models\TipoCambio::oficialUsdDelDia($dia->toDateString())->tasa_venta ?? 0);
+        if ($tasa <= 0) {
+            throw new ContabilidadException('No hay tasa oficial del dólar registrada para el '.$dia->format('d/m/Y')
+                .': regístrela en la Mesa de Cambio antes de registrar un movimiento de una cuenta en dólares.');
+        }
+
+        return $tasa;
     }
 
     public function contabilizarNomina($payroll, $metodoPago = 'efectivo')

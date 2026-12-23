@@ -572,8 +572,10 @@ class BancoController extends Controller
                 'estado_conciliacion' => 'pendiente',
             ]);
 
-            // 2. Asiento: cargo -> DEBE gasto 6.9 | abono -> HABER ingreso 4.7
+            // 2. Asiento: cargo -> DEBE gasto 6.9 | abono -> HABER ingreso 4.7. En una cuenta en dólares, a la tasa
+            //    oficial del día del movimiento (fase 2c); sin ella se rechaza y no queda nada.
             $contabilidad = new ContabilidadService;
+            $tasaUsd = $cuenta->esEnDolares() ? $contabilidad->tasaOficialUsd($movimiento->fecha) : null;
             $asientoId = $contabilidad->contabilizarMovimientoBancario($movimiento, (int) $request->cuenta_contable_id);
 
             $movimiento->asiento_contable_id = $asientoId;
@@ -596,12 +598,12 @@ class BancoController extends Controller
                 'referencia_banco' => $request->referencia_banco,
                 'saldo_resultante' => number_format((float) $cuenta->saldo_actual, 2, '.', ''),
                 'saldo_negativo_confirmado' => $esCargo && $saldoResultante < 0,
-            ], null, (string) $request->concepto);
+            ], $tasaUsd, (string) $request->concepto);
 
             DB::commit();
 
             return back()->with('success', ucfirst($tipo).' bancario registrado por '
-                .'C$ '.number_format($monto, 2).' en '.$cuenta->etiqueta().'.');
+                .($cuenta->esEnDolares() ? '$ ' : 'C$ ').number_format($monto, 2).' en '.$cuenta->etiqueta().'.');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error al registrar movimiento bancario directo', [
