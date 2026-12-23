@@ -865,7 +865,7 @@ class ContabilidadService
         return $originales->count();
     }
 
-    public function contabilizarGasto($descripcion, $monto, $cuentaGastoId, $metodoPago)
+    public function contabilizarGasto($descripcion, $monto, $cuentaGastoId, $metodoPago, ?int $cuentaOrigenId = null)
     {
         \App\Services\CashDemoBoundary::rejectLegacy();
         // 1. Identificar periodo
@@ -875,8 +875,9 @@ class ContabilidadService
         $cuentaCaja = $this->cuentaId('caja');
         $monedaBase = $this->getMonedaBaseId();
 
-        // MANDAMIENTO CATÁLOGO ADAPTADO: subcuenta de banco específica (BAC/LAFISE)
-        $cuentaOrigenFondos = ($metodoPago == 'efectivo') ? $cuentaCaja : $this->getBancoIdPorMetodo($metodoPago);
+        // Fase 3: la cuenta contable del origen real (caja o cuenta bancaria elegida, OrigenFondosService). Sin ella,
+        // el mapeo anterior por método (solo para llamadores internos; la ruta siempre la indica).
+        $cuentaOrigenFondos = $cuentaOrigenId ?? (($metodoPago == 'efectivo') ? $cuentaCaja : $this->getBancoIdPorMetodo($metodoPago));
 
         DB::beginTransaction();
         try {

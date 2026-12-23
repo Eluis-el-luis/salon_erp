@@ -38,18 +38,30 @@ class ContabilidadController extends Controller
             'monto' => 'required|numeric|min:1',
             'cuenta_id' => 'required|exists:cuentas_contables,id',
             'metodo_pago' => 'required|in:efectivo,banco,bac,lafise',
+            // Fase 3: origen del dinero. Efectivo: caja abierta (por defecto la de quien registra). Banco: cuenta
+            // bancaria en córdobas, obligatoria.
+            'sesion_caja_id' => 'nullable|integer|min:1',
+            'cuenta_bancaria_id' => 'nullable|integer|min:1',
         ]);
 
         DB::beginTransaction(); // INICIA LA PROTECCIÓN
 
         try {
+            $origenes = app(\App\Services\OrigenFondosService::class);
+            $origen = $origenes->resolver($request->metodo_pago, $request->filled('sesion_caja_id') ? (int) $request->sesion_caja_id : null,
+                $request->filled('cuenta_bancaria_id') ? (int) $request->cuenta_bancaria_id : null);
+            $origenes->exigirFondos($origen, (float) $request->monto);
+
             $contabilidad = new ContabilidadService;
             $asiento = $contabilidad->contabilizarGasto(
                 $request->descripcion,
                 $request->monto,
                 $request->cuenta_id,
-                $request->metodo_pago
+                $request->metodo_pago,
+                $origenes->cuentaContable($origen)
             );
+            $origenes->registrarSalida($origen, (float) $request->monto, 'gasto', 'gasto', (int) $asiento->id, (int) $asiento->id,
+                'Gasto '.$asiento->numero_asiento.': '.$request->descripcion);
 
             // Bitácora (regla del 2026-12-22): una fila por gasto, en la misma transacción; si falla, el gasto se revierte.
             app(\App\Services\BitacoraService::class)->registrarOperacion('gasto.registrar', 'asiento_contable', (int) $asiento->id, $request->monto, 'NIO', [
@@ -57,12 +69,17 @@ class ContabilidadController extends Controller
                 'cuenta_id' => (int) $request->cuenta_id,
                 'metodo_pago' => $request->metodo_pago,
                 'asiento' => $asiento->numero_asiento,
+                'origen' => $origen->paraBitacora(),
             ]);
 
             DB::commit(); // SI EL CANDADO NO DETONA, GUARDAMOS
 
             return back()->with('success', 'Gasto registrado y contabilizado en el Libro Diario.');
 
+        } catch (\App\Exceptions\ContabilidadException $e) {
+            DB::rollBack();
+
+            return back()->withErrors(['error' => $e->getMessage()]);
         } catch (\Exception $e) {
             DB::rollBack(); // REVERTIMOS TODO SI HAY DESCUADRE
             Log::error('Error contable al registrar gasto', [

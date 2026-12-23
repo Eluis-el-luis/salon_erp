@@ -52,6 +52,8 @@
                     </div>
                 </div>
 
+                @include('partials.origen-fondos')
+
                 <div class="pt-4 flex justify-end space-x-3">
                     <button type="button" @click="modalGasto = false" class="bg-gray-200 text-gray-700 font-bold py-2 px-4 rounded-lg">Cancelar</button>
                     <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-lg">Guardar Gasto</button>

@@ -60,6 +60,9 @@ class OrigenFondosService
             } catch (\RuntimeException $e) {
                 throw new ContabilidadException('La cuenta bancaria de origen no existe o está inactiva. No se registró nada.');
             }
+            if (in_array($metodo, ['bac', 'lafise'], true) && strtoupper((string) $cuenta->banco?->codigo) !== strtoupper($metodo)) {
+                throw new ContabilidadException('La cuenta '.$cuenta->etiqueta().' no es de '.strtoupper($metodo).'. No se registró nada.');
+            }
             if ($cuenta->esEnDolares() !== ($moneda === 'USD')) {
                 throw new ContabilidadException('La cuenta '.$cuenta->etiqueta().' es en '.($cuenta->esEnDolares() ? 'dólares' : 'córdobas')
                     .': no puede pagar una salida en '.($moneda === 'USD' ? 'dólares' : 'córdobas').'. No se registró nada.');

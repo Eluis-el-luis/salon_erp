@@ -116,7 +116,13 @@ class RetiroGastoBitacoraTest extends TestCase
 
     public function test_un_gasto_por_banco_guarda_el_metodo(): void
     {
-        $this->gasto(['metodo_pago' => 'bac'])->assertSessionHas('success');
+        // Fase 3 (dato de entrada): un gasto por banco indica la cuenta bancaria de origen, con fondos.
+        $bac = \App\Models\CuentaBancaria::create([
+            'banco_id' => \App\Models\Banco::firstOrCreate(['codigo' => 'BAC'], ['nombre' => 'BAC', 'activo' => true])->id,
+            'numero_cuenta' => 'BAC-GST-BIT', 'tipo_cuenta' => 'Corriente', 'moneda_id' => \App\Models\Moneda::idPorCodigo('NIO'),
+            'cuenta_contable_id' => CuentaContable::where('codigo', '1.1.2.2')->value('id'), 'saldo_actual' => 1000, 'activa' => true,
+        ]);
+        $this->gasto(['metodo_pago' => 'bac', 'cuenta_bancaria_id' => $bac->id])->assertSessionHas('success');
 
         $this->assertSame('bac', $this->filasDe('gasto.registrar')->sole()->despues['metodo_pago']);
     }
