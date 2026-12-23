@@ -181,6 +181,19 @@
                             </fieldset>
                             <p data-annulment-error role="alert"></p>
                         @endif
+                        {{-- Fase 3: si la caja donde se cobró ya cerró, el efectivo se devuelve desde una caja abierta. --}}
+                        @php
+                            $cajasDevolucion = \App\Models\SesionCaja::with('usuario')->where('estado', 'abierta')->orderBy('id')->get();
+                        @endphp
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Si la caja del cobro ya cerró, devolver el efectivo desde</label>
+                            <select name="caja_devolucion_id" class="w-full text-sm shadow-sm border border-gray-300 rounded-lg py-2 px-3">
+                                <option value="">— La caja del cajero original o la mía —</option>
+                                @foreach($cajasDevolucion as $c)
+                                    <option value="{{ $c->id }}">Caja #{{ $c->id }} — {{ $c->usuario->name ?? 'Turno' }}</option>
+                                @endforeach
+                            </select>
+                        </div>
                         <p class="text-[11px] text-gray-400 italic">
                             Se registrará quién anuló, cuándo y por qué. Si la factura tiene comisiones ya pagadas en nómina, la anulación será rechazada.
                         </p>

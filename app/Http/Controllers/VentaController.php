@@ -856,6 +856,9 @@ class VentaController extends Controller
         }
         $request->validate([
             'motivo' => 'required|string|min:5|max:255',
+            // Fase 3: caja abierta de donde se devuelve el efectivo si la caja del cobro ya cerró (por defecto, la del
+            // cajero original o la de quien anula).
+            'caja_devolucion_id' => 'nullable|integer|min:1',
         ]);
 
         // DOBLE CONFIRMACIÓN: exige el PIN de un supervisor antes de tocar datos
@@ -901,6 +904,15 @@ class VentaController extends Controller
             $motivo = trim($request->motivo);
             // Bitácora: estado y total ANTES de anular (los pasos siguientes cambian el documento).
             $antesVenta = ['status' => $venta->status, 'total' => (float) $venta->total];
+
+            // Fase 3: el efectivo en córdobas vuelve al cliente desde su caja (abierta) o desde una caja abierta elegida
+            // (si la del cobro ya cerró); sin caja o sin fondos no se anula. Las cajas se bloquean antes que el inventario.
+            $cajaDevolucionId = $request->filled('caja_devolucion_id') ? (int) $request->caja_devolucion_id : null;
+            $planDevolucion = (! in_array($venta->status, [Venta::ESTADO_BORRADOR, Venta::ESTADO_PENDIENTE_APROBACION], true)
+                && ! \App\Services\UnitInventoryService::marked($venta))
+                ? app(\App\Services\DevolucionEfectivoService::class)->prepararNio($venta, $cajaDevolucionId)
+                : [];
+
             (new InventarioService)->bloquearEfectosVenta($venta);
             $venta->setRelation('pagos', $venta->pagos()->orderBy('id')->lockForUpdate()->get());
 
@@ -932,11 +944,15 @@ class VentaController extends Controller
                 } else (new InventarioService())->revertirPorVenta($venta);
 
                 // 2. Divisas: se devuelven al cliente los USD cobrados y reingresa
-                //    el vuelto USD entregado. Se usa el turno abierto del cajero
-                //    original; si ya cerró, el turno abierto de quien anula.
+                //    el vuelto USD entregado. Se usa la caja del cobro si sigue abierta;
+                //    si ya cerró, la caja elegida (fase 3), el turno abierto del cajero
+                //    original o el de quien anula.
                 $pagosUsd = $venta->pagos->where('moneda', 'usd')->where('metodo', 'efectivo');
                 if ($pagosUsd->count() > 0) {
-                    $sesionDivisas = SesionCaja::where('user_id', $venta->cashier_id)->where('estado', 'abierta')->first()
+                    $cajaCobroUsd = SesionCaja::whereKey($pagosUsd->first()->sesion_caja_id)->where('estado', 'abierta')->first();
+                    $sesionDivisas = $cajaCobroUsd
+                        ?? ($cajaDevolucionId ? SesionCaja::whereKey($cajaDevolucionId)->where('estado', 'abierta')->first() : null)
+                        ?? SesionCaja::where('user_id', $venta->cashier_id)->where('estado', 'abierta')->first()
                         ?? SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->first();
 
                     if (!$sesionDivisas) {
@@ -976,6 +992,11 @@ class VentaController extends Controller
                 //     (rechazo si no tiene fondos), ligados al asiento REV-.
                 $devolucionesBancarias = app(\App\Services\CobroBancarioService::class)->devolverPorAnulacion($venta, $motivo);
 
+                // 4c. Fase 3: devolución del efectivo en córdobas (salida de la caja abierta elegida si la del cobro cerró).
+                $asientoReversion = \App\Models\AsientoContable::where('referencia_id', $venta->id)->where('modulo_origen', 'ventas')
+                    ->where('numero_asiento', 'like', 'REV-%')->orderBy('id')->value('id');
+                $devolucionesEfectivo = app(\App\Services\DevolucionEfectivoService::class)->ejecutarNio($venta, $planDevolucion, $asientoReversion ? (int) $asientoReversion : null);
+
                 // 5. La cita asociada vuelve a pendiente para permitir refacturar
                 if ($venta->appointment_id) {
                     app(AgendaService::class)->restaurarTrasAnulacion((int)$venta->appointment_id, $evidence);
@@ -996,6 +1017,7 @@ class VentaController extends Controller
                     ->where('numero_asiento', 'like', 'REV-%')->orderBy('id')->pluck('numero_asiento')->all(),
                 'sin_efectos' => $sinEfectos,
                 'devoluciones_bancarias' => $devolucionesBancarias ?? [],
+                'devoluciones_efectivo' => $devolucionesEfectivo ?? [],
             ]);
 
             \Illuminate\Support\Facades\DB::commit();
