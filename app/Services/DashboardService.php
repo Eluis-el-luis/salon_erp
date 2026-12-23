@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\CompanyTarget;
 use App\Models\Venta;
+use App\Support\ClaseCuenta;
 use App\Support\Cuentas;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
@@ -19,8 +20,9 @@ use Illuminate\Support\Facades\DB;
  * que ContabilidadController::resultados (Estado de Resultados):
  *   - Se excluyen SIEMPRE los asientos modulo_origen = 'cierre_fiscal'.
  *   - Solo participan cuentas con permite_movimiento = true.
- *   - Convención de signo: clase 4 (Ingresos) = HABER - DEBE;
- *     clases 5 (COGS), 6 (Gastos) y 7 (Otros egresos) = DEBE - HABER.
+ *   - Convención de signo: tipo ingreso = HABER - DEBE; tipos costo y gasto
+ *     (gastos de operación y otros egresos) = DEBE - HABER. Fase B: la clase
+ *     sale de cuentas_contables.tipo, no del prefijo del código (ClaseCuenta).
  *
  * Así el Dashboard coincide al 100% con el Estado de Resultados: las ventas
  * anuladas (asientos REV-*) restan por su espejo, las mermas (6.8) y
@@ -49,16 +51,18 @@ class DashboardService
 
     /**
      * KPIs financieros del rango leídos del mayor. Una sola consulta con
-     * CASE por clase contable (4 ingresos / 5 costos / 6 gastos / 7 otros).
+     * CASE por tipo de cuenta (ingresos / costos / gastos de operación / otros egresos).
      */
     public function kpisRango(Carbon $desde, Carbon $hasta): array
     {
+        // Fase B: la clase sale de `tipo`; «otros egresos» = gastos del grupo grupo_otros_egresos (ClaseCuenta).
+        $enOtros = ClaseCuenta::sqlEnOtrosEgresos('c.id', ClaseCuenta::idsOtrosEgresos());
         $fila = $this->consultaResultados($desde, $hasta)
             ->selectRaw("
-                COALESCE(SUM(CASE WHEN c.codigo LIKE '4.%' THEN d.haber - d.debe ELSE 0 END), 0) as ingresos,
-                COALESCE(SUM(CASE WHEN c.codigo LIKE '5.%' THEN d.debe - d.haber ELSE 0 END), 0) as costos,
-                COALESCE(SUM(CASE WHEN c.codigo LIKE '6.%' THEN d.debe - d.haber ELSE 0 END), 0) as gastos_operativos,
-                COALESCE(SUM(CASE WHEN c.codigo NOT LIKE '4.%' AND c.codigo NOT LIKE '5.%' AND c.codigo NOT LIKE '6.%' THEN d.debe - d.haber ELSE 0 END), 0) as otros_egresos
+                COALESCE(SUM(CASE WHEN c.tipo = 'ingreso' THEN d.haber - d.debe ELSE 0 END), 0) as ingresos,
+                COALESCE(SUM(CASE WHEN c.tipo = 'costo' THEN d.debe - d.haber ELSE 0 END), 0) as costos,
+                COALESCE(SUM(CASE WHEN c.tipo = 'gasto' AND NOT ({$enOtros}) THEN d.debe - d.haber ELSE 0 END), 0) as gastos_operativos,
+                COALESCE(SUM(CASE WHEN c.tipo = 'gasto' AND ({$enOtros}) THEN d.debe - d.haber ELSE 0 END), 0) as otros_egresos
             ")
             ->first();
 
@@ -88,8 +92,8 @@ class DashboardService
         $filas = $this->consultaResultados($desde, $hasta)
             ->selectRaw("
                 {$agrupacion} as periodo,
-                COALESCE(SUM(CASE WHEN c.codigo LIKE '4.%' THEN d.haber - d.debe ELSE 0 END), 0) as ingresos,
-                COALESCE(SUM(CASE WHEN c.codigo LIKE '5.%' THEN d.debe - d.haber ELSE 0 END), 0) as costos
+                COALESCE(SUM(CASE WHEN c.tipo = 'ingreso' THEN d.haber - d.debe ELSE 0 END), 0) as ingresos,
+                COALESCE(SUM(CASE WHEN c.tipo = 'costo' THEN d.debe - d.haber ELSE 0 END), 0) as costos
             ")
             ->groupBy(DB::raw($agrupacion))
             ->get()
@@ -283,12 +287,7 @@ class DashboardService
             ->join('cuentas_contables as c', 'c.id', '=', 'd.cuenta_id')
             ->where('a.modulo_origen', '!=', self::MODULO_CIERRE_FISCAL)
             ->where('c.permite_movimiento', true)
-            ->where(function ($q) {
-                $q->where('c.codigo', 'like', '4.%')
-                    ->orWhere('c.codigo', 'like', '5.%')
-                    ->orWhere('c.codigo', 'like', '6.%')
-                    ->orWhere('c.codigo', 'like', '7.%');
-            })
+            ->whereIn('c.tipo', ClaseCuenta::DE_RESULTADO)
             ->whereBetween('a.fecha', [$desde->toDateString(), $hasta->toDateString()]);
     }
 }

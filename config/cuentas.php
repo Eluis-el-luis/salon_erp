@@ -44,6 +44,9 @@ return [
     'sobrante_caja' => '7.3',
     'faltante_caja' => '7.4',
     'perdida_cambio' => '7.5',
+    // Fase B: grupo (cuenta de nivel 1, sin movimiento) cuyas subcuentas de tipo gasto son «otros egresos», con total
+    // propio en resultados y panel (App\Support\ClaseCuenta). No es una cuenta de asiento.
+    'grupo_otros_egresos' => '7',
     'gasto_mermas' => '6.8',
     'gasto_bancario' => '6.9',
     'retiros_propietario' => '3.3',

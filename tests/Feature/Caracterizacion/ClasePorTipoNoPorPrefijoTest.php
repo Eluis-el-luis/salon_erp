@@ -1,0 +1,75 @@
+<?php
+
+namespace Tests\Feature\Caracterizacion;
+
+use App\Models\AsientoContable;
+use App\Models\CuentaContable;
+use App\Models\PeriodoContable;
+use App\Models\Rol;
+use App\Models\Usuario;
+use App\Services\DashboardService;
+use Carbon\Carbon;
+use Database\Seeders\ContabilidadBaseSeeder;
+use Database\Seeders\CuentasComplementariasSeeder;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+/**
+ * FASE B, paso 2: el prefijo del código ya no decide la clase. Cuentas con códigos atípicos (que el bloque C podría
+ * crear) se clasifican por su `tipo`:
+ *  9.1 Ingreso atípico (ingreso, acreedora)  D 1.1.1 500 / H 9.1 500
+ *  9.2 Gasto atípico (gasto, deudora)        D 9.2 70 / H 1.1.1 70
+ *  8.1 Pasivo atípico (pasivo, acreedora)    D 1.1.1 300 / H 8.1 300
+ * Con el código por prefijo, 9.x y 8.x no entraban en resultados, panel ni cierre, y en el balance caían como «otros».
+ * Los totales del catálogo actual no cambian: lo fija ClasificacionPorTipoTest.
+ */
+class ClasePorTipoNoPorPrefijoTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    private Usuario $alvaro;
+
+    private PeriodoContable $junio;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(ContabilidadBaseSeeder::class);
+        $this->seed(CuentasComplementariasSeeder::class);
+        $this->alvaro = Usuario::create([
+            'name' => 'Propietario B2', 'email' => uniqid('fase-b2').'@b.test', 'password' => 'clave-segura-1',
+            'role' => 'alvaro', 'role_id' => Rol::firstOrCreate(['name' => 'Propietario fase B'])->id, 'is_active' => true,
+        ]);
+        $this->actingAs($this->alvaro);
+
+        foreach ([['9.1', 'Ingreso atípico', 'ingreso', 'acreedora'], ['9.2', 'Gasto atípico', 'gasto', 'deudora'], ['8.1', 'Pasivo atípico', 'pasivo', 'acreedora']] as [$codigo, $nombre, $tipo, $naturaleza]) {
+            CuentaContable::create(['codigo' => $codigo, 'nombre' => $nombre, 'tipo' => $tipo, 'naturaleza' => $naturaleza,
+                'nivel' => 1, 'permite_movimiento' => true, 'activa' => true]);
+        }
+        $this->junio = PeriodoContable::create(['nombre' => 'Junio 2026 (fase B2)', 'fecha_inicio' => '2026-06-01', 'fecha_fin' => '2026-06-30', 'estado' => 'abierto']);
+        $this->asiento('B2-1', [['1.1.1', 500, 0], ['9.1', 0, 500]]);
+        $this->asiento('B2-2', [['9.2', 70, 0], ['1.1.1', 0, 70]]);
+        $this->asiento('B2-3', [['1.1.1', 300, 0], ['8.1', 0, 300]]);
+    }
+
+    private function asiento(string $numero, array $lineas): void
+    {
+        $base = (int) DB::table('monedas')->where('es_base', true)->value('id');
+        $a = AsientoContable::create(['numero_asiento' => $numero, 'fecha' => '2026-06-15', 'concepto' => 'Fase B2 '.$numero,
+            'modulo_origen' => 'manual', 'periodo_id' => $this->junio->id, 'usuario_id' => $this->alvaro->id]);
+        foreach ($lineas as [$codigo, $debe, $haber]) {
+            DB::table('detalle_asientos')->insert(['asiento_id' => $a->id, 'cuenta_id' => CuentaContable::where('codigo', $codigo)->value('id'),
+                'moneda_id' => $base, 'debe' => $debe, 'haber' => $haber, 'descripcion' => $numero, 'created_at' => now(), 'updated_at' => now()]);
+        }
+    }
+
+    public function test_el_panel_suma_por_tipo(): void
+    {
+        $servicio = app(DashboardService::class);
+
+        $this->assertSame(['ingresos' => 500.0, 'costos' => 0.0, 'gastos_operativos' => 70.0, 'otros_egresos' => 0.0,
+            'utilidad_bruta' => 500.0, 'margen_bruto' => 100.0], $servicio->kpisRango(Carbon::parse('2026-06-01'), Carbon::parse('2026-06-30')));
+        $this->assertSame([500.0], $servicio->serieTemporal(Carbon::parse('2026-06-01'), Carbon::parse('2026-06-30'), 'mes')['ingresos']);
+    }
+}
