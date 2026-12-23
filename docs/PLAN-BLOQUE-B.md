@@ -61,8 +61,23 @@ Los valores exactos del enum `tipo` se confirman en la migración del catálogo 
 | 4c | `bd73c2c` | `PeriodoContableController::balanceGeneral` y `cierreFiscal` | `…::balance`, `…::cierre` |
 | 5 | `8c053c6` | Balance en centavos enteros | `BalanceEnCentavosTest` (perdía un centavo en el límite de `DECIMAL(15,2)`) |
 | 4d | `eb24075` | `CajaChicaController` (cuenta de los tipos de gasto iniciales) | `…::caja_chica` + equivalencia (sigue la `6.1`) |
-| 6 | (docs) | `ARQUITECTURA.md`, `REGLAS-FINANCIERAS.md` §5.10, este documento | — |
-| 7 | (siguiente) | Vista del balance general portada de la demo | — |
+| 6 | `4ec52d8` | `ARQUITECTURA.md`, `REGLAS-FINANCIERAS.md` §5.10, este documento | — |
+| 7 | `3adbba8` | Vista del balance general portada de la demo (solo presentación; compilada con Vite) | `ClasificacionPorTipoTest::la_vista_del_balance_portada_de_la_demo` |
+
+Aparte, `be32f99` corrigió un falso positivo de `ClavesCuentasUsadasTest` introducido en la fase 3 (`OrigenFondosService`).
+
+**Comparación de totales antes y después (datos reales de `salon_erp`, solo lectura, `START TRANSACTION READ ONLY`; script `snapshot-b.php` del scratchpad):**
+
+| Reporte | Antes (prefijo) | Después (tipo) |
+|---|---|---|
+| Resultados 2026-11 | todo 0.00 | todo 0.00 |
+| Resultados 2026-12 e histórico | ingresos 37,812.00; costos 2,240.00; gastos 200.00; otros egresos 33,609.00; utilidad neta 1,763.00 | idéntico |
+| Panel 2026-12 | ingresos 37,812.00; costos 2,240.00; gastos de operación 200.00; otros egresos 33,609.00; margen 94.1 % | idéntico |
+| Serie mensual del panel | 0.00, 37,812.00 | idéntico |
+| Balance al 2026-11-30 | activo 2,000.00 = pasivo 2,000.00 + patrimonio 0.00 | idéntico |
+| Balance al 2026-12-31 y a hoy | activo 5,163.00 = pasivo 3,400.00 + patrimonio 1,763.00 (8 cuentas) | idéntico |
+
+El JSON completo (saldo por cuenta incluido) es idéntico byte a byte. El cierre fiscal no se puede ejecutar sobre `salon_erp` (escribe): su equivalencia la fija `ClasificacionPorTipoTest` en `salon_erp_test` (líneas del CIE y cifras de la bitácora iguales con el código anterior y el nuevo).
 
 **Decisiones (conservadoras, sin el propietario):**
 
