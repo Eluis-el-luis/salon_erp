@@ -51,3 +51,26 @@ Pieza común: `OrigenFondosService` + `App\Support\OrigenSalida`. Toda salida re
 | 33 | Extracto bancario negativo (commit 17) | Se acepta (cuenta sobregirada); la conciliación **sigue exigiendo diferencia 0.00** y no contabiliza la diferencia | — |
 | 34 | Prueba del aborto de 000002/000003 (#10) | Hecha sin tocar el esquema real: segunda conexión con prefijo `zz_f3mig_` a `salon_erp_test` (el usuario de pruebas no puede crear tablas `TEMPORARY`); las tablas de la prueba se crean y se borran | Restaurar una copia de la base con duplicados |
 | 35 | Pruebas `RefreshDatabase` con datos de entrada nuevos (no corridas, bandera en 0) | `AccesoFinanzasContadorTest` (el contador abre caja de C$ 1,000 antes del gasto), `CadenaSuministroApTest` (caja del admin con C$ 5,000), `NominaCorridaTest` (cuenta `1.1.2.1` con saldo). Ninguna aserción cambió | — |
+
+## Fase B (clasificación por tipo), 2026-12-23
+
+Detalle en `PLAN-BLOQUE-B.md` §6. Ningún total cambió (prueba de equivalencia y foto de `salon_erp` idéntica antes y después).
+
+| # | Duda | Opción elegida (conservadora) | Alternativa |
+|---|---|---|---|
+| 36 | Las cuentas `7.x` son `tipo = gasto`, pero hoy tienen su propio total («otros egresos») en resultados y panel | **Conservar el total propio.** Se reconocen por pertenecer al grupo de la clave nueva `grupo_otros_egresos` (hoy `7`) de `config/cuentas.php`, no por el prefijo. No se agregó ninguna cuenta ni código | Pasarlas a gastos de operación (cambia la utilidad operativa y los KPI del panel: prohibido por el encargo) |
+| 37 | Signo: el plan decía «el signo de la naturaleza» | **Signo de la clase** (`ClaseCuenta::signo`): activo, costo y gasto DEBE − HABER; pasivo, patrimonio e ingreso HABER − DEBE. `4.5` y `3.3` siguen restando dentro de su grupo | Signo de la naturaleza (cambiaba el total de ingresos y de patrimonio) |
+| 38 | Orden de la lista de cuentas de gasto del formulario de gasto contable y de la cuenta inicial de caja chica | `orderBy('codigo')` explícito (antes dependía del orden del `LIKE` sobre el índice). Mismo resultado con el catálogo actual (`6.1`) | — |
+| 39 | `AccountingCatalogueInventory` y el adaptador de `AccountingReportExtractor` siguen leyendo el prefijo | **Sin tocar**: son herramientas de diagnóstico que describen la clasificación heredada a propósito; sus pruebas están en error de baseline | Pasarlas a `ClaseCuenta` en el bloque C |
+| 40 | `AccountingReportCharacterizationTest::test_alternative_codes_are_omitted_by_results_and_misclassified_by_balance` fija el comportamiento anterior (códigos atípicos omitidos) | **Sin tocar** (error de baseline: fixture sin usuario sembrado). Cuando el propietario la haga correr, fallará por diseño y habrá que actualizarla a la clasificación por tipo. `ClasePorTipoNoPorPrefijoTest` fija el comportamiento nuevo | Reescribirla ahora sin poder ejecutarla |
+| 41 | Vista del balance de la demo | Portada **solo la vista** (mismas variables; se corrigió de paso el `<h3>` mal cerrado, que es lo que trae la demo). Compilado con Vite porque una clase de Tailwind no estaba en el CSS | — |
+
+## Fase D (documentos), 2026-12-23
+
+| # | Duda | Opción elegida (conservadora) | Alternativa |
+|---|---|---|---|
+| 42 | Destino de `utilidades_acumuladas` en el oficial | `3.1.2` Utilidades Retenidas, como dijo el contador (`RESPUESTAS-CONTADOR.md` §1), aunque la clave se llame «acumuladas» y exista `3.1.3` Utilidades Acumuladas | `3.1.3` |
+| 43 | `grupo_otros_egresos` en el oficial (sin clase 7) | Se deja la decisión al bloque C. Sin el grupo, `ClaseCuenta` devuelve vacío y todo gasto queda en gastos de operación (la utilidad neta no cambia) | Apuntar la clave a un grupo del oficial |
+| 44 | Saldos iniciales sin módulo (activos fijos, préstamos, tarjetas, impuestos, retenciones) | **Partida de apertura** por línea, con referencia externa, ligada al asiento `APE-*`; no se inventan documentos de módulos que no existen | Una sola línea por cuenta sin detalle |
+| 45 | Comisiones, sueldos y propinas pendientes al corte | Propuesta: **cortar con la nómina pagada y las propinas entregadas**. Si quedan, propina de apertura en `tips` (la nómina la liquida); los sueldos devengados, a `2.1.4.1` por asiento manual. Nunca `ComisionGenerada` sintéticas | Comisiones de apertura para el wizard |
+| 46 | Préstamo bancario de corto plazo | El oficial no tiene cuenta de movimiento para él (`2.1.3` es agrupadora con solo las tarjetas): **se pide al contador** una subcuenta; mientras tanto, esa partida se rechaza | Cargarlo en `2.2.1` |
