@@ -371,12 +371,16 @@ class BancoController extends Controller
 
             // --- Validación y egreso del origen ---------------------------------
             $tasaValoracion = null;
+            $fecha = $request->filled('fecha') ? Carbon::parse($request->fecha) : Carbon::now();
 
             if ($esUsd) {
                 if ($bancoOrigen) {
                     if ((float) $bancoOrigen->saldo_actual < $monto + $comision) {
                         throw new \Exception('Saldo insuficiente en la cuenta bancaria origen (incluye comisión).');
                     }
+                    // Fase 2d: la cuenta bancaria en dólares no lleva costo promedio; sus dólares se valoran a la tasa
+                    // oficial del día de la transferencia (sin ella se rechaza: antes fallaba siempre sin tasa).
+                    $tasaValoracion = (new ContabilidadService)->tasaOficialUsd($fecha);
                 } else {
                     // CAJ-04: la comisión también sale de la caja de origen.
                     $saldo = $this->divisas->saldoDivisas('USD', FondosService::SESION, $origen->id);
@@ -414,12 +418,18 @@ class BancoController extends Controller
                 'concepto' => $request->concepto,
                 'referencia_bancaria' => $request->referencia_bancaria,
                 'comision' => $comision,
-                'fecha' => $request->filled('fecha') ? Carbon::parse($request->fecha) : Carbon::now(),
+                'fecha' => $fecha,
                 'usuario_id' => auth()->id() ?? 1,
             ]);
 
             $contabilidad = new ContabilidadService;
             $asientoId = $contabilidad->contabilizarTransferencia($transferencia, $tasaValoracion);
+
+            // Fase 2d: los dólares que llegan a una caja entran a su saldo físico (saldos_moneda), a la tasa con la que
+            // se asentaron, para que el arqueo en dólares los espere y puedan volver a salir.
+            if ($esUsd && ! $bancoDestino) {
+                $this->divisas->ingresarDivisas('USD', FondosService::SESION, (int) $destino->id, $monto, (float) $tasaValoracion);
+            }
 
             // Salidas y entradas de saldo + libro bancario de cada lado.
             if ($bancoOrigen) {
