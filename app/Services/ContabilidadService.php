@@ -9,6 +9,7 @@ use App\Models\CuentaBancaria;
 use App\Models\CuentaContable;
 use App\Models\DetalleAsiento;
 use App\Models\FacturaCompra;
+use App\Models\MetodoPagoCuenta;
 use App\Models\Servicio;
 use App\Models\SesionCaja;
 use App\Models\StockLedger;
@@ -268,12 +269,8 @@ class ContabilidadService
                         continue;
                     }
 
-                    $cuenta = match (true) {
-                        $pago->metodo === 'bac' => $this->cuentaId('banco_bac'),
-                        $pago->metodo === 'lafise' => $this->cuentaId('banco_lafise'),
-                        $pago->moneda === 'usd' => $this->cuentaId('caja_usd'),
-                        default => $this->cuentaId('caja'),
-                    };
+                    // Fase 2a: tarjeta o transferencia -> cuenta contable de la cuenta bancaria real que recibió el cobro.
+                    $cuenta = $this->cuentaCobroPorLinea($pago);
 
                     DetalleAsiento::create([
                         'asiento_id' => $asientoIngreso->id,
@@ -283,6 +280,9 @@ class ContabilidadService
                         'haber' => 0,
                         'descripcion' => 'Cobro '.strtoupper($pago->metodo).' ('.strtoupper($pago->moneda).') factura #'.$sale->id,
                     ]);
+                    if (MetodoPagoCuenta::esBancario($pago->metodo)) {
+                        app(CobroBancarioService::class)->ligarAsiento($pago, (int) $asientoIngreso->id);
+                    }
                 }
 
                 // Vuelto entregado al cliente (reduce la caja de la moneda entregada)
@@ -304,11 +304,13 @@ class ContabilidadService
                     ]);
                 }
             } else {
-                // Pago único legacy
-                if ($sale->payment_method === 'bac') {
-                    $cuentaDestinoFondos = $this->cuentaId('banco_bac');
-                } elseif ($sale->payment_method === 'lafise') {
-                    $cuentaDestinoFondos = $this->cuentaId('banco_lafise');
+                // Pago único legacy (venta sin libro de pagos). Fase 2a: un cobro bancario sin libro de pagos no tiene
+                // cuenta bancaria real ni movimiento: se rechaza en lugar de asentarlo en una cuenta por defecto.
+                if (MetodoPagoCuenta::esBancario($sale->payment_method)) {
+                    throw new ContabilidadException(
+                        'La factura #'.$sale->id.' se cobró con '.strtoupper((string) $sale->payment_method)
+                        .' sin libro de pagos: registre el cobro con su cuenta bancaria. No se contabilizó.'
+                    );
                 } else {
                     $cuentaDestinoFondos = ($sale->currency === 'usd' || $sale->currency === 'dolar')
                         ? $this->cuentaId('bancos')
@@ -656,17 +658,25 @@ class ContabilidadService
     }
 
     /**
-     * Cuenta de fondos para una línea de cobro del libro de pagos:
-     * BAC 1.1.2.2 / LAFISE 1.1.2.1 / efectivo USD 1.1.1.2 / efectivo NIO 1.1.1.
+     * Cuenta de fondos para una línea de cobro del libro de pagos: efectivo USD 1.1.1.2 / efectivo NIO 1.1.1; tarjeta o
+     * transferencia (fase 2a), la cuenta contable de la cuenta bancaria real que recibió el cobro (pagos.cuenta_bancaria_id,
+     * asignada por método y moneda en metodo_pago_cuentas). Sin cuenta bancaria se rechaza: nunca un código por defecto.
      */
     protected function cuentaCobroPorLinea($pago): int
     {
-        return match (true) {
-            $pago->metodo === 'bac' => $this->cuentaId('banco_bac'),
-            $pago->metodo === 'lafise' => $this->cuentaId('banco_lafise'),
-            $pago->moneda === 'usd' => $this->cuentaId('caja_usd'),
-            default => $this->cuentaId('caja'),
-        };
+        if (MetodoPagoCuenta::esBancario($pago->metodo)) {
+            $cuenta = $pago->cuenta_bancaria_id ? CuentaBancaria::find($pago->cuenta_bancaria_id) : null;
+            if (! $cuenta || ! $cuenta->cuenta_contable_id) {
+                throw new ContabilidadException(
+                    'El cobro '.strtoupper((string) $pago->metodo).' de la factura #'.$pago->venta_id
+                    .' no tiene una cuenta bancaria con cuenta contable: no se asienta en otra cuenta por defecto.'
+                );
+            }
+
+            return (int) $cuenta->cuenta_contable_id;
+        }
+
+        return $pago->moneda === 'usd' ? $this->cuentaId('caja_usd') : $this->cuentaId('caja');
     }
 
     /**
@@ -752,6 +762,9 @@ class ContabilidadService
                     'haber' => 0,
                     'descripcion' => 'Cobro '.strtoupper($pago->metodo).' ('.strtoupper($pago->moneda).') factura #'.$sale->id,
                 ]);
+                if (MetodoPagoCuenta::esBancario($pago->metodo)) {
+                    app(CobroBancarioService::class)->ligarAsiento($pago, (int) $asientoCobro->id);
+                }
             }
 
             // HABER puentes: vuelto por moneda + cancelación de la CxC

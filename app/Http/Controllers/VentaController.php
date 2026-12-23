@@ -89,6 +89,8 @@ class VentaController extends Controller
                 'monto' => $total, 'tasa' => 1,
             ]];
             $primario = $pagosRaw[0];
+            // Fase 2a: tarjeta o transferencia exigen la cuenta bancaria asignada a su método y moneda.
+            \App\Services\CobroBancarioService::exigirCuentas($pagosRaw);
 
             // FLUJO DE PRE-APROBACIÓN: facturas sensibles (monto sobre el umbral
             // o flag explícito) se RETIENEN sin contabilidad, inventario, divisas
@@ -362,6 +364,12 @@ class VentaController extends Controller
                 'credito' => Venta::ESTADO_EMITIDA,
                 default => $requiereAprobacion ? Venta::ESTADO_PENDIENTE_APROBACION : Venta::ESTADO_PAGADA,
             };
+
+            // Fase 2a: un cobro con tarjeta o transferencia exige la cuenta bancaria asignada a su método y moneda, también
+            // al retener la venta (no se retiene lo que no se podría aprobar).
+            if ($accion === 'pagar') {
+                \App\Services\CobroBancarioService::exigirCuentas($pagosRaw);
+            }
 
             $unitInventory = $request->exists('unit_inventory_version');
             if ($unitInventory) app(\App\Services\UnitInventoryService::class)->validateCreation($request, $cart, $nuevoEstado, $compartida !== null);
@@ -964,6 +972,10 @@ class VentaController extends Controller
                 $contabilidad = new \App\Services\ContabilidadService();
                 if ($asientosOriginales) $contabilidad->reversarVenta($venta, $motivo, $evidence !== null && $evidence['inventory_intent'] === 'sin_restitucion');
 
+                // 4b. Fase 2a: los cobros con tarjeta o transferencia se devuelven desde la misma cuenta bancaria
+                //     (rechazo si no tiene fondos), ligados al asiento REV-.
+                $devolucionesBancarias = app(\App\Services\CobroBancarioService::class)->devolverPorAnulacion($venta, $motivo);
+
                 // 5. La cita asociada vuelve a pendiente para permitir refacturar
                 if ($venta->appointment_id) {
                     app(AgendaService::class)->restaurarTrasAnulacion((int)$venta->appointment_id, $evidence);
@@ -983,6 +995,7 @@ class VentaController extends Controller
                 'asientos_reversion' => \App\Models\AsientoContable::where('referencia_id', $venta->id)
                     ->where('numero_asiento', 'like', 'REV-%')->orderBy('id')->pluck('numero_asiento')->all(),
                 'sin_efectos' => $sinEfectos,
+                'devoluciones_bancarias' => $devolucionesBancarias ?? [],
             ]);
 
             \Illuminate\Support\Facades\DB::commit();

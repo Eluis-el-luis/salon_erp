@@ -21,6 +21,7 @@ class Pago extends Model
         'valor_nio',
         'tipo',
         'cash_session_id',
+        'cuenta_bancaria_id',
     ];
 
     protected $casts = [
@@ -32,5 +33,11 @@ class Pago extends Model
     public function venta()
     {
         return $this->belongsTo(Venta::class, 'venta_id');
+    }
+
+    /** Cuenta bancaria que recibió la línea (tarjeta o transferencia); null en efectivo y en pagos anteriores. */
+    public function cuentaBancaria()
+    {
+        return $this->belongsTo(CuentaBancaria::class, 'cuenta_bancaria_id');
     }
 }

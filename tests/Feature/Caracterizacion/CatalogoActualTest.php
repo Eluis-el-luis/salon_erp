@@ -291,9 +291,34 @@ class CatalogoActualTest extends TestCase
     // C2 — VENTA CON TARJETA (BAC / LAFISE)
     // =====================================================================
 
+    /**
+     * Fase 2a (2026-12-23): un cobro con tarjeta o transferencia entra a la cuenta bancaria REAL asignada a su método y
+     * moneda (metodo_pago_cuentas) y se asienta en la cuenta contable de esa cuenta bancaria. Dato de entrada nuevo: las
+     * cuatro cuentas bancarias del salón (BAC y LAFISE, NIO y USD) y su asignación por MetodoPagoCuentasSeeder. Los
+     * montos no cambian. Códigos: C2a y C2b siguen en 1.1.2.2 y 1.1.2.1 (la cuenta real en córdobas tiene ese código);
+     * C2c es nuevo: el cobro BAC en dólares va a 1.1.2.3 (antes, el mismo cobro se asentaba en 1.1.2.2, la de córdobas).
+     */
+    protected function configurarCuentasBancarias(): void
+    {
+        $nio = (int) DB::table('monedas')->where('codigo', 'NIO')->value('id');
+        $usd = (int) DB::table('monedas')->where('codigo', 'USD')->value('id');
+        foreach (['BAC' => ['1.1.2.2', '1.1.2.3'], 'LAFISE' => ['1.1.2.1', '1.1.2.4']] as $codigo => [$cuentaNio, $cuentaUsd]) {
+            $banco = \App\Models\Banco::firstOrCreate(['codigo' => $codigo], ['nombre' => $codigo, 'activo' => true]);
+            foreach ([[$nio, $cuentaNio, 'NIO'], [$usd, $cuentaUsd, 'USD']] as [$moneda, $cuenta, $etiqueta]) {
+                \App\Models\CuentaBancaria::create([
+                    'banco_id' => $banco->id, 'numero_cuenta' => $codigo.'-CARACT-'.$etiqueta, 'tipo_cuenta' => 'Corriente', 'alias' => $codigo.' '.$etiqueta,
+                    'moneda_id' => $moneda, 'cuenta_contable_id' => DB::table('cuentas_contables')->where('codigo', $cuenta)->value('id'),
+                    'saldo_actual' => 0, 'activa' => true,
+                ]);
+            }
+        }
+        $this->seed(\Database\Seeders\MetodoPagoCuentasSeeder::class);
+    }
+
     public function test_c2a_venta_con_tarjeta_bac_debita_1_1_2_2(): void
     {
         $this->prepararInventarioParaVender();
+        $this->configurarCuentasBancarias();
 
         $id = $this->vender([
             'cart' => $this->carritoServicioMasProducto(), 'discount' => 0, 'action' => 'pagar',
@@ -311,6 +336,7 @@ class CatalogoActualTest extends TestCase
     public function test_c2b_venta_con_tarjeta_lafise_debita_1_1_2_1(): void
     {
         $this->prepararInventarioParaVender();
+        $this->configurarCuentasBancarias();
 
         $id = $this->vender([
             'cart' => $this->carritoServicioMasProducto(), 'discount' => 0, 'action' => 'pagar',
@@ -323,6 +349,24 @@ class CatalogoActualTest extends TestCase
             ['4.4', 0, 300],
         ], $this->asiento('ING', 'ventas', $id), 'ING LAFISE');
         $this->assertSame(['pago lafise nio monto=1300.00 tasa=1.00 valor_nio=1300.00'], $this->pagosDeVenta($id));
+    }
+
+    public function test_c2c_venta_con_tarjeta_bac_en_dolares_debita_1_1_2_3(): void
+    {
+        $this->prepararInventarioParaVender();
+        $this->configurarCuentasBancarias();
+
+        // US$ 25 a 40.00 = C$ 1,000 (el servicio), sin vuelto.
+        $id = $this->vender([
+            'cart' => $this->carritoSoloServicio(), 'discount' => 0, 'action' => 'pagar',
+            'payments' => [['metodo' => 'bac', 'moneda' => 'usd', 'monto' => 25, 'tasa' => 40]],
+        ]);
+
+        $this->assertAsiento([
+            ['1.1.2.3', 1000, 0],
+            ['4.1', 0, 1000],
+        ], $this->asiento('ING', 'ventas', $id), 'ING BAC USD');
+        $this->assertSame(['pago bac usd monto=25.00 tasa=40.00 valor_nio=1000.00'], $this->pagosDeVenta($id));
     }
 
     // =====================================================================

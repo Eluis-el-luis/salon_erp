@@ -93,6 +93,13 @@ class VentaBitacoraTest extends TestCase
         $recepcion = $this->crearUsuario('recep-esc@t.com', 'recepcion', 'Recepción / Caja');
         DB::table('cash_sessions')->insert(['user_id' => $recepcion->id, 'monto_apertura' => 0, 'estado' => 'abierta', 'fecha_apertura' => now(), 'created_at' => now(), 'updated_at' => now()]);
         $this->actingAs($recepcion);
+        // Fase 2a (dato de entrada): un cobro BAC exige la cuenta bancaria asignada a BAC en córdobas, también al retener.
+        $bac = \App\Models\CuentaBancaria::create([
+            'banco_id' => \App\Models\Banco::firstOrCreate(['codigo' => 'BAC'], ['nombre' => 'BAC', 'activo' => true])->id,
+            'numero_cuenta' => 'BAC-BITACORA', 'tipo_cuenta' => 'Corriente', 'moneda_id' => DB::table('monedas')->where('codigo', 'NIO')->value('id'),
+            'cuenta_contable_id' => DB::table('cuentas_contables')->where('codigo', '1.1.2.2')->value('id'), 'saldo_actual' => 0, 'activa' => true,
+        ]);
+        DB::table('metodo_pago_cuentas')->insert(['metodo' => 'bac', 'moneda' => 'NIO', 'cuenta_bancaria_id' => $bac->id, 'created_at' => now(), 'updated_at' => now()]);
 
         $id = $this->vender([
             'cart' => $this->carritoSoloServicio(), 'discount' => 0, 'action' => 'pagar',

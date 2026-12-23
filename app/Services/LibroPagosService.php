@@ -41,8 +41,14 @@ class LibroPagosService
                 throw new \LogicException('Solo una venta retenida de una caja ya cerrada se registra sin mover efectivo.');
             }
             $lineas = $this->lineas($total, $pagosRaw, $tasaReferencia, $changeCurrency);
-            foreach ($lineas as $pp) {
-                Pago::create(['venta_id' => $venta->id, 'sesion_caja_id' => $cajaDivisas->id] + $pp);
+            // Fase 2a: el efectivo ya se contó, pero el cobro bancario nunca se registró (la venta estaba retenida).
+            $bancos = app(CobroBancarioService::class)->cuentasParaLineas($lineas);
+            foreach ($lineas as $i => $pp) {
+                $pago = Pago::create(['venta_id' => $venta->id, 'sesion_caja_id' => $cajaDivisas->id]
+                    + (isset($bancos[$i]) ? ['cuenta_bancaria_id' => $bancos[$i]->id] : []) + $pp);
+                if (isset($bancos[$i])) {
+                    app(CobroBancarioService::class)->registrarEntrada($pago, $bancos[$i], $venta);
+                }
             }
 
             return $lineas;
@@ -50,6 +56,10 @@ class LibroPagosService
 
         \App\Services\CashDemoBoundary::entry(\App\Support\CashDemoOperation::Sale);
         if (app(CashDemoBoundary::class)->active() && (int) $venta->getRawOriginal('cash_refund_version') !== 1) CashDemoBoundary::rejectLegacy();
+        // Fase 2a: las líneas de tarjeta o transferencia entran a la cuenta bancaria asignada a su método y moneda (sin
+        // asignación se rechaza). Los bancos se bloquean ANTES que la caja, en el mismo orden que BancoController.
+        $pagosAInsertar = $this->lineas($total, $pagosRaw, $tasaReferencia, $changeCurrency);
+        $bancos = app(CobroBancarioService::class)->cuentasParaLineas($pagosAInsertar);
         $refundSession = null;
         if ($venta->getRawOriginal('cash_refund_version') !== null) {
             app(CashRefundGate::class)->assertAvailable();
@@ -67,7 +77,6 @@ class LibroPagosService
             }
         }
         $sesionCobro = $refundSession ? null : ($active ?? null);
-        $pagosAInsertar = $this->lineas($total, $pagosRaw, $tasaReferencia, $changeCurrency);
 
         // Todo efectivo (cobro o vuelto, NIO o USD) entra o sale de una caja abierta: sin ella no hay a qué sesión ligarlo.
         $hayEfectivo = collect($pagosAInsertar)->contains(fn ($pp) => $pp['metodo'] === 'efectivo');
@@ -77,11 +86,15 @@ class LibroPagosService
             );
         }
 
-        foreach ($pagosAInsertar as $pp) {
-            Pago::create(['venta_id' => $venta->id]
+        foreach ($pagosAInsertar as $i => $pp) {
+            $pago = Pago::create(['venta_id' => $venta->id]
                 + ($refundSession ? ['cash_session_id' => $refundSession->id] : [])
                 + ($sesionCobro ? ['sesion_caja_id' => $sesionCobro->id] : [])
+                + (isset($bancos[$i]) ? ['cuenta_bancaria_id' => $bancos[$i]->id] : [])
                 + $pp);
+            if (isset($bancos[$i])) {
+                app(CobroBancarioService::class)->registrarEntrada($pago, $bancos[$i], $venta);
+            }
         }
         if ($refundSession) {
             $rows = Pago::where('venta_id', $venta->id)->orderBy('id')->lockForUpdate()->get();
