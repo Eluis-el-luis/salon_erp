@@ -88,6 +88,30 @@ class ClasePorTipoNoPorPrefijoTest extends TestCase
             'Los otros egresos siguen fuera del formulario de gasto, como antes.');
     }
 
+    public function test_el_balance_clasifica_por_tipo(): void
+    {
+        $r = $this->get('/contabilidad/balance?fecha_corte=2026-06-30')->assertOk();
+
+        $this->assertSame([730.0, 300.0, 430.0], array_map(fn ($k) => round((float) $r->viewData($k), 2), ['totalActivo', 'totalPasivo', 'totalPatrimonio']));
+        $this->assertSame(['8.1' => 300.0], $r->viewData('cuentasPasivoConSaldo')->mapWithKeys(fn ($c) => [$c->codigo => round((float) $c->saldo_calculado, 2)])->all(),
+            'El pasivo de código atípico es pasivo, no «otros» resultados.');
+        $this->assertSame(['3.99' => 430.0], $r->viewData('cuentasPatrimonioConSaldo')->mapWithKeys(fn ($c) => [$c->codigo => round((float) $c->saldo_calculado, 2)])->all(),
+            'Utilidad del ejercicio: ingreso 9.1 500 − gasto 9.2 70.');
+    }
+
+    public function test_el_cierre_fiscal_cierra_por_tipo(): void
+    {
+        $this->post('/periodos/'.$this->junio->id.'/cierre', ['motivo' => 'Cierre con cuentas atípicas'])
+            ->assertSessionHasNoErrors()->assertSessionHas('success');
+
+        $cierre = AsientoContable::where('modulo_origen', 'cierre_fiscal')->where('referencia_id', $this->junio->id)->sole();
+        $lineas = DB::table('detalle_asientos')->join('cuentas_contables as c', 'c.id', '=', 'detalle_asientos.cuenta_id')
+            ->where('asiento_id', $cierre->id)->get()
+            ->mapWithKeys(fn ($l) => [$l->codigo => [(float) $l->debe, (float) $l->haber]])->sortKeys()->all();
+        $this->assertSame(['3.2' => [0.0, 430.0], '9.1' => [500.0, 0.0], '9.2' => [0.0, 70.0]], $lineas,
+            'El pasivo 8.1 no se cierra; el ingreso y el gasto atípicos sí.');
+    }
+
     public function test_el_panel_suma_por_tipo(): void
     {
         $servicio = app(DashboardService::class);

@@ -6,6 +6,7 @@ use App\Models\CuentaContable;
 use App\Models\DetalleAsiento;
 use App\Models\PeriodoContable;
 use App\Services\BitacoraService;
+use App\Support\ClaseCuenta;
 use App\Support\Cuentas;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -116,48 +117,47 @@ class PeriodoContableController extends Controller
         $ingresos = 0;
         $costos = 0;
         $gastos = 0;
-        $otros = 0;
 
+        // Fase B: la clase sale de `tipo` (ClaseCuenta), no del primer dígito; el signo es el de la clase, así que las
+        // cuentas de naturaleza contraria (3.3 retiros, depreciación acumulada) restan dentro de su grupo, como antes.
         foreach ($cuentas as $cuenta) {
             $debe = (float) $cuenta->detalles->sum('debe');
             $haber = (float) $cuenta->detalles->sum('haber');
-            $codigo = $cuenta->codigo;
 
-            if (str_starts_with($codigo, '1')) {
+            if ($cuenta->tipo === ClaseCuenta::ACTIVO) {
                 $saldo = $debe - $haber;
                 if (abs($saldo) > 0.005) {
                     $cuenta->saldo_calculado = $saldo;
                     $cuentasActivoConSaldo->push($cuenta);
                     $totalActivo += $saldo;
                 }
-            } elseif (str_starts_with($codigo, '2')) {
+            } elseif ($cuenta->tipo === ClaseCuenta::PASIVO) {
                 $saldo = $haber - $debe;
                 if (abs($saldo) > 0.005) {
                     $cuenta->saldo_calculado = $saldo;
                     $cuentasPasivoConSaldo->push($cuenta);
                     $totalPasivo += $saldo;
                 }
-            } elseif (str_starts_with($codigo, '3')) {
+            } elseif ($cuenta->tipo === ClaseCuenta::PATRIMONIO) {
                 $saldo = $haber - $debe;
                 if (abs($saldo) > 0.005) {
                     $cuenta->saldo_calculado = $saldo;
                     $cuentasPatrimonioConSaldo->push($cuenta);
                     $totalPatrimonio += $saldo;
                 }
-            } elseif (str_starts_with($codigo, '4')) {
+            } elseif ($cuenta->tipo === ClaseCuenta::INGRESO) {
                 $ingresos += $haber - $debe;
-            } elseif (str_starts_with($codigo, '5')) {
+            } elseif ($cuenta->tipo === ClaseCuenta::COSTO) {
                 $costos += $debe - $haber;
-            } elseif (str_starts_with($codigo, '6')) {
-                $gastos += $debe - $haber;
             } else {
-                $otros += $debe - $haber;
+                // Gastos de operación y otros egresos restan igual de la utilidad del ejercicio.
+                $gastos += $debe - $haber;
             }
         }
 
         // Utilidad (o pérdida) del ejercicio no trasladada aún a capital.
         // Mantiene la identidad Activo = Pasivo + Patrimonio.
-        $utilidadEjercicio = $ingresos - $costos - $gastos - $otros;
+        $utilidadEjercicio = $ingresos - $costos - $gastos;
 
         if (abs($utilidadEjercicio) > 0.005) {
             $cuentaUtilidad = new CuentaContable([
@@ -179,7 +179,7 @@ class PeriodoContableController extends Controller
 
     /**
      * Cierre Fiscal: genera el asiento que deja en cero las cuentas de
-     * resultado (Clases 4, 5, 6 y 7) y traslada el resultado a Utilidades Retenidas (3.2).
+     * resultado (tipos ingreso, costo y gasto: fase B, ClaseCuenta) y traslada el resultado a Utilidades Retenidas.
      */
     public function cierreFiscal(PeriodoContable $periodo)
     {
@@ -224,16 +224,10 @@ class PeriodoContableController extends Controller
             $ingresos = 0;
             $costos = 0;
             $gastos = 0;
-            $otros = 0;
 
-            // Cuentas de resultado con saldo del periodo (se excluye el propio cierre).
+            // Cuentas de resultado (por tipo, fase B) con saldo del periodo (se excluye el propio cierre).
             $cuentasResultado = CuentaContable::where('permite_movimiento', true)
-                ->where(function ($q) {
-                    $q->where('codigo', 'like', '4.%')
-                      ->orWhere('codigo', 'like', '5.%')
-                      ->orWhere('codigo', 'like', '6.%')
-                      ->orWhere('codigo', 'like', '7.%');
-                })
+                ->whereIn('tipo', ClaseCuenta::DE_RESULTADO)
                 ->with(['detalles' => function ($q) use ($periodo) {
                     $q->whereHas('asiento', function ($a) use ($periodo) {
                         $a->where('periodo_id', $periodo->id)
@@ -251,7 +245,7 @@ class PeriodoContableController extends Controller
                     $haber = $this->sumarCentavosCierre($haber, $this->centavosCierre($detalle->haber));
                 }
 
-                if (str_starts_with($cuenta->codigo, '4')) {
+                if ($cuenta->tipo === ClaseCuenta::INGRESO) {
                     $saldo = $this->sumarCentavosCierre($haber, -$debe); // saldo acreedor, en centavos
                     $ingresos = $this->sumarCentavosCierre($ingresos, $saldo);
                     if ($saldo !== 0) {
@@ -266,9 +260,9 @@ class PeriodoContableController extends Controller
                     }
                 } else {
                     $saldo = $this->sumarCentavosCierre($debe, -$haber); // saldo deudor, en centavos
-                    if (str_starts_with($cuenta->codigo, '5')) $costos = $this->sumarCentavosCierre($costos, $saldo);
-                    elseif (str_starts_with($cuenta->codigo, '6')) $gastos = $this->sumarCentavosCierre($gastos, $saldo);
-                    else $otros = $this->sumarCentavosCierre($otros, $saldo);
+                    // Costos, gastos y otros egresos: la bitácora solo guarda su suma (egresos).
+                    if ($cuenta->tipo === ClaseCuenta::COSTO) $costos = $this->sumarCentavosCierre($costos, $saldo);
+                    else $gastos = $this->sumarCentavosCierre($gastos, $saldo);
 
                     if ($saldo !== 0) {
                         DetalleAsiento::create([
@@ -283,7 +277,7 @@ class PeriodoContableController extends Controller
                 }
             }
 
-            $egresos = $this->sumarCentavosCierre($this->sumarCentavosCierre($costos, $gastos), $otros);
+            $egresos = $this->sumarCentavosCierre($costos, $gastos);
             $utilidadNeta = $this->sumarCentavosCierre($ingresos, -$egresos);
 
             if ($utilidadNeta !== 0) {
