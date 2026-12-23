@@ -1,6 +1,6 @@
 # Plan del bloque B: clasificar por `tipo` en vez de por prefijo de código
 
-Fecha: 2026-12-22. Estado: **plan, sin código** (no se implementa sin la orden del propietario). Corresponde al paso 4 del Plan A (`PLAN-ACTIVO.md`).
+Fecha: 2026-12-22. Estado: **ejecutado el 2026-12-23** (orden del propietario del encargo «fases 2, 3, B y D»; ver §6). Corresponde al paso 4 del Plan A (`PLAN-ACTIVO.md`).
 
 ## 1. Objetivo y regla de aceptación
 
@@ -46,3 +46,28 @@ Los valores exactos del enum `tipo` se confirman en la migración del catálogo 
 - Cuentas contra-naturaleza (`4.5` descuentos, deudora dentro de ingresos; depreciación acumulada, acreedora dentro de activo): la clase sale de `tipo`, el signo de la naturaleza. La prueba de equivalencia debe incluirlas.
 - `cierre_fiscal` se excluye siempre en el panel y en resultados: la prueba lo fija.
 - Clases `RefreshDatabase` afectadas (`DashboardGerencialTest`, `ContabilidadVistasTest`, `FiscalClosingSignsTest`): las corre el propietario con la bandera.
+
+## 6. Ejecución (2026-12-23)
+
+**Consulta previa (§4), solo lectura:** en `salon_erp`, 0 cuentas con `tipo` distinto de su primer dígito (contando `7` como `gasto`), 0 cuentas de nivel 1 con movimiento y 0 códigos imputables fuera de `[1-7].`. Las cuentas de naturaleza contraria son `3.3` (patrimonio deudora) y `4.5` (ingreso deudora); todas las `7.x` son `gasto` bajo el grupo `7`. En `salon_erp_test` el catálogo se siembra en cada prueba.
+
+**Commits:**
+
+| Paso | Commit | Qué | Prueba roja → verde |
+|---|---|---|---|
+| 1 | `fdf2c8f` | `ClasificacionPorTipoTest`: equivalencia de resultados (mes, histórico, vista por sección), balance (antes y después del cierre), cierre (líneas del CIE y bitácora) y panel (KPIs y serie), con 7.x y naturaleza contraria | Verde con el código por prefijo (es el «antes») |
+| 2-4a | `fba3fea` | `App\Support\ClaseCuenta` + clave `grupo_otros_egresos` + `DashboardService` | `ClasePorTipoNoPorPrefijoTest::panel` |
+| 4b | `fab2d0e` | `ContabilidadController::resultados` y `diario`, vista `accounting/resultados` por rubro | `…::resultados`, `…::formulario_de_gasto` |
+| 4c | `bd73c2c` | `PeriodoContableController::balanceGeneral` y `cierreFiscal` | `…::balance`, `…::cierre` |
+| 5 | `8c053c6` | Balance en centavos enteros | `BalanceEnCentavosTest` (perdía un centavo en el límite de `DECIMAL(15,2)`) |
+| 4d | `eb24075` | `CajaChicaController` (cuenta de los tipos de gasto iniciales) | `…::caja_chica` + equivalencia (sigue la `6.1`) |
+| 6 | (docs) | `ARQUITECTURA.md`, `REGLAS-FINANCIERAS.md` §5.10, este documento | — |
+| 7 | (siguiente) | Vista del balance general portada de la demo | — |
+
+**Decisiones (conservadoras, sin el propietario):**
+
+- **Las 7.x («otros egresos») conservan su total propio.** Por `tipo` son `gasto`; clasificarlas solo por tipo las habría pasado a «gastos de operación» y movido la utilidad operativa del Estado de Resultados y `gastos_operativos`/`otros_egresos` del panel. Se reconocen por pertenecer al grupo `grupo_otros_egresos` de `config/cuentas.php` (hoy `7`, cuenta existente sin movimiento; ningún código cambió). En el balance y el cierre gastos y otros egresos restan igual, así que no hay diferencia. El bloque C decide dónde quedan en el catálogo oficial (basta con cambiar esa clave).
+- **El signo sale de la clase, no de la naturaleza** (el §5 de este plan decía «el signo de la naturaleza»): con la naturaleza, `4.5`, `3.3` y una depreciación acumulada habrían cambiado de signo y movido los totales. Se conserva el comportamiento actual, fijado por la prueba de equivalencia.
+- **Ningún total cambió**, así que no hubo que revertir ningún reporte. Comparación con datos reales: la foto de `salon_erp` (resultados de cada mes con asientos y el histórico, panel de cada mes y serie, balance a cada fin de mes y a hoy), tomada en solo lectura antes y después, es **idéntica byte a byte** (ver el informe en `PLAN-ACTIVO.md`).
+- **Fuera de alcance, a propósito:** `AccountingCatalogueInventory` (inventario de diagnóstico con campos `legacy` que describen la clasificación heredada por prefijo) y el «adaptador heredado» de `AccountingReportExtractor` (herramienta de comparación de reportes; sus pruebas están en error de baseline y no se pueden verificar). Con el catálogo actual su mapeo coincide con `tipo`; si el bloque C cambia códigos, deben seguir a `ClaseCuenta`.
+- **Prueba de baseline que fija el comportamiento anterior:** `AccountingReportCharacterizationTest::test_alternative_codes_are_omitted_by_results_and_misclassified_by_balance` describe justamente lo que B corrige (códigos atípicos omitidos o mal clasificados). Hoy está en error de entorno (fixture sin usuario sembrado); cuando el propietario la haga correr, fallará por diseño y habrá que actualizarla a la clasificación por tipo.
