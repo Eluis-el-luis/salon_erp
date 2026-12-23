@@ -29,11 +29,16 @@ class CuentaPorPagarController extends Controller
                 try { PagoProveedorService::montoCentavos($value); }
                 catch (ContabilidadException $e) { $fail($e->getMessage()); }
             }],
-            'forma_pago' => 'required|in:efectivo,banco'
+            'forma_pago' => 'required|in:efectivo,banco',
+            // Fase 3: origen del abono (caja abierta, por defecto la propia; o cuenta bancaria en córdobas).
+            'sesion_caja_id' => 'nullable|integer|min:1',
+            'cuenta_bancaria_id' => 'nullable|integer|min:1',
         ]);
 
         try {
-            $abonos->registrar((int) $request->cuenta_por_pagar_id, $request->monto, $request->forma_pago, auth()->id() ?? 1);
+            $abonos->registrar((int) $request->cuenta_por_pagar_id, $request->monto, $request->forma_pago, auth()->id() ?? 1,
+                $request->filled('sesion_caja_id') ? (int) $request->sesion_caja_id : null,
+                $request->filled('cuenta_bancaria_id') ? (int) $request->cuenta_bancaria_id : null);
 
             return back()->with('success', 'Abono registrado y contabilizado con éxito.');
 

@@ -79,7 +79,8 @@ final class PagoProveedorIntegrityTest extends TestCase
         self::assertSame('79.99', $this->state->account['saldo_pendiente']);
         self::assertSame('parcial', $this->state->account['estado']);
         self::assertSame([['20.01', 1, 'banco']], $this->state->entries);
-        self::assertSame(['transaction', 'lock-account', 'read-payments', 'create-payment', 'save-balance', 'accounting', 'commit'], $this->state->events);
+        // Fase 3: se agregan el bloqueo del origen (tras la CxP y sus pagos) y su salida (tras el asiento).
+        self::assertSame(['transaction', 'lock-account', 'read-payments', 'lock-origin', 'create-payment', 'save-balance', 'accounting', 'origin-exit', 'commit'], $this->state->events);
         $this->service->registrar(1, '79.99', 'efectivo', 7);
         self::assertSame('0.00', $this->state->account['saldo_pendiente']);
         self::assertSame('pagada', $this->state->account['estado']);
@@ -237,6 +238,17 @@ final class H09MemoryPayment extends PagoProveedorService
     {
         $this->state->events[] = 'read-payments';
         return array_map(function ($row) { $p = new PagoProveedor; $p->setRawAttributes($row, true); return $p; }, $this->state->payments);
+    }
+    // Fase 3: el origen del abono (caja o cuenta bancaria) se bloquea DESPUÉS de la CxP y de sus pagos, y su salida se
+    // registra después del asiento; el doble lo anota como eventos sin tocar la base.
+    protected function resolverOrigen(string $formaPago, ?int $sesionCajaId, ?int $cuentaBancariaId, int $usuarioId, int $centavos): ?\App\Support\OrigenSalida
+    {
+        $this->state->events[] = 'lock-origin';
+        return null;
+    }
+    protected function registrarSalidaDeOrigen(?\App\Support\OrigenSalida $origen, int $centavos, int $pagoId, $asientoId, int $cxpId): void
+    {
+        $this->state->events[] = 'origin-exit';
     }
     protected function crearPago(array $datos): PagoProveedor
     {

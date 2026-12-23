@@ -1028,7 +1028,7 @@ class ContabilidadService
      * las líneas (landed cost), por lo que el DEBE de inventario es el valor
      * neto inventariable y el asiento cuadra con el TOTAL de la factura.
      */
-    public function contabilizarFacturaCompra(FacturaCompra $factura, ?int $usuarioId = null): AsientoContable
+    public function contabilizarFacturaCompra(FacturaCompra $factura, ?int $usuarioId = null, ?int $cuentaOrigenId = null): AsientoContable
     {
         \App\Services\CashDemoBoundary::rejectLegacy();
         $factura->loadMissing('proveedor', 'lineas.articulo');
@@ -1087,8 +1087,9 @@ class ContabilidadService
                 $cuentaHaber = $this->cuentaId('proveedores');
                 $descripcionHaber = 'CxP proveedor '.($factura->proveedor->name ?? '');
             } else {
+                // Fase 3: la cuenta contable del origen real del pago (caja o cuenta bancaria elegida).
                 $codigoOrigen = ($factura->metodo_pago_contado === 'banco') ? Cuentas::codigo('banco_lafise') : Cuentas::codigo('caja');
-                $cuentaHaber = $this->getCuentaIdByCodigo($codigoOrigen);
+                $cuentaHaber = $cuentaOrigenId ?? $this->getCuentaIdByCodigo($codigoOrigen);
                 $descripcionHaber = 'Pago de contado por compra de mercadería';
             }
 
@@ -1116,7 +1117,7 @@ class ContabilidadService
      *   HABER inventario (1.1.4/1.1.5) + HABER 1.1.7 (IVA) devuelto al catálogo
      *   DEBE  2.1.1 (CxP revertida) o 1.1.1 / 1.1.2.1 (reembolso del contado)
      */
-    public function contabilizarAnulacionCompra(FacturaCompra $factura, string $motivo, ?int $usuarioId = null): AsientoContable
+    public function contabilizarAnulacionCompra(FacturaCompra $factura, string $motivo, ?int $usuarioId = null, ?int $cuentaReembolsoId = null): AsientoContable
     {
         \App\Services\CashDemoBoundary::rejectLegacy();
         $factura->loadMissing('proveedor', 'lineas.articulo');
@@ -1172,8 +1173,9 @@ class ContabilidadService
                 $cuentaDebe = $this->cuentaId('proveedores');
                 $descripcionDebe = 'Disminución de CxP por anulación de compra';
             } else {
+                // Fase 3: el reembolso vuelve a la cuenta contable del origen del pago (la del asiento COM original).
                 $codigoOrigen = ($factura->metodo_pago_contado === 'banco') ? Cuentas::codigo('banco_lafise') : Cuentas::codigo('caja');
-                $cuentaDebe = $this->getCuentaIdByCodigo($codigoOrigen);
+                $cuentaDebe = $cuentaReembolsoId ?? $this->getCuentaIdByCodigo($codigoOrigen);
                 $descripcionDebe = 'Reembolso del pago de contado';
             }
 
@@ -1217,7 +1219,8 @@ class ContabilidadService
         return Cuentas::codigo('inventario_mercaderia');
     }
 
-    public function contabilizarPagoProveedor($monto, $referenciaId, $metodoPago = 'efectivo')
+    /** Devuelve el id del asiento PXP-PAGO-* (sin tipo de retorno declarado: los dobles de prueba H09 no lo devuelven). */
+    public function contabilizarPagoProveedor($monto, $referenciaId, $metodoPago = 'efectivo', ?int $cuentaOrigenId = null)
     {
         \App\Services\CashDemoBoundary::rejectLegacy();
         $periodo = $this->resolverPeriodo(now());
@@ -1227,7 +1230,8 @@ class ContabilidadService
 
         $cuentaCaja = $this->cuentaId('caja');
         $cuentaBanco = $this->cuentaId('banco_lafise');
-        $cuentaOrigen = ($metodoPago == 'banco') ? $cuentaBanco : $cuentaCaja;
+        // Fase 3: la cuenta contable del origen real (caja o cuenta bancaria elegida); sin ella, el mapeo anterior.
+        $cuentaOrigen = $cuentaOrigenId ?? (($metodoPago == 'banco') ? $cuentaBanco : $cuentaCaja);
 
         DB::beginTransaction();
         try {
@@ -1259,6 +1263,8 @@ class ContabilidadService
             DB::rollBack();
             throw $e;
         }
+
+        return (int) $asiento->id;
     }
 
     public function contabilizarGastoCajaChica($movimiento)

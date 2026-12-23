@@ -57,6 +57,9 @@
                     <option value="efectivo">Caja Chica / Efectivo</option>
                     <option value="banco">Transferencia Bancaria</option>
                 </select>
+                <div class="mt-3">
+                    @include('partials.origen-fondos')
+                </div>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
@@ -305,6 +308,8 @@ function purchaseSystem() {
                         provider_id: this.providerId,
                         condicion_pago: this.condicionPago,
                         metodo_pago_contado: this.metodoPagoContado,
+                        sesion_caja_id: document.querySelector('[data-origen-fondos] select[name="sesion_caja_id"]')?.value || null,
+                        cuenta_bancaria_id: document.querySelector('[data-origen-fondos] select[name="cuenta_bancaria_id"]')?.value || null,
                         numero_documento: this.numeroDocumento || null,
                         fecha_factura: this.fechaFactura || null,
                         descuento: Number(this.descuentoGlobal),

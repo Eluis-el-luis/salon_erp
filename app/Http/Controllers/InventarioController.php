@@ -260,6 +260,9 @@ class InventarioController extends Controller
             'articulos.*.impuesto_porcentaje' => 'nullable|numeric|min:0|max:100',
             // GOBERNANZA: fuerza la retención de la compra para aprobación
             'requiere_aprobacion' => 'nullable|boolean',
+            // Fase 3: origen del pago de contado (caja abierta, por defecto la propia; o cuenta bancaria en córdobas).
+            'sesion_caja_id' => 'nullable|integer|min:1',
+            'cuenta_bancaria_id' => 'nullable|integer|min:1',
         ]);
 
         try {
@@ -288,6 +291,8 @@ class InventarioController extends Controller
                 'notas' => $request->notas,
                 'articulos' => $request->articulos,
                 'requiere_aprobacion' => $requiereAprobacion,
+                'sesion_caja_id' => $request->filled('sesion_caja_id') ? (int) $request->sesion_caja_id : null,
+                'cuenta_bancaria_id' => $request->filled('cuenta_bancaria_id') ? (int) $request->cuenta_bancaria_id : null,
             ]);
 
             return response()->json([

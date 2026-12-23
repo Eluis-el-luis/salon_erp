@@ -97,7 +97,12 @@ trait EscenarioOperaciones
         return FacturaCompra::findOrFail($r->json('factura_id'));
     }
 
-    /** 10 shampoo a costo 50 y 5 botellas de tinte a costo 200 (contado); servicio de 1000 que consume 100 ml de tinte. */
+    /**
+     * 10 shampoo a costo 50 y 5 botellas de tinte a costo 200 (a crédito); servicio de 1000 que consume 100 ml de tinte.
+     * Fase 3 (dato de entrada): era de contado en efectivo, que entonces no salía de ninguna caja; desde la fase 3 una
+     * compra de contado sí sale de la caja, y estas pruebas miden el arqueo de las ventas: la compra va a crédito para no
+     * tocar el efectivo que miden. La compra de contado tiene sus propias pruebas (CompraYAbonoConOrigenTest).
+     */
     protected function prepararInventarioParaVender(): void
     {
         $this->crearShampoo();
@@ -105,7 +110,7 @@ trait EscenarioOperaciones
         $this->comprar([
             ['id' => $this->shampoo->id, 'cantidad' => 10, 'costo' => 50],
             ['id' => $this->tinte->id, 'cantidad' => 5, 'costo' => 200],
-        ], ['condicion_pago' => 'contado', 'metodo_pago_contado' => 'efectivo']);
+        ]);
 
         $this->servicio = Servicio::create(['name' => 'Tinte y Peinado', 'price' => 1000, 'duration' => 60, 'is_active' => true]);
         FormulaServicio::create(['service_id' => $this->servicio->id, 'item_id' => $this->tinte->id, 'quantity_used' => 100]);

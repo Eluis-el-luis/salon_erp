@@ -41,9 +41,16 @@ class CxpAbonoBitacoraTest extends TestCase
 
     private function abonar(float $monto, string $forma = 'efectivo')
     {
+        // Fase 3 (dato de entrada): el abono por banco indica la cuenta bancaria de origen, con fondos.
+        $cuenta = $forma === 'banco' ? \App\Models\CuentaBancaria::create([
+            'banco_id' => \App\Models\Banco::firstOrCreate(['codigo' => 'LAFISE'], ['nombre' => 'LAFISE', 'activo' => true])->id,
+            'numero_cuenta' => 'LAF-CXP-'.uniqid(), 'tipo_cuenta' => 'Corriente', 'moneda_id' => \App\Models\Moneda::idPorCodigo('NIO'),
+            'cuenta_contable_id' => \App\Models\CuentaContable::where('codigo', '1.1.2.1')->value('id'), 'saldo_actual' => 5000, 'activa' => true,
+        ]) : null;
+
         return $this->post('/cuentas-por-pagar/abonar', [
             'cuenta_por_pagar_id' => $this->cxp->id, 'monto' => $monto, 'forma_pago' => $forma,
-        ]);
+        ] + ($cuenta ? ['cuenta_bancaria_id' => $cuenta->id] : []));
     }
 
     public function test_un_abono_parcial_deja_una_fila_con_saldos_pago_y_asiento(): void

@@ -132,10 +132,17 @@ class AprobacionController extends Controller
         // DOBLE CONFIRMACIÓN: aprobar compra retenida exige PIN de un autorizador (D3: queda en la bitácora)
         $autorizacion = $this->autorizarAccion($request, 'aprobacion.compra', ['documento_tipo' => 'compra', 'documento_id' => (int) $id]);
 
+        // Fase 3: el pago de contado de la compra sale de la caja o cuenta que indica quien aprueba (por defecto, su caja).
+        $request->validate(['sesion_caja_id' => 'nullable|integer|min:1', 'cuenta_bancaria_id' => 'nullable|integer|min:1']);
+        $origenDatos = [
+            'sesion_caja_id' => $request->filled('sesion_caja_id') ? (int) $request->sesion_caja_id : null,
+            'cuenta_bancaria_id' => $request->filled('cuenta_bancaria_id') ? (int) $request->cuenta_bancaria_id : null,
+        ];
+
         try {
-            $factura = \Illuminate\Support\Facades\DB::transaction(function () use ($id, $autorizacion) {
+            $factura = \Illuminate\Support\Facades\DB::transaction(function () use ($id, $autorizacion, $origenDatos) {
                 $estadoAntes = \App\Models\FacturaCompra::whereKey($id)->value('estado');
-                $factura = $this->aprobaciones->aprobarCompra((int) $id, auth()->id());
+                $factura = $this->aprobaciones->aprobarCompra((int) $id, auth()->id(), $origenDatos);
                 $this->registrarDecision($autorizacion, 'aprobacion.compra', 'compra', (int) $factura->id, $estadoAntes, $factura->estado, null);
 
                 return $factura;

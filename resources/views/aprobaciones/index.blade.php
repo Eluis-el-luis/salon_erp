@@ -133,6 +133,12 @@
                                 {{-- APROBAR: doble confirmación con PIN de supervisor --}}
                                 <form action="{{ route('aprobaciones.compra.aprobar', $compra->id) }}" method="POST" class="inline">
                                     @csrf
+                                    @if($compra->condicion_pago === 'contado')
+                                        {{-- Fase 3: el contado sale al aprobar, de la caja o cuenta que indique quien aprueba. --}}
+                                        <div class="text-left mb-2 w-80">
+                                            @include('partials.origen-fondos', ['claseCampo' => 'mt-1 w-full border-gray-300 rounded-md text-xs'])
+                                        </div>
+                                    @endif
                                     <button type="button"
                                             @click="window.dispatchEvent(new CustomEvent('open-pin', { detail: { mensaje: 'Aprobar una compra retenida exige el PIN de un autorizador (Álvaro o su delegado).', form: $event.target.closest('form') } }))"
                                             class="text-emerald-600 hover:text-emerald-800 font-bold text-sm transition">

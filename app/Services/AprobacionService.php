@@ -315,10 +315,10 @@ class AprobacionService
      * APRUEBA una compra retenida (delegado en CompraService, dueño de la
      * transacción): inventario, lotes FIFO, kárdex, CxP y asiento COM-*.
      */
-    public function aprobarCompra(int $facturaId, ?int $aprobadorId = null): FacturaCompra
+    public function aprobarCompra(int $facturaId, ?int $aprobadorId = null, array $origenDatos = []): FacturaCompra
     {
         \App\Services\CashDemoBoundary::rejectLegacy();
-        return app(CompraService::class)->aprobarFactura($facturaId, $aprobadorId ?? auth()->id());
+        return app(CompraService::class)->aprobarFactura($facturaId, $aprobadorId ?? auth()->id(), $origenDatos);
     }
 
     /**

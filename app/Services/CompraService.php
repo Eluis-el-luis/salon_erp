@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Exceptions\ContabilidadException;
 use App\Models\Articulo;
 use App\Models\CuentaPorPagar;
 use App\Models\FacturaCompra;
 use App\Models\Lote;
 use App\Models\Proveedor;
 use App\Models\StockLedger;
+use App\Support\OrigenSalida;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -50,6 +52,13 @@ class CompraService
         $requiereAprobacion = (bool) ($datos['requiere_aprobacion'] ?? false);
 
         return DB::transaction(function () use ($datos, $proveedor, $usuarioId, $requiereAprobacion) {
+            // Fase 3: el pago de contado sale de una caja abierta (por defecto la de quien registra) o de la cuenta
+            // bancaria indicada; se bloquea antes que el inventario. La retenida lo resuelve quien la aprueba.
+            $origen = (! $requiereAprobacion && ($datos['condicion_pago'] ?? 'credito') === 'contado')
+                ? app(OrigenFondosService::class)->resolver($datos['metodo_pago_contado'] ?? 'efectivo', $datos['sesion_caja_id'] ?? null,
+                    $datos['cuenta_bancaria_id'] ?? null, 'NIO', $usuarioId)
+                : null;
+
             $lineas = $this->valorarLineas($datos['articulos'] ?? []);
 
             $subtotal = round(array_sum(array_column($lineas, 'valor_comprado')), 2);
@@ -138,8 +147,8 @@ class CompraService
                 return $factura->fresh(['lineas']);
             }
 
-            $this->ejecutarIngresoMercaderia($factura, $usuarioId);
-            $this->registrarOperacionCompra('compra.registrar', $factura, ['retenida' => false]);
+            $this->ejecutarIngresoMercaderia($factura, $usuarioId, $origen);
+            $this->registrarOperacionCompra('compra.registrar', $factura, ['retenida' => false] + ($origen ? ['origen' => $origen->paraBitacora()] : []));
 
             return $factura->fresh(['lineas']);
         });
@@ -173,10 +182,10 @@ class CompraService
      * CxP + asiento COM-* en una transacción atómica y registra la auditoría
      * del aprobador.
      */
-    public function aprobarFactura(int $facturaId, ?int $usuarioId = null): FacturaCompra
+    public function aprobarFactura(int $facturaId, ?int $usuarioId = null, array $origenDatos = []): FacturaCompra
     {
         \App\Services\CashDemoBoundary::rejectLegacy();
-        return DB::transaction(function () use ($facturaId, $usuarioId) {
+        return DB::transaction(function () use ($facturaId, $usuarioId, $origenDatos) {
             $factura = FacturaCompra::lockForUpdate()
                 ->with(['lineas'])
                 ->findOrFail($facturaId);
@@ -185,7 +194,13 @@ class CompraService
                 throw new \Exception('Esta compra no está pendiente de aprobación (estado: '.$factura->estado.').');
             }
 
-            $this->ejecutarIngresoMercaderia($factura, $usuarioId);
+            // Fase 3: el contado sale ahora, al aprobar, de la caja o cuenta que indica quien aprueba (por defecto, su caja).
+            $origen = $factura->condicion_pago === 'contado'
+                ? app(OrigenFondosService::class)->resolver($factura->metodo_pago_contado ?? 'efectivo', $origenDatos['sesion_caja_id'] ?? null,
+                    $origenDatos['cuenta_bancaria_id'] ?? null, 'NIO', $usuarioId ?? auth()->id())
+                : null;
+
+            $this->ejecutarIngresoMercaderia($factura, $usuarioId, $origen);
 
             $factura->update([
                 'estado' => FacturaCompra::ESTADO_REGISTRADA,
@@ -227,8 +242,15 @@ class CompraService
      * CxP (si es al crédito) y asiento COM-*. La usan el flujo inmediato y la
      * aprobación de compras retenidas; debe correr DENTRO de una transacción.
      */
-    protected function ejecutarIngresoMercaderia(FacturaCompra $factura, ?int $usuarioId): void
+    protected function ejecutarIngresoMercaderia(FacturaCompra $factura, ?int $usuarioId, ?OrigenSalida $origen = null): void
     {
+        $origenes = app(OrigenFondosService::class);
+        if ($factura->condicion_pago === 'contado') {
+            if (! $origen) {
+                throw new ContabilidadException('Indique de qué caja o cuenta bancaria sale el pago de contado. No se registró nada.');
+            }
+            $origenes->exigirFondos($origen, (float) $factura->total);
+        }
         (new InventarioService)->bloquearUsuarios([$usuarioId ?? auth()->id()]);
         (new InventarioService)->bloquearArticulos($factura->lineas->pluck('item_id')->filter()->all());
         // INVENTARIO + LOTES + KÁRDEX (los datos landed viven en las líneas)
@@ -259,9 +281,13 @@ class CompraService
             $factura->update(['cuenta_por_pagar_id' => $cxp->id]);
         }
 
-        // MOTOR CONTABLE: asiento COM-* (cuenta con el IVA de compra)
-        $asiento = (new ContabilidadService)->contabilizarFacturaCompra($factura);
+        // MOTOR CONTABLE: asiento COM-* (cuenta con el IVA de compra); el contado acredita la cuenta del origen real.
+        $asiento = (new ContabilidadService)->contabilizarFacturaCompra($factura, null, $origen ? $origenes->cuentaContable($origen) : null);
         $factura->update(['asiento_contable_id' => $asiento->id]);
+        if ($origen) {
+            $origenes->registrarSalida($origen, (float) $factura->total, 'compra_contado', 'factura_compra', (int) $factura->id, (int) $asiento->id,
+                'Compra de contado DOC '.$factura->id.($factura->numero_documento ? ' (Factura #'.$factura->numero_documento.')' : ''));
+        }
     }
 
     /**
@@ -295,6 +321,11 @@ class CompraService
                 || \App\Support\InventoryDecimal::scaled($cxp->getRawOriginal('saldo_pendiente'), 2, PagoProveedorService::MAX_CENTAVOS)
                     !== \App\Support\InventoryDecimal::scaled($cxp->getRawOriginal('monto_original'), 2, PagoProveedorService::MAX_CENTAVOS))) {
                 throw new \Exception('No se puede anular: la cuenta por pagar tiene abonos o un estado/saldo incompatible. Requiere revisar la obligación.');
+            }
+
+            // Fase 3: el origen del contado se bloquea antes que el inventario (mismo orden que al registrar la compra).
+            if ($factura->condicion_pago === 'contado') {
+                app(OrigenFondosService::class)->bloquearParaReintegro('factura_compra', (int) $factura->id);
             }
 
             // Validaciones ANTES de mutar: lotes intactos y stock suficiente
@@ -367,8 +398,15 @@ class CompraService
                 $cxp->update(['estado' => 'anulada', 'saldo_pendiente' => 0]);
             }
 
-            // ASIENTO ESPEJO REINV-COM-*
-            (new ContabilidadService)->contabilizarAnulacionCompra($factura, $motivo, $usuarioId);
+            // ASIENTO ESPEJO REINV-COM-*. Fase 3: el reembolso del contado vuelve a la cuenta y al origen de donde salió
+            // (banco: depósito en la misma cuenta; caja: entrada en la misma caja si sigue abierta o en la de quien anula).
+            $origenes = app(OrigenFondosService::class);
+            $esContado = $factura->condicion_pago === 'contado';
+            $espejo = (new ContabilidadService)->contabilizarAnulacionCompra($factura, $motivo, $usuarioId,
+                $esContado ? $origenes->cuentaContableDeSalida('factura_compra', (int) $factura->id) : null);
+            if ($esContado) {
+                $origenes->reintegrar('factura_compra', (int) $factura->id, 'reembolso_compra', (int) $espejo->id, 'Reembolso por anulación de la compra DOC '.$factura->id);
+            }
 
             $factura->update(['estado' => FacturaCompra::ESTADO_ANULADA]);
             $this->registrarOperacionCompra('compra.anular', $factura, [], $motivo);

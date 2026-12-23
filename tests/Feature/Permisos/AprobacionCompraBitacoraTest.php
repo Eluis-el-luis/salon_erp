@@ -71,6 +71,8 @@ class AprobacionCompraBitacoraTest extends TestCase
     {
         $factura = $this->compraRetenida();
         $this->actingAs($this->alvaro);
+        // Fase 3 (dato de entrada): el contado sale al aprobar, de la caja abierta de quien aprueba.
+        \App\Models\SesionCaja::create(['user_id' => $this->alvaro->id, 'monto_apertura' => 500, 'estado' => 'abierta', 'fecha_apertura' => now()]);
 
         $this->post('/aprobaciones/compra/'.$factura->id.'/aprobar', ['pin_supervisor' => self::PIN_ALVARO])
             ->assertSessionHas('success');

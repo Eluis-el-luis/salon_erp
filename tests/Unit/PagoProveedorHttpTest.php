@@ -58,7 +58,8 @@ final class PagoProveedorHttpTest extends TestCase
     public function test_valid_form_keeps_redirect_and_actor_cannot_be_mass_assigned(): void
     {
         $service = Mockery::mock(PagoProveedorService::class);
-        $service->shouldReceive('registrar')->once()->with(1, '20.01', 'banco', 7)->andReturn(new PagoProveedor);
+        // Fase 3: el controlador pasa además la caja y la cuenta bancaria de origen (aquí no vienen: null, null).
+        $service->shouldReceive('registrar')->once()->with(1, '20.01', 'banco', 7, null, null)->andReturn(new PagoProveedor);
         $response = (new CuentaPorPagarController)->store($this->request(['usuario_id' => 999, 'origen_pago_id' => 999, 'estado' => 'pagada']), $service);
         self::assertSame(302, $response->getStatusCode());
         self::assertSame('/cuentas-por-pagar', $response->getTargetUrl());

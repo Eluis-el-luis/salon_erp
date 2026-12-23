@@ -233,6 +233,49 @@ class OrigenFondosService
         return $hechos;
     }
 
+    /**
+     * Bloquea por adelantado los orígenes a los que reintegrar() devolverá el dinero (cuentas bancarias de los retiros y
+     * la caja de cada salida, o la de quien revierte), para conservar el orden de bloqueo «origen antes que inventario»
+     * del registro. No cambia nada.
+     */
+    public function bloquearParaReintegro(string $documentoTipo, int $documentoId): void
+    {
+        $cuentas = MovimientoBancario::where('modulo_origen', $documentoTipo)->where('referencia_id', $documentoId)->where('tipo', 'retiro')
+            ->pluck('cuenta_bancaria_id')->map(fn ($v) => (int) $v)->unique()->values()->all();
+        if ($cuentas) {
+            app(BankBalanceService::class)->lockAccounts($cuentas);
+        }
+        $cajas = [];
+        foreach (MovimientoCaja::where('documento_tipo', $documentoTipo)->where('documento_id', $documentoId)->where('sentido', MovimientoCaja::SALIDA)->get() as $s) {
+            $original = SesionCaja::whereKey($s->sesion_caja_id)->first();
+            $cajas[] = ($original && $original->estado === 'abierta' && ! $original->esCalculoAnterior())
+                ? (int) $original->id
+                : (int) SesionCaja::where('user_id', auth()->id())->where('estado', 'abierta')->value('id');
+        }
+        $cajas = array_values(array_unique(array_filter($cajas)));
+        if ($cajas) {
+            $this->fondos->bloquearCajas($cajas);
+        }
+    }
+
+    /**
+     * Cuenta contable de donde salió el dinero de un documento (para que su reversión vuelva a la misma cuenta). Null si
+     * el documento es anterior a la fase 3 (sin salida registrada).
+     */
+    public function cuentaContableDeSalida(string $documentoTipo, int $documentoId): ?int
+    {
+        $retiro = MovimientoBancario::where('modulo_origen', $documentoTipo)->where('referencia_id', $documentoId)->where('tipo', 'retiro')->orderBy('id')->first();
+        if ($retiro) {
+            return $this->fondos->cuentaContableDeBanco($retiro->cuentaBancaria()->with('banco')->firstOrFail());
+        }
+        $salida = MovimientoCaja::where('documento_tipo', $documentoTipo)->where('documento_id', $documentoId)->where('sentido', MovimientoCaja::SALIDA)->orderBy('id')->first();
+        if ($salida) {
+            return app(ContabilidadService::class)->cuentaIdPorCodigo(Cuentas::codigo($salida->moneda === 'USD' ? 'caja_usd' : 'caja'));
+        }
+
+        return null;
+    }
+
     /** ¿El documento ya registró su salida de fondos (fase 3)? Los anteriores no tienen. */
     public function tieneSalida(string $documentoTipo, int $documentoId): bool
     {
