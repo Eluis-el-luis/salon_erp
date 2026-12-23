@@ -12,7 +12,7 @@ Motivo: **si** = el servicio lo exige siempre; **cond.** = lo exige el controlad
 
 Lo hace cumplir `BitacoraCoberturaRutasTest`: tiene una lista cerrada de 30 rutas que mueven dinero o inventario (`MUEVEN_DINERO_O_INVENTARIO`), cada una con la acción que debe registrar. Una ruta de esa lista **no puede figurar como excepción ni como hueco**; el tipo de excepción `documento` se retiró; y un guardia falla si el método de controlador de cualquier excepción llama a servicios financieros o de inventario. **Límite:** el guardia solo ve llamadas directas desde el método del controlador; una llamada indirecta (a través de otra clase propia) no se detecta. Una ruta nueva que mueva dinero o inventario debe agregarse a esa lista.
 
-## Las 41 acciones del catálogo
+## Las 42 acciones del catálogo
 
 | # | Acción | Ámbito | Motivo | PIN | Dónde se registra | Prueba que la cubre |
 |---|---|---|---|---|---|---|
@@ -57,6 +57,7 @@ Lo hace cumplir `BitacoraCoberturaRutasTest`: tiene una lista cerrada de 30 ruta
 | 39 | `nomina.procesar` | contable | opc. | no | `NominaService::procesar` (neto, periodo, colillas y asientos de la corrida) | `NominaProcesarBitacoraTest` (2026-12-22) |
 | 40 | `propina.registrar` | contable | opc. | no | `RrhhController::propinasStore` (custodia `1.1.1.3` / `2.1.6`) | `NominaProcesarBitacoraTest` (2026-12-22) |
 | 41 | `caja.reconteo` | contable | sí | **autorizador distinto de quien cierra** (Álvaro sí autoriza el suyo); PIN en el campo `pin_reconteo` | `CajaController::close`, cuando el conteo cambia el primer conteo congelado; antes = primer conteo, después = el nuevo | `ArqueoCiegoPorMonedaTest` (2026-12-22) |
+| 42 | `banco.metodo_pago` | contable | opc. | no (ruta solo `alvaro`) | `BancoController::guardarMetodosPago` (`POST /bancos/metodos-pago`): cuenta bancaria que recibe cada método de pago no efectivo por moneda; antes y después = asignaciones `metodo/MONEDA => cuenta_bancaria_id`. Sin cambio real no deja fila | `MetodoPagoCuentasTest` (2026-12-23) |
 
 Las pruebas nuevas comprueban, por acción: sin motivo o con motivo corto no se guarda nada y no queda fila; con motivo queda la fila con antes y después; si falla la bitácora se revierte la operación completa; y que cada una falla contra el controlador anterior.
 
