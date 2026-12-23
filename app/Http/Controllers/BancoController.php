@@ -6,6 +6,7 @@ use App\Models\Banco;
 use App\Models\ConciliacionBancaria;
 use App\Models\CuentaBancaria;
 use App\Models\CuentaContable;
+use App\Models\MetodoPagoCuenta;
 use App\Models\Moneda;
 use App\Models\MovimientoBancario;
 use App\Models\SesionCaja;
@@ -80,10 +81,74 @@ class BancoController extends Controller
         $cuentaCargoDefault = CuentaContable::where('codigo', Cuentas::codigo('gasto_bancario'))->first();
         $cuentaAbonoDefault = CuentaContable::where('codigo', Cuentas::codigo('intereses_ingreso'))->first();
 
+        // Fase 2a: asignación método de pago + moneda -> cuenta bancaria; solo Álvaro la ve y la cambia.
+        $puedeConfigurarMetodos = (auth()->user()->role ?? null) === 'alvaro';
+        $metodosPago = $puedeConfigurarMetodos ? MetodoPagoCuenta::orderBy('metodo')->orderBy('moneda')->get() : collect();
+
         return view('banks.index', compact(
             'cuentas', 'cajaActiva', 'kpis', 'transferencias', 'sesionesAbiertas',
-            'cuentasGasto', 'cuentasIngreso', 'cuentaCargoDefault', 'cuentaAbonoDefault'
+            'cuentasGasto', 'cuentasIngreso', 'cuentaCargoDefault', 'cuentaAbonoDefault',
+            'puedeConfigurarMetodos', 'metodosPago'
         ));
+    }
+
+    // =====================================================================
+    // CUENTAS POR MÉTODO DE PAGO (fase 2a): solo Álvaro
+    // =====================================================================
+    /**
+     * Asigna a cada método de pago no efectivo y moneda la cuenta bancaria que recibe sus cobros. La cuenta debe estar
+     * activa y ser de esa moneda. Vacío quita la asignación (ese cobro se rechaza hasta asignarlo). Deja una fila
+     * `banco.metodo_pago` con las asignaciones antes y después, en la misma transacción.
+     */
+    public function guardarMetodosPago(Request $request)
+    {
+        $request->validate([
+            'asignaciones' => 'required|array',
+            'asignaciones.*.metodo' => 'required|in:'.implode(',', MetodoPagoCuenta::METODOS),
+            'asignaciones.*.moneda' => 'required|in:'.implode(',', MetodoPagoCuenta::MONEDAS),
+            'asignaciones.*.cuenta_bancaria_id' => 'nullable|integer|exists:cuentas_bancarias,id',
+            'motivo' => 'nullable|string|max:255',
+        ]);
+
+        $foto = fn () => MetodoPagoCuenta::orderBy('metodo')->orderBy('moneda')->get()
+            ->mapWithKeys(fn ($m) => [$m->metodo.'/'.$m->moneda => (int) $m->cuenta_bancaria_id])->all();
+
+        try {
+            DB::transaction(function () use ($request, $foto) {
+                $antes = $foto();
+                foreach ($request->input('asignaciones') as $a) {
+                    $cuentaId = $a['cuenta_bancaria_id'] ?? null;
+                    if ($cuentaId === null || $cuentaId === '') {
+                        MetodoPagoCuenta::where('metodo', $a['metodo'])->where('moneda', $a['moneda'])->delete();
+
+                        continue;
+                    }
+                    $cuenta = CuentaBancaria::with('moneda')->findOrFail((int) $cuentaId);
+                    if (! $cuenta->activa || strtoupper((string) $cuenta->moneda?->codigo) !== $a['moneda'] || ! $cuenta->cuenta_contable_id) {
+                        throw new \RuntimeException('La cuenta '.$cuenta->etiqueta().' no puede recibir cobros '.strtoupper($a['metodo']).' en '.$a['moneda']
+                            .': debe estar activa, ser en '.$a['moneda'].' y tener cuenta contable.');
+                    }
+                    MetodoPagoCuenta::updateOrCreate(
+                        ['metodo' => $a['metodo'], 'moneda' => $a['moneda']],
+                        ['cuenta_bancaria_id' => $cuenta->id, 'actualizado_por' => auth()->id()]
+                    );
+                }
+                $despues = $foto();
+                if ($antes !== $despues) {
+                    $motivo = trim((string) $request->input('motivo'));
+                    app(BitacoraService::class)->registrar('banco.metodo_pago', [
+                        'documento_tipo' => 'metodo_pago_cuentas',
+                        'motivo' => $motivo !== '' ? $motivo : null,
+                        'antes' => $antes,
+                        'despues' => $despues,
+                    ]);
+                }
+            });
+        } catch (\RuntimeException $e) {
+            return back()->withErrors(['error' => $e->getMessage()]);
+        }
+
+        return back()->with('success', 'Asignaciones de cuentas por método de pago guardadas.');
     }
 
     // =====================================================================

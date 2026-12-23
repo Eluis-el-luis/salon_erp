@@ -74,6 +74,8 @@ return [
         // Nómina: procesar una corrida (colillas y asientos NOM-*) y registrar propinas en custodia (1.1.1.3 / 2.1.6).
         'nomina.procesar' => ['etiqueta' => 'Corrida de nómina procesada y contabilizada', 'ambito' => 'contable', 'motivo' => 'opcional'],
         'propina.registrar' => ['etiqueta' => 'Propinas registradas en custodia', 'ambito' => 'contable', 'motivo' => 'opcional'],
+        // Fase 2a (2026-12-23): a qué cuenta bancaria entra cada método de pago no efectivo por moneda (solo Álvaro).
+        'banco.metodo_pago' => ['etiqueta' => 'Cuenta bancaria por método de pago', 'ambito' => 'contable', 'motivo' => 'opcional'],
     ],
 
     /*

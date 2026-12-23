@@ -71,8 +71,8 @@ class BitacoraPanelPorRolTest extends TestCase
         // Álvaro recibe el catálogo completo como opciones de filtro (41 acciones: a las 28 anteriores se suman las 12 acciones
         // de dinero e inventario del 2026-12-22: cambio.operar, banco.movimiento, venta.crear, venta.cobrar, compra.registrar,
         // compra.anular, cxp.abono, retiro.registrar, gasto.registrar, adelanto.crear, nomina.procesar y propina.registrar;
-        // y caja.reconteo, el reconteo autorizado de un arqueo congelado).
-        $this->assertCount(41, $r->json('acciones'));
+        // y caja.reconteo, el reconteo autorizado de un arqueo congelado; 42 desde la fase 2a: banco.metodo_pago).
+        $this->assertCount(42, $r->json('acciones'));
         $this->assertCount(count(config('bitacora.acciones')), $r->json('acciones'));
     }
 

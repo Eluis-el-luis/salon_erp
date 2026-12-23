@@ -320,6 +320,9 @@ Route::middleware(['auth'])->group(function () {
         // Autorizadores por acción (D8): solo Álvaro elige a quién delega cada PIN.
         Route::get('/autorizaciones', [AutorizacionController::class, 'index'])->name('autorizaciones.index');
         Route::post('/autorizaciones', [AutorizacionController::class, 'update'])->name('autorizaciones.update');
+
+        // Fase 2a: cuenta bancaria que recibe cada método de pago no efectivo por moneda (sin ella, ese cobro se rechaza).
+        Route::post('/bancos/metodos-pago', [BancoController::class, 'guardarMetodosPago'])->name('bancos.metodos_pago');
     });
 
     // -------------------------------------------------------------

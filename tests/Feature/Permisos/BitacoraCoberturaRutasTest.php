@@ -144,6 +144,7 @@ class BitacoraCoberturaRutasTest extends TestCase
         'POST bancos/transferir' => ['banco.movimiento'],
         'POST bancos/cargo' => ['banco.movimiento'],
         'POST bancos/abono' => ['banco.movimiento'],
+        'POST bancos/metodos-pago' => ['banco.metodo_pago'],
         'POST inventario/comprar' => ['compra.registrar'],
         'POST compras/{id}/anular' => ['compra.anular'],
         'POST cuentas-por-pagar/abonar' => ['cxp.abono'],

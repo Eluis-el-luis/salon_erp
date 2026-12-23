@@ -137,6 +137,42 @@
         </div>
     </div>
 
+    @if($puedeConfigurarMetodos)
+    <!-- Cuentas por método de pago (fase 2a): solo Álvaro. Sin asignación, ese cobro se rechaza. -->
+    <div class="card overflow-hidden" data-metodos-pago>
+        <div class="card-header">
+            <h3 class="font-bold text-gray-900">Cuentas por método de pago</h3>
+            <p class="text-xs text-gray-500 mt-1">Cada cobro con tarjeta o transferencia entra a la cuenta elegida aquí, en su moneda. Si un método y moneda no tienen cuenta, ese cobro se rechaza.</p>
+        </div>
+        <form method="POST" action="{{ route('bancos.metodos_pago') }}" class="p-4 space-y-3">
+            @csrf
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                @foreach(\App\Models\MetodoPagoCuenta::METODOS as $metodo)
+                    @foreach(\App\Models\MetodoPagoCuenta::MONEDAS as $moneda)
+                        @php
+                            $actual = $metodosPago->first(fn ($m) => $m->metodo === $metodo && $m->moneda === $moneda);
+                        @endphp
+                        <label class="block text-sm">
+                            <span class="font-semibold text-gray-700">{{ strtoupper($metodo) }} en {{ $moneda }}</span>
+                            <input type="hidden" name="asignaciones[{{ $metodo }}_{{ $moneda }}][metodo]" value="{{ $metodo }}">
+                            <input type="hidden" name="asignaciones[{{ $metodo }}_{{ $moneda }}][moneda]" value="{{ $moneda }}">
+                            <select name="asignaciones[{{ $metodo }}_{{ $moneda }}][cuenta_bancaria_id]" class="form-select mt-1 w-full">
+                                <option value="">— Sin asignar (el cobro se rechaza) —</option>
+                                @foreach($cuentas->filter(fn ($c) => $c->activa && strtoupper($c->moneda->codigo ?? '') === $moneda) as $c)
+                                    <option value="{{ $c->id }}" @selected($actual && (int) $actual->cuenta_bancaria_id === (int) $c->id)>{{ $c->etiqueta() }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                    @endforeach
+                @endforeach
+            </div>
+            <div class="text-right">
+                <button type="submit" class="btn btn-primary">Guardar asignaciones</button>
+            </div>
+        </form>
+    </div>
+    @endif
+
     <!-- ==================== MODAL: DEPÓSITO ==================== -->
     <div x-show="modal === 'deposito'" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/70 p-4 overflow-y-auto">
         <div class="relative bg-white rounded-xl shadow-2xl max-w-lg w-full p-6" @click.outside="cerrarModal()">
