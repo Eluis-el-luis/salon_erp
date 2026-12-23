@@ -670,7 +670,8 @@ class BancoController extends Controller
         $request->validate([
             'fecha' => 'required|date_format:Y-m-d|before_or_equal:today',
             'base_conciliacion_id' => 'present|nullable|integer|min:1',
-            'saldo_extracto' => 'required|numeric|min:0',
+            // Fase 3: un extracto sobregirado (negativo) también se concilia; la diferencia sigue exigiéndose en C$ 0.00.
+            'saldo_extracto' => 'required|numeric|between:-9999999999999.99,9999999999999.99',
             'movimientos' => 'nullable|array',
             'movimientos.*' => 'integer|exists:movimientos_bancarios,id',
             'observaciones' => 'nullable|string|max:500',

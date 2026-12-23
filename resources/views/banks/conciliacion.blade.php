@@ -43,7 +43,8 @@
                     <label class="label">Saldo final según el banco *</label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 pl-3 flex items-center font-bold text-gray-400" x-text="moneda === 'USD' ? '$' : 'C$'"></span>
-                        <input type="number" step="0.01" min="0" x-model.number="saldoExtracto" class="input pl-10 font-black text-lg" placeholder="0.00">
+                        <input type="number" step="0.01" x-model.number="saldoExtracto" class="input pl-10 font-black text-lg" placeholder="0.00" title="Si el banco reporta la cuenta sobregirada, escriba el saldo en negativo">
+
                     </div>
                 </div>
             </div>
