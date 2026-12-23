@@ -4,6 +4,7 @@ namespace Tests\Feature\Caracterizacion;
 
 use App\Models\AsientoContable;
 use App\Models\CuentaContable;
+use App\Models\PeriodoContable;
 use App\Models\Rol;
 use App\Models\Usuario;
 use Database\Seeders\ContabilidadBaseSeeder;
@@ -30,7 +31,7 @@ class BalanceEnCentavosTest extends TestCase
         $this->actingAs($alvaro);
 
         $base = (int) DB::table('monedas')->where('es_base', true)->value('id');
-        $junio = \App\Models\PeriodoContable::create(['nombre' => 'Junio 2026 (fase B5)', 'fecha_inicio' => '2026-06-01', 'fecha_fin' => '2026-06-30', 'estado' => 'abierto']);
+        $junio = PeriodoContable::create(['nombre' => 'Junio 2026 (fase B5)', 'fecha_inicio' => '2026-06-01', 'fecha_fin' => '2026-06-30', 'estado' => 'abierto']);
         $equipo = CuentaContable::where('codigo', '1.2.2')->value('id');
         $capital = CuentaContable::where('codigo', '3.1')->value('id');
         foreach (array_merge(array_fill(0, 10, '4503599627370.49'), ['0.01']) as $i => $monto) {

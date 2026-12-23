@@ -7,6 +7,7 @@ use App\Models\BitacoraAccion;
 use App\Models\CuentaContable;
 use App\Models\PeriodoContable;
 use App\Models\Rol;
+use App\Models\TipoGasto;
 use App\Models\Usuario;
 use App\Services\DashboardService;
 use Carbon\Carbon;
@@ -290,11 +291,11 @@ class ClasificacionPorTipoTest extends TestCase
 
     public function test_caja_chica_crea_sus_tipos_de_gasto_iniciales_contra_la_6_1(): void
     {
-        $this->assertSame(0, \App\Models\TipoGasto::count(), 'Precondición: la base de pruebas no trae tipos de gasto.');
+        $this->assertSame(0, TipoGasto::count(), 'Precondición: la base de pruebas no trae tipos de gasto.');
 
         $this->get('/caja-chica')->assertOk();
 
-        $this->assertSame(['TG-01' => '6.1', 'TG-02' => '6.1'], \App\Models\TipoGasto::orderBy('codigo')->get()
+        $this->assertSame(['TG-01' => '6.1', 'TG-02' => '6.1'], TipoGasto::orderBy('codigo')->get()
             ->mapWithKeys(fn ($t) => [$t->codigo => CuentaContable::whereKey($t->cuenta_contable_id)->value('codigo')])->all());
     }
 

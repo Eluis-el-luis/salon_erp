@@ -79,8 +79,7 @@ class NominaConOrigenTest extends TestCase
         $lafise = $this->cuentaBancaria('LAFISE', 'NIO', '1.1.2.1', 10000);
 
         $this->procesar()->assertSessionHasErrors(['error' => 'La nómina no fue contabilizada: Indique la cuenta bancaria de la que sale el dinero. No se registró nada.']);
-        $this->procesar(['cuenta_bancaria_id' => $lafise->id])->assertSessionHasErrors(['error' =>
-            'La nómina no fue contabilizada: Fondos insuficientes en la cuenta '.$lafise->etiqueta().': disponible C$ 10,000.00, se necesitan C$ 10,090.00. No se registró nada.']);
+        $this->procesar(['cuenta_bancaria_id' => $lafise->id])->assertSessionHasErrors(['error' => 'La nómina no fue contabilizada: Fondos insuficientes en la cuenta '.$lafise->etiqueta().': disponible C$ 10,000.00, se necesitan C$ 10,090.00. No se registró nada.']);
         $this->procesar(['metodo_pago' => 'efectivo'])->assertSessionHasErrors('error');   // la caja tiene C$ 5,000
 
         $this->assertSame(0, CorridaNomina::count());
