@@ -68,7 +68,7 @@
         <!-- 1. INGRESOS -->
         <div class="mb-6">
             <h4 class="text-lg font-black text-gray-800 border-b-2 border-gray-800 mb-3">INGRESOS OPERATIVOS</h4>
-            @foreach($cuentasResultados->filter(fn($c) => str_starts_with($c->codigo, '4') && $c->saldo_final != 0) as $cuenta)
+            @foreach($cuentasResultados->filter(fn($c) => $c->rubro === 'ingresos' && $c->saldo_final != 0) as $cuenta)
                 <div class="flex justify-between text-sm py-1">
                     <span class="text-gray-700">{{ $cuenta->nombre }}</span>
                     <span class="font-medium text-gray-900">C$ {{ number_format($cuenta->saldo_final, 2) }}</span>
@@ -83,7 +83,7 @@
         <!-- 2. COSTOS -->
         <div class="mb-6">
             <h4 class="text-lg font-black text-gray-800 border-b-2 border-gray-800 mb-3">COSTOS DIRECTOS</h4>
-            @foreach($cuentasResultados->filter(fn($c) => str_starts_with($c->codigo, '5') && $c->saldo_final != 0) as $cuenta)
+            @foreach($cuentasResultados->filter(fn($c) => $c->rubro === 'costos' && $c->saldo_final != 0) as $cuenta)
                 <div class="flex justify-between text-sm py-1">
                     <span class="text-gray-700">{{ $cuenta->nombre }}</span>
                     <span class="font-medium text-gray-900">C$ {{ number_format($cuenta->saldo_final, 2) }}</span>
@@ -104,7 +104,7 @@
         <!-- 3. GASTOS OPERATIVOS -->
         <div class="mb-6">
             <h4 class="text-lg font-black text-gray-800 border-b-2 border-gray-800 mb-3">GASTOS DE OPERACIÓN</h4>
-            @foreach($cuentasResultados->filter(fn($c) => str_starts_with($c->codigo, '6') && $c->saldo_final != 0) as $cuenta)
+            @foreach($cuentasResultados->filter(fn($c) => $c->rubro === 'gastos' && $c->saldo_final != 0) as $cuenta)
                 <div class="flex justify-between text-sm py-1">
                     <span class="text-gray-700">{{ $cuenta->nombre }}</span>
                     <span class="font-medium text-gray-900">C$ {{ number_format($cuenta->saldo_final, 2) }}</span>
@@ -122,11 +122,11 @@
             <span>C$ {{ number_format($utilidadOperativa, 2) }}</span>
         </div>
 
-        <!-- 4. OTROS EGRESOS (Clase 7) -->
-        @if($cuentasResultados->contains(fn($c) => str_starts_with($c->codigo, '7') && $c->saldo_final != 0))
+        <!-- 4. OTROS EGRESOS (gastos del grupo grupo_otros_egresos; hoy el 7) -->
+        @if($cuentasResultados->contains(fn($c) => $c->rubro === 'otros' && $c->saldo_final != 0))
             <div class="mb-6">
                 <h4 class="text-lg font-black text-gray-800 border-b-2 border-gray-800 mb-3">OTROS EGRESOS</h4>
-                @foreach($cuentasResultados->filter(fn($c) => str_starts_with($c->codigo, '7') && $c->saldo_final != 0) as $cuenta)
+                @foreach($cuentasResultados->filter(fn($c) => $c->rubro === 'otros' && $c->saldo_final != 0) as $cuenta)
                     <div class="flex justify-between text-sm py-1">
                         <span class="text-gray-700">{{ $cuenta->nombre }}</span>
                         <span class="font-medium text-gray-900">C$ {{ number_format($cuenta->saldo_final, 2) }}</span>

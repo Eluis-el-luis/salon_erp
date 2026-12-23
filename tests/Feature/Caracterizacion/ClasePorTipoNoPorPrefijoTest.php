@@ -64,6 +64,30 @@ class ClasePorTipoNoPorPrefijoTest extends TestCase
         }
     }
 
+    public function test_el_estado_de_resultados_suma_por_tipo_y_la_vista_agrupa_por_tipo(): void
+    {
+        $r = $this->get('/contabilidad/resultados?mes=2026-06')->assertOk();
+
+        $this->assertSame([500.0, 0.0, 70.0, 0.0, 430.0], array_map(fn ($k) => round((float) $r->viewData($k), 2),
+            ['ingresos', 'costos', 'gastosOperativos', 'otrosEgresos', 'utilidadNeta']));
+        $this->assertSame(['9.1' => 500.0, '9.2' => 70.0], $r->viewData('cuentasResultados')
+            ->filter(fn ($c) => round((float) $c->saldo_final, 2) != 0.0)->mapWithKeys(fn ($c) => [$c->codigo => round((float) $c->saldo_final, 2)])->all());
+        $r->assertSeeInOrder(['INGRESOS OPERATIVOS', 'Ingreso atípico', 'C$ 500.00', 'TOTAL INGRESOS',
+            'GASTOS DE OPERACIÓN', 'Gasto atípico', 'C$ 70.00', 'TOTAL GASTOS DE OPERACIÓN']);
+    }
+
+    public function test_el_formulario_de_gasto_del_diario_ofrece_las_cuentas_por_tipo(): void
+    {
+        $codigos = $this->get('/contabilidad')->assertOk()->viewData('cuentasGasto')->pluck('codigo')->all();
+
+        $this->assertContains('9.2', $codigos, 'Un gasto de código atípico se ofrece.');
+        $this->assertContains('6.7', $codigos);
+        $this->assertContains('5.1', $codigos);
+        $this->assertNotContains('9.1', $codigos);
+        $this->assertSame([], array_values(array_filter($codigos, fn ($c) => str_starts_with($c, '7'))),
+            'Los otros egresos siguen fuera del formulario de gasto, como antes.');
+    }
+
     public function test_el_panel_suma_por_tipo(): void
     {
         $servicio = app(DashboardService::class);

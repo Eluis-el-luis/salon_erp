@@ -7,6 +7,7 @@ use App\Models\CentroCosto;
 use App\Models\CuentaContable;
 use App\Models\DetalleAsiento;
 use App\Services\ContabilidadService;
+use App\Support\ClaseCuenta;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,12 +21,12 @@ class ContabilidadController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        // Solo traemos Gastos (Clase 6) y Costos (Clase 5)
+        // Solo costos y gastos de operación, por tipo (fase B); los «otros egresos» siguen fuera del formulario.
         $cuentasGasto = CuentaContable::where('permite_movimiento', true)
-            ->where(function ($query) {
-                $query->where('codigo', 'like', '5.%')
-                    ->orWhere('codigo', 'like', '6.%');
-            })->get();
+            ->whereIn('tipo', [ClaseCuenta::COSTO, ClaseCuenta::GASTO])
+            ->whereNotIn('id', ClaseCuenta::idsOtrosEgresos())
+            ->orderBy('codigo')
+            ->get();
 
         return view('accounting.diario', compact('asientos', 'cuentasGasto'));
     }
@@ -234,15 +235,11 @@ class ContabilidadController extends Controller
         $desde = $esHistorico ? null : Carbon::createFromFormat('Y-m-d', $mes.'-01')->startOfDay();
         $hasta = $esHistorico ? null : $desde->copy()->endOfMonth();
 
-        // Clases 4 (Ingresos), 5 (Costos), 6 (Gastos) y 7 (Otros egresos).
-        // La clase 7 SÍ existe en el catálogo y recibe diferenciales cambiarios y ajustes de arqueo.
+        // Cuentas de resultado por TIPO (fase B): ingresos, costos, gastos de operación y otros egresos (gastos del
+        // grupo grupo_otros_egresos, hoy el 7: diferenciales cambiarios y ajustes de arqueo). El signo es el de la clase.
+        $idsOtros = ClaseCuenta::idsOtrosEgresos();
         $cuentasResultados = CuentaContable::where('permite_movimiento', true)
-            ->where(function ($query) {
-                $query->where('codigo', 'like', '4.%')
-                    ->orWhere('codigo', 'like', '5.%')
-                    ->orWhere('codigo', 'like', '6.%')
-                    ->orWhere('codigo', 'like', '7.%');
-            })
+            ->whereIn('tipo', ClaseCuenta::DE_RESULTADO)
             ->with(['detalles' => function ($q) use ($desde, $hasta) {
                 // El asiento de cierre fiscal siempre se excluye para que el
                 // reporte conserve los saldos reales del periodo una vez cerrado.
@@ -265,13 +262,14 @@ class ContabilidadController extends Controller
             $debe = $cuenta->detalles->sum('debe');
             $haber = $cuenta->detalles->sum('haber');
 
-            if (str_starts_with($cuenta->codigo, '4')) {
+            $rubro = ClaseCuenta::rubro($cuenta->tipo, (int) $cuenta->id, $idsOtros);
+            if ($rubro === ClaseCuenta::RUBRO_INGRESOS) {
                 $saldo = $haber - $debe;
                 $ingresos += $saldo;
-            } elseif (str_starts_with($cuenta->codigo, '5')) {
+            } elseif ($rubro === ClaseCuenta::RUBRO_COSTOS) {
                 $saldo = $debe - $haber;
                 $costos += $saldo;
-            } elseif (str_starts_with($cuenta->codigo, '6')) {
+            } elseif ($rubro === ClaseCuenta::RUBRO_GASTOS) {
                 $saldo = $debe - $haber;
                 $gastosOperativos += $saldo;
             } else {
@@ -280,6 +278,7 @@ class ContabilidadController extends Controller
             }
 
             $cuenta->saldo_final = $saldo;
+            $cuenta->rubro = $rubro;     // la vista agrupa por rubro, no por prefijo
         }
 
         $utilidadBruta = $ingresos - $costos;
