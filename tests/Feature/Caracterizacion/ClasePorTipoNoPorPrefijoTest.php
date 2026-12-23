@@ -112,6 +112,17 @@ class ClasePorTipoNoPorPrefijoTest extends TestCase
             'El pasivo 8.1 no se cierra; el ingreso y el gasto atípicos sí.');
     }
 
+    public function test_caja_chica_toma_la_primera_cuenta_de_gasto_por_tipo(): void
+    {
+        // Sin ningún gasto 6.x que acepte movimientos, el único gasto de operación es el atípico 9.2.
+        CuentaContable::where('tipo', 'gasto')->where('codigo', '!=', '9.2')->update(['permite_movimiento' => false]);
+
+        $this->get('/caja-chica')->assertOk();
+
+        $this->assertSame(['TG-01' => '9.2', 'TG-02' => '9.2'], \App\Models\TipoGasto::orderBy('codigo')->get()
+            ->mapWithKeys(fn ($t) => [$t->codigo => CuentaContable::whereKey($t->cuenta_contable_id)->value('codigo')])->all());
+    }
+
     public function test_el_panel_suma_por_tipo(): void
     {
         $servicio = app(DashboardService::class);

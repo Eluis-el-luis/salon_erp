@@ -25,7 +25,9 @@ class CajaChicaController extends Controller
         \App\Services\CashDemoBoundary::rejectLegacy();
         // 1. Truco: Crear tipos de gasto de prueba si no existen
         if (TipoGasto::count() == 0) {
-            $cuentaGasto = CuentaContable::where('codigo', 'like', '6.%')->where('permite_movimiento', true)->first();
+            // Fase B: primer gasto de operación por tipo (no por prefijo 6.%), fuera de los otros egresos.
+            $cuentaGasto = CuentaContable::where('tipo', \App\Support\ClaseCuenta::GASTO)->where('permite_movimiento', true)
+                ->whereNotIn('id', \App\Support\ClaseCuenta::idsOtrosEgresos())->orderBy('codigo')->first();
             if ($cuentaGasto) {
                 TipoGasto::create(['codigo' => 'TG-01', 'nombre' => 'Insumos de Cafetería y Limpieza', 'cuenta_contable_id' => $cuentaGasto->id]);
                 TipoGasto::create(['codigo' => 'TG-02', 'nombre' => 'Transporte y Viáticos', 'cuenta_contable_id' => $cuentaGasto->id]);
