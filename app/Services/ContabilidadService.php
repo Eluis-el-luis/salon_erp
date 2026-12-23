@@ -1968,7 +1968,7 @@ class ContabilidadService
      * DEBE  -> 3.3 Retiros del Propietario (incrementa el contra-capital, reduce el patrimonio)
      * HABER -> Caja (1.1.1) o Banco (1.1.2.1) según el método de pago
      */
-    public function contabilizarRetiroPropietario($retiro, $metodoPago = 'efectivo')
+    public function contabilizarRetiroPropietario($retiro, $metodoPago = 'efectivo', ?int $cuentaOrigenId = null, ?float $valorLibroNio = null): int
     {
         \App\Services\CashDemoBoundary::rejectLegacy();
         $periodo = $this->resolverPeriodo($retiro->fecha);
@@ -1977,9 +1977,15 @@ class ContabilidadService
         $cuentaRetiros = $this->cuentaId('retiros_propietario');
         $cuentaCaja = $this->cuentaId('caja');
         $cuentaBanco = $this->cuentaId('banco_lafise');
-        $cuentaOrigen = ($metodoPago == 'banco') ? $cuentaBanco : $cuentaCaja;
+        // Fase 3: la cuenta contable del origen real (caja o cuenta bancaria elegida); sin ella, el mapeo anterior.
+        $cuentaOrigen = $cuentaOrigenId ?? (($metodoPago == 'banco') ? $cuentaBanco : $cuentaCaja);
 
-        $monto = round((float) $retiro->monto, 2);
+        // Fase 3 (decisión 3 del arqueo): un retiro en USD va contra patrimonio a la tasa oficial del día (monto_nio);
+        // los dólares salen del origen a su valor en libros (costo promedio de la caja; en banco, la misma tasa
+        // oficial). La diferencia es cambiaria: ganancia 4.6 o pérdida 7.5. En córdobas, monto_nio = monto.
+        $monto = round((float) ($retiro->monto_nio ?? $retiro->monto), 2);
+        $salida = round((float) ($valorLibroNio ?? $monto), 2);
+        $diferencial = round($monto - $salida, 2);
 
         DB::beginTransaction();
         try {
@@ -2007,9 +2013,20 @@ class ContabilidadService
                 'cuenta_id' => $cuentaOrigen,
                 'moneda_id' => $monedaBase,
                 'debe' => 0,
-                'haber' => $monto,
+                'haber' => $salida,
                 'descripcion' => 'Salida de fondos por retiro del propietario',
             ]);
+
+            if ($diferencial != 0) {
+                DetalleAsiento::create([
+                    'asiento_id' => $asiento->id,
+                    'cuenta_id' => $this->cuentaId($diferencial > 0 ? 'ganancia_cambio' : 'perdida_cambio'),
+                    'moneda_id' => $monedaBase,
+                    'debe' => $diferencial < 0 ? abs($diferencial) : 0,
+                    'haber' => $diferencial > 0 ? $diferencial : 0,
+                    'descripcion' => 'Diferencial cambiario del retiro en dólares (tasa oficial frente a costo promedio)',
+                ]);
+            }
 
             $this->validarCuadre($asiento->id);
             DB::commit();
@@ -2017,6 +2034,8 @@ class ContabilidadService
             DB::rollBack();
             throw $e;
         }
+
+        return (int) $asiento->id;
     }
 
     /**

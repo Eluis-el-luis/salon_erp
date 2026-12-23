@@ -63,6 +63,9 @@
                     </select>
                 </div>
 
+                {{-- Fase 3: en dólares, la cuenta bancaria debe ser en dólares; se convierte a la tasa oficial del día. --}}
+                @include('partials.origen-fondos', ['monedaOrigen' => null])
+
                 <div class="pt-4 flex justify-end space-x-3">
                     <button type="button" @click="modalRetiro = false" class="bg-gray-200 text-gray-700 font-bold py-2 px-4 rounded-lg">Cancelar</button>
                     <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-lg">Guardar Retiro</button>
@@ -92,6 +95,9 @@
                         <td class="px-6 py-3 text-gray-700">{{ $retiro->concepto }}</td>
                         <td class="px-6 py-3 text-right text-gray-900 font-bold whitespace-nowrap">
                             {{ $retiro->moneda === 'usd' ? 'US$ ' : 'C$ ' }}{{ number_format($retiro->monto, 2) }}
+                            @if($retiro->moneda === 'usd' && $retiro->monto_nio)
+                                <div class="text-xs text-gray-500 font-normal">C$ {{ number_format((float) $retiro->monto_nio, 2) }} a {{ number_format((float) $retiro->tasa_oficial, 4) }}</div>
+                            @endif
                         </td>
                         <td class="px-6 py-3 text-gray-700">{{ ucfirst($retiro->metodo_pago) }}</td>
                         <td class="px-6 py-3 text-gray-700">{{ $retiro->usuario->name ?? '—' }}</td>

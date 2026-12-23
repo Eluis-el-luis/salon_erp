@@ -1,14 +1,14 @@
 {{--
     Fase 3: de dónde sale el dinero. Efectivo: una caja abierta (la propia preseleccionada). Banco: una cuenta bancaria
     activa de la moneda de la salida. El servidor usa la que corresponde al método elegido y rechaza sin fondos.
-    Parámetros opcionales: $monedaOrigen ('NIO' por defecto), $claseCampo.
+    Parámetros opcionales: $monedaOrigen ('NIO' por defecto; null = cuentas de ambas monedas), $claseCampo.
 --}}
 @php
-    $monedaOrigen = $monedaOrigen ?? 'NIO';
+    $monedaOrigen = array_key_exists('monedaOrigen', get_defined_vars()) ? $monedaOrigen : 'NIO';
     $claseCampo = $claseCampo ?? 'mt-1 w-full border-gray-300 rounded-lg shadow-sm focus:border-emerald-500 focus:ring-emerald-500';
     $cajasOrigen = \App\Models\SesionCaja::with('usuario')->where('estado', 'abierta')->orderBy('id')->get();
     $cuentasOrigen = \App\Models\CuentaBancaria::with(['banco', 'moneda'])->where('activa', true)->orderBy('banco_id')->get()
-        ->filter(fn ($c) => $monedaOrigen === 'USD' ? $c->esEnDolares() : ! $c->esEnDolares());
+        ->filter(fn ($c) => $monedaOrigen === null || ($monedaOrigen === 'USD' ? $c->esEnDolares() : ! $c->esEnDolares()));
 @endphp
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4" data-origen-fondos>
     <div>

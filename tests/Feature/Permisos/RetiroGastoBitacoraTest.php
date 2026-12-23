@@ -66,19 +66,32 @@ class RetiroGastoBitacoraTest extends TestCase
 
     public function test_un_retiro_por_banco_guarda_el_metodo(): void
     {
-        $this->retiro(['metodo_pago' => 'banco', 'monto' => 100])->assertSessionHas('success');
+        // Fase 3 (dato de entrada): un retiro por banco indica la cuenta bancaria de origen, con fondos.
+        $lafise = \App\Models\CuentaBancaria::create([
+            'banco_id' => \App\Models\Banco::firstOrCreate(['codigo' => 'LAFISE'], ['nombre' => 'LAFISE', 'activo' => true])->id,
+            'numero_cuenta' => 'LAF-RET-BIT', 'tipo_cuenta' => 'Corriente', 'moneda_id' => \App\Models\Moneda::idPorCodigo('NIO'),
+            'cuenta_contable_id' => CuentaContable::where('codigo', '1.1.2.1')->value('id'), 'saldo_actual' => 1000, 'activa' => true,
+        ]);
+        $this->retiro(['metodo_pago' => 'banco', 'monto' => 100, 'cuenta_bancaria_id' => $lafise->id])->assertSessionHas('success');
 
         $this->assertSame('banco', $this->filasDe('retiro.registrar')->sole()->despues['metodo_pago']);
     }
 
     public function test_un_retiro_en_usd_guarda_la_moneda_pedida_y_lo_asentado(): void
     {
+        // Fase 3 (datos de entrada): los dólares salen de la caja (US$ 50 al costo 36.50) y se convierten a la tasa oficial.
+        app(\App\Services\DivisaService::class)->ingresarDivisas('USD', \App\Services\FondosService::SESION, $this->caja->id, 50, 36.50);
+        DB::table('tipos_cambio')->insert(['fecha' => '2026-11-20', 'moneda_origen_id' => \App\Models\Moneda::idPorCodigo('USD'),
+            'moneda_destino_id' => \App\Models\Moneda::idPorCodigo('NIO'), 'tasa_compra' => 36.5, 'tasa_venta' => 36.8, 'created_at' => now(), 'updated_at' => now()]);
         $this->retiro(['moneda' => 'usd', 'monto' => 20])->assertSessionHas('success');
 
         $fila = $this->filasDe('retiro.registrar')->sole();
         $this->assertSame('USD', $fila->despues['moneda'], 'Se guarda la moneda que se pidió.');
         $this->assertSame('20.00', $fila->despues['monto']);
-        $this->assertSame('20.00', $fila->despues['monto_asentado_nio'], 'Y lo que el asiento realmente posteó en NIO.');
+        $this->assertSame('36.800000', $fila->despues['tasa'], 'La tasa oficial del día del retiro.');
+        // Fase 3 (corrección, decisión 3): antes el asiento posteaba los dólares como córdobas ('20.00'); ahora va
+        // contra patrimonio a la tasa oficial: US$ 20 x 36.80.
+        $this->assertSame('736.00', $fila->despues['monto_asentado_nio'], 'Y lo que el asiento realmente posteó en NIO.');
     }
 
     public function test_un_retiro_invalido_no_deja_fila(): void
