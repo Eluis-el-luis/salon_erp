@@ -138,7 +138,7 @@ class OrigenFondosService
             return $this->fondos->cuentaContableDeBanco($o->cuenta);
         }
 
-        return app(ContabilidadService::class)->cuentaIdPorCodigo(Cuentas::codigo($o->moneda === 'USD' ? 'caja_usd' : 'caja'));
+        return app(ContabilidadService::class)->cuentaIdPorCodigo($o->moneda === 'USD' ? Cuentas::codigo('caja_usd') : Cuentas::codigo('caja'));
     }
 
     /**
@@ -370,7 +370,7 @@ class OrigenFondosService
         }
         $salida = MovimientoCaja::where('documento_tipo', $documentoTipo)->where('documento_id', $documentoId)->where('sentido', MovimientoCaja::SALIDA)->orderBy('id')->first();
         if ($salida) {
-            return app(ContabilidadService::class)->cuentaIdPorCodigo(Cuentas::codigo($salida->moneda === 'USD' ? 'caja_usd' : 'caja'));
+            return app(ContabilidadService::class)->cuentaIdPorCodigo($salida->moneda === 'USD' ? Cuentas::codigo('caja_usd') : Cuentas::codigo('caja'));
         }
 
         return null;
